@@ -1,5 +1,6 @@
-# The build on every push and pull request: the format, clippy with every warning an error, and
-# the tests, on Linux. Actions are pinned to a commit: a tag can be moved.
+# The build on every push and pull request, on Linux: the format, every lint as an error, and the
+# tests, for the Rust engine and the Swift helper and samples. It runs in the official Swift image,
+# pinned by digest, with Rust installed on top. Actions are pinned to a commit: a tag can be moved.
 name: CI
 
 on:
@@ -21,8 +22,17 @@ jobs:
   linux:
     name: Linux
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    env:
+      # The image has clang, not gcc: Rust links with it.
+      CC: clang
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+      SWIFTLINT_VERSION: 0.65.0
+      SWIFTLINT_SHA256: 79306a34e5c7cc55a220cd108cbb861dcad5f10138dcdf261e2624ae8b0a486b
     steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates zstd > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The toolchain rust-toolchain.toml pins, with its components.
       - id: toolchain
@@ -32,6 +42,24 @@ jobs:
           toolchain: ${{ steps.toolchain.outputs.channel }}
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # SwiftSyntax takes minutes to build, so the helper's .build is kept, keyed by a hash of
+      # everything it's built from; a change to its own code reuses the last build's SwiftSyntax.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: helper/.build
+          key: helper-${{ runner.os }}-${{ hashFiles('helper/Package.swift', 'helper/Package.resolved', 'helper/Sources/**', 'helper/Tests/**') }}
+          restore-keys: helper-${{ runner.os }}-
+      # SwiftLint's Linux build, checked against the release's published digest.
+      - run: |
+          curl -fsSL -o swiftlint.zip "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/swiftlint_linux_amd64.zip"
+          echo "$SWIFTLINT_SHA256  swiftlint.zip" | sha256sum -c -
+          unzip -q -o swiftlint.zip -d /usr/local/bin && rm swiftlint.zip
+          swiftlint version
+      - run: swift --version && cargo --version
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: swift format lint --strict --recursive helper/Package.swift helper/Sources helper/Tests samples/pricing/Package.swift samples/pricing/Sources samples/pricing/Tests
+      - run: swiftlint lint --strict --quiet
       - run: cargo test --locked
+      - run: swift test --package-path helper --force-resolved-versions
+      - run: swift test --package-path samples/pricing --force-resolved-versions
