@@ -1,7 +1,8 @@
 # Working on mutastic for Swift
 
 mutastic for Swift is the Swift edition of mutastic, a mutation-testing tool, and it isn't
-released yet. Read [ARCHITECTURE.md](ARCHITECTURE.md) for how it's built. This file is the conventions the code is
+released yet. Read the [README](README.md) and [the plan](docs/plan.md) for what it will do, and
+[ARCHITECTURE.md](ARCHITECTURE.md) for how it's built. This file is the conventions the code is
 held to, and why. Some are enforced by CI; the rest are judgement, written down so they're
 designed around rather than met as a failure in review.
 
@@ -102,8 +103,8 @@ and 100 columns, in `.swift-format`).
   started, is never a catch; a selected run that ran no tests is never a survivor.
 - **A card says what its mutant does,** checked by running the mutant, across Swift's shapes:
   optionals, `guard`, `if let`, `switch`, `try?` and result builders.
-- **Check claims against real projects,** not only the samples. Never name a private project in
-  the repository, a commit or a pull request.
+- **Check claims against real projects,** not only the samples: `corpus/corpus.yaml` pins the
+  public ones. Never name a private project in the repository, a commit or a pull request.
 - **The changelog is files until a release.** An entry is `changes/<section>/<slug>.md`, the entry
   exactly as `CHANGELOG.md` will show it ([changes/README.md](changes/README.md)); never edit
   `CHANGELOG.md` outside a `chore(release)` commit.
