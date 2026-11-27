@@ -1,0 +1,84 @@
+# The nightly: what pull requests leave out to keep macOS minutes down. The macOS job runs whatever
+# changed, and later the Xcode projects and iOS simulators; the corpus job runs mutastic on the
+# pinned public projects in corpus/corpus.yaml, each to the `expect:` it has there. Both are stubs
+# until the engine exists, so this runs only when started by hand, not yet on a schedule:
+#
+#   gh workflow run nightly.yml
+#
+# Actions are pinned to a commit: a tag can be moved.
+name: Nightly
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      XCODE_VERSION: "26.6"
+    steps:
+      - run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode ${{ env.XCODE_VERSION }}
+        run: |
+          app="/Applications/Xcode_$XCODE_VERSION.app"
+          if [ ! -d "$app" ]; then
+            echo "::error::This runner has no Xcode $XCODE_VERSION. It has: $(echo /Applications/Xcode*.app)"
+            exit 1
+          fi
+          sudo xcode-select --switch "$app/Contents/Developer"
+          xcodebuild -version
+          swift --version
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: helper/.build
+          key: helper-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('helper/Package.swift', 'helper/Package.resolved', 'helper/Sources/**', 'helper/Tests/**') }}
+          restore-keys: helper-${{ runner.os }}-${{ runner.arch }}-xcode-${{ env.XCODE_VERSION }}-
+      - uses: taiki-e/install-action@68a389c788b2cd04016ce8c80ee23b80d2ab3d68 # v2.88.1
+        with:
+          tool: just@1.59.0
+      - run: just clippy
+      - run: just test
+      # Still to come: the corpus's Xcode projects, macOS and iOS-simulator destinations.
+      - if: always()
+        run: |
+          minutes=$((($(date +%s) - STARTED + 59) / 60))
+          echo "macOS job: $minutes min, billed at ten times Linux's rate while private" >> "$GITHUB_STEP_SUMMARY"
+
+  # A stub: lists the projects the corpus run will take, until the engine can run them. The
+  # Linux-buildable ones run here, in the Swift image; the Xcode ones in the macOS job.
+  corpus:
+    name: Corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          if [ ! -f corpus/corpus.yaml ]; then
+            echo "No corpus/corpus.yaml yet." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "The corpus run isn't built yet. It will take:"
+            echo
+            sed -n 's/^  - name: /- /p' corpus/corpus.yaml
+          } | tee -a "$GITHUB_STEP_SUMMARY"
