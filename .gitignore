@@ -1,0 +1,7 @@
+target/
+.build/
+.swiftpm/
+*.xcodeproj/xcuserdata/
+DerivedData/
+.DS_Store
+._*

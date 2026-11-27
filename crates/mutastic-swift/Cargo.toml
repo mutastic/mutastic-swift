@@ -1,0 +1,18 @@
+[package]
+name = "mutastic-swift"
+description = "Mutation testing for Swift: find the tests that run your code but don't check it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "mutastic-swift"
+path = "src/main.rs"
+
+[lints]
+workspace = true
