@@ -1,0 +1,40 @@
+# SwiftLint's checks of the Swift code here: the SwiftSyntax helper and the samples. swift-format
+# owns the layout (.swift-format, its defaults); SwiftLint counts what a formatter can't, and
+# catches the habits the Rust half's Clippy settings rule out. `just lint` runs it with --strict,
+# so every warning fails.
+
+included:
+  - helper/Package.swift
+  - helper/Sources
+  - helper/Tests
+  - samples
+excluded:
+  - "**/.build"
+
+disabled_rules:
+  # swift-format writes a comma after the last element of a collection over several lines.
+  - trailing_comma
+
+opt_in_rules:
+  # Clippy's unwrap_used: a force unwrap crashes the helper on input nobody tried. Tests use
+  # #require, which fails the test instead.
+  - force_unwrapping
+
+# PROVISIONAL (26 Nov 2026): the Rust half's numbers from "Code That Sparks Joy for Readers"
+# (clippy.toml), until Swift's own article sets them. Never raised to make a build pass.
+function_body_length:
+  warning: 60
+function_parameter_count:
+  warning: 5
+# Clippy's excessive-nesting counts blocks, which no SwiftLint rule does; `nesting` counts types
+# and functions declared inside each other, and its defaults (1 and 2) are already stricter.
+
+custom_rules:
+  # Clippy's allow_attributes_without_reason: a rule switched off says why, after " - ", as in
+  # `// swiftlint:disable:next force_unwrapping - the literal is a valid URL`.
+  disable_without_reason:
+    name: "Disable without a reason"
+    regex: 'swiftlint:disable(:next|:this|:previous)?( +[a-z_]+)+ *$'
+    match_kinds: comment
+    message: "Say why after the rules, following \" - \""
+    severity: error
