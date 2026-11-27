@@ -1,0 +1,63 @@
+# Architecture
+
+How mutastic for Swift is built, for people working on it. For the conventions the code is held
+to, see [AGENTS.md](AGENTS.md). The engine isn't written yet: this page says where its pieces will
+go, and holds the boundaries from the first module on.
+
+## The shape
+
+mutastic for Swift takes the Rust edition's design: every mutant goes into one copy of the
+project, behind a switch, so a single build holds them all and each test run picks the live one.
+
+1. **The project.** SwiftPM packages, read from `swift package describe --type json` rather than
+   by parsing `Package.swift`; and Xcode projects and workspaces, their schemes and destinations.
+2. **Mutants.** The site finder, `helper/`, parses each source file with SwiftSyntax, folds its
+   operators by precedence with SwiftOperators, and prints the sites as JSON. It's Swift, shipped
+   prebuilt for each platform, and the Rust engine runs it as a process.
+3. **One build.** Each mutant's arm is a whole statement or initializer, `if __mutastic.on(7) {
+   S' } else { S }`, so no expression holds two mutants. A mutant that doesn't compile is withdrawn
+   as unviable, with the compiler's reason, and the copy is built again.
+4. **Running tests.** For SwiftPM, the test binary is run directly, reading Swift Testing's event
+   stream and XCTest's output. For Xcode, `xcodebuild build-for-testing` once, then
+   `test-without-building` with `-only-testing` per test.
+5. **The report.** The family's formats, cards and events, from the library crates mutastic-rs
+   shares, taken by git tag.
+
+## Where things go
+
+| Path | What it is |
+|---|---|
+| `crates/mutastic-swift` | The engine and the command, Rust |
+| `crates/*/src/xcode/` | Everything that needs Xcode or macOS, behind one narrow interface. CI's macOS job runs on a pull request only when this changes |
+| `helper/` | The SwiftSyntax site finder, a SwiftPM package: `SiteFinder`, the library, and `synsites`, the executable |
+| `helper/Sources/**/Darwin*` | The helper's macOS-only code, if it ever needs any; macOS CI runs when it changes |
+| `samples/` | Swift projects the tests run mutastic on: `pricing`, the editions' shared sample |
+
+## Layers
+
+The engine is one crate, so nothing in Cargo stops the engine from reaching up into the report,
+or the project's model from reaching into the engine; and once one module reaches up, the two can
+only change together. So each module is in a layer, and uses only the modules in its own layer and
+those below it. Modules in one layer may use each other. `tests/layers.rs` reads this table and
+every `crate::` path in each module's files, and fails on one that reaches up, naming the file and
+line, and on a module the table doesn't place. A new module goes in the lowest layer that has
+everything it uses.
+
+| Layer | Modules | What they are |
+|---|---|---|
+| command | `cli` | The command line: what's typed, and the exit status |
+| base | `failure` | Errors, written as the family writes them |
+
+Layers to come, as the engine grows, from the Rust edition's: output (the formats and the
+progress line), run (coverage and the mutants side by side), build and tests (the one build and
+the test runners, `xcode` among them), and project (the package, its mutants and its settings).
+
+## Tests
+
+| Where | What it holds |
+|---|---|
+| `#[cfg(test)]` modules in `src/` | Unit tests, beside the code |
+| `crates/mutastic-swift/tests/not_yet.rs` | The command, run as a person runs it |
+| `crates/mutastic-swift/tests/layers.rs` | Each module uses only its own layer and those below, as [Layers](#layers) has them |
+| `helper/Tests/` | The site finder's tests, with Swift Testing |
+| `samples/pricing/Tests/` | The sample's own tests, which mutastic will run |
