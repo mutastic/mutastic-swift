@@ -1,0 +1,15 @@
+audit
+build
+changelog-check
+changelog-preview
+check
+ci
+clippy
+fmt
+justfile-check
+lint
+lock
+merge
+sanitize
+setup
+test

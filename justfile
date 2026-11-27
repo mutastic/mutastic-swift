@@ -1,0 +1,109 @@
+# The build's verbs, one word each, the same as mutastic-rs's and the Java edition's where they
+# have them: `just` lists them. A recipe is one line over cargo, swift or a script, so the words
+# outlive the tools beneath. Each covers both halves: the Rust engine, and the Swift helper and
+# samples.
+
+set minimum-version := "1.59.0"
+set default-list
+# A recipe's arguments reach its commands as "$@", each as it was typed: a glob or a space in one
+# isn't split or expanded again.
+set positional-arguments
+
+# The Swift packages: the SwiftSyntax helper, and the samples the tests run mutastic on.
+helper := "helper"
+samples := "samples/pricing"
+# The Swift sources swift-format reads, named so that it never walks into a package's .build.
+swift-sources := "helper/Package.swift helper/Sources helper/Tests samples/pricing/Package.swift samples/pricing/Sources samples/pricing/Tests"
+
+# Turns on the commit message hook
+[group('setup')]
+setup:
+    git config core.hooksPath .githooks
+
+# Compiles the engine and the helper
+[group('build')]
+build:
+    cargo build --locked
+    swift build --package-path {{ helper }} --force-resolved-versions
+
+# Writes Cargo.lock and the packages' Package.resolved again, after changing a version
+[group('build')]
+lock:
+    cargo update --workspace
+    swift package --package-path {{ helper }} resolve
+    swift package --package-path {{ samples }} resolve
+
+# Formats the code
+[group('check')]
+fmt:
+    cargo fmt --all
+    swift format --in-place --recursive {{ swift-sources }}
+
+# Checks the format and every lint, as errors, without the tests
+[group('check')]
+lint: && clippy
+    cargo fmt --all --check
+    swift format lint --strict --recursive {{ swift-sources }}
+    swiftlint lint --strict --quiet
+
+# Lints every Rust target, warnings as errors
+[group('check')]
+clippy:
+    cargo clippy --all-targets --locked -- -D warnings
+
+# Runs the tests: the engine's, the helper's and the samples'
+[group('check')]
+test:
+    cargo test --locked
+    swift test --package-path {{ helper }} --force-resolved-versions
+    swift test --package-path {{ samples }} --force-resolved-versions
+
+# Everything a pull request needs to pass: the format, the lints and the tests
+[group('check')]
+check: lint test
+
+# What CI runs on a pull request: the checks
+[group('check')]
+ci: lint test
+
+# Checks the dependencies' advisories, licences and sources with cargo-deny
+[group('check')]
+audit:
+    cargo deny check
+
+# Runs the helper's tests under a sanitizer: just sanitize address, or just sanitize thread.
+# Each edition's `sanitize` names its own tools.
+[group('unsafe')]
+sanitize TOOL:
+    case "$1" in \
+      address | thread) swift test --package-path {{ helper }} --force-resolved-versions --sanitize="$1" ;; \
+      *) echo "sanitize: '$1' isn't a sanitizer here; try: just sanitize address, or just sanitize thread" >&2; exit 2 ;; \
+    esac
+
+# Prints the next release's changelog section, as it would read
+[group('merge')]
+changelog-preview *args:
+    sh scripts/changelog.sh preview "$@"
+
+# Checks the changelog's entries, and that only a release edits CHANGELOG.md
+[group('merge')]
+changelog-check *args:
+    sh scripts/changelog.sh check "$@"
+
+# Merges a pull request once its checks pass, through the merge queue if main has one: just merge 7 body.txt
+[group('merge')]
+merge N *body:
+    sh .githooks/merge-pr "$@"
+
+# Checks the justfile's format, and that its verbs are those .github/just-verbs.txt lists
+[group('ci')]
+[script('bash')]
+justfile-check:
+    set -euo pipefail
+    just="{{ just_executable() }}"
+    "$just" --justfile justfile --fmt --check
+    if ! "$just" --justfile justfile --summary | tr ' ' '\n' | diff -u .github/just-verbs.txt -; then
+      echo "The verbs aren't those .github/just-verbs.txt lists (-), but the justfile's (+)." >&2
+      echo "People and agents type them: keep a verb, or say it's gone in the list and the docs." >&2
+      exit 1
+    fi
