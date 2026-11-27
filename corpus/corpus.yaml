@@ -1,0 +1,278 @@
+# The corpus: real Swift projects mutastic will run on every night, and before every release. The
+# samples hold the shapes we thought of; these hold the ones people write. Each was surveyed before
+# the engine existed (26 Nov 2026: Swift 6.3.3, Xcode 26.6 on macOS 26; the official Swift 6.3.3
+# toolchain on Linux, x86_64), building and running its own tests, so a first run's failures
+# became cards rather than first impressions. The run itself isn't built yet: the nightly
+# (.github/workflows/nightly.yml) only lists these.
+#
+# One project an entry:
+#   name        what the results call it, unique
+#   git         the repository
+#   commit      the full commit it runs at: a pin, never a branch or tag, so a night that fails
+#               is mutastic's change, not the project's. Pin a release's commit where there is one:
+#               a HEAD pin flaps (swift-protobuf's main stopped building two days before the survey)
+#   kind        spm, a SwiftPM package; or xcode, a project or workspace, with its scheme and
+#               destination
+#   platforms   where it runs: macos, linux, or both. Xcode projects are macOS only
+#   shapes      what it covers that the others don't
+#   expect      score: a run that ends with a report and a score; refused:<code>, when refusing it
+#               is right today, and it passes when that code comes back; or known:<card>, a gap
+#               the survey found, named by its card, that fails until it's fixed
+#   linux       what differs on Linux: its own expect, and the survey's build and test seconds
+#   unmeasured  the platforms where the survey pinned and scanned it but didn't build it, so its
+#               expect there is a guess
+#   note        why, for a refusal, a known gap or a guess
+#
+# The refusal codes are the generic names the Swift edition's binding block will settle:
+# red-baseline, build-failed, xcode-too-old, scheme-ambiguous, resolve-failed, apple-only-on-linux,
+# runner-failed. The cards (A1 to A9, B1 to B10) are in the corpus survey.
+
+projects:
+  - name: swift-algorithms
+    git: https://github.com/apple/swift-algorithms
+    commit: 8fdd7fe21dc07a4538d6b3b7c873f497ab4d60fe
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [library, xctest-only, swift5-mode]
+    expect: score
+    linux: {expect: score, build: 8, tests: 2}
+
+  - name: swift-collections
+    git: https://github.com/apple/swift-collections
+    commit: 3b10d15a65b1f390cb1a191b1c30ca3fad28d8d8
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [library, mixed-tests, swift5-mode, plugin, large, slow-suite]
+    expect: score
+    linux: {expect: score, build: 12, tests: 138}
+    note: "a suite of about 200 s on macOS: needs both test readers (A3) and a per-test runner"
+
+  - name: swift-argument-parser
+    git: https://github.com/apple/swift-argument-parser
+    commit: d225b6fe8aed45478d1e36e770bf269c5d48d3a9
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [library, swift-testing-only, swift6-mode, command-plugin, executables]
+    expect: known:A1
+    linux: {expect: score, build: 13, tests: 1}
+    note: "on macOS the test bundle run directly traps without XCTestCore's PrivateFrameworks path (A1); Linux has no such launcher"
+
+  - name: swift-markdown
+    git: https://github.com/swiftlang/swift-markdown
+    commit: ea1d88be47afe8a731b3971d7b3fb7a3a6db1a5a
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [library, xctest-only, swift5-mode, c-dependency]
+    expect: score
+    linux: {expect: score, build: 14, tests: 1}
+
+  - name: swift-log
+    git: https://github.com/apple/swift-log
+    commit: b8b0487e6f78f9dfb6f486472926a03ffe0c5660
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [server, swift-testing-only, swift6-mode, plugin]
+    expect: score
+    linux: {expect: score, build: 7, tests: 1}
+
+  - name: swift-service-lifecycle
+    git: https://github.com/swift-server/swift-service-lifecycle
+    commit: 41bfb86163f6f159a1865ec14b34c66016713fdb
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [server, mixed-tests, swift6-mode]
+    expect: known:A1
+    linux: {expect: score, build: 16, tests: 3}
+    note: "the direct Swift Testing run traps on macOS (A1)"
+
+  - name: swift-subprocess
+    git: https://github.com/swiftlang/swift-subprocess
+    commit: d0419667c977904ba2b16889bfed1e317b818b22
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [library, swift-testing-only, swift6-mode, c-target, skipped-tests]
+    expect: score
+    linux: {expect: score, build: 14, tests: 8}
+    note: "the spike's copy dropped its C target; the engine's copy keeps every source"
+
+  - name: swift-case-paths
+    git: https://github.com/pointfreeco/swift-case-paths
+    commit: 57160303c3954432637a536d503d4c50f42bcaf6
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [macros, mixed-tests, swift6-mode, swift-syntax-from-source]
+    expect: refused:red-baseline
+    linux: {expect: score, build: 37, tests: 2}
+    note: "on macOS 2 XCTUnwrap tests are red upstream on Swift 6.3.3; on Linux every test passed"
+
+  - name: swift-dependencies
+    git: https://github.com/pointfreeco/swift-dependencies
+    commit: 2f83b70a6fbf45795dd40ccaa907bad3c8d93fe1
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [macros, mixed-tests, known-issues, swift6-mode]
+    expect: score
+    linux: {expect: score, build: 30, tests: 8}
+    note: "needs the A1 fix on macOS, and known issues read as neither catches nor red (B1)"
+
+  - name: yswift
+    git: https://github.com/y-crdt/yswift
+    commit: d22bde0fb1fe134ccda7e22a97f0b2c19f5710c5
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [binary-target-remote-xcframework, xctest-only, swift5-mode]
+    expect: score
+    linux: {expect: "refused:apple-only-on-linux"}
+    note: "its Rust core comes as a remote xcframework, so on Linux the uniffi bindings (RustBuffer, ForeignBytes) aren't there and it doesn't build from source; refused, naming the binary target (B8)"
+
+  - name: cocoalumberjack
+    git: https://github.com/CocoaLumberjack/CocoaLumberjack
+    commit: 47eaad201818d50a4f71a3bcf05f021fc6dcefc0
+    kind: spm
+    platforms: [macos]
+    shapes: [objc-target, swift-wrapper, xctest-only, swift6-mode, logging-library]
+    expect: score
+    note: "mutants only in the Swift target; the Objective-C sources are left alone"
+
+  - name: swift-protobuf
+    git: https://github.com/apple/swift-protobuf
+    commit: fed2f76413026cb0ae90999a8c9116949dfe6aa6
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [generated-pb-swift, build-plugin, xctest-only, swift6-mode]
+    expect: score
+    linux: {expect: score, build: 176, tests: 5}
+    unmeasured: [macos]
+    note: "1.41.0; main at 90ed256e didn't build on macOS. 250 .pb.swift files are generated and skipped (B5)"
+
+  - name: swift-openapi-generator
+    git: https://github.com/apple/swift-openapi-generator
+    commit: a800057676919e8ec551922d92dcbb4d386df4c5
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [build-plugin, monorepo-28-manifests, generated-examples, xctest-only, skipped-tests]
+    expect: score
+    linux: {expect: score, build: 33, tests: 2}
+
+  - name: swift-nio
+    git: https://github.com/apple/swift-nio
+    commit: 039d70fe60720e8db699b3c7367977ca3167bec2
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [server, c-targets, mixed-tests, executables, large]
+    expect: score
+    linux: {expect: score, build: 28, tests: 50}
+    unmeasured: [macos]
+    note: "built on macOS (63 s, 1.3 GB), its tests stopped there by the survey's disk floor"
+
+  - name: hummingbird
+    git: https://github.com/hummingbird-project/hummingbird
+    commit: 330b4b3f6300d6f1f264c40b8df03c3efa373135
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [server, swift-testing-only, swift6-mode, plugin]
+    expect: score
+    linux: {expect: score, build: 61, tests: 21}
+    unmeasured: [macos]
+
+  - name: vapor
+    git: https://github.com/vapor/vapor
+    commit: cf69b535b3d5ba6c50920d9470d304cfac409899
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [server, mixed-tests, swift6-mode, large-deps]
+    expect: score
+    unmeasured: [macos, linux]
+    note: "repinned to 4.122.4 (swift-tools 6.0, 47 XCTest and 2 Swift Testing files): the survey's main at 170e682c needs swift-tools 6.4, and failed on Linux's 6.3.3. Not built at this pin yet"
+
+  - name: swift-format
+    git: https://github.com/swiftlang/swift-format
+    commit: 1f28cf77703da61d9d6b75318212f80c44e746a5
+    kind: spm
+    platforms: [macos, linux]
+    shapes: [tool, swift-syntax, mixed-tests, swift5-mode, plugins]
+    expect: score
+    linux: {expect: score, build: 31, tests: 8}
+    unmeasured: [macos]
+
+  - name: kingfisher
+    git: https://github.com/onevcat/Kingfisher
+    commit: 4203444ccbf482c885e0b601fa50b9a609660ef4
+    kind: xcode
+    platforms: [macos]
+    workspace: Kingfisher.xcworkspace
+    scheme: Kingfisher
+    destination: platform=macOS
+    shapes: [xcode-workspace, framework, xctest-only, multi-platform, coverage]
+    expect: score
+
+  - name: clean-architecture-swiftui
+    git: https://github.com/nalexn/clean-architecture-swiftui
+    commit: 9eca97b8cfff96a14084b564b1fefd949c93d232
+    kind: xcode
+    platforms: [macos]
+    project: CountriesSwiftUI.xcodeproj
+    scheme: CountriesSwiftUI
+    destination: platform=iOS Simulator,name=iPhone 17
+    shapes: [ios-app, swift-testing-only, simulator, swiftdata, timing-tests]
+    expect: known:A2
+    note: "-only-testing without () runs no Swift Testing test and reports success (A2); 1 to 3 timing tests fail under load (B9)"
+
+  - name: alamofire
+    git: https://github.com/Alamofire/Alamofire
+    commit: dea4bab91767a971d6e112bc955c6a82295589b7
+    kind: xcode
+    platforms: [macos]
+    workspace: Alamofire.xcworkspace
+    scheme: Alamofire macOS
+    destination: platform=macOS
+    shapes: [xcode-workspace, names-with-spaces, version-specific-manifests, mixed-tests, needs-local-server, five-platforms]
+    expect: refused:red-baseline
+    note: "its tests need the Firewalk server, and several hang without it (A4)"
+
+  - name: rectangle
+    git: https://github.com/rxhanson/Rectangle
+    commit: adbc8a0560367a6c0a56b2e8ae6f39a24740ab14
+    kind: xcode
+    platforms: [macos]
+    project: Rectangle.xcodeproj
+    scheme: Rectangle
+    destination: platform=macOS
+    shapes: [macos-app, xctest-only, needs-xcode-27, icon-composer]
+    expect: refused:xcode-too-old
+    note: "saved by Xcode 27 (LastUpgradeCheck 2700); today the build fails with a raw actool exception (A5)"
+
+  - name: netnewswire
+    git: https://github.com/Ranchero-Software/NetNewsWire
+    commit: 2c50ffcc3cd307c3be6dc63c429b48d88826941b
+    kind: xcode
+    platforms: [macos]
+    project: NetNewsWire.xcodeproj
+    scheme: NetNewsWire
+    destination: platform=macOS
+    shapes: [macos-app, ios-app, 27-schemes, test-plans, 17-local-packages, mixed-tests, objc, os-logger]
+    expect: refused:build-failed
+    note: "SecretKey isn't in git, so the app doesn't build; a local module (Modules/RSParser) is the scoreable target"
+
+  - name: icecubes
+    git: https://github.com/Dimillian/IceCubesApp
+    commit: 98098b9c4b5928f89f338203193c2bf40ab7f38c
+    kind: xcode
+    platforms: [macos]
+    project: IceCubesApp.xcodeproj
+    scheme: IceCubesApp
+    destination: platform=iOS Simulator,name=iPhone 17
+    shapes: [ios-app, 28-schemes, 13-local-ios-only-packages, mixed-tests, swiftdata]
+    expect: score
+    unmeasured: [macos]
+
+  - name: home-assistant
+    git: https://github.com/home-assistant/iOS
+    commit: 8f55bb0c6c3e7aa45f75cfb6a954d98c79809611
+    kind: xcode
+    platforms: [macos]
+    project: HomeAssistant.xcodeproj
+    shapes: [ios-app, macos-catalyst, 91-remote-packages, firebase, binary-targets, mixed-tests, swiftgen, log-wrapper, very-large]
+    expect: known:A9
+    unmeasured: [macos]
+    note: "xcodebuild -list, resolving 91 packages, outlived SIGTERM (A9)"
