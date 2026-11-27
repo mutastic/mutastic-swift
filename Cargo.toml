@@ -1,0 +1,29 @@
+[workspace]
+members = ["crates/mutastic-swift"]
+resolver = "3"
+
+[workspace.package]
+# Numbered as the release train it first ships on, so all three editions share version numbers.
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/mutastic/mutastic-swift"
+homepage = "https://mutastic.io"
+readme = "README.md"
+# The toolchain rust-toolchain.toml pins: the edition is an application, built with one exact
+# release, so there is no older toolchain to hold it to.
+rust-version = "1.100"
+
+[workspace.lints.rust]
+# Forbidden, not denied: an `#[allow]` further down can't switch it back on.
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# mutastic-rs's, kept so from the first line: no `unwrap` outside tests (clippy.toml allows it
+# there), every `#[allow]` says why beside it, and a set's `insert` answers whether it was new.
+unwrap_used = "warn"
+allow_attributes_without_reason = "warn"
+set_contains_or_insert = "warn"
+# Pedantic, and off by default: clippy.toml sets where a function is too long to read at a glance.
+too_many_lines = "warn"
