@@ -9,6 +9,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use mutastic_swift::runner::binary::{self, Run};
 use mutastic_swift::runner::{Library, Outcome, Report, TestId};
@@ -50,7 +51,9 @@ fn copy(from: &Path, to: &Path) {
 
 fn run(tests: &[(Library, &str)]) -> Report {
     let (work, bundle) = built();
-    let scratch = work.join(format!("run-{}", tests.len()));
+    // Each run its own directory: the tests run side by side, each writing its own event stream.
+    static RUNS: AtomicUsize = AtomicUsize::new(0);
+    let scratch = work.join(format!("run-{}", RUNS.fetch_add(1, Ordering::Relaxed)));
     std::fs::create_dir_all(&scratch).expect("scratch");
     let run = Run {
         tests: tests
@@ -124,4 +127,34 @@ fn a_trap_ends_the_run_with_its_test_unfinished() {
     )]);
     assert!(report.crashed());
     assert_eq!(report.unfinished().count(), 1);
+}
+
+#[test]
+fn crash_blame_names_the_test_that_traps_and_keeps_the_others_results() {
+    let selected = [
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.Outcomes/passes()/SwiftTestingOutcomes.swift:5:4",
+        ),
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.Crashing/traps()/SwiftTestingOutcomes.swift:12:4",
+        ),
+    ];
+    let crashed = run(&selected);
+    assert!(crashed.crashed());
+    let tests: Vec<TestId> = selected
+        .iter()
+        .map(|(library, id)| TestId {
+            library: *library,
+            id: (*id).to_owned(),
+        })
+        .collect();
+    let blamed = mutastic_swift::runner::blame::blame(&tests, &crashed, |test| {
+        Ok(run(&[(test.library, test.id.as_str())]))
+    })
+    .unwrap_or_else(|error| panic!("{error}"));
+    let crashers: Vec<_> = blamed.crashers().map(|test| test.id.as_str()).collect();
+    assert_eq!(crashers, [selected[1].1]);
+    assert_eq!(blamed.results[0].outcome, Outcome::Passed);
 }

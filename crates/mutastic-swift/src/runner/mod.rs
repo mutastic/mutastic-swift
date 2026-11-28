@@ -5,6 +5,7 @@
 //! it can be found by running them again on their own.
 
 pub mod binary;
+pub mod blame;
 pub mod swift_testing;
 pub mod xctest;
 
@@ -45,6 +46,9 @@ pub enum Outcome {
     },
     /// It started and the run ended before it did: the run crashed, or was killed, while it ran.
     Unfinished,
+    /// Run on its own, it ended the process: a trap, or a signal, that the run it was in ended on
+    /// too. Only crash blame says it, having run the test alone ([`blame`]).
+    Crashed,
 }
 
 /// One test's result.
