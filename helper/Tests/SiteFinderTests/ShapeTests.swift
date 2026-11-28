@@ -16,6 +16,9 @@ func eachSiteSaysWhatItsBytesHold(name: String) throws {
     #expect(site.arm.start <= site.start && site.end <= site.arm.end, "\(name):\(site.line)")
     #expect(site.caret.start <= site.caret.end)
     #expect(site.scope.start <= site.arm.start && site.arm.end <= site.scope.end)
+    if let closure = site.closure {
+      #expect(closure.start <= site.start && site.end <= closure.end, "\(name):\(site.line)")
+    }
     if site.arm.shape == .insert {
       #expect(site.start == site.end && site.replacement.contains("{n}"))
     } else {

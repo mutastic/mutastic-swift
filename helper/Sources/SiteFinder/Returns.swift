@@ -81,12 +81,31 @@ enum Returns {
   }
 
   /// Whether a closure between `value` and its declaration owns the `return`.
-  static func inClosure(_ value: ExprSyntax, below declaration: Syntax) -> Bool {
-    var current = value.parent
-    while let node = current, node.id != declaration.id {
-      if node.is(ClosureExprSyntax.self) { return true }
-      current = node.parent
+  static func inClosure(_ value: some SyntaxProtocol, below declaration: Syntax) -> Bool {
+    closure(around: value, below: declaration) != nil
+  }
+
+  /// The innermost closure between `node` and its declaration.
+  static func closure(around node: some SyntaxProtocol, below top: Syntax) -> ClosureExprSyntax? {
+    var current = node.parent
+    while let ancestor = current, ancestor.id != top.id {
+      if let closure = ancestor.as(ClosureExprSyntax.self) { return closure }
+      current = ancestor.parent
     }
-    return false
+    return nil
+  }
+
+  /// Whether `closure` gives back a value: it writes a type that isn't `Void`, or a `return` of
+  /// its own has one.
+  static func givesBack(_ closure: ClosureExprSyntax) -> Bool {
+    if let type = closure.signature?.returnClause?.type.trimmedDescription {
+      return !["Void", "()"].contains(type)
+    }
+    return closure.statements.allDescendants().contains { node in
+      guard let statement = node.as(ReturnStmtSyntax.self), statement.expression != nil else {
+        return false
+      }
+      return Self.closure(around: statement, below: Syntax(closure.statements))?.id == nil
+    }
   }
 }

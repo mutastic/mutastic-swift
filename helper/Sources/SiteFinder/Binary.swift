@@ -37,9 +37,12 @@ extension SiteVisitor {
   }
 
   private func compared(_ node: InfixOperatorExprSyntax, _ written: String, _ caret: Span) {
-    // Optionals have only `==` and `!=`: `nil`, and an optional chain, are never ordered.
+    // Optionals have only `==` and `!=`: `nil`, and an optional chain, are never ordered; nor,
+    // mostly, is an enum's case, `.flag`. Inside a closure the error of one ordered lands
+    // outside its arm, on the call the closure is passed to.
     let withNil = [node.leftOperand, node.rightOperand].contains {
       $0.is(NilLiteralExprSyntax.self) || Optionals.isChain($0)
+        || $0.as(MemberAccessExprSyntax.self)?.base == nil && $0.is(MemberAccessExprSyntax.self)
     }
     if let edge = Comparisons.boundary[written] {
       offerFolded(OperatorID.boundary, node, edit: caret, to: edge)

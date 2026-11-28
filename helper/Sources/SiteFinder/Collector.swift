@@ -69,7 +69,9 @@ final class Collector {
         operatorID: candidate.operatorID, line: place.line, column: place.column,
         start: candidate.edit.start, end: candidate.edit.end,
         original: source.text(candidate.edit), replacement: candidate.replacement,
-        caret: caret, arm: arm, scope: enclosing.scope, subject: candidate.subject,
+        caret: caret, arm: arm, scope: enclosing.scope,
+        closure: closure(around: candidate.node, below: enclosing.node),
+        subject: candidate.subject,
         arid: Arid.reason(for: candidate.node)
       )
     )
@@ -81,6 +83,16 @@ final class Collector {
       ($0.caret.start, $0.start, $0.end, $0.operatorID, $0.replacement)
         < ($1.caret.start, $1.start, $1.end, $1.operatorID, $1.replacement)
     }
+  }
+
+  /// The bytes of the innermost closure between `node` and its declaration.
+  private func closure(around node: Syntax, below declaration: Syntax) -> Span? {
+    var current = node.parent
+    while let ancestor = current, ancestor.id != declaration.id {
+      if ancestor.is(ClosureExprSyntax.self) { return source.span(ancestor) }
+      current = ancestor.parent
+    }
+    return nil
   }
 
   /// Whether the operators around `node` include one SwiftOperators couldn't place.

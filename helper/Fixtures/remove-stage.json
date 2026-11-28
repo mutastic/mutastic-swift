@@ -38,6 +38,10 @@
         "end" : 269,
         "start" : 263
       },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
       "column" : 30,
       "end" : 269,
       "line" : 4,
@@ -62,6 +66,10 @@
       "caret" : {
         "end" : 269,
         "start" : 263
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
       },
       "column" : 30,
       "end" : 269,
@@ -88,6 +96,10 @@
         "end" : 267,
         "start" : 266
       },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
       "column" : 33,
       "end" : 267,
       "line" : 4,
@@ -112,6 +124,10 @@
       "caret" : {
         "end" : 267,
         "start" : 266
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
       },
       "column" : 33,
       "end" : 267,
@@ -138,6 +154,10 @@
         "end" : 267,
         "start" : 266
       },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
       "column" : 33,
       "end" : 267,
       "line" : 4,
@@ -162,6 +182,10 @@
       "caret" : {
         "end" : 267,
         "start" : 266
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
       },
       "column" : 33,
       "end" : 267,
@@ -188,6 +212,10 @@
         "end" : 267,
         "start" : 266
       },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
       "column" : 33,
       "end" : 267,
       "line" : 4,
@@ -212,6 +240,10 @@
       "caret" : {
         "end" : 282,
         "start" : 281
+      },
+      "closure" : {
+        "end" : 286,
+        "start" : 276
       },
       "column" : 48,
       "end" : 284,
@@ -238,6 +270,10 @@
         "end" : 282,
         "start" : 281
       },
+      "closure" : {
+        "end" : 286,
+        "start" : 276
+      },
       "column" : 48,
       "end" : 284,
       "line" : 4,
@@ -263,6 +299,10 @@
         "end" : 282,
         "start" : 281
       },
+      "closure" : {
+        "end" : 286,
+        "start" : 276
+      },
       "column" : 48,
       "end" : 284,
       "line" : 4,
@@ -287,6 +327,10 @@
       "caret" : {
         "end" : 282,
         "start" : 281
+      },
+      "closure" : {
+        "end" : 286,
+        "start" : 276
       },
       "column" : 48,
       "end" : 282,

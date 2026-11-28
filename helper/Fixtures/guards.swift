@@ -7,3 +7,12 @@ func ship(weight: Int, address: String?) -> String {
   guard weight < 100, !address.isEmpty else { return "too heavy" }
   return address
 }
+
+// A closure that doesn't write its type takes it from its `return`s, so a statement holding one,
+// here the guard's `return nil`, isn't put inside an `if`: `compactMap` would lose its optional.
+func positives(_ values: [Int]) -> [Int] {
+  values.compactMap { value in
+    guard value > 0 else { return nil }
+    return value * 2
+  }
+}

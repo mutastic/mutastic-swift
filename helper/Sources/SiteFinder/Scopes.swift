@@ -94,6 +94,8 @@ enum Scopes {
       returnType = storage.type
       attributes = storage.attributes
     }
+    // `-> Void` gives nothing back.
+    if let type = returnType, ["Void", "()"].contains(type.trimmedDescription) { returnType = nil }
     let span = source.span(node)
     let scope = Scope(
       kind: kind, name: (outerNames(node) + [own]).joined(separator: "."),

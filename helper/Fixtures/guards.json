@@ -578,6 +578,321 @@
         "start" : 269
       },
       "start" : 489
+    },
+    {
+      "arm" : {
+        "end" : 834,
+        "shape" : "statement",
+        "start" : 741
+      },
+      "caret" : {
+        "end" : 834,
+        "start" : 741
+      },
+      "column" : 3,
+      "end" : 834,
+      "line" : 14,
+      "operator" : "mutastic/return-value",
+      "original" : "values.compactMap { value in\n    guard value > 0 else { return nil }\n    return value * 2\n  }",
+      "replacement" : "[]",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 741
+    },
+    {
+      "arm" : {
+        "end" : 789,
+        "shape" : "condition",
+        "start" : 780
+      },
+      "caret" : {
+        "end" : 789,
+        "start" : 780
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 11,
+      "end" : 789,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "value > 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 780
+    },
+    {
+      "arm" : {
+        "end" : 789,
+        "shape" : "condition",
+        "start" : 780
+      },
+      "caret" : {
+        "end" : 787,
+        "start" : 786
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 17,
+      "end" : 787,
+      "line" : 15,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 786
+    },
+    {
+      "arm" : {
+        "end" : 789,
+        "shape" : "condition",
+        "start" : 780
+      },
+      "caret" : {
+        "end" : 787,
+        "start" : 786
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 17,
+      "end" : 787,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 786
+    },
+    {
+      "arm" : {
+        "end" : 789,
+        "shape" : "condition",
+        "start" : 780
+      },
+      "caret" : {
+        "end" : 787,
+        "start" : 786
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 17,
+      "end" : 787,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 786
+    },
+    {
+      "arm" : {
+        "end" : 789,
+        "shape" : "condition",
+        "start" : 780
+      },
+      "caret" : {
+        "end" : 787,
+        "start" : 786
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 17,
+      "end" : 787,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 786
+    },
+    {
+      "arm" : {
+        "end" : 789,
+        "shape" : "condition",
+        "start" : 780
+      },
+      "caret" : {
+        "end" : 787,
+        "start" : 786
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 17,
+      "end" : 787,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 786
+    },
+    {
+      "arm" : {
+        "end" : 830,
+        "shape" : "statement",
+        "start" : 814
+      },
+      "caret" : {
+        "end" : 828,
+        "start" : 827
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 18,
+      "end" : 830,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "value * 2",
+      "replacement" : "value % 2",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 821
+    },
+    {
+      "arm" : {
+        "end" : 830,
+        "shape" : "statement",
+        "start" : 814
+      },
+      "caret" : {
+        "end" : 828,
+        "start" : 827
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 18,
+      "end" : 830,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "value * 2",
+      "replacement" : "value + 2",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 821
+    },
+    {
+      "arm" : {
+        "end" : 830,
+        "shape" : "statement",
+        "start" : 814
+      },
+      "caret" : {
+        "end" : 828,
+        "start" : 827
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 18,
+      "end" : 830,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "value * 2",
+      "replacement" : "value - 2",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 821
+    },
+    {
+      "arm" : {
+        "end" : 830,
+        "shape" : "statement",
+        "start" : 814
+      },
+      "caret" : {
+        "end" : 828,
+        "start" : 827
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 759
+      },
+      "column" : 18,
+      "end" : 828,
+      "line" : 16,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 836,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "positives(_:)",
+        "start" : 696
+      },
+      "start" : 827
     }
   ],
   "unparsed" : 0

@@ -127,6 +127,7 @@ Every offset is a byte of the file as it is on disk, from 0, with `end` the byte
 | `caret` | The bytes to underline: the operator, for a change to one |
 | `arm` | The code the switch chooses between: `shape`, `start`, `end` (below) |
 | `scope` | The declaration whose body holds the site: `kind` (`function`, `initializer`, `deinitializer`, `accessor`), `name` (the types it's in and its own name, `Logger.handler.set`, stable for the mutant's id), its bytes, and `inlinable` |
+| `closure` | Only in a closure: the innermost one's bytes, `{"start", "end"}` |
 | `subject` | Only for an `insert`: the code it's about, `let user = session.user`, for the card |
 | `arid` | Only for a mutant made but not run, the reason in the contract's words: `arid: only writes output`, `arid: only a failed check's message` |
 
@@ -170,16 +171,24 @@ whose error, as far as syntax can tell, would land anywhere else:
 - **A first value is never removed:** a write to a local declared without one, or, in an
   initializer, to a property.
 - **What a body gives back is never removed:** a closure's or a getter's only expression.
-- **A call that never returns stays** (`fatalError`, `preconditionFailure`, `exit`), as does an
-  initializer's `self.init` or `super.init`.
+- **A call that may never return stays:** `fatalError`, `preconditionFailure`, `exit`, and any
+  call ending a `guard`'s `else` or a block of a declaration that gives back a value, which
+  compiles only because it never returns (a project's own `-> Never`, perhaps in another file).
+  So does an initializer's `self.init` or `super.init`.
+- **A closure's `return` isn't hidden.** A closure that doesn't write its type takes it from its
+  `return`s, so a statement holding one (`guard c else { return nil }`) isn't put in an `if`: the
+  closure would be typed otherwise, and its caller fail.
 - **A replacement keeps its type.** `nil` is `__mutastic.none(x)`, and `a ?? b`'s default is
   `__mutastic.none(a) ?? b`, since a value alone in an `if` can be typed by itself (`[:]` as
   `[AnyHashable: Any]`) and fail where it's read.
 - **No expression's shape is guessed:** an operator declared in another file leaves its expression
   unfolded, and its sites `unparsed`.
 
-If an error still lands outside every changed copy, the site's `scope` holds the rest. Withdraw,
-or bisect, the mutants whose scope holds the error. An error in a declaration with none names what
+If an error still lands outside every changed copy, the sites' `closure` and `scope` say where to
+look. Swift types a closure together with the call it's passed to, so a mutant that can't compile
+inside one (`<` between two types that are only `Equatable`) can fail on that call instead:
+withdraw, or bisect, the mutants whose `closure` holds the error, and failing that, whose `scope`
+does. An error in a declaration with none names what
 it's about (a property, a function), and the mutants whose `scope.name` starts with that name are
 the ones to try.
 

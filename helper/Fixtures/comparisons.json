@@ -5,303 +5,378 @@
   "sites" : [
     {
       "arm" : {
-        "end" : 230,
+        "end" : 270,
         "shape" : "initializer",
-        "start" : 224
+        "start" : 264
       },
       "caret" : {
-        "end" : 230,
-        "start" : 224
+        "end" : 270,
+        "start" : 264
       },
       "column" : 15,
-      "end" : 230,
-      "line" : 4,
+      "end" : 270,
+      "line" : 5,
       "operator" : "mutastic/remove-conditional",
       "original" : "a == b",
       "replacement" : "false",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 224
+      "start" : 264
     },
     {
       "arm" : {
-        "end" : 230,
+        "end" : 270,
         "shape" : "initializer",
-        "start" : 224
+        "start" : 264
       },
       "caret" : {
-        "end" : 230,
-        "start" : 224
+        "end" : 270,
+        "start" : 264
       },
       "column" : 15,
-      "end" : 230,
-      "line" : 4,
+      "end" : 270,
+      "line" : 5,
       "operator" : "mutastic/remove-conditional",
       "original" : "a == b",
       "replacement" : "true",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 224
+      "start" : 264
     },
     {
       "arm" : {
-        "end" : 230,
+        "end" : 270,
         "shape" : "initializer",
-        "start" : 224
+        "start" : 264
       },
       "caret" : {
-        "end" : 228,
-        "start" : 226
+        "end" : 268,
+        "start" : 266
       },
       "column" : 17,
-      "end" : 228,
-      "line" : 4,
+      "end" : 268,
+      "line" : 5,
       "operator" : "mutastic/comparison",
       "original" : "==",
       "replacement" : "<=",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 226
+      "start" : 266
     },
     {
       "arm" : {
-        "end" : 230,
+        "end" : 270,
         "shape" : "initializer",
-        "start" : 224
+        "start" : 264
       },
       "caret" : {
-        "end" : 228,
-        "start" : 226
+        "end" : 268,
+        "start" : 266
       },
       "column" : 17,
-      "end" : 228,
-      "line" : 4,
+      "end" : 268,
+      "line" : 5,
       "operator" : "mutastic/comparison",
       "original" : "==",
       "replacement" : ">=",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 226
+      "start" : 266
     },
     {
       "arm" : {
-        "end" : 230,
+        "end" : 270,
         "shape" : "initializer",
-        "start" : 224
+        "start" : 264
       },
       "caret" : {
-        "end" : 228,
-        "start" : 226
+        "end" : 268,
+        "start" : 266
       },
       "column" : 17,
-      "end" : 228,
-      "line" : 4,
+      "end" : 268,
+      "line" : 5,
       "operator" : "mutastic/other-comparison",
       "original" : "==",
       "replacement" : "!=",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 226
+      "start" : 266
     },
     {
       "arm" : {
-        "end" : 230,
+        "end" : 270,
         "shape" : "initializer",
-        "start" : 224
+        "start" : 264
       },
       "caret" : {
-        "end" : 228,
-        "start" : 226
+        "end" : 268,
+        "start" : 266
       },
       "column" : 17,
-      "end" : 228,
-      "line" : 4,
+      "end" : 268,
+      "line" : 5,
       "operator" : "mutastic/other-comparison",
       "original" : "==",
       "replacement" : "<",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 226
+      "start" : 266
     },
     {
       "arm" : {
-        "end" : 230,
+        "end" : 270,
         "shape" : "initializer",
-        "start" : 224
+        "start" : 264
       },
       "caret" : {
-        "end" : 228,
-        "start" : 226
+        "end" : 268,
+        "start" : 266
       },
       "column" : 17,
-      "end" : 228,
-      "line" : 4,
+      "end" : 268,
+      "line" : 5,
       "operator" : "mutastic/other-comparison",
       "original" : "==",
       "replacement" : ">",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 226
+      "start" : 266
     },
     {
       "arm" : {
-        "end" : 245,
+        "end" : 285,
         "shape" : "statement",
-        "start" : 233
+        "start" : 273
       },
       "caret" : {
-        "end" : 245,
-        "start" : 240
+        "end" : 285,
+        "start" : 280
       },
       "column" : 10,
-      "end" : 245,
-      "line" : 5,
+      "end" : 285,
+      "line" : 6,
       "operator" : "mutastic/return-value",
       "original" : "equal",
       "replacement" : "false",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 240
+      "start" : 280
     },
     {
       "arm" : {
-        "end" : 245,
+        "end" : 285,
         "shape" : "statement",
-        "start" : 233
+        "start" : 273
       },
       "caret" : {
-        "end" : 245,
-        "start" : 240
+        "end" : 285,
+        "start" : 280
       },
       "column" : 10,
-      "end" : 245,
-      "line" : 5,
+      "end" : 285,
+      "line" : 6,
       "operator" : "mutastic/return-value",
       "original" : "equal",
       "replacement" : "true",
       "scope" : {
-        "end" : 247,
+        "end" : 287,
         "inlinable" : false,
         "kind" : "function",
         "name" : "same(a:b:)",
-        "start" : 174
+        "start" : 214
       },
-      "start" : 240
+      "start" : 280
     },
     {
       "arm" : {
-        "end" : 300,
+        "end" : 340,
         "shape" : "statement",
-        "start" : 289
+        "start" : 329
       },
       "caret" : {
-        "end" : 300,
-        "start" : 289
+        "end" : 340,
+        "start" : 329
       },
       "column" : 3,
-      "end" : 300,
-      "line" : 9,
+      "end" : 340,
+      "line" : 10,
       "operator" : "mutastic/remove-conditional",
       "original" : "name == nil",
       "replacement" : "false",
       "scope" : {
-        "end" : 302,
+        "end" : 342,
         "inlinable" : false,
         "kind" : "function",
         "name" : "missing(name:)",
-        "start" : 249
+        "start" : 289
       },
-      "start" : 289
+      "start" : 329
     },
     {
       "arm" : {
-        "end" : 300,
+        "end" : 340,
         "shape" : "statement",
-        "start" : 289
+        "start" : 329
       },
       "caret" : {
-        "end" : 300,
-        "start" : 289
+        "end" : 340,
+        "start" : 329
       },
       "column" : 3,
-      "end" : 300,
-      "line" : 9,
+      "end" : 340,
+      "line" : 10,
       "operator" : "mutastic/remove-conditional",
       "original" : "name == nil",
       "replacement" : "true",
       "scope" : {
-        "end" : 302,
+        "end" : 342,
         "inlinable" : false,
         "kind" : "function",
         "name" : "missing(name:)",
-        "start" : 249
+        "start" : 289
       },
-      "start" : 289
+      "start" : 329
     },
     {
       "arm" : {
-        "end" : 300,
+        "end" : 340,
         "shape" : "statement",
-        "start" : 289
+        "start" : 329
       },
       "caret" : {
-        "end" : 296,
-        "start" : 294
+        "end" : 336,
+        "start" : 334
       },
       "column" : 8,
-      "end" : 296,
-      "line" : 9,
+      "end" : 336,
+      "line" : 10,
       "operator" : "mutastic/other-comparison",
       "original" : "==",
       "replacement" : "!=",
       "scope" : {
-        "end" : 302,
+        "end" : 342,
         "inlinable" : false,
         "kind" : "function",
         "name" : "missing(name:)",
-        "start" : 249
+        "start" : 289
       },
-      "start" : 294
+      "start" : 334
+    },
+    {
+      "arm" : {
+        "end" : 428,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 415
+      },
+      "column" : 3,
+      "end" : 428,
+      "line" : 16,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "kind == .flag",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 430,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isFlag(_:)",
+        "start" : 377
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 428,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 415
+      },
+      "column" : 3,
+      "end" : 428,
+      "line" : 16,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "kind == .flag",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 430,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isFlag(_:)",
+        "start" : 377
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 428,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 422,
+        "start" : 420
+      },
+      "column" : 8,
+      "end" : 422,
+      "line" : 16,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 430,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isFlag(_:)",
+        "start" : 377
+      },
+      "start" : 420
     }
   ],
   "unparsed" : 0

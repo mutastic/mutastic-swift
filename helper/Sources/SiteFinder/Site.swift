@@ -83,6 +83,10 @@ public struct Site: Codable, Equatable, Sendable {
   public let caret: Span
   public let arm: Arm
   public let scope: Scope
+  /// The innermost closure the site is in, when it's in one. Swift types a closure with the call
+  /// it's passed to, so a mutant that doesn't compile inside one can fail on that call, outside
+  /// every arm: the closure's bytes are where to look for it.
+  public let closure: Span?
   /// What the change is about, when `original` doesn't say: the binding an `insert` stops.
   public let subject: String?
   /// Why the mutant is made but not run, in the contract's words: `arid: only writes output`.
@@ -90,7 +94,8 @@ public struct Site: Codable, Equatable, Sendable {
 
   enum CodingKeys: String, CodingKey {
     case operatorID = "operator"
-    case line, column, start, end, original, replacement, caret, arm, scope, subject, arid
+    case line, column, start, end, original, replacement, caret, arm, scope, closure, subject
+    case arid
   }
 }
 

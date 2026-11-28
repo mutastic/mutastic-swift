@@ -488,6 +488,10 @@
         "end" : 1253,
         "start" : 1252
       },
+      "closure" : {
+        "end" : 1257,
+        "start" : 1247
+      },
       "column" : 35,
       "end" : 1255,
       "line" : 39,
@@ -512,6 +516,10 @@
       "caret" : {
         "end" : 1253,
         "start" : 1252
+      },
+      "closure" : {
+        "end" : 1257,
+        "start" : 1247
       },
       "column" : 35,
       "end" : 1255,
@@ -538,6 +546,10 @@
         "end" : 1253,
         "start" : 1252
       },
+      "closure" : {
+        "end" : 1257,
+        "start" : 1247
+      },
       "column" : 35,
       "end" : 1255,
       "line" : 39,
@@ -562,6 +574,10 @@
       "caret" : {
         "end" : 1253,
         "start" : 1252
+      },
+      "closure" : {
+        "end" : 1257,
+        "start" : 1247
       },
       "column" : 35,
       "end" : 1253,

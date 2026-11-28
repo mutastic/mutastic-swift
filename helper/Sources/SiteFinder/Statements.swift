@@ -51,10 +51,24 @@ extension SiteVisitor {
     if Statements.neverReturns(call) || Statements.delegates(call) { return }
     let givesBack = isOnlyExpression(item, of: enclosing) && enclosing.returnType != nil
     if isClosureBody(item) || givesBack { return }
-    if assignsFirstValue(item, enclosing) { return }
+    if assignsFirstValue(item, enclosing) || mayNeverReturn(item, enclosing) { return }
     offer(
       OperatorID.removeVoidCall, call, edit: source.span(item), to: "",
       caret: source.span(call.calledExpression))
+  }
+
+  /// Whether `item` ends a block that can't fall through: a `guard`'s `else`, or any block of a
+  /// declaration that gives back a value or of an initializer. A call there compiles only because it never returns,
+  /// as a project's own `-> Never` function doesn't, and without it the block falls off its end.
+  private func mayNeverReturn(_ item: CodeBlockItemSyntax, _ enclosing: Enclosing) -> Bool {
+    guard let list = item.parent?.as(CodeBlockItemListSyntax.self), list.last?.id == item.id
+    else { return false }
+    if list.parent?.parent?.is(GuardStmtSyntax.self) == true { return true }
+    // An initializer's block that falls off its end may leave a property unset.
+    if let closure = Returns.closure(around: item, below: enclosing.node) {
+      return Returns.givesBack(closure)
+    }
+    return enclosing.returnType != nil || enclosing.isInitializer
   }
 
   private func assignsFirstValue(_ item: CodeBlockItemSyntax, _ enclosing: Enclosing) -> Bool {

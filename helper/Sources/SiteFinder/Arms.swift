@@ -14,7 +14,8 @@ enum Arms {
         return Arm(shape: .condition, span: source.span(condition))
       }
       if let item = child.as(CodeBlockItemSyntax.self) {
-        return wraps(item) ? Arm(shape: .statement, span: source.span(item)) : nil
+        let wrapped = wraps(item) && !hidesReturn(item)
+        return wrapped ? Arm(shape: .statement, span: source.span(item)) : nil
       }
       if let value = initializerArm(child: child, parent: parent) {
         return Arm(shape: .initializer, span: source.span(value))
@@ -80,6 +81,31 @@ enum Arms {
     case .expr:
       return true
     }
+  }
+
+  /// Whether `item` holds a `return` of a closure around it that doesn't write its type. Swift
+  /// infers that type from the closure's `return`s, and one inside an `if` is read differently:
+  /// `compactMap { guard c else { return nil }; … }` would lose its optional, and the call fail
+  /// outside the arm.
+  /// A `return` that is the whole statement is written in both copies, and read as it was.
+  static func hidesReturn(_ item: CodeBlockItemSyntax) -> Bool {
+    if case .stmt(let statement) = item.item, statement.is(ReturnStmtSyntax.self) { return false }
+    return item.allDescendants().contains { node in
+      guard node.is(ReturnStmtSyntax.self), let owner = Arms.owner(of: node) else { return false }
+      guard let closure = owner.as(ClosureExprSyntax.self) else { return false }
+      return closure.signature?.returnClause == nil
+        && closure.range.contains(item.positionAfterSkippingLeadingTrivia)
+    }
+  }
+
+  /// The closure or declaration a `return` returns from.
+  private static func owner(of node: Syntax) -> Syntax? {
+    var current = node.parent
+    while let ancestor = current {
+      if ancestor.is(ClosureExprSyntax.self) || isBoundary(ancestor) { return ancestor }
+      current = ancestor.parent
+    }
+    return nil
   }
 
   /// Where the search stops: a declaration's body, or code that isn't in one.
