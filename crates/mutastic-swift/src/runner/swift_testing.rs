@@ -1,0 +1,175 @@
+//! Swift Testing's event stream, as `swift test --event-stream-output-path FILE
+//! --event-stream-version N` and the test binary's `--testing-library swift-testing` write it:
+//! one JSON object a line, versions 0 to 2, each `{"kind": "test"|"event", "payload": …,
+//! "version": N}`.
+//!
+//! A `test` record names a test or a suite before the run. Events then say what happened, by the
+//! test's ID: `runStarted`, `testStarted`, `testSkipped`, `issueRecorded` (with what the issue
+//! says), `testEnded` and `runEnded`. A test with an issue between its start and its end failed;
+//! one without passed. A stream with no `runEnded` is a run that crashed or was killed: one trap
+//! ends the whole process, mid-line sometimes, so a last line that isn't JSON is the crash's, not
+//! an error.
+//!
+//! XCTest's tests never reach the stream, however the run is made: a stream from a run of XCTest
+//! alone has only `runStarted` and `runEnded`, so an XCTest result is read from XCTest's own output.
+
+use std::collections::{BTreeSet, HashMap};
+use std::fmt;
+
+use serde_json::Value;
+
+use super::{Library, Outcome, Report, TestId, TestResult};
+
+/// The stream versions this reads: what Swift 6.3 writes without its experimental flag.
+pub const VERSIONS: std::ops::RangeInclusive<u64> = 0..=2;
+
+/// A stream this can't read: a version it doesn't know, which would mean what it reads wrongly.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Unreadable {
+    /// A record of a version past [`VERSIONS`], at this line (counted from 1).
+    Version {
+        /// The version the record says it is.
+        version: u64,
+        /// The line it's on.
+        line: usize,
+    },
+}
+
+impl fmt::Display for Unreadable {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Version { version, line } => write!(
+                out,
+                "Swift Testing's event stream is version {version} at line {line}, and mutastic \
+                 reads versions {} to {}",
+                VERSIONS.start(),
+                VERSIONS.end()
+            ),
+        }
+    }
+}
+
+/// What the stream says the run did.
+pub fn read(stream: &str) -> Result<Report, Unreadable> {
+    let mut reading = Reading::default();
+    for (at, line) in stream.lines().enumerate() {
+        // A line that isn't JSON is where a crash cut the stream off: what came before stands.
+        let Ok(record) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        let version = record.get("version").and_then(Value::as_u64).unwrap_or(0);
+        if !VERSIONS.contains(&version) {
+            return Err(Unreadable::Version {
+                version,
+                line: at + 1,
+            });
+        }
+        reading.take(&record);
+    }
+    Ok(reading.report())
+}
+
+/// The stream read so far.
+#[derive(Default)]
+struct Reading {
+    /// The IDs the `test` records name as suites: a suite's start and end aren't a test's.
+    suites: BTreeSet<String>,
+    /// Each test seen, in the order it started or was skipped.
+    order: Vec<String>,
+    /// What became of each, by ID.
+    outcomes: HashMap<String, Outcome>,
+    /// The issues recorded for each test still running.
+    issues: HashMap<String, Vec<String>>,
+    ended: bool,
+}
+
+impl Reading {
+    fn take(&mut self, record: &Value) {
+        let payload = &record["payload"];
+        match record["kind"].as_str() {
+            Some("test") => {
+                if payload["kind"].as_str() == Some("suite")
+                    && let Some(id) = payload["id"].as_str()
+                {
+                    self.suites.insert(id.to_owned());
+                }
+            }
+            Some("event") => self.event(payload),
+            _ => {}
+        }
+    }
+
+    fn event(&mut self, payload: &Value) {
+        let test = payload["testID"].as_str().unwrap_or_default();
+        match payload["kind"].as_str() {
+            Some("testStarted") if self.is_test(test) => {
+                self.see(test, Outcome::Unfinished);
+            }
+            Some("testSkipped") if self.is_test(test) => {
+                let reason = first_message(payload).map(skip_reason);
+                self.see(test, Outcome::Skipped { reason });
+            }
+            Some("issueRecorded") if self.is_test(test) => {
+                let said = first_message(payload).unwrap_or("an issue").to_owned();
+                self.issues.entry(test.to_owned()).or_default().push(said);
+            }
+            Some("testEnded") if self.is_test(test) => {
+                let outcome = match self.issues.remove(test) {
+                    Some(issues) => Outcome::Failed { issues },
+                    None => Outcome::Passed,
+                };
+                self.see(test, outcome);
+            }
+            Some("runEnded") => self.ended = true,
+            _ => {}
+        }
+    }
+
+    /// Whether `id` is a test's: not empty, and not a suite's. A stream with no `test` records
+    /// still names a test with its function: `Module.Suite/name()/File.swift:12:6`.
+    fn is_test(&self, id: &str) -> bool {
+        !id.is_empty() && !self.suites.contains(id) && id.contains('/')
+    }
+
+    fn see(&mut self, test: &str, outcome: Outcome) {
+        if !self.outcomes.contains_key(test) {
+            self.order.push(test.to_owned());
+        }
+        self.outcomes.insert(test.to_owned(), outcome);
+    }
+
+    fn report(mut self) -> Report {
+        let results = self
+            .order
+            .into_iter()
+            .map(|id| {
+                let outcome = self.outcomes.remove(&id).unwrap_or(Outcome::Unfinished);
+                TestResult {
+                    test: TestId {
+                        library: Library::SwiftTesting,
+                        id,
+                    },
+                    outcome,
+                }
+            })
+            .collect();
+        Report {
+            results,
+            ended: self.ended,
+        }
+    }
+}
+
+/// The first of an event's messages, what Swift Testing prints for it.
+fn first_message(payload: &Value) -> Option<&str> {
+    payload["messages"].get(0)?["text"].as_str()
+}
+
+/// `not yet`, from `Test skipped() skipped: "not yet"`; the whole message if it gives none.
+fn skip_reason(message: &str) -> String {
+    message
+        .split_once(": \"")
+        .and_then(|(_, quoted)| quoted.strip_suffix('"'))
+        .unwrap_or(message)
+        .to_owned()
+}

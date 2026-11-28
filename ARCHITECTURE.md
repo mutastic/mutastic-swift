@@ -46,11 +46,27 @@ everything it uses.
 | Layer | Modules | What they are |
 |---|---|---|
 | command | `cli` | The command line: what's typed, and the exit status |
+| tests | `runner` | Running the tests, and reading what each library says they did |
 | base | `failure` | Errors, written as the family writes them |
 
 Layers to come, as the engine grows, from the Rust edition's: output (the formats and the
-progress line), run (coverage and the mutants side by side), build and tests (the one build and
-the test runners, `xcode` among them), and project (the package, its mutants and its settings).
+progress line), run (coverage and the mutants side by side), build (the one build), and project
+(the package, its mutants and its settings); `xcode` joins the tests layer.
+
+## Running tests
+
+The engine asks one thing of the test runners, whichever build system and library: run these tests
+against mutant N, within these limits, and say what each did. The answer is a `runner::Report`:
+
+- each test's `TestResult`, its `TestId` (the library and the library's own name for it) and its
+  `Outcome`: passed, failed with what each issue says, skipped with why, or unfinished;
+- whether the run reached its end. One that didn't crashed, whatever its tests say, and the tests
+  it left unfinished are the ones to run again one at a time to name the one that crashed it.
+
+Each library has a reader that gives that report from its own output: `runner::swift_testing`
+reads Swift Testing's event stream, versions 0 to 2. XCTest's tests never reach that stream, so
+XCTest's results come from its own output. A run that started no test judged nothing: never a
+catch, and never a survivor.
 
 ## Tests
 

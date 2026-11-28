@@ -1,0 +1,2 @@
+{"kind":"event","payload":{"instant":{"absolute":492495.103133063,"since1970":1795900836.7541358},"kind":"runStarted","messages":[{"symbol":"default","text":"Test run started."},{"symbol":"details","text":"Testing Library Version: 6.3.3 (48d727cc1cf4eda)"},{"symbol":"details","text":"Target Platform: x86_64-unknown-linux-gnu"}]},"version":0}
+{"kind":"event","payload":{"instant":{"absolute":492495.10370489,"since1970":1795900836.7547023},"kind":"runEnded","messages":[{"symbol":"pass","text":"Test run with 0 tests in 0 suites passed after 0.001 seconds."}]},"version":0}
