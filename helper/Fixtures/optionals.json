@@ -1,0 +1,458 @@
+{
+  "file" : "optionals.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 308,
+        "shape" : "statement",
+        "start" : 288
+      },
+      "caret" : {
+        "end" : 308,
+        "start" : 288
+      },
+      "column" : 5,
+      "end" : 308,
+      "line" : 8,
+      "operator" : "mutastic/return-value",
+      "original" : "nickname ?? fallback",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 312,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.display(fallback:)",
+        "start" : 241
+      },
+      "start" : 288
+    },
+    {
+      "arm" : {
+        "end" : 308,
+        "shape" : "statement",
+        "start" : 288
+      },
+      "caret" : {
+        "end" : 299,
+        "start" : 297
+      },
+      "column" : 14,
+      "end" : 308,
+      "line" : 8,
+      "operator" : "optional/always-default",
+      "original" : "nickname ?? fallback",
+      "replacement" : "__mutastic.none(nickname) ?? fallback",
+      "scope" : {
+        "end" : 312,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.display(fallback:)",
+        "start" : 241
+      },
+      "start" : 288
+    },
+    {
+      "arm" : {
+        "end" : 308,
+        "shape" : "statement",
+        "start" : 288
+      },
+      "caret" : {
+        "end" : 299,
+        "start" : 297
+      },
+      "column" : 14,
+      "end" : 308,
+      "line" : 8,
+      "operator" : "optional/no-default",
+      "original" : "nickname ?? fallback",
+      "replacement" : "nickname!",
+      "scope" : {
+        "end" : 312,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.display(fallback:)",
+        "start" : 241
+      },
+      "start" : 288
+    },
+    {
+      "arm" : {
+        "end" : 369,
+        "shape" : "initializer",
+        "start" : 356
+      },
+      "caret" : {
+        "end" : 369,
+        "start" : 356
+      },
+      "column" : 16,
+      "end" : 369,
+      "line" : 12,
+      "operator" : "swift/chain-nil",
+      "original" : "address?.city",
+      "replacement" : "__mutastic.none(address?.city)",
+      "scope" : {
+        "end" : 389,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.city()",
+        "start" : 316
+      },
+      "start" : 356
+    },
+    {
+      "arm" : {
+        "end" : 385,
+        "shape" : "statement",
+        "start" : 374
+      },
+      "caret" : {
+        "end" : 385,
+        "start" : 381
+      },
+      "column" : 12,
+      "end" : 385,
+      "line" : 13,
+      "operator" : "mutastic/return-value",
+      "original" : "city",
+      "replacement" : "nil",
+      "scope" : {
+        "end" : 389,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.city()",
+        "start" : 316
+      },
+      "start" : 381
+    },
+    {
+      "arm" : {
+        "end" : 469,
+        "shape" : "initializer",
+        "start" : 446
+      },
+      "caret" : {
+        "end" : 469,
+        "start" : 446
+      },
+      "column" : 18,
+      "end" : 469,
+      "line" : 17,
+      "operator" : "swift/try-nil",
+      "original" : "try? Int(parsing: text)",
+      "replacement" : "__mutastic.none(try? Int(parsing: text))",
+      "scope" : {
+        "end" : 491,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.load(_:)",
+        "start" : 393
+      },
+      "start" : 446
+    },
+    {
+      "arm" : {
+        "end" : 487,
+        "shape" : "statement",
+        "start" : 474
+      },
+      "caret" : {
+        "end" : 487,
+        "start" : 481
+      },
+      "column" : 12,
+      "end" : 487,
+      "line" : 18,
+      "operator" : "mutastic/return-value",
+      "original" : "parsed",
+      "replacement" : "nil",
+      "scope" : {
+        "end" : 491,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.load(_:)",
+        "start" : 393
+      },
+      "start" : 481
+    },
+    {
+      "arm" : {
+        "end" : 563,
+        "shape" : "condition",
+        "start" : 543
+      },
+      "caret" : {
+        "end" : 563,
+        "start" : 543
+      },
+      "column" : 8,
+      "end" : 563,
+      "line" : 22,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "address?.city == nil",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 543
+    },
+    {
+      "arm" : {
+        "end" : 563,
+        "shape" : "condition",
+        "start" : 543
+      },
+      "caret" : {
+        "end" : 563,
+        "start" : 543
+      },
+      "column" : 8,
+      "end" : 563,
+      "line" : 22,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "address?.city == nil",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 543
+    },
+    {
+      "arm" : {
+        "end" : 563,
+        "shape" : "condition",
+        "start" : 543
+      },
+      "caret" : {
+        "end" : 559,
+        "start" : 557
+      },
+      "column" : 22,
+      "end" : 559,
+      "line" : 22,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 557
+    },
+    {
+      "arm" : {
+        "end" : 578,
+        "shape" : "statement",
+        "start" : 566
+      },
+      "caret" : {
+        "end" : 578,
+        "start" : 573
+      },
+      "column" : 38,
+      "end" : 578,
+      "line" : 22,
+      "operator" : "mutastic/return-value",
+      "original" : "false",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 573
+    },
+    {
+      "arm" : {
+        "end" : 620,
+        "shape" : "statement",
+        "start" : 585
+      },
+      "caret" : {
+        "end" : 605,
+        "start" : 592
+      },
+      "column" : 12,
+      "end" : 605,
+      "line" : 23,
+      "operator" : "swift/chain-nil",
+      "original" : "address?.city",
+      "replacement" : "__mutastic.none(address?.city)",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 592
+    },
+    {
+      "arm" : {
+        "end" : 620,
+        "shape" : "statement",
+        "start" : 585
+      },
+      "caret" : {
+        "end" : 620,
+        "start" : 592
+      },
+      "column" : 12,
+      "end" : 620,
+      "line" : 23,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "address?.city == other?.city",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 592
+    },
+    {
+      "arm" : {
+        "end" : 620,
+        "shape" : "statement",
+        "start" : 585
+      },
+      "caret" : {
+        "end" : 620,
+        "start" : 592
+      },
+      "column" : 12,
+      "end" : 620,
+      "line" : 23,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "address?.city == other?.city",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 592
+    },
+    {
+      "arm" : {
+        "end" : 620,
+        "shape" : "statement",
+        "start" : 585
+      },
+      "caret" : {
+        "end" : 608,
+        "start" : 606
+      },
+      "column" : 26,
+      "end" : 608,
+      "line" : 23,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 606
+    },
+    {
+      "arm" : {
+        "end" : 620,
+        "shape" : "statement",
+        "start" : 585
+      },
+      "caret" : {
+        "end" : 620,
+        "start" : 609
+      },
+      "column" : 29,
+      "end" : 620,
+      "line" : 23,
+      "operator" : "swift/chain-nil",
+      "original" : "other?.city",
+      "replacement" : "__mutastic.none(other?.city)",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 609
+    },
+    {
+      "arm" : {
+        "end" : 746,
+        "shape" : "statement",
+        "start" : 725
+      },
+      "caret" : {
+        "end" : 744,
+        "start" : 742
+      },
+      "column" : 22,
+      "end" : 746,
+      "line" : 33,
+      "operator" : "optional/always-default",
+      "original" : "Int(text) ?? 0",
+      "replacement" : "__mutastic.none(Int(text)) ?? 0",
+      "scope" : {
+        "end" : 750,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Int.init(parsing:)",
+        "start" : 685
+      },
+      "start" : 732
+    },
+    {
+      "arm" : {
+        "end" : 746,
+        "shape" : "statement",
+        "start" : 725
+      },
+      "caret" : {
+        "end" : 744,
+        "start" : 742
+      },
+      "column" : 22,
+      "end" : 746,
+      "line" : 33,
+      "operator" : "optional/no-default",
+      "original" : "Int(text) ?? 0",
+      "replacement" : "Int(text)!",
+      "scope" : {
+        "end" : 750,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Int.init(parsing:)",
+        "start" : 685
+      },
+      "start" : 732
+    }
+  ],
+  "unparsed" : 0
+}

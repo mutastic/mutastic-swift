@@ -1,0 +1,635 @@
+{
+  "file" : "conditions.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 286,
+        "shape" : "condition",
+        "start" : 280
+      },
+      "caret" : {
+        "end" : 286,
+        "start" : 280
+      },
+      "column" : 8,
+      "end" : 286,
+      "line" : 8,
+      "operator" : "mutastic/other-comparison",
+      "original" : "member",
+      "replacement" : "!member",
+      "scope" : {
+        "end" : 347,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.greeting(member:)",
+        "start" : 233
+      },
+      "start" : 280
+    },
+    {
+      "arm" : {
+        "end" : 286,
+        "shape" : "condition",
+        "start" : 280
+      },
+      "caret" : {
+        "end" : 286,
+        "start" : 280
+      },
+      "column" : 8,
+      "end" : 286,
+      "line" : 8,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "member",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 347,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.greeting(member:)",
+        "start" : 233
+      },
+      "start" : 280
+    },
+    {
+      "arm" : {
+        "end" : 286,
+        "shape" : "condition",
+        "start" : 280
+      },
+      "caret" : {
+        "end" : 286,
+        "start" : 280
+      },
+      "column" : 8,
+      "end" : 286,
+      "line" : 8,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "member",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 347,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.greeting(member:)",
+        "start" : 233
+      },
+      "start" : 280
+    },
+    {
+      "arm" : {
+        "end" : 316,
+        "shape" : "statement",
+        "start" : 295
+      },
+      "caret" : {
+        "end" : 316,
+        "start" : 302
+      },
+      "column" : 14,
+      "end" : 316,
+      "line" : 9,
+      "operator" : "mutastic/return-value",
+      "original" : "\"welcome back\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 347,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.greeting(member:)",
+        "start" : 233
+      },
+      "start" : 302
+    },
+    {
+      "arm" : {
+        "end" : 343,
+        "shape" : "statement",
+        "start" : 327
+      },
+      "caret" : {
+        "end" : 343,
+        "start" : 334
+      },
+      "column" : 12,
+      "end" : 343,
+      "line" : 11,
+      "operator" : "mutastic/return-value",
+      "original" : "\"welcome\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 347,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.greeting(member:)",
+        "start" : 233
+      },
+      "start" : 334
+    },
+    {
+      "arm" : {
+        "end" : 404,
+        "shape" : "condition",
+        "start" : 385
+      },
+      "caret" : {
+        "end" : 391,
+        "start" : 385
+      },
+      "column" : 11,
+      "end" : 391,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "isOpen",
+      "replacement" : "!isOpen",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 385
+    },
+    {
+      "arm" : {
+        "end" : 404,
+        "shape" : "condition",
+        "start" : 385
+      },
+      "caret" : {
+        "end" : 391,
+        "start" : 385
+      },
+      "column" : 11,
+      "end" : 391,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "isOpen",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 385
+    },
+    {
+      "arm" : {
+        "end" : 404,
+        "shape" : "condition",
+        "start" : 385
+      },
+      "caret" : {
+        "end" : 391,
+        "start" : 385
+      },
+      "column" : 11,
+      "end" : 391,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "isOpen",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 385
+    },
+    {
+      "arm" : {
+        "end" : 404,
+        "shape" : "condition",
+        "start" : 385
+      },
+      "caret" : {
+        "end" : 394,
+        "start" : 392
+      },
+      "column" : 18,
+      "end" : 404,
+      "line" : 15,
+      "operator" : "mutastic/logical-connector",
+      "original" : "isOpen && !isLocked",
+      "replacement" : "isOpen || (!isLocked)",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 385
+    },
+    {
+      "arm" : {
+        "end" : 404,
+        "shape" : "condition",
+        "start" : 385
+      },
+      "caret" : {
+        "end" : 404,
+        "start" : 395
+      },
+      "column" : 21,
+      "end" : 404,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!isLocked",
+      "replacement" : "isLocked",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 395
+    },
+    {
+      "arm" : {
+        "end" : 404,
+        "shape" : "condition",
+        "start" : 385
+      },
+      "caret" : {
+        "end" : 404,
+        "start" : 395
+      },
+      "column" : 21,
+      "end" : 404,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!isLocked",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 395
+    },
+    {
+      "arm" : {
+        "end" : 404,
+        "shape" : "condition",
+        "start" : 385
+      },
+      "caret" : {
+        "end" : 404,
+        "start" : 395
+      },
+      "column" : 21,
+      "end" : 404,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!isLocked",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 395
+    },
+    {
+      "arm" : {
+        "end" : 427,
+        "shape" : "statement",
+        "start" : 413
+      },
+      "caret" : {
+        "end" : 419,
+        "start" : 413
+      },
+      "column" : 7,
+      "end" : 427,
+      "line" : 16,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "isOpen = false",
+      "replacement" : "_ = false",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 413
+    },
+    {
+      "arm" : {
+        "end" : 468,
+        "shape" : "statement",
+        "start" : 453
+      },
+      "caret" : {
+        "end" : 461,
+        "start" : 453
+      },
+      "column" : 7,
+      "end" : 468,
+      "line" : 19,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "isLocked = true",
+      "replacement" : "_ = true",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 453
+    },
+    {
+      "arm" : {
+        "end" : 490,
+        "shape" : "condition",
+        "start" : 481
+      },
+      "caret" : {
+        "end" : 490,
+        "start" : 481
+      },
+      "column" : 13,
+      "end" : 490,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!isLocked",
+      "replacement" : "isLocked",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 481
+    },
+    {
+      "arm" : {
+        "end" : 490,
+        "shape" : "condition",
+        "start" : 481
+      },
+      "caret" : {
+        "end" : 490,
+        "start" : 481
+      },
+      "column" : 13,
+      "end" : 490,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!isLocked",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 481
+    },
+    {
+      "arm" : {
+        "end" : 490,
+        "shape" : "condition",
+        "start" : 481
+      },
+      "caret" : {
+        "end" : 490,
+        "start" : 481
+      },
+      "column" : 13,
+      "end" : 490,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!isLocked",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.close()",
+        "start" : 351
+      },
+      "start" : 481
+    },
+    {
+      "arm" : {
+        "end" : 553,
+        "shape" : "insert",
+        "start" : 553
+      },
+      "caret" : {
+        "end" : 553,
+        "start" : 545
+      },
+      "column" : 8,
+      "end" : 553,
+      "line" : 24,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "",
+      "replacement" : ", !__mutastic.on({n})",
+      "scope" : {
+        "end" : 677,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.name(of:)",
+        "start" : 498
+      },
+      "start" : 553,
+      "subject" : "let user"
+    },
+    {
+      "arm" : {
+        "end" : 568,
+        "shape" : "condition",
+        "start" : 555
+      },
+      "caret" : {
+        "end" : 568,
+        "start" : 555
+      },
+      "column" : 18,
+      "end" : 568,
+      "line" : 24,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!user.isEmpty",
+      "replacement" : "user.isEmpty",
+      "scope" : {
+        "end" : 677,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.name(of:)",
+        "start" : 498
+      },
+      "start" : 555
+    },
+    {
+      "arm" : {
+        "end" : 568,
+        "shape" : "condition",
+        "start" : 555
+      },
+      "caret" : {
+        "end" : 568,
+        "start" : 555
+      },
+      "column" : 18,
+      "end" : 568,
+      "line" : 24,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!user.isEmpty",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 677,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.name(of:)",
+        "start" : 498
+      },
+      "start" : 555
+    },
+    {
+      "arm" : {
+        "end" : 568,
+        "shape" : "condition",
+        "start" : 555
+      },
+      "caret" : {
+        "end" : 568,
+        "start" : 555
+      },
+      "column" : 18,
+      "end" : 568,
+      "line" : 24,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!user.isEmpty",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 677,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.name(of:)",
+        "start" : 498
+      },
+      "start" : 555
+    },
+    {
+      "arm" : {
+        "end" : 588,
+        "shape" : "statement",
+        "start" : 577
+      },
+      "caret" : {
+        "end" : 588,
+        "start" : 584
+      },
+      "column" : 14,
+      "end" : 588,
+      "line" : 25,
+      "operator" : "mutastic/return-value",
+      "original" : "user",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 677,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.name(of:)",
+        "start" : 498
+      },
+      "start" : 584
+    },
+    {
+      "arm" : {
+        "end" : 628,
+        "shape" : "insert",
+        "start" : 628
+      },
+      "caret" : {
+        "end" : 628,
+        "start" : 605
+      },
+      "column" : 11,
+      "end" : 628,
+      "line" : 27,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "",
+      "replacement" : ", !__mutastic.on({n})",
+      "scope" : {
+        "end" : 677,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.name(of:)",
+        "start" : 498
+      },
+      "start" : 628,
+      "subject" : "let first = user?.first"
+    },
+    {
+      "arm" : {
+        "end" : 646,
+        "shape" : "statement",
+        "start" : 636
+      },
+      "caret" : {
+        "end" : 646,
+        "start" : 643
+      },
+      "column" : 49,
+      "end" : 646,
+      "line" : 27,
+      "operator" : "mutastic/return-value",
+      "original" : "\"?\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 677,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.name(of:)",
+        "start" : 498
+      },
+      "start" : 643
+    },
+    {
+      "arm" : {
+        "end" : 673,
+        "shape" : "statement",
+        "start" : 653
+      },
+      "caret" : {
+        "end" : 673,
+        "start" : 660
+      },
+      "column" : 12,
+      "end" : 673,
+      "line" : 28,
+      "operator" : "mutastic/return-value",
+      "original" : "String(first)",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 677,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Door.name(of:)",
+        "start" : 498
+      },
+      "start" : 660
+    }
+  ],
+  "unparsed" : 0
+}

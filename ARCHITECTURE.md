@@ -12,8 +12,9 @@ project, behind a switch, so a single build holds them all and each test run pic
 1. **The project.** SwiftPM packages, read from `swift package describe --type json` rather than
    by parsing `Package.swift`; and Xcode projects and workspaces, their schemes and destinations.
 2. **Mutants.** The site finder, `helper/`, parses each source file with SwiftSyntax, folds its
-   operators by precedence with SwiftOperators, and prints the sites as JSON. It's Swift, shipped
-   prebuilt for each platform, and the Rust engine runs it as a process.
+   operators by precedence with SwiftOperators, and prints the sites as JSON
+   ([The site finder](#the-site-finder)). It's Swift, shipped prebuilt for each platform, and the
+   Rust engine runs it as a process.
 3. **One build.** Each mutant's arm is a whole statement or initializer, `if __mutastic.on(7) {
    S' } else { S }`, so no expression holds two mutants. A mutant that doesn't compile is withdrawn
    as unviable, with the compiler's reason, and the copy is built again.
@@ -29,7 +30,8 @@ project, behind a switch, so a single build holds them all and each test run pic
 |---|---|
 | `crates/mutastic-swift` | The engine and the command, Rust |
 | `crates/*/src/xcode/` | Everything that needs Xcode or macOS, behind one narrow interface. CI's macOS job runs on a pull request and in the merge queue only when this changes |
-| `helper/` | The SwiftSyntax site finder, a SwiftPM package: `SiteFinder`, the library, and `synsites`, the executable |
+| `helper/` | The SwiftSyntax site finder, a SwiftPM package: `SiteFinder`, the library, and `synsites`, the executable. [The site finder](#the-site-finder) has what it prints |
+| `helper/Fixtures/` | A Swift file per operator and per skip, each beside the JSON the finder must print for it |
 | `helper/Sources/**/Darwin*` | The helper's macOS-only code, if it ever needs any; macOS CI runs when it changes |
 | `samples/` | Swift projects the tests run mutastic on: `pricing`, the editions' shared sample |
 
@@ -93,5 +95,182 @@ catch, and never a survivor.
 | `#[cfg(test)]` modules in `src/` | Unit tests, beside the code |
 | `crates/mutastic-swift/tests/not_yet.rs` | The command, run as a person runs it |
 | `crates/mutastic-swift/tests/layers.rs` | Each module uses only its own layer and those below, as [Layers](#layers) has them |
-| `helper/Tests/` | The site finder's tests, with Swift Testing |
+| `helper/Tests/` | The site finder's tests, with Swift Testing: each fixture against its JSON, and what every site promises the engine |
 | `samples/pricing/Tests/` | The sample's own tests, which mutastic will run |
+
+## The site finder
+
+The engine needs every mutant of a file before it can write the one build that holds them all, and
+it can't parse Swift itself. So `synsites` parses it and prints each mutant's change, the arm the
+engine writes it in, and the declaration it's in, as JSON. This section is the contract between
+the two: the engine is built against it, and `helper/Fixtures/` holds an example of every field.
+
+```sh
+synsites [--build-config FILE] [--can-import MODULE]... FILE...
+```
+
+It prints one line of JSON per file, in the order given (JSON Lines).
+
+- `--build-config` is the target's configuration, as `swiftc -frontend -parse
+  -print-static-build-config` prints it with the target's flags. It decides which `#if` branches
+  are built.
+- `--can-import` names a module `#if canImport(…)` finds; give one per module.
+- With either given, only the modules named are importable. With neither, the finder assumes the
+  machine it runs on and its toolchain's modules.
+- A file that can't be read is a line that says so. Only a mistake in the arguments exits 2.
+
+### A file
+
+```json
+{"schema": 1, "file": "Sources/Pricing/Pricing.swift", "sites": [], "inactive": 0, "unparsed": 0}
+```
+
+| Field | What it holds |
+|---|---|
+| `schema` | `1`. It changes when a field's meaning does: an engine refuses a version it wasn't built for |
+| `file` | The path, as given |
+| `sites` | The mutants, in the order they're read: by the caret's place, then operator and replacement |
+| `skipped` | Only when the whole file is skipped: `{"code", "reason"}`, the code `apple-double`, `not-utf8`, `generated` or `unreadable`, the reason a sentence |
+| `inactive` | Mutants not made because their code is in an `#if` branch this build doesn't compile |
+| `unparsed` | Mutants not made because their declaration doesn't parse, or an operator near them is declared in another file, so its precedence, and the expression's shape, aren't known |
+
+### A site
+
+From the pricing sample, `if total >= 100 {`:
+
+```json
+{
+  "operator": "mutastic/boundary",
+  "line": 12, "column": 14,
+  "start": 415, "end": 417, "original": ">=", "replacement": ">",
+  "caret": {"start": 415, "end": 417},
+  "arm": {"shape": "condition", "start": 409, "end": 421},
+  "scope": {"kind": "function", "name": "Pricing.discount(total:)", "start": 360, "end": 470,
+            "inlinable": false}
+}
+```
+
+Every offset is a byte of the file as it is on disk, from 0, with `end` the byte after the last.
+
+| Field | What it holds |
+|---|---|
+| `operator` | The operator's id, the other editions' where Swift has the same shape (below) |
+| `line`, `column` | Where the caret starts, both from 1; the column counts characters, not bytes |
+| `start`, `end` | The bytes the change replaces: empty for an `insert` |
+| `original`, `replacement` | What those bytes hold, and what goes there instead |
+| `caret` | The bytes to underline: the operator, for a change to one |
+| `arm` | The code the switch chooses between: `shape`, `start`, `end` (below) |
+| `scope` | The declaration whose body holds the site: `kind` (`function`, `initializer`, `deinitializer`, `accessor`), `name` (the types it's in and its own name, `Logger.handler.set`, stable for the mutant's id), its bytes, and `inlinable` |
+| `closure` | Only in a closure: the innermost one's bytes, `{"start", "end"}` |
+| `subject` | Only for an `insert`: the code it's about, `let user = session.user`, for the card |
+| `arid` | Only for a mutant made but not run, the reason in the contract's words: `arid: only writes output`, `arid: only a failed check's message` |
+
+### Writing the arms
+
+Each mutant's arm is a whole statement, a local's value, or a condition, so no expression holds two
+mutants and an error inside an arm names one. The engine writes them as follows:
+
+1. **Group sites by arm,** its shape and bytes. Arms nest or stand apart, never overlap, so write
+   them from the inside out.
+2. **Write each arm's copies.** The original copy holds the arms inside it, written. Each changed
+   copy is the arm's bytes with only its own change. Any arm inside the change is left out of that
+   copy: two mutants are never live at once.
+3. **Write the arm in its shape,** one copy per mutant, each behind the switch's number:
+
+   | Shape | Written |
+   |---|---|
+   | `statement` | `if __mutastic.on(7) { S7 } else if __mutastic.on(8) { S8 } else { S }`, adding no line breaks: one inside a multi-line string's interpolation must be indented as the string is |
+   | `initializer` | The same `if`, as the value: `let x = if __mutastic.on(7) { E7 } else { E }` |
+   | `condition` | `(__mutastic.on(7) ? (C7) : (__mutastic.on(8) ? (C8) : (C)))`: the only ternary, and always a `Bool`, so the type checker has nothing to search |
+   | `insert` | No arm: `replacement` is written at `start`, with `{n}` its switch's number. Inside another arm, it goes in that arm's original copy |
+
+4. **Declare the runtime** in each module the build mutates, `@usableFromInline internal`, so that
+   an `@inlinable` body (`scope.inlinable`) can call it:
+   - `static func on(_ n: Int) -> Bool`, true while mutant `n` is live;
+   - `static func none<T>(_ value: @autoclosure () throws -> T?) rethrows -> T? { nil }`, which a
+     replacement calls for `nil` typed as `value` is, without working `value` out.
+
+### Blame
+
+A mutant that doesn't compile is withdrawn as unviable, with the compiler's message. That works
+when the error lands inside a changed copy, which names its mutant. So the finder makes no site
+whose error, as far as syntax can tell, would land anywhere else:
+
+- **Accessors are bodies, never arms.** A `get`, `set`, `_read` or `_modify` is mutated inside its
+  body. Wrapping an accessor itself in an `if` turns the block into a getter, and every write to
+  the property fails where it's written: the spike's `'handler' is a get-only property`.
+- **Only what an `if` can hold is put in one.** Never a declaration, `defer`, `fallthrough`,
+  `async let`, or a `guard` that binds or checks `#available`, whose effect reaches the code after
+  it.
+- **A first value is never removed:** a write to a local declared without one, or, in an
+  initializer, to a property.
+- **What a body gives back is never removed:** a closure's or a getter's only expression.
+- **A call that may never return stays:** `fatalError`, `preconditionFailure`, `exit`, and any
+  call ending a `guard`'s `else` or a block of a declaration that gives back a value, which
+  compiles only because it never returns (a project's own `-> Never`, perhaps in another file).
+  So does an initializer's `self.init` or `super.init`.
+- **A closure's `return` isn't hidden.** A closure that doesn't write its type takes it from its
+  `return`s, so a statement holding one (`guard c else { return nil }`) isn't put in an `if`: the
+  closure would be typed otherwise, and its caller fail.
+- **A replacement keeps its type.** `nil` is `__mutastic.none(x)`, and `a ?? b`'s default is
+  `__mutastic.none(a) ?? b`, since a value alone in an `if` can be typed by itself (`[:]` as
+  `[AnyHashable: Any]`) and fail where it's read.
+- **No expression's shape is guessed:** an operator declared in another file leaves its expression
+  unfolded, and its sites `unparsed`.
+
+If an error still lands outside every changed copy, the sites' `closure` and `scope` say where to
+look. Swift types a closure together with the call it's passed to, so a mutant that can't compile
+inside one (`<` between two types that are only `Equatable`) can fail on that call instead:
+withdraw, or bisect, the mutants whose `closure` holds the error, and failing that, whose `scope`
+does. An error in a declaration with none names what
+it's about (a property, a function), and the mutants whose `scope.name` starts with that name are
+the ones to try.
+
+### What gets no sites
+
+- **Code outside a body:** a stored property's value, a default argument, a global, and a macro's
+  arguments, which the macro reads as syntax.
+- **`#if` branches this build doesn't compile,** counted as `inactive`.
+- **Whole files:** AppleDouble `._*` files, bytes that aren't UTF-8 (skipped, never a trap),
+  generated files (`.pb.swift`, `.grpc.swift`, `.generated.swift`, and a header comment such as
+  `// DO NOT EDIT` or SwiftGen's and Sourcery's `// Generated using`).
+
+Calls that only write output (`print`, `debugPrint`, `dump`, `NSLog`, `os_log`, `DDLog…`, and a
+log method on a logger: `logger.info`, `Self.log.error`), and the code in their arguments, are made
+and marked `arid: only writes output`. The message of `assert`, `precondition`, `assertionFailure`,
+`preconditionFailure` and `fatalError` is `arid: only a failed check's message`.
+
+### The operators
+
+The ids are the other editions', where Swift has the shape. Which ones a run uses is the engine's
+choice: the finder makes them all.
+
+| Id | Change |
+|---|---|
+| `mutastic/boundary` | `<` and `<=`, `>` and `>=` |
+| `mutastic/remove-conditional` | A condition always holds, and never does; an optional binding (`if let`, `guard let`, `while let`) never binds, an `insert` of `, !__mutastic.on({n})` |
+| `mutastic/logical-connector` | `&&` and `\|\|` |
+| `mutastic/comparison` | The comparison that agrees at the edge: `<` to `!=`, `==` to `<=` and `>=` |
+| `mutastic/other-comparison` | Each other comparison; a condition reversed, `c` and `!c` |
+| `mutastic/math` | `+` and `-`, `*` and `/`, `&+` and `&-`, and their `=` forms |
+| `mutastic/other-arithmetic` | Each other of `+ - * / %`; no `%` on a floating-point side |
+| `mutastic/remove-negation` | `-x` to `x` |
+| `mutastic/bitwise` | `&`, `\|` and `^` to each other |
+| `mutastic/return-value` | A returned value to another of the declared type: `0` (`1` for `0`), the other `Bool`, `""`, `nil`, `[]`, `[:]` |
+| `mutastic/unwrap-try` | `try` to `try!` |
+| `mutastic/remove-void-call` | A call statement removed |
+| `mutastic/remove-discarded-call` | `_ = f()` removed |
+| `mutastic/remove-assignment` | `x = v` to `_ = v`, for a local |
+| `mutastic/remove-field-write` | The same for a property or a subscript |
+| `mutastic/boolean-constant` | A `true` or `false` argument turned over |
+| `library/swap-string` | `hasPrefix` and `hasSuffix`, `uppercased` and `lowercased` |
+| `library/swap-math` | `min` and `max`, `floor` and `ceil` |
+| `library/swap-ends` | `first` and `last`, `removeFirst`, `popFirst`, `dropFirst` and `prefix` and their other ends |
+| `library/swap-index-of` | `firstIndex` and `lastIndex` |
+| `stream/swap-match` | `contains(where:)` and `allSatisfy` |
+| `stream/remove-stage` | `filter`, `sorted`, `reversed`, `dropFirst`, `dropLast`, `prefix` or `suffix` left out of a chain that goes on, or of a loop's sequence |
+| `optional/no-default` | `a ?? b` to `a!` |
+| `optional/always-default` | `a ?? b` to `__mutastic.none(a) ?? b` |
+| `swift/remove-guard` | A `guard` that binds nothing, removed |
+| `swift/try-nil` | `try? f()` to `nil`, as if `f()` had thrown |
+| `swift/chain-nil` | An optional chain, `a?.b.c`, to `nil`, as if a link were missing |

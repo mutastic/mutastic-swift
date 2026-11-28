@@ -1,0 +1,133 @@
+{
+  "file" : "bitwise.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 154,
+        "shape" : "statement",
+        "start" : 135
+      },
+      "caret" : {
+        "end" : 154,
+        "start" : 135
+      },
+      "column" : 3,
+      "end" : 154,
+      "line" : 3,
+      "operator" : "mutastic/return-value",
+      "original" : "read | write & 0x0f",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 156,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "flags(read:write:)",
+        "start" : 84
+      },
+      "start" : 135
+    },
+    {
+      "arm" : {
+        "end" : 154,
+        "shape" : "statement",
+        "start" : 135
+      },
+      "caret" : {
+        "end" : 141,
+        "start" : 140
+      },
+      "column" : 8,
+      "end" : 154,
+      "line" : 3,
+      "operator" : "mutastic/bitwise",
+      "original" : "read | write & 0x0f",
+      "replacement" : "read & (write & 0x0f)",
+      "scope" : {
+        "end" : 156,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "flags(read:write:)",
+        "start" : 84
+      },
+      "start" : 135
+    },
+    {
+      "arm" : {
+        "end" : 154,
+        "shape" : "statement",
+        "start" : 135
+      },
+      "caret" : {
+        "end" : 141,
+        "start" : 140
+      },
+      "column" : 8,
+      "end" : 154,
+      "line" : 3,
+      "operator" : "mutastic/bitwise",
+      "original" : "read | write & 0x0f",
+      "replacement" : "read ^ (write & 0x0f)",
+      "scope" : {
+        "end" : 156,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "flags(read:write:)",
+        "start" : 84
+      },
+      "start" : 135
+    },
+    {
+      "arm" : {
+        "end" : 154,
+        "shape" : "statement",
+        "start" : 135
+      },
+      "caret" : {
+        "end" : 149,
+        "start" : 148
+      },
+      "column" : 16,
+      "end" : 154,
+      "line" : 3,
+      "operator" : "mutastic/bitwise",
+      "original" : "write & 0x0f",
+      "replacement" : "(write ^ 0x0f)",
+      "scope" : {
+        "end" : 156,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "flags(read:write:)",
+        "start" : 84
+      },
+      "start" : 142
+    },
+    {
+      "arm" : {
+        "end" : 154,
+        "shape" : "statement",
+        "start" : 135
+      },
+      "caret" : {
+        "end" : 149,
+        "start" : 148
+      },
+      "column" : 16,
+      "end" : 154,
+      "line" : 3,
+      "operator" : "mutastic/bitwise",
+      "original" : "write & 0x0f",
+      "replacement" : "(write | 0x0f)",
+      "scope" : {
+        "end" : 156,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "flags(read:write:)",
+        "start" : 84
+      },
+      "start" : 142
+    }
+  ],
+  "unparsed" : 0
+}

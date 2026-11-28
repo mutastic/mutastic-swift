@@ -1,0 +1,234 @@
+{
+  "file" : "assignments.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 396,
+        "shape" : "statement",
+        "start" : 377
+      },
+      "caret" : {
+        "end" : 381,
+        "start" : 377
+      },
+      "column" : 5,
+      "end" : 396,
+      "line" : 14,
+      "operator" : "mutastic/remove-assignment",
+      "original" : "next = count + step",
+      "replacement" : "_ = count + step",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 377
+    },
+    {
+      "arm" : {
+        "end" : 396,
+        "shape" : "statement",
+        "start" : 377
+      },
+      "caret" : {
+        "end" : 391,
+        "start" : 390
+      },
+      "column" : 18,
+      "end" : 396,
+      "line" : 14,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + step",
+      "replacement" : "(count % step)",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 384
+    },
+    {
+      "arm" : {
+        "end" : 396,
+        "shape" : "statement",
+        "start" : 377
+      },
+      "caret" : {
+        "end" : 391,
+        "start" : 390
+      },
+      "column" : 18,
+      "end" : 396,
+      "line" : 14,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + step",
+      "replacement" : "(count * step)",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 384
+    },
+    {
+      "arm" : {
+        "end" : 396,
+        "shape" : "statement",
+        "start" : 377
+      },
+      "caret" : {
+        "end" : 391,
+        "start" : 390
+      },
+      "column" : 18,
+      "end" : 396,
+      "line" : 14,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + step",
+      "replacement" : "(count / step)",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 384
+    },
+    {
+      "arm" : {
+        "end" : 396,
+        "shape" : "statement",
+        "start" : 377
+      },
+      "caret" : {
+        "end" : 391,
+        "start" : 390
+      },
+      "column" : 18,
+      "end" : 391,
+      "line" : 14,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 390
+    },
+    {
+      "arm" : {
+        "end" : 413,
+        "shape" : "statement",
+        "start" : 401
+      },
+      "caret" : {
+        "end" : 406,
+        "start" : 401
+      },
+      "column" : 5,
+      "end" : 413,
+      "line" : 15,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "count = next",
+      "replacement" : "_ = next",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 401
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 418
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 418
+      },
+      "column" : 5,
+      "end" : 435,
+      "line" : 16,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "history[0] = next",
+      "replacement" : "_ = next",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 418
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 495,
+        "shape" : "statement",
+        "start" : 483
+      },
+      "caret" : {
+        "end" : 488,
+        "start" : 483
+      },
+      "column" : 5,
+      "end" : 495,
+      "line" : 19,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "print(label)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 483
+    },
+    {
+      "arm" : {
+        "end" : 512,
+        "shape" : "statement",
+        "start" : 500
+      },
+      "caret" : {
+        "end" : 504,
+        "start" : 500
+      },
+      "column" : 5,
+      "end" : 512,
+      "line" : 20,
+      "operator" : "mutastic/remove-assignment",
+      "original" : "next = .zero",
+      "replacement" : "",
+      "scope" : {
+        "end" : 516,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.bump(by:)",
+        "start" : 317
+      },
+      "start" : 500
+    }
+  ],
+  "unparsed" : 0
+}

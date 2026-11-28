@@ -1,0 +1,258 @@
+{
+  "file" : "inactive.swift",
+  "inactive" : 13,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 235,
+        "shape" : "statement",
+        "start" : 205
+      },
+      "caret" : {
+        "end" : 235,
+        "start" : 212
+      },
+      "column" : 12,
+      "end" : 235,
+      "line" : 5,
+      "operator" : "mutastic/return-value",
+      "original" : "\"Linux\" + suffix(1 + 1)",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 289,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "platformName()",
+        "start" : 153
+      },
+      "start" : 212
+    },
+    {
+      "arm" : {
+        "end" : 235,
+        "shape" : "statement",
+        "start" : 205
+      },
+      "caret" : {
+        "end" : 232,
+        "start" : 231
+      },
+      "column" : 31,
+      "end" : 234,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 % 1",
+      "scope" : {
+        "end" : 289,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "platformName()",
+        "start" : 153
+      },
+      "start" : 229
+    },
+    {
+      "arm" : {
+        "end" : 235,
+        "shape" : "statement",
+        "start" : 205
+      },
+      "caret" : {
+        "end" : 232,
+        "start" : 231
+      },
+      "column" : 31,
+      "end" : 234,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 * 1",
+      "scope" : {
+        "end" : 289,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "platformName()",
+        "start" : 153
+      },
+      "start" : 229
+    },
+    {
+      "arm" : {
+        "end" : 235,
+        "shape" : "statement",
+        "start" : 205
+      },
+      "caret" : {
+        "end" : 232,
+        "start" : 231
+      },
+      "column" : 31,
+      "end" : 234,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 / 1",
+      "scope" : {
+        "end" : 289,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "platformName()",
+        "start" : 153
+      },
+      "start" : 229
+    },
+    {
+      "arm" : {
+        "end" : 235,
+        "shape" : "statement",
+        "start" : 205
+      },
+      "caret" : {
+        "end" : 232,
+        "start" : 231
+      },
+      "column" : 31,
+      "end" : 232,
+      "line" : 5,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 289,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "platformName()",
+        "start" : 153
+      },
+      "start" : 231
+    },
+    {
+      "arm" : {
+        "end" : 418,
+        "shape" : "initializer",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 416,
+        "start" : 415
+      },
+      "column" : 22,
+      "end" : 418,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count * 3",
+      "replacement" : "count % 3",
+      "scope" : {
+        "end" : 484,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "suffix(_:)",
+        "start" : 291
+      },
+      "start" : 409
+    },
+    {
+      "arm" : {
+        "end" : 418,
+        "shape" : "initializer",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 416,
+        "start" : 415
+      },
+      "column" : 22,
+      "end" : 418,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count * 3",
+      "replacement" : "count + 3",
+      "scope" : {
+        "end" : 484,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "suffix(_:)",
+        "start" : 291
+      },
+      "start" : 409
+    },
+    {
+      "arm" : {
+        "end" : 418,
+        "shape" : "initializer",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 416,
+        "start" : 415
+      },
+      "column" : 22,
+      "end" : 418,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count * 3",
+      "replacement" : "count - 3",
+      "scope" : {
+        "end" : 484,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "suffix(_:)",
+        "start" : 291
+      },
+      "start" : 409
+    },
+    {
+      "arm" : {
+        "end" : 418,
+        "shape" : "initializer",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 416,
+        "start" : 415
+      },
+      "column" : 22,
+      "end" : 416,
+      "line" : 15,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 484,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "suffix(_:)",
+        "start" : 291
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 482,
+        "shape" : "statement",
+        "start" : 463
+      },
+      "caret" : {
+        "end" : 482,
+        "start" : 470
+      },
+      "column" : 10,
+      "end" : 482,
+      "line" : 19,
+      "operator" : "mutastic/return-value",
+      "original" : "String(size)",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 484,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "suffix(_:)",
+        "start" : 291
+      },
+      "start" : 470
+    }
+  ],
+  "unparsed" : 0
+}

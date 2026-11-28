@@ -1,0 +1,83 @@
+{
+  "file" : "boolean-constant.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 164,
+        "shape" : "statement",
+        "start" : 137
+      },
+      "caret" : {
+        "end" : 164,
+        "start" : 137
+      },
+      "column" : 3,
+      "end" : 164,
+      "line" : 3,
+      "operator" : "mutastic/return-value",
+      "original" : "bold ? \"**\\(text)**\" : text",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 166,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "render(_:bold:)",
+        "start" : 83
+      },
+      "start" : 137
+    },
+    {
+      "arm" : {
+        "end" : 222,
+        "shape" : "statement",
+        "start" : 195
+      },
+      "caret" : {
+        "end" : 222,
+        "start" : 195
+      },
+      "column" : 3,
+      "end" : 222,
+      "line" : 7,
+      "operator" : "mutastic/return-value",
+      "original" : "render(\"Total\", bold: true)",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 224,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "title()",
+        "start" : 168
+      },
+      "start" : 195
+    },
+    {
+      "arm" : {
+        "end" : 222,
+        "shape" : "statement",
+        "start" : 195
+      },
+      "caret" : {
+        "end" : 221,
+        "start" : 217
+      },
+      "column" : 25,
+      "end" : 221,
+      "line" : 7,
+      "operator" : "mutastic/boolean-constant",
+      "original" : "true",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 224,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "title()",
+        "start" : 168
+      },
+      "start" : 217
+    }
+  ],
+  "unparsed" : 0
+}

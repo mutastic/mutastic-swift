@@ -1,0 +1,234 @@
+{
+  "file" : "unwrap-try.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 178,
+        "shape" : "insert",
+        "start" : 178
+      },
+      "caret" : {
+        "end" : 178,
+        "start" : 157
+      },
+      "column" : 11,
+      "end" : 178,
+      "line" : 4,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "",
+      "replacement" : ", !__mutastic.on({n})",
+      "scope" : {
+        "end" : 236,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.number(_:)",
+        "start" : 103
+      },
+      "start" : 178,
+      "subject" : "let value = Int(text)"
+    },
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "statement",
+        "start" : 220
+      },
+      "caret" : {
+        "end" : 232,
+        "start" : 227
+      },
+      "column" : 12,
+      "end" : 232,
+      "line" : 5,
+      "operator" : "mutastic/return-value",
+      "original" : "value",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 236,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.number(_:)",
+        "start" : 103
+      },
+      "start" : 227
+    },
+    {
+      "arm" : {
+        "end" : 320,
+        "shape" : "initializer",
+        "start" : 300
+      },
+      "caret" : {
+        "end" : 303,
+        "start" : 300
+      },
+      "column" : 17,
+      "end" : 303,
+      "line" : 9,
+      "operator" : "mutastic/unwrap-try",
+      "original" : "try",
+      "replacement" : "try!",
+      "scope" : {
+        "end" : 364,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.sum(_:)",
+        "start" : 240
+      },
+      "start" : 300
+    },
+    {
+      "arm" : {
+        "end" : 360,
+        "shape" : "statement",
+        "start" : 325
+      },
+      "caret" : {
+        "end" : 335,
+        "start" : 332
+      },
+      "column" : 12,
+      "end" : 335,
+      "line" : 10,
+      "operator" : "mutastic/unwrap-try",
+      "original" : "try",
+      "replacement" : "try!",
+      "scope" : {
+        "end" : 364,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.sum(_:)",
+        "start" : 240
+      },
+      "start" : 332
+    },
+    {
+      "arm" : {
+        "end" : 360,
+        "shape" : "statement",
+        "start" : 325
+      },
+      "caret" : {
+        "end" : 360,
+        "start" : 332
+      },
+      "column" : 12,
+      "end" : 360,
+      "line" : 10,
+      "operator" : "mutastic/return-value",
+      "original" : "try first + number(texts[1])",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 364,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.sum(_:)",
+        "start" : 240
+      },
+      "start" : 332
+    },
+    {
+      "arm" : {
+        "end" : 360,
+        "shape" : "statement",
+        "start" : 325
+      },
+      "caret" : {
+        "end" : 343,
+        "start" : 342
+      },
+      "column" : 22,
+      "end" : 360,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "first + number(texts[1])",
+      "replacement" : "(first % number(texts[1]))",
+      "scope" : {
+        "end" : 364,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.sum(_:)",
+        "start" : 240
+      },
+      "start" : 336
+    },
+    {
+      "arm" : {
+        "end" : 360,
+        "shape" : "statement",
+        "start" : 325
+      },
+      "caret" : {
+        "end" : 343,
+        "start" : 342
+      },
+      "column" : 22,
+      "end" : 360,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "first + number(texts[1])",
+      "replacement" : "(first * number(texts[1]))",
+      "scope" : {
+        "end" : 364,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.sum(_:)",
+        "start" : 240
+      },
+      "start" : 336
+    },
+    {
+      "arm" : {
+        "end" : 360,
+        "shape" : "statement",
+        "start" : 325
+      },
+      "caret" : {
+        "end" : 343,
+        "start" : 342
+      },
+      "column" : 22,
+      "end" : 360,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "first + number(texts[1])",
+      "replacement" : "(first / number(texts[1]))",
+      "scope" : {
+        "end" : 364,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.sum(_:)",
+        "start" : 240
+      },
+      "start" : 336
+    },
+    {
+      "arm" : {
+        "end" : 360,
+        "shape" : "statement",
+        "start" : 325
+      },
+      "caret" : {
+        "end" : 343,
+        "start" : 342
+      },
+      "column" : 22,
+      "end" : 343,
+      "line" : 10,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 364,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Parser.sum(_:)",
+        "start" : 240
+      },
+      "start" : 342
+    }
+  ],
+  "unparsed" : 0
+}

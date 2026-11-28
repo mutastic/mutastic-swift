@@ -1,0 +1,827 @@
+{
+  "file" : "remove-stage.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 286,
+        "shape" : "initializer",
+        "start" : 247
+      },
+      "caret" : {
+        "end" : 260,
+        "start" : 254
+      },
+      "column" : 21,
+      "end" : 271,
+      "line" : 4,
+      "operator" : "stream/remove-stage",
+      "original" : ".filter { $0 > 0 }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 253
+    },
+    {
+      "arm" : {
+        "end" : 269,
+        "shape" : "statement",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 269,
+        "start" : 263
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
+      "column" : 30,
+      "end" : 269,
+      "line" : 4,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "$0 > 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 263
+    },
+    {
+      "arm" : {
+        "end" : 269,
+        "shape" : "statement",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 269,
+        "start" : 263
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
+      "column" : 30,
+      "end" : 269,
+      "line" : 4,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "$0 > 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 263
+    },
+    {
+      "arm" : {
+        "end" : 269,
+        "shape" : "statement",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 267,
+        "start" : 266
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
+      "column" : 33,
+      "end" : 267,
+      "line" : 4,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 266
+    },
+    {
+      "arm" : {
+        "end" : 269,
+        "shape" : "statement",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 267,
+        "start" : 266
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
+      "column" : 33,
+      "end" : 267,
+      "line" : 4,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 266
+    },
+    {
+      "arm" : {
+        "end" : 269,
+        "shape" : "statement",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 267,
+        "start" : 266
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
+      "column" : 33,
+      "end" : 267,
+      "line" : 4,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 266
+    },
+    {
+      "arm" : {
+        "end" : 269,
+        "shape" : "statement",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 267,
+        "start" : 266
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
+      "column" : 33,
+      "end" : 267,
+      "line" : 4,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 266
+    },
+    {
+      "arm" : {
+        "end" : 269,
+        "shape" : "statement",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 267,
+        "start" : 266
+      },
+      "closure" : {
+        "end" : 271,
+        "start" : 261
+      },
+      "column" : 33,
+      "end" : 267,
+      "line" : 4,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 266
+    },
+    {
+      "arm" : {
+        "end" : 284,
+        "shape" : "statement",
+        "start" : 278
+      },
+      "caret" : {
+        "end" : 282,
+        "start" : 281
+      },
+      "closure" : {
+        "end" : 286,
+        "start" : 276
+      },
+      "column" : 48,
+      "end" : 284,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 % 2",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 278
+    },
+    {
+      "arm" : {
+        "end" : 284,
+        "shape" : "statement",
+        "start" : 278
+      },
+      "caret" : {
+        "end" : 282,
+        "start" : 281
+      },
+      "closure" : {
+        "end" : 286,
+        "start" : 276
+      },
+      "column" : 48,
+      "end" : 284,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 + 2",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 278
+    },
+    {
+      "arm" : {
+        "end" : 284,
+        "shape" : "statement",
+        "start" : 278
+      },
+      "caret" : {
+        "end" : 282,
+        "start" : 281
+      },
+      "closure" : {
+        "end" : 286,
+        "start" : 276
+      },
+      "column" : 48,
+      "end" : 284,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 - 2",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 278
+    },
+    {
+      "arm" : {
+        "end" : 284,
+        "shape" : "statement",
+        "start" : 278
+      },
+      "caret" : {
+        "end" : 282,
+        "start" : 281
+      },
+      "closure" : {
+        "end" : 286,
+        "start" : 276
+      },
+      "column" : 48,
+      "end" : 282,
+      "line" : 4,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 281
+    },
+    {
+      "arm" : {
+        "end" : 325,
+        "shape" : "initializer",
+        "start" : 301
+      },
+      "caret" : {
+        "end" : 312,
+        "start" : 306
+      },
+      "column" : 20,
+      "end" : 314,
+      "line" : 5,
+      "operator" : "stream/remove-stage",
+      "original" : ".sorted()",
+      "replacement" : "",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 305
+    },
+    {
+      "arm" : {
+        "end" : 325,
+        "shape" : "initializer",
+        "start" : 301
+      },
+      "caret" : {
+        "end" : 320,
+        "start" : 315
+      },
+      "column" : 29,
+      "end" : 320,
+      "line" : 5,
+      "operator" : "library/swap-ends",
+      "original" : "first",
+      "replacement" : "last",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 315
+    },
+    {
+      "arm" : {
+        "end" : 325,
+        "shape" : "initializer",
+        "start" : 301
+      },
+      "caret" : {
+        "end" : 323,
+        "start" : 321
+      },
+      "column" : 35,
+      "end" : 325,
+      "line" : 5,
+      "operator" : "optional/always-default",
+      "original" : "paid.sorted().first ?? 0",
+      "replacement" : "__mutastic.none(paid.sorted().first) ?? 0",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 301
+    },
+    {
+      "arm" : {
+        "end" : 325,
+        "shape" : "initializer",
+        "start" : 301
+      },
+      "caret" : {
+        "end" : 323,
+        "start" : 321
+      },
+      "column" : 35,
+      "end" : 325,
+      "line" : 5,
+      "operator" : "optional/no-default",
+      "original" : "paid.sorted().first ?? 0",
+      "replacement" : "paid.sorted().first!",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 301
+    },
+    {
+      "arm" : {
+        "end" : 383,
+        "shape" : "statement",
+        "start" : 328
+      },
+      "caret" : {
+        "end" : 356,
+        "start" : 348
+      },
+      "column" : 23,
+      "end" : 358,
+      "line" : 6,
+      "operator" : "stream/remove-stage",
+      "original" : ".reversed()",
+      "replacement" : "",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 347
+    },
+    {
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 365
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 371
+      },
+      "column" : 11,
+      "end" : 373,
+      "line" : 7,
+      "operator" : "mutastic/math",
+      "original" : "+=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 371
+    },
+    {
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 365
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 371
+      },
+      "column" : 11,
+      "end" : 373,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 371
+    },
+    {
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 365
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 371
+      },
+      "column" : 11,
+      "end" : 373,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 371
+    },
+    {
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 365
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 371
+      },
+      "column" : 11,
+      "end" : 373,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 371
+    },
+    {
+      "arm" : {
+        "end" : 416,
+        "shape" : "statement",
+        "start" : 386
+      },
+      "caret" : {
+        "end" : 394,
+        "start" : 392
+      },
+      "column" : 9,
+      "end" : 394,
+      "line" : 9,
+      "operator" : "mutastic/math",
+      "original" : "+=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 392
+    },
+    {
+      "arm" : {
+        "end" : 416,
+        "shape" : "statement",
+        "start" : 386
+      },
+      "caret" : {
+        "end" : 394,
+        "start" : 392
+      },
+      "column" : 9,
+      "end" : 394,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 392
+    },
+    {
+      "arm" : {
+        "end" : 416,
+        "shape" : "statement",
+        "start" : 386
+      },
+      "caret" : {
+        "end" : 394,
+        "start" : 392
+      },
+      "column" : 9,
+      "end" : 394,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 392
+    },
+    {
+      "arm" : {
+        "end" : 416,
+        "shape" : "statement",
+        "start" : 386
+      },
+      "caret" : {
+        "end" : 394,
+        "start" : 392
+      },
+      "column" : 9,
+      "end" : 394,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 392
+    },
+    {
+      "arm" : {
+        "end" : 448,
+        "shape" : "initializer",
+        "start" : 430
+      },
+      "caret" : {
+        "end" : 446,
+        "start" : 437
+      },
+      "column" : 21,
+      "end" : 446,
+      "line" : 10,
+      "operator" : "library/swap-ends",
+      "original" : "dropFirst",
+      "replacement" : "dropLast",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 437
+    },
+    {
+      "arm" : {
+        "end" : 476,
+        "shape" : "statement",
+        "start" : 451
+      },
+      "caret" : {
+        "end" : 476,
+        "start" : 458
+      },
+      "column" : 10,
+      "end" : 476,
+      "line" : 11,
+      "operator" : "mutastic/return-value",
+      "original" : "total + last.count",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 458
+    },
+    {
+      "arm" : {
+        "end" : 476,
+        "shape" : "statement",
+        "start" : 451
+      },
+      "caret" : {
+        "end" : 465,
+        "start" : 464
+      },
+      "column" : 16,
+      "end" : 476,
+      "line" : 11,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total + last.count",
+      "replacement" : "total % last.count",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 458
+    },
+    {
+      "arm" : {
+        "end" : 476,
+        "shape" : "statement",
+        "start" : 451
+      },
+      "caret" : {
+        "end" : 465,
+        "start" : 464
+      },
+      "column" : 16,
+      "end" : 476,
+      "line" : 11,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total + last.count",
+      "replacement" : "total * last.count",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 458
+    },
+    {
+      "arm" : {
+        "end" : 476,
+        "shape" : "statement",
+        "start" : 451
+      },
+      "caret" : {
+        "end" : 465,
+        "start" : 464
+      },
+      "column" : 16,
+      "end" : 476,
+      "line" : 11,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total + last.count",
+      "replacement" : "total / last.count",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 458
+    },
+    {
+      "arm" : {
+        "end" : 476,
+        "shape" : "statement",
+        "start" : 451
+      },
+      "caret" : {
+        "end" : 465,
+        "start" : 464
+      },
+      "column" : 16,
+      "end" : 465,
+      "line" : 11,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 478,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "report(_:)",
+        "start" : 196
+      },
+      "start" : 464
+    }
+  ],
+  "unparsed" : 0
+}

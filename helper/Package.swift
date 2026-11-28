@@ -11,13 +11,14 @@ let package = Package(
     .executable(name: "synsites", targets: ["synsites"])
   ],
   dependencies: [
-    .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "602.0.0")
+    .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "603.0.0")
   ],
   targets: [
     .target(
       name: "SiteFinder",
       dependencies: [
         .product(name: "SwiftParser", package: "swift-syntax"),
+        .product(name: "SwiftIfConfig", package: "swift-syntax"),
         .product(name: "SwiftOperators", package: "swift-syntax"),
         .product(name: "SwiftSyntax", package: "swift-syntax"),
       ]

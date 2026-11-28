@@ -1,0 +1,158 @@
+{
+  "file" : "unparsed.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 276,
+        "shape" : "statement",
+        "start" : 266
+      },
+      "caret" : {
+        "end" : 276,
+        "start" : 266
+      },
+      "column" : 3,
+      "end" : 276,
+      "line" : 5,
+      "operator" : "mutastic/return-value",
+      "original" : "a <> b + c",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 278,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "combine(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 266
+    },
+    {
+      "arm" : {
+        "end" : 361,
+        "shape" : "statement",
+        "start" : 356
+      },
+      "caret" : {
+        "end" : 361,
+        "start" : 356
+      },
+      "column" : 3,
+      "end" : 361,
+      "line" : 13,
+      "operator" : "mutastic/return-value",
+      "original" : "a + 1",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 363,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fine(a:)",
+        "start" : 327
+      },
+      "start" : 356
+    },
+    {
+      "arm" : {
+        "end" : 361,
+        "shape" : "statement",
+        "start" : 356
+      },
+      "caret" : {
+        "end" : 359,
+        "start" : 358
+      },
+      "column" : 5,
+      "end" : 361,
+      "line" : 13,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "a + 1",
+      "replacement" : "a % 1",
+      "scope" : {
+        "end" : 363,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fine(a:)",
+        "start" : 327
+      },
+      "start" : 356
+    },
+    {
+      "arm" : {
+        "end" : 361,
+        "shape" : "statement",
+        "start" : 356
+      },
+      "caret" : {
+        "end" : 359,
+        "start" : 358
+      },
+      "column" : 5,
+      "end" : 361,
+      "line" : 13,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "a + 1",
+      "replacement" : "a * 1",
+      "scope" : {
+        "end" : 363,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fine(a:)",
+        "start" : 327
+      },
+      "start" : 356
+    },
+    {
+      "arm" : {
+        "end" : 361,
+        "shape" : "statement",
+        "start" : 356
+      },
+      "caret" : {
+        "end" : 359,
+        "start" : 358
+      },
+      "column" : 5,
+      "end" : 361,
+      "line" : 13,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "a + 1",
+      "replacement" : "a / 1",
+      "scope" : {
+        "end" : 363,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fine(a:)",
+        "start" : 327
+      },
+      "start" : 356
+    },
+    {
+      "arm" : {
+        "end" : 361,
+        "shape" : "statement",
+        "start" : 356
+      },
+      "caret" : {
+        "end" : 359,
+        "start" : 358
+      },
+      "column" : 5,
+      "end" : 359,
+      "line" : 13,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 363,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fine(a:)",
+        "start" : 327
+      },
+      "start" : 358
+    }
+  ],
+  "unparsed" : 9
+}

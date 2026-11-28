@@ -1,0 +1,558 @@
+{
+  "file" : "samples/pricing/Sources/Pricing/Pricing.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 421,
+        "shape" : "condition",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 421,
+        "start" : 409
+      },
+      "column" : 8,
+      "end" : 421,
+      "line" : 12,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "total >= 100",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 409
+    },
+    {
+      "arm" : {
+        "end" : 421,
+        "shape" : "condition",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 421,
+        "start" : 409
+      },
+      "column" : 8,
+      "end" : 421,
+      "line" : 12,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "total >= 100",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 409
+    },
+    {
+      "arm" : {
+        "end" : 421,
+        "shape" : "condition",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 417,
+        "start" : 415
+      },
+      "column" : 14,
+      "end" : 417,
+      "line" : 12,
+      "operator" : "mutastic/boundary",
+      "original" : ">=",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 421,
+        "shape" : "condition",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 417,
+        "start" : 415
+      },
+      "column" : 14,
+      "end" : 417,
+      "line" : 12,
+      "operator" : "mutastic/comparison",
+      "original" : ">=",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 421,
+        "shape" : "condition",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 417,
+        "start" : 415
+      },
+      "column" : 14,
+      "end" : 417,
+      "line" : 12,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">=",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 421,
+        "shape" : "condition",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 417,
+        "start" : 415
+      },
+      "column" : 14,
+      "end" : 417,
+      "line" : 12,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">=",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 421,
+        "shape" : "condition",
+        "start" : 409
+      },
+      "caret" : {
+        "end" : 417,
+        "start" : 415
+      },
+      "column" : 14,
+      "end" : 417,
+      "line" : 12,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">=",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 447,
+        "shape" : "statement",
+        "start" : 430
+      },
+      "caret" : {
+        "end" : 447,
+        "start" : 437
+      },
+      "column" : 14,
+      "end" : 447,
+      "line" : 13,
+      "operator" : "mutastic/return-value",
+      "original" : "total / 10",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 437
+    },
+    {
+      "arm" : {
+        "end" : 447,
+        "shape" : "statement",
+        "start" : 430
+      },
+      "caret" : {
+        "end" : 444,
+        "start" : 443
+      },
+      "column" : 20,
+      "end" : 447,
+      "line" : 13,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total / 10",
+      "replacement" : "total % 10",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 437
+    },
+    {
+      "arm" : {
+        "end" : 447,
+        "shape" : "statement",
+        "start" : 430
+      },
+      "caret" : {
+        "end" : 444,
+        "start" : 443
+      },
+      "column" : 20,
+      "end" : 447,
+      "line" : 13,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total / 10",
+      "replacement" : "total + 10",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 437
+    },
+    {
+      "arm" : {
+        "end" : 447,
+        "shape" : "statement",
+        "start" : 430
+      },
+      "caret" : {
+        "end" : 444,
+        "start" : 443
+      },
+      "column" : 20,
+      "end" : 447,
+      "line" : 13,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total / 10",
+      "replacement" : "total - 10",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 437
+    },
+    {
+      "arm" : {
+        "end" : 447,
+        "shape" : "statement",
+        "start" : 430
+      },
+      "caret" : {
+        "end" : 444,
+        "start" : 443
+      },
+      "column" : 20,
+      "end" : 444,
+      "line" : 13,
+      "operator" : "mutastic/math",
+      "original" : "/",
+      "replacement" : "*",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 443
+    },
+    {
+      "arm" : {
+        "end" : 466,
+        "shape" : "statement",
+        "start" : 458
+      },
+      "caret" : {
+        "end" : 466,
+        "start" : 465
+      },
+      "column" : 12,
+      "end" : 466,
+      "line" : 15,
+      "operator" : "mutastic/return-value",
+      "original" : "0",
+      "replacement" : "1",
+      "scope" : {
+        "end" : 470,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.discount(total:)",
+        "start" : 360
+      },
+      "start" : 465
+    },
+    {
+      "arm" : {
+        "end" : 581,
+        "shape" : "condition",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 581,
+        "start" : 557
+      },
+      "column" : 8,
+      "end" : 581,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "total < freeShippingFrom",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 557
+    },
+    {
+      "arm" : {
+        "end" : 581,
+        "shape" : "condition",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 581,
+        "start" : 557
+      },
+      "column" : 8,
+      "end" : 581,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "total < freeShippingFrom",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 557
+    },
+    {
+      "arm" : {
+        "end" : 581,
+        "shape" : "condition",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 564,
+        "start" : 563
+      },
+      "column" : 14,
+      "end" : 564,
+      "line" : 20,
+      "operator" : "mutastic/boundary",
+      "original" : "<",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 563
+    },
+    {
+      "arm" : {
+        "end" : 581,
+        "shape" : "condition",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 564,
+        "start" : 563
+      },
+      "column" : 14,
+      "end" : 564,
+      "line" : 20,
+      "operator" : "mutastic/comparison",
+      "original" : "<",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 563
+    },
+    {
+      "arm" : {
+        "end" : 581,
+        "shape" : "condition",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 564,
+        "start" : 563
+      },
+      "column" : 14,
+      "end" : 564,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 563
+    },
+    {
+      "arm" : {
+        "end" : 581,
+        "shape" : "condition",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 564,
+        "start" : 563
+      },
+      "column" : 14,
+      "end" : 564,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 563
+    },
+    {
+      "arm" : {
+        "end" : 581,
+        "shape" : "condition",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 564,
+        "start" : 563
+      },
+      "column" : 14,
+      "end" : 564,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 563
+    },
+    {
+      "arm" : {
+        "end" : 598,
+        "shape" : "statement",
+        "start" : 590
+      },
+      "caret" : {
+        "end" : 598,
+        "start" : 597
+      },
+      "column" : 14,
+      "end" : 598,
+      "line" : 21,
+      "operator" : "mutastic/return-value",
+      "original" : "5",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 597
+    },
+    {
+      "arm" : {
+        "end" : 617,
+        "shape" : "statement",
+        "start" : 609
+      },
+      "caret" : {
+        "end" : 617,
+        "start" : 616
+      },
+      "column" : 12,
+      "end" : 617,
+      "line" : 23,
+      "operator" : "mutastic/return-value",
+      "original" : "0",
+      "replacement" : "1",
+      "scope" : {
+        "end" : 621,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Pricing.shipping(total:)",
+        "start" : 508
+      },
+      "start" : 616
+    }
+  ],
+  "unparsed" : 0
+}

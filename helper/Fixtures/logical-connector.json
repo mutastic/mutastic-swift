@@ -1,0 +1,409 @@
+{
+  "file" : "logical-connector.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 214,
+        "shape" : "statement",
+        "start" : 187
+      },
+      "caret" : {
+        "end" : 214,
+        "start" : 187
+      },
+      "column" : 3,
+      "end" : 214,
+      "line" : 4,
+      "operator" : "mutastic/return-value",
+      "original" : "paid && inStock || preorder",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 216,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ships(paid:inStock:preorder:)",
+        "start" : 121
+      },
+      "start" : 187
+    },
+    {
+      "arm" : {
+        "end" : 214,
+        "shape" : "statement",
+        "start" : 187
+      },
+      "caret" : {
+        "end" : 214,
+        "start" : 187
+      },
+      "column" : 3,
+      "end" : 214,
+      "line" : 4,
+      "operator" : "mutastic/return-value",
+      "original" : "paid && inStock || preorder",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 216,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ships(paid:inStock:preorder:)",
+        "start" : 121
+      },
+      "start" : 187
+    },
+    {
+      "arm" : {
+        "end" : 214,
+        "shape" : "statement",
+        "start" : 187
+      },
+      "caret" : {
+        "end" : 194,
+        "start" : 192
+      },
+      "column" : 8,
+      "end" : 202,
+      "line" : 4,
+      "operator" : "mutastic/logical-connector",
+      "original" : "paid && inStock",
+      "replacement" : "(paid || inStock)",
+      "scope" : {
+        "end" : 216,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ships(paid:inStock:preorder:)",
+        "start" : 121
+      },
+      "start" : 187
+    },
+    {
+      "arm" : {
+        "end" : 214,
+        "shape" : "statement",
+        "start" : 187
+      },
+      "caret" : {
+        "end" : 205,
+        "start" : 203
+      },
+      "column" : 19,
+      "end" : 214,
+      "line" : 4,
+      "operator" : "mutastic/logical-connector",
+      "original" : "paid && inStock || preorder",
+      "replacement" : "(paid && inStock) && preorder",
+      "scope" : {
+        "end" : 216,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ships(paid:inStock:preorder:)",
+        "start" : 121
+      },
+      "start" : 187
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 264,
+        "start" : 263
+      },
+      "column" : 6,
+      "end" : 264,
+      "line" : 8,
+      "operator" : "mutastic/other-comparison",
+      "original" : "a",
+      "replacement" : "!a",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 263
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 264,
+        "start" : 263
+      },
+      "column" : 6,
+      "end" : 264,
+      "line" : 8,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "a",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 263
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 264,
+        "start" : 263
+      },
+      "column" : 6,
+      "end" : 264,
+      "line" : 8,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "a",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 263
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 267,
+        "start" : 265
+      },
+      "column" : 8,
+      "end" : 269,
+      "line" : 8,
+      "operator" : "mutastic/logical-connector",
+      "original" : "a && b",
+      "replacement" : "(a || b)",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 263
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 269,
+        "start" : 268
+      },
+      "column" : 11,
+      "end" : 269,
+      "line" : 8,
+      "operator" : "mutastic/other-comparison",
+      "original" : "b",
+      "replacement" : "!b",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 268
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 269,
+        "start" : 268
+      },
+      "column" : 11,
+      "end" : 269,
+      "line" : 8,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "b",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 268
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 269,
+        "start" : 268
+      },
+      "column" : 11,
+      "end" : 269,
+      "line" : 8,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "b",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 268
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 272,
+        "start" : 270
+      },
+      "column" : 13,
+      "end" : 274,
+      "line" : 8,
+      "operator" : "mutastic/logical-connector",
+      "original" : "a && b && c",
+      "replacement" : "(a && b) || c",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 263
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 274,
+        "start" : 273
+      },
+      "column" : 16,
+      "end" : 274,
+      "line" : 8,
+      "operator" : "mutastic/other-comparison",
+      "original" : "c",
+      "replacement" : "!c",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 273
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 274,
+        "start" : 273
+      },
+      "column" : 16,
+      "end" : 274,
+      "line" : 8,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "c",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 273
+    },
+    {
+      "arm" : {
+        "end" : 274,
+        "shape" : "condition",
+        "start" : 263
+      },
+      "caret" : {
+        "end" : 274,
+        "start" : 273
+      },
+      "column" : 16,
+      "end" : 274,
+      "line" : 8,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "c",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 273
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 293,
+        "shape" : "statement",
+        "start" : 281
+      },
+      "caret" : {
+        "end" : 286,
+        "start" : 281
+      },
+      "column" : 5,
+      "end" : 293,
+      "line" : 9,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "print(\"all\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 299,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:c:)",
+        "start" : 218
+      },
+      "start" : 281
+    }
+  ],
+  "unparsed" : 0
+}

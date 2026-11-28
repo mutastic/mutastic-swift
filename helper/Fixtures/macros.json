@@ -1,0 +1,133 @@
+{
+  "file" : "macros.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 199,
+        "shape" : "statement",
+        "start" : 182
+      },
+      "caret" : {
+        "end" : 199,
+        "start" : 189
+      },
+      "column" : 10,
+      "end" : 199,
+      "line" : 5,
+      "operator" : "mutastic/return-value",
+      "original" : "pair.0 * 2",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 201,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:)",
+        "start" : 113
+      },
+      "start" : 189
+    },
+    {
+      "arm" : {
+        "end" : 199,
+        "shape" : "statement",
+        "start" : 182
+      },
+      "caret" : {
+        "end" : 197,
+        "start" : 196
+      },
+      "column" : 17,
+      "end" : 199,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "pair.0 * 2",
+      "replacement" : "pair.0 % 2",
+      "scope" : {
+        "end" : 201,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:)",
+        "start" : 113
+      },
+      "start" : 189
+    },
+    {
+      "arm" : {
+        "end" : 199,
+        "shape" : "statement",
+        "start" : 182
+      },
+      "caret" : {
+        "end" : 197,
+        "start" : 196
+      },
+      "column" : 17,
+      "end" : 199,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "pair.0 * 2",
+      "replacement" : "pair.0 + 2",
+      "scope" : {
+        "end" : 201,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:)",
+        "start" : 113
+      },
+      "start" : 189
+    },
+    {
+      "arm" : {
+        "end" : 199,
+        "shape" : "statement",
+        "start" : 182
+      },
+      "caret" : {
+        "end" : 197,
+        "start" : 196
+      },
+      "column" : 17,
+      "end" : 199,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "pair.0 * 2",
+      "replacement" : "pair.0 - 2",
+      "scope" : {
+        "end" : 201,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:)",
+        "start" : 113
+      },
+      "start" : 189
+    },
+    {
+      "arm" : {
+        "end" : 199,
+        "shape" : "statement",
+        "start" : 182
+      },
+      "caret" : {
+        "end" : 197,
+        "start" : 196
+      },
+      "column" : 17,
+      "end" : 197,
+      "line" : 5,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 201,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "check(a:b:)",
+        "start" : 113
+      },
+      "start" : 196
+    }
+  ],
+  "unparsed" : 0
+}

@@ -1,0 +1,483 @@
+{
+  "file" : "calls.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 678,
+        "shape" : "statement",
+        "start" : 660
+      },
+      "caret" : {
+        "end" : 672,
+        "start" : 660
+      },
+      "column" : 5,
+      "end" : 678,
+      "line" : 20,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "items.append(item)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 759,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.add(_:)",
+        "start" : 629
+      },
+      "start" : 660
+    },
+    {
+      "arm" : {
+        "end" : 695,
+        "shape" : "statement",
+        "start" : 683
+      },
+      "caret" : {
+        "end" : 693,
+        "start" : 683
+      },
+      "column" : 5,
+      "end" : 695,
+      "line" : 21,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "items.sort()",
+      "replacement" : "",
+      "scope" : {
+        "end" : 759,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.add(_:)",
+        "start" : 629
+      },
+      "start" : 683
+    },
+    {
+      "arm" : {
+        "end" : 710,
+        "shape" : "statement",
+        "start" : 700
+      },
+      "caret" : {
+        "end" : 701,
+        "start" : 700
+      },
+      "column" : 5,
+      "end" : 710,
+      "line" : 22,
+      "operator" : "mutastic/remove-discarded-call",
+      "original" : "_ = save()",
+      "replacement" : "",
+      "scope" : {
+        "end" : 759,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.add(_:)",
+        "start" : 629
+      },
+      "start" : 700
+    },
+    {
+      "arm" : {
+        "end" : 755,
+        "shape" : "statement",
+        "start" : 715
+      },
+      "caret" : {
+        "end" : 728,
+        "start" : 715
+      },
+      "column" : 5,
+      "end" : 755,
+      "line" : 23,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "items.forEach { item in remember(item) }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 759,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.add(_:)",
+        "start" : 629
+      },
+      "start" : 715
+    },
+    {
+      "arm" : {
+        "end" : 819,
+        "shape" : "statement",
+        "start" : 809
+      },
+      "caret" : {
+        "end" : 817,
+        "start" : 815
+      },
+      "column" : 11,
+      "end" : 817,
+      "line" : 28,
+      "operator" : "mutastic/math",
+      "original" : "+=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 840,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 763
+      },
+      "start" : 815
+    },
+    {
+      "arm" : {
+        "end" : 819,
+        "shape" : "statement",
+        "start" : 809
+      },
+      "caret" : {
+        "end" : 817,
+        "start" : 815
+      },
+      "column" : 11,
+      "end" : 817,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 840,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 763
+      },
+      "start" : 815
+    },
+    {
+      "arm" : {
+        "end" : 819,
+        "shape" : "statement",
+        "start" : 809
+      },
+      "caret" : {
+        "end" : 817,
+        "start" : 815
+      },
+      "column" : 11,
+      "end" : 817,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 840,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 763
+      },
+      "start" : 815
+    },
+    {
+      "arm" : {
+        "end" : 819,
+        "shape" : "statement",
+        "start" : 809
+      },
+      "caret" : {
+        "end" : 817,
+        "start" : 815
+      },
+      "column" : 11,
+      "end" : 817,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 840,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 763
+      },
+      "start" : 815
+    },
+    {
+      "arm" : {
+        "end" : 836,
+        "shape" : "statement",
+        "start" : 824
+      },
+      "caret" : {
+        "end" : 836,
+        "start" : 831
+      },
+      "column" : 12,
+      "end" : 836,
+      "line" : 29,
+      "operator" : "mutastic/return-value",
+      "original" : "saved",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 840,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 763
+      },
+      "start" : 831
+    },
+    {
+      "arm" : {
+        "end" : 980,
+        "shape" : "statement",
+        "start" : 967
+      },
+      "caret" : {
+        "end" : 980,
+        "start" : 974
+      },
+      "column" : 20,
+      "end" : 980,
+      "line" : 38,
+      "operator" : "mutastic/return-value",
+      "original" : "\"none\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 1030,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.kind(_:)",
+        "start" : 902
+      },
+      "start" : 974
+    },
+    {
+      "arm" : {
+        "end" : 1112,
+        "shape" : "statement",
+        "start" : 1099
+      },
+      "caret" : {
+        "end" : 1112,
+        "start" : 1106
+      },
+      "column" : 20,
+      "end" : 1112,
+      "line" : 45,
+      "operator" : "mutastic/return-value",
+      "original" : "\"none\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 1164,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.name(_:)",
+        "start" : 1034
+      },
+      "start" : 1106
+    },
+    {
+      "arm" : {
+        "end" : 1238,
+        "shape" : "statement",
+        "start" : 1198
+      },
+      "caret" : {
+        "end" : 1203,
+        "start" : 1198
+      },
+      "column" : 5,
+      "end" : 1238,
+      "line" : 51,
+      "operator" : "swift/remove-guard",
+      "original" : "guard code > 0 else { fail(\"negative\") }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 1257,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.check(_:)",
+        "start" : 1168
+      },
+      "start" : 1198
+    },
+    {
+      "arm" : {
+        "end" : 1212,
+        "shape" : "condition",
+        "start" : 1204
+      },
+      "caret" : {
+        "end" : 1212,
+        "start" : 1204
+      },
+      "column" : 11,
+      "end" : 1212,
+      "line" : 51,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "code > 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1257,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.check(_:)",
+        "start" : 1168
+      },
+      "start" : 1204
+    },
+    {
+      "arm" : {
+        "end" : 1212,
+        "shape" : "condition",
+        "start" : 1204
+      },
+      "caret" : {
+        "end" : 1210,
+        "start" : 1209
+      },
+      "column" : 16,
+      "end" : 1210,
+      "line" : 51,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 1257,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.check(_:)",
+        "start" : 1168
+      },
+      "start" : 1209
+    },
+    {
+      "arm" : {
+        "end" : 1212,
+        "shape" : "condition",
+        "start" : 1204
+      },
+      "caret" : {
+        "end" : 1210,
+        "start" : 1209
+      },
+      "column" : 16,
+      "end" : 1210,
+      "line" : 51,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 1257,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.check(_:)",
+        "start" : 1168
+      },
+      "start" : 1209
+    },
+    {
+      "arm" : {
+        "end" : 1212,
+        "shape" : "condition",
+        "start" : 1204
+      },
+      "caret" : {
+        "end" : 1210,
+        "start" : 1209
+      },
+      "column" : 16,
+      "end" : 1210,
+      "line" : 51,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 1257,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.check(_:)",
+        "start" : 1168
+      },
+      "start" : 1209
+    },
+    {
+      "arm" : {
+        "end" : 1212,
+        "shape" : "condition",
+        "start" : 1204
+      },
+      "caret" : {
+        "end" : 1210,
+        "start" : 1209
+      },
+      "column" : 16,
+      "end" : 1210,
+      "line" : 51,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 1257,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.check(_:)",
+        "start" : 1168
+      },
+      "start" : 1209
+    },
+    {
+      "arm" : {
+        "end" : 1212,
+        "shape" : "condition",
+        "start" : 1204
+      },
+      "caret" : {
+        "end" : 1210,
+        "start" : 1209
+      },
+      "column" : 16,
+      "end" : 1210,
+      "line" : 51,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 1257,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.check(_:)",
+        "start" : 1168
+      },
+      "start" : 1209
+    },
+    {
+      "arm" : {
+        "end" : 1253,
+        "shape" : "statement",
+        "start" : 1243
+      },
+      "caret" : {
+        "end" : 1251,
+        "start" : 1243
+      },
+      "column" : 5,
+      "end" : 1253,
+      "line" : 52,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "validate()",
+      "replacement" : "",
+      "scope" : {
+        "end" : 1257,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.check(_:)",
+        "start" : 1168
+      },
+      "start" : 1243
+    }
+  ],
+  "unparsed" : 0
+}
