@@ -1,0 +1,1533 @@
+{
+  "file" : "arms.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 860,
+        "shape" : "condition",
+        "start" : 824
+      },
+      "caret" : {
+        "end" : 860,
+        "start" : 824
+      },
+      "column" : 10,
+      "end" : 860,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!isKnownUniquelyReferenced(&storage)",
+      "replacement" : "isKnownUniquelyReferenced(&storage)",
+      "scope" : {
+        "end" : 942,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler.set",
+        "start" : 809
+      },
+      "start" : 824
+    },
+    {
+      "arm" : {
+        "end" : 860,
+        "shape" : "condition",
+        "start" : 824
+      },
+      "caret" : {
+        "end" : 860,
+        "start" : 824
+      },
+      "column" : 10,
+      "end" : 860,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!isKnownUniquelyReferenced(&storage)",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 942,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler.set",
+        "start" : 809
+      },
+      "start" : 824
+    },
+    {
+      "arm" : {
+        "end" : 860,
+        "shape" : "condition",
+        "start" : 824
+      },
+      "caret" : {
+        "end" : 860,
+        "start" : 824
+      },
+      "column" : 10,
+      "end" : 860,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!isKnownUniquelyReferenced(&storage)",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 942,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler.set",
+        "start" : 809
+      },
+      "start" : 824
+    },
+    {
+      "arm" : {
+        "end" : 895,
+        "shape" : "statement",
+        "start" : 871
+      },
+      "caret" : {
+        "end" : 878,
+        "start" : 871
+      },
+      "column" : 9,
+      "end" : 895,
+      "line" : 21,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "storage = storage.copy()",
+      "replacement" : "_ = storage.copy()",
+      "scope" : {
+        "end" : 942,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler.set",
+        "start" : 809
+      },
+      "start" : 871
+    },
+    {
+      "arm" : {
+        "end" : 936,
+        "shape" : "statement",
+        "start" : 910
+      },
+      "caret" : {
+        "end" : 925,
+        "start" : 910
+      },
+      "column" : 7,
+      "end" : 936,
+      "line" : 23,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "storage.handler = newValue",
+      "replacement" : "_ = newValue",
+      "scope" : {
+        "end" : 942,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler.set",
+        "start" : 809
+      },
+      "start" : 910
+    },
+    {
+      "arm" : {
+        "end" : 1002,
+        "shape" : "condition",
+        "start" : 966
+      },
+      "caret" : {
+        "end" : 1002,
+        "start" : 966
+      },
+      "column" : 10,
+      "end" : 1002,
+      "line" : 26,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!isKnownUniquelyReferenced(&storage)",
+      "replacement" : "isKnownUniquelyReferenced(&storage)",
+      "scope" : {
+        "end" : 1080,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler._modify",
+        "start" : 947
+      },
+      "start" : 966
+    },
+    {
+      "arm" : {
+        "end" : 1002,
+        "shape" : "condition",
+        "start" : 966
+      },
+      "caret" : {
+        "end" : 1002,
+        "start" : 966
+      },
+      "column" : 10,
+      "end" : 1002,
+      "line" : 26,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!isKnownUniquelyReferenced(&storage)",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1080,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler._modify",
+        "start" : 947
+      },
+      "start" : 966
+    },
+    {
+      "arm" : {
+        "end" : 1002,
+        "shape" : "condition",
+        "start" : 966
+      },
+      "caret" : {
+        "end" : 1002,
+        "start" : 966
+      },
+      "column" : 10,
+      "end" : 1002,
+      "line" : 26,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!isKnownUniquelyReferenced(&storage)",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 1080,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler._modify",
+        "start" : 947
+      },
+      "start" : 966
+    },
+    {
+      "arm" : {
+        "end" : 1037,
+        "shape" : "statement",
+        "start" : 1013
+      },
+      "caret" : {
+        "end" : 1020,
+        "start" : 1013
+      },
+      "column" : 9,
+      "end" : 1037,
+      "line" : 27,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "storage = storage.copy()",
+      "replacement" : "_ = storage.copy()",
+      "scope" : {
+        "end" : 1080,
+        "inlinable" : true,
+        "kind" : "accessor",
+        "name" : "Logger.handler._modify",
+        "start" : 947
+      },
+      "start" : 1013
+    },
+    {
+      "arm" : {
+        "end" : 1133,
+        "shape" : "statement",
+        "start" : 1122
+      },
+      "caret" : {
+        "end" : 1133,
+        "start" : 1122
+      },
+      "column" : 11,
+      "end" : 1133,
+      "line" : 34,
+      "operator" : "mutastic/return-value",
+      "original" : "handler + 1",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.get",
+        "start" : 1116
+      },
+      "start" : 1122
+    },
+    {
+      "arm" : {
+        "end" : 1133,
+        "shape" : "statement",
+        "start" : 1122
+      },
+      "caret" : {
+        "end" : 1131,
+        "start" : 1130
+      },
+      "column" : 19,
+      "end" : 1133,
+      "line" : 34,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "handler + 1",
+      "replacement" : "handler % 1",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.get",
+        "start" : 1116
+      },
+      "start" : 1122
+    },
+    {
+      "arm" : {
+        "end" : 1133,
+        "shape" : "statement",
+        "start" : 1122
+      },
+      "caret" : {
+        "end" : 1131,
+        "start" : 1130
+      },
+      "column" : 19,
+      "end" : 1133,
+      "line" : 34,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "handler + 1",
+      "replacement" : "handler * 1",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.get",
+        "start" : 1116
+      },
+      "start" : 1122
+    },
+    {
+      "arm" : {
+        "end" : 1133,
+        "shape" : "statement",
+        "start" : 1122
+      },
+      "caret" : {
+        "end" : 1131,
+        "start" : 1130
+      },
+      "column" : 19,
+      "end" : 1133,
+      "line" : 34,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "handler + 1",
+      "replacement" : "handler / 1",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.get",
+        "start" : 1116
+      },
+      "start" : 1122
+    },
+    {
+      "arm" : {
+        "end" : 1133,
+        "shape" : "statement",
+        "start" : 1122
+      },
+      "caret" : {
+        "end" : 1131,
+        "start" : 1130
+      },
+      "column" : 19,
+      "end" : 1131,
+      "line" : 34,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.get",
+        "start" : 1116
+      },
+      "start" : 1130
+    },
+    {
+      "arm" : {
+        "end" : 1168,
+        "shape" : "statement",
+        "start" : 1146
+      },
+      "caret" : {
+        "end" : 1153,
+        "start" : 1146
+      },
+      "column" : 11,
+      "end" : 1168,
+      "line" : 35,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "handler = newValue - 1",
+      "replacement" : "_ = newValue - 1",
+      "scope" : {
+        "end" : 1170,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.set",
+        "start" : 1140
+      },
+      "start" : 1146
+    },
+    {
+      "arm" : {
+        "end" : 1168,
+        "shape" : "statement",
+        "start" : 1146
+      },
+      "caret" : {
+        "end" : 1166,
+        "start" : 1165
+      },
+      "column" : 30,
+      "end" : 1168,
+      "line" : 35,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "newValue - 1",
+      "replacement" : "(newValue % 1)",
+      "scope" : {
+        "end" : 1170,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.set",
+        "start" : 1140
+      },
+      "start" : 1156
+    },
+    {
+      "arm" : {
+        "end" : 1168,
+        "shape" : "statement",
+        "start" : 1146
+      },
+      "caret" : {
+        "end" : 1166,
+        "start" : 1165
+      },
+      "column" : 30,
+      "end" : 1168,
+      "line" : 35,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "newValue - 1",
+      "replacement" : "(newValue * 1)",
+      "scope" : {
+        "end" : 1170,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.set",
+        "start" : 1140
+      },
+      "start" : 1156
+    },
+    {
+      "arm" : {
+        "end" : 1168,
+        "shape" : "statement",
+        "start" : 1146
+      },
+      "caret" : {
+        "end" : 1166,
+        "start" : 1165
+      },
+      "column" : 30,
+      "end" : 1168,
+      "line" : 35,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "newValue - 1",
+      "replacement" : "(newValue / 1)",
+      "scope" : {
+        "end" : 1170,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.set",
+        "start" : 1140
+      },
+      "start" : 1156
+    },
+    {
+      "arm" : {
+        "end" : 1168,
+        "shape" : "statement",
+        "start" : 1146
+      },
+      "caret" : {
+        "end" : 1166,
+        "start" : 1165
+      },
+      "column" : 30,
+      "end" : 1166,
+      "line" : 35,
+      "operator" : "mutastic/math",
+      "original" : "-",
+      "replacement" : "+",
+      "scope" : {
+        "end" : 1170,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Logger.level.set",
+        "start" : 1140
+      },
+      "start" : 1165
+    },
+    {
+      "arm" : {
+        "end" : 1255,
+        "shape" : "statement",
+        "start" : 1249
+      },
+      "caret" : {
+        "end" : 1253,
+        "start" : 1252
+      },
+      "column" : 35,
+      "end" : 1255,
+      "line" : 39,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 % 2",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1249
+    },
+    {
+      "arm" : {
+        "end" : 1255,
+        "shape" : "statement",
+        "start" : 1249
+      },
+      "caret" : {
+        "end" : 1253,
+        "start" : 1252
+      },
+      "column" : 35,
+      "end" : 1255,
+      "line" : 39,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 + 2",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1249
+    },
+    {
+      "arm" : {
+        "end" : 1255,
+        "shape" : "statement",
+        "start" : 1249
+      },
+      "caret" : {
+        "end" : 1253,
+        "start" : 1252
+      },
+      "column" : 35,
+      "end" : 1255,
+      "line" : 39,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 - 2",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1249
+    },
+    {
+      "arm" : {
+        "end" : 1255,
+        "shape" : "statement",
+        "start" : 1249
+      },
+      "caret" : {
+        "end" : 1253,
+        "start" : 1252
+      },
+      "column" : 35,
+      "end" : 1253,
+      "line" : 39,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1252
+    },
+    {
+      "arm" : {
+        "end" : 1305,
+        "shape" : "statement",
+        "start" : 1288
+      },
+      "caret" : {
+        "end" : 1293,
+        "start" : 1288
+      },
+      "column" : 13,
+      "end" : 1305,
+      "line" : 41,
+      "operator" : "mutastic/remove-assignment",
+      "original" : "total = total - 1",
+      "replacement" : "_ = total - 1",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1288
+    },
+    {
+      "arm" : {
+        "end" : 1305,
+        "shape" : "statement",
+        "start" : 1288
+      },
+      "caret" : {
+        "end" : 1303,
+        "start" : 1302
+      },
+      "column" : 27,
+      "end" : 1305,
+      "line" : 41,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total - 1",
+      "replacement" : "(total % 1)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1296
+    },
+    {
+      "arm" : {
+        "end" : 1305,
+        "shape" : "statement",
+        "start" : 1288
+      },
+      "caret" : {
+        "end" : 1303,
+        "start" : 1302
+      },
+      "column" : 27,
+      "end" : 1305,
+      "line" : 41,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total - 1",
+      "replacement" : "(total * 1)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1296
+    },
+    {
+      "arm" : {
+        "end" : 1305,
+        "shape" : "statement",
+        "start" : 1288
+      },
+      "caret" : {
+        "end" : 1303,
+        "start" : 1302
+      },
+      "column" : 27,
+      "end" : 1305,
+      "line" : 41,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "total - 1",
+      "replacement" : "(total / 1)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1296
+    },
+    {
+      "arm" : {
+        "end" : 1305,
+        "shape" : "statement",
+        "start" : 1288
+      },
+      "caret" : {
+        "end" : 1303,
+        "start" : 1302
+      },
+      "column" : 27,
+      "end" : 1303,
+      "line" : 41,
+      "operator" : "mutastic/math",
+      "original" : "-",
+      "replacement" : "+",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1302
+    },
+    {
+      "arm" : {
+        "end" : 1354,
+        "shape" : "statement",
+        "start" : 1345
+      },
+      "caret" : {
+        "end" : 1354,
+        "start" : 1345
+      },
+      "column" : 38,
+      "end" : 1354,
+      "line" : 42,
+      "operator" : "mutastic/return-value",
+      "original" : "value / 2",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 1356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:).half(_:)",
+        "start" : 1312
+      },
+      "start" : 1345
+    },
+    {
+      "arm" : {
+        "end" : 1354,
+        "shape" : "statement",
+        "start" : 1345
+      },
+      "caret" : {
+        "end" : 1352,
+        "start" : 1351
+      },
+      "column" : 44,
+      "end" : 1354,
+      "line" : 42,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "value / 2",
+      "replacement" : "value % 2",
+      "scope" : {
+        "end" : 1356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:).half(_:)",
+        "start" : 1312
+      },
+      "start" : 1345
+    },
+    {
+      "arm" : {
+        "end" : 1354,
+        "shape" : "statement",
+        "start" : 1345
+      },
+      "caret" : {
+        "end" : 1352,
+        "start" : 1351
+      },
+      "column" : 44,
+      "end" : 1354,
+      "line" : 42,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "value / 2",
+      "replacement" : "value + 2",
+      "scope" : {
+        "end" : 1356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:).half(_:)",
+        "start" : 1312
+      },
+      "start" : 1345
+    },
+    {
+      "arm" : {
+        "end" : 1354,
+        "shape" : "statement",
+        "start" : 1345
+      },
+      "caret" : {
+        "end" : 1352,
+        "start" : 1351
+      },
+      "column" : 44,
+      "end" : 1354,
+      "line" : 42,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "value / 2",
+      "replacement" : "value - 2",
+      "scope" : {
+        "end" : 1356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:).half(_:)",
+        "start" : 1312
+      },
+      "start" : 1345
+    },
+    {
+      "arm" : {
+        "end" : 1354,
+        "shape" : "statement",
+        "start" : 1345
+      },
+      "caret" : {
+        "end" : 1352,
+        "start" : 1351
+      },
+      "column" : 44,
+      "end" : 1352,
+      "line" : 42,
+      "operator" : "mutastic/math",
+      "original" : "/",
+      "replacement" : "*",
+      "scope" : {
+        "end" : 1356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:).half(_:)",
+        "start" : 1312
+      },
+      "start" : 1351
+    },
+    {
+      "arm" : {
+        "end" : 1433,
+        "shape" : "condition",
+        "start" : 1423
+      },
+      "caret" : {
+        "end" : 1433,
+        "start" : 1423
+      },
+      "column" : 19,
+      "end" : 1433,
+      "line" : 44,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "total > 10",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1423
+    },
+    {
+      "arm" : {
+        "end" : 1433,
+        "shape" : "condition",
+        "start" : 1423
+      },
+      "caret" : {
+        "end" : 1433,
+        "start" : 1423
+      },
+      "column" : 19,
+      "end" : 1433,
+      "line" : 44,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "total > 10",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1423
+    },
+    {
+      "arm" : {
+        "end" : 1433,
+        "shape" : "condition",
+        "start" : 1423
+      },
+      "caret" : {
+        "end" : 1430,
+        "start" : 1429
+      },
+      "column" : 25,
+      "end" : 1430,
+      "line" : 44,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1429
+    },
+    {
+      "arm" : {
+        "end" : 1433,
+        "shape" : "condition",
+        "start" : 1423
+      },
+      "caret" : {
+        "end" : 1430,
+        "start" : 1429
+      },
+      "column" : 25,
+      "end" : 1430,
+      "line" : 44,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1429
+    },
+    {
+      "arm" : {
+        "end" : 1433,
+        "shape" : "condition",
+        "start" : 1423
+      },
+      "caret" : {
+        "end" : 1430,
+        "start" : 1429
+      },
+      "column" : 25,
+      "end" : 1430,
+      "line" : 44,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1429
+    },
+    {
+      "arm" : {
+        "end" : 1433,
+        "shape" : "condition",
+        "start" : 1423
+      },
+      "caret" : {
+        "end" : 1430,
+        "start" : 1429
+      },
+      "column" : 25,
+      "end" : 1430,
+      "line" : 44,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1429
+    },
+    {
+      "arm" : {
+        "end" : 1433,
+        "shape" : "condition",
+        "start" : 1423
+      },
+      "caret" : {
+        "end" : 1430,
+        "start" : 1429
+      },
+      "column" : 25,
+      "end" : 1430,
+      "line" : 44,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1429
+    },
+    {
+      "arm" : {
+        "end" : 1536,
+        "shape" : "statement",
+        "start" : 1465
+      },
+      "caret" : {
+        "end" : 1501,
+        "start" : 1492
+      },
+      "column" : 32,
+      "end" : 1501,
+      "line" : 45,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "value > 1",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1492
+    },
+    {
+      "arm" : {
+        "end" : 1536,
+        "shape" : "statement",
+        "start" : 1465
+      },
+      "caret" : {
+        "end" : 1501,
+        "start" : 1492
+      },
+      "column" : 32,
+      "end" : 1501,
+      "line" : 45,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "value > 1",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1492
+    },
+    {
+      "arm" : {
+        "end" : 1536,
+        "shape" : "statement",
+        "start" : 1465
+      },
+      "caret" : {
+        "end" : 1499,
+        "start" : 1498
+      },
+      "column" : 38,
+      "end" : 1499,
+      "line" : 45,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1498
+    },
+    {
+      "arm" : {
+        "end" : 1536,
+        "shape" : "statement",
+        "start" : 1465
+      },
+      "caret" : {
+        "end" : 1499,
+        "start" : 1498
+      },
+      "column" : 38,
+      "end" : 1499,
+      "line" : 45,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1498
+    },
+    {
+      "arm" : {
+        "end" : 1536,
+        "shape" : "statement",
+        "start" : 1465
+      },
+      "caret" : {
+        "end" : 1499,
+        "start" : 1498
+      },
+      "column" : 38,
+      "end" : 1499,
+      "line" : 45,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1498
+    },
+    {
+      "arm" : {
+        "end" : 1536,
+        "shape" : "statement",
+        "start" : 1465
+      },
+      "caret" : {
+        "end" : 1499,
+        "start" : 1498
+      },
+      "column" : 38,
+      "end" : 1499,
+      "line" : 45,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1498
+    },
+    {
+      "arm" : {
+        "end" : 1536,
+        "shape" : "statement",
+        "start" : 1465
+      },
+      "caret" : {
+        "end" : 1499,
+        "start" : 1498
+      },
+      "column" : 38,
+      "end" : 1499,
+      "line" : 45,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1498
+    },
+    {
+      "arm" : {
+        "end" : 1530,
+        "shape" : "statement",
+        "start" : 1510
+      },
+      "caret" : {
+        "end" : 1518,
+        "start" : 1516
+      },
+      "column" : 13,
+      "end" : 1518,
+      "line" : 46,
+      "operator" : "mutastic/math",
+      "original" : "+=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1516
+    },
+    {
+      "arm" : {
+        "end" : 1530,
+        "shape" : "statement",
+        "start" : 1510
+      },
+      "caret" : {
+        "end" : 1518,
+        "start" : 1516
+      },
+      "column" : 13,
+      "end" : 1518,
+      "line" : 46,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1516
+    },
+    {
+      "arm" : {
+        "end" : 1530,
+        "shape" : "statement",
+        "start" : 1510
+      },
+      "caret" : {
+        "end" : 1518,
+        "start" : 1516
+      },
+      "column" : 13,
+      "end" : 1518,
+      "line" : 46,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1516
+    },
+    {
+      "arm" : {
+        "end" : 1530,
+        "shape" : "statement",
+        "start" : 1510
+      },
+      "caret" : {
+        "end" : 1518,
+        "start" : 1516
+      },
+      "column" : 13,
+      "end" : 1518,
+      "line" : 46,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1516
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1580,
+        "start" : 1548
+      },
+      "column" : 12,
+      "end" : 1580,
+      "line" : 48,
+      "operator" : "mutastic/return-value",
+      "original" : "await later + total + kind.count",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1548
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1561,
+        "start" : 1560
+      },
+      "column" : 24,
+      "end" : 1567,
+      "line" : 48,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "later + total",
+      "replacement" : "(later % total)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1554
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1561,
+        "start" : 1560
+      },
+      "column" : 24,
+      "end" : 1567,
+      "line" : 48,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "later + total",
+      "replacement" : "(later * total)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1554
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1561,
+        "start" : 1560
+      },
+      "column" : 24,
+      "end" : 1567,
+      "line" : 48,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "later + total",
+      "replacement" : "(later / total)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1554
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1561,
+        "start" : 1560
+      },
+      "column" : 24,
+      "end" : 1561,
+      "line" : 48,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1560
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1569,
+        "start" : 1568
+      },
+      "column" : 32,
+      "end" : 1580,
+      "line" : 48,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "later + total + kind.count",
+      "replacement" : "((later + total) % kind.count)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1554
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1569,
+        "start" : 1568
+      },
+      "column" : 32,
+      "end" : 1580,
+      "line" : 48,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "later + total + kind.count",
+      "replacement" : "((later + total) * kind.count)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1554
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1569,
+        "start" : 1568
+      },
+      "column" : 32,
+      "end" : 1580,
+      "line" : 48,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "later + total + kind.count",
+      "replacement" : "((later + total) / kind.count)",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1554
+    },
+    {
+      "arm" : {
+        "end" : 1580,
+        "shape" : "statement",
+        "start" : 1541
+      },
+      "caret" : {
+        "end" : 1569,
+        "start" : 1568
+      },
+      "column" : 32,
+      "end" : 1569,
+      "line" : 48,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 1584,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.work(values:)",
+        "start" : 1178
+      },
+      "start" : 1568
+    },
+    {
+      "arm" : {
+        "end" : 1635,
+        "shape" : "statement",
+        "start" : 1630
+      },
+      "caret" : {
+        "end" : 1635,
+        "start" : 1630
+      },
+      "column" : 45,
+      "end" : 1635,
+      "line" : 51,
+      "operator" : "mutastic/return-value",
+      "original" : "value",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 1637,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Logger.compute(_:)",
+        "start" : 1588
+      },
+      "start" : 1630
+    }
+  ],
+  "unparsed" : 0
+}

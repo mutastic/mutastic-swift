@@ -1,0 +1,283 @@
+{
+  "file" : "calls.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 362,
+        "shape" : "statement",
+        "start" : 352
+      },
+      "caret" : {
+        "end" : 360,
+        "start" : 352
+      },
+      "column" : 5,
+      "end" : 362,
+      "line" : 10,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "validate()",
+      "replacement" : "",
+      "scope" : {
+        "end" : 366,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Cart.init(items:)",
+        "start" : 301
+      },
+      "start" : 352
+    },
+    {
+      "arm" : {
+        "end" : 472,
+        "shape" : "statement",
+        "start" : 454
+      },
+      "caret" : {
+        "end" : 466,
+        "start" : 454
+      },
+      "column" : 5,
+      "end" : 472,
+      "line" : 18,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "items.append(item)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 553,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.add(_:)",
+        "start" : 423
+      },
+      "start" : 454
+    },
+    {
+      "arm" : {
+        "end" : 489,
+        "shape" : "statement",
+        "start" : 477
+      },
+      "caret" : {
+        "end" : 487,
+        "start" : 477
+      },
+      "column" : 5,
+      "end" : 489,
+      "line" : 19,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "items.sort()",
+      "replacement" : "",
+      "scope" : {
+        "end" : 553,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.add(_:)",
+        "start" : 423
+      },
+      "start" : 477
+    },
+    {
+      "arm" : {
+        "end" : 504,
+        "shape" : "statement",
+        "start" : 494
+      },
+      "caret" : {
+        "end" : 495,
+        "start" : 494
+      },
+      "column" : 5,
+      "end" : 504,
+      "line" : 20,
+      "operator" : "mutastic/remove-discarded-call",
+      "original" : "_ = save()",
+      "replacement" : "",
+      "scope" : {
+        "end" : 553,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.add(_:)",
+        "start" : 423
+      },
+      "start" : 494
+    },
+    {
+      "arm" : {
+        "end" : 549,
+        "shape" : "statement",
+        "start" : 509
+      },
+      "caret" : {
+        "end" : 522,
+        "start" : 509
+      },
+      "column" : 5,
+      "end" : 549,
+      "line" : 21,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "items.forEach { item in remember(item) }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 553,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.add(_:)",
+        "start" : 423
+      },
+      "start" : 509
+    },
+    {
+      "arm" : {
+        "end" : 613,
+        "shape" : "statement",
+        "start" : 603
+      },
+      "caret" : {
+        "end" : 611,
+        "start" : 609
+      },
+      "column" : 11,
+      "end" : 611,
+      "line" : 26,
+      "operator" : "mutastic/math",
+      "original" : "+=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 634,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 557
+      },
+      "start" : 609
+    },
+    {
+      "arm" : {
+        "end" : 613,
+        "shape" : "statement",
+        "start" : 603
+      },
+      "caret" : {
+        "end" : 611,
+        "start" : 609
+      },
+      "column" : 11,
+      "end" : 611,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 634,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 557
+      },
+      "start" : 609
+    },
+    {
+      "arm" : {
+        "end" : 613,
+        "shape" : "statement",
+        "start" : 603
+      },
+      "caret" : {
+        "end" : 611,
+        "start" : 609
+      },
+      "column" : 11,
+      "end" : 611,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 634,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 557
+      },
+      "start" : 609
+    },
+    {
+      "arm" : {
+        "end" : 613,
+        "shape" : "statement",
+        "start" : 603
+      },
+      "caret" : {
+        "end" : 611,
+        "start" : 609
+      },
+      "column" : 11,
+      "end" : 611,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 634,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 557
+      },
+      "start" : 609
+    },
+    {
+      "arm" : {
+        "end" : 630,
+        "shape" : "statement",
+        "start" : 618
+      },
+      "caret" : {
+        "end" : 630,
+        "start" : 625
+      },
+      "column" : 12,
+      "end" : 630,
+      "line" : 27,
+      "operator" : "mutastic/return-value",
+      "original" : "saved",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 634,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.save()",
+        "start" : 557
+      },
+      "start" : 625
+    },
+    {
+      "arm" : {
+        "end" : 774,
+        "shape" : "statement",
+        "start" : 761
+      },
+      "caret" : {
+        "end" : 774,
+        "start" : 768
+      },
+      "column" : 20,
+      "end" : 774,
+      "line" : 36,
+      "operator" : "mutastic/return-value",
+      "original" : "\"none\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 824,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Cart.kind(_:)",
+        "start" : 696
+      },
+      "start" : 768
+    }
+  ],
+  "unparsed" : 0
+}

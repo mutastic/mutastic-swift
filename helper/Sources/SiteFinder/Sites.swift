@@ -1,58 +1,63 @@
-// A placeholder for the site finder: it parses a file, folds its operators by precedence, and
-// lists each infix operator it finds. The engine's operators come later; this proves the parse,
-// the fold and the JSON on every platform.
+// The site finder: it parses a Swift file with SwiftParser, folds its operators by precedence with
+// SwiftOperators, and lists every mutant the operators make, each with the arm the engine writes
+// it in. ARCHITECTURE.md documents the JSON.
 
+import SwiftIfConfig
 import SwiftOperators
 import SwiftParser
 import SwiftSyntax
 
-/// One place in the source where an operator was found.
-public struct Site: Codable, Equatable, Sendable {
-  /// The operator as written: `>=`.
-  public let text: String
-  /// Where it is, both counted from 1.
-  public let line: Int
-  public let column: Int
-
-  public init(text: String, line: Int, column: Int) {
-    self.text = text
-    self.line = line
-    self.column = column
+/// The sites in `bytes`, the contents of `file`, as `configuration` builds it. Never traps: a file
+/// that can't be read as Swift is skipped with its reason.
+public func sites(
+  in bytes: [UInt8],
+  file: String,
+  configuration: Configuration = .host
+) -> FileSites {
+  if let skip = FileSkips.reason(path: file, bytes: bytes) {
+    return FileSites(file: file, skipped: skip)
   }
+  let parsed = Parser.parse(source: Source.decoded(bytes))
+  if let skip = FileSkips.generatedByHeader(parsed) {
+    return FileSites(file: file, skipped: skip)
+  }
+  var table = OperatorTable.standardOperators
+  // The file's own operators; one declared elsewhere is unknown, and its expression unfolded.
+  table.addSourceFile(parsed) { _ in }
+  var unfolded: [Span] = []
+  let folded = table.foldAll(parsed) { error in
+    if let place = place(of: error) { unfolded.append(place) }
+  }
+  let source = Source(bytes: bytes)
+  let collector = Collector(
+    source: source,
+    regions: folded.configuredRegions(in: configuration),
+    unfolded: unfolded
+  )
+  SiteVisitor(collector: collector).walk(folded)
+  return FileSites(
+    file: file, sites: collector.ordered, inactive: collector.inactive,
+    unparsed: collector.unparsed)
 }
 
-/// What the finder says about one file.
-public struct FileSites: Codable, Equatable, Sendable {
-  public let file: String
-  public let sites: [Site]
+/// The sites in `text`: for tests and fixtures.
+public func sites(in text: String, file: String) -> FileSites {
+  sites(in: Array(text.utf8), file: file)
 }
 
-/// Finds the infix operators in `source`, after folding them by precedence: outermost first, as
-/// the tree holds them.
-public func sites(in source: String, file: String) -> FileSites {
-  let tree = Parser.parse(source: source)
-  let folded = OperatorTable.standardOperators.foldAll(tree) { _ in }
-  let converter = SourceLocationConverter(fileName: file, tree: folded)
-  let finder = OperatorFinder(converter: converter)
-  finder.walk(folded)
-  return FileSites(file: file, sites: finder.found)
-}
-
-/// Walks a folded tree and keeps each infix operator's text and place.
-private final class OperatorFinder: SyntaxVisitor {
-  private let converter: SourceLocationConverter
-  private(set) var found: [Site] = []
-
-  init(converter: SourceLocationConverter) {
-    self.converter = converter
-    super.init(viewMode: .sourceAccurate)
+/// The bytes of the operator a folding error is about.
+private func place(of error: OperatorError) -> Span? {
+  let syntax: Syntax
+  switch error {
+  case .missingOperator(_, let referencedFrom), .missingGroup(_, let referencedFrom):
+    syntax = referencedFrom
+  case .incomparableOperators(let leftOperator, _, _, _):
+    syntax = Syntax(leftOperator)
+  case .groupAlreadyExists, .operatorAlreadyExists:
+    return nil
   }
-
-  override func visit(_ node: InfixOperatorExprSyntax) -> SyntaxVisitorContinueKind {
-    let place = node.operator.startLocation(converter: converter)
-    found.append(
-      Site(text: node.operator.trimmedDescription, line: place.line, column: place.column)
-    )
-    return .visitChildren
-  }
+  return Span(
+    start: syntax.positionAfterSkippingLeadingTrivia.utf8Offset,
+    end: syntax.endPositionBeforeTrailingTrivia.utf8Offset
+  )
 }

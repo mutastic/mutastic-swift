@@ -1,0 +1,71 @@
+// What the engine relies on for every site, checked across every fixture: the bytes say what the
+// site says they hold, each change is inside its arm and its arm inside its declaration, and arms
+// nest, so the engine can write them from the inside out.
+
+import Foundation
+import SiteFinder
+import Testing
+
+@Test(arguments: Fixtures.names)
+func eachSiteSaysWhatItsBytesHold(name: String) throws {
+  let url = Fixtures.directory.appendingPathComponent(name)
+  let bytes = try [UInt8](Data(contentsOf: url))
+  for site in try Fixtures.found(url, name: name).sites {
+    let original = String(bytes: bytes[site.start..<site.end], encoding: .utf8)
+    #expect(original == site.original, "\(name):\(site.line) \(site.operatorID)")
+    #expect(site.arm.start <= site.start && site.end <= site.arm.end, "\(name):\(site.line)")
+    #expect(site.caret.start <= site.caret.end)
+    #expect(site.scope.start <= site.arm.start && site.arm.end <= site.scope.end)
+    if site.arm.shape == .insert {
+      #expect(site.start == site.end && site.replacement.contains("{n}"))
+    } else {
+      #expect(!site.replacement.contains("{n}"))
+    }
+  }
+}
+
+@Test(arguments: Fixtures.names)
+func armsNestAndNeverOverlap(name: String) throws {
+  let url = Fixtures.directory.appendingPathComponent(name)
+  let arms = try Fixtures.found(url, name: name).sites.map(\.arm)
+  for one in arms {
+    for other in arms {
+      let apart = one.end <= other.start || other.end <= one.start
+      let nested =
+        (one.start <= other.start && other.end <= one.end)
+        || (other.start <= one.start && one.end <= other.end)
+      #expect(apart || nested, "\(name): \(one) and \(other) overlap")
+    }
+  }
+}
+
+/// The line and column are the caret's, the column counted in characters, not bytes.
+@Test func theColumnCountsCharacters() {
+  let found = sites(
+    in: "func f(é: Int) -> Bool {\n  let ü = \"ß\"; return é > 1\n}\n", file: "f.swift")
+  let boundary = found.sites.first { $0.operatorID == OperatorID.boundary }
+  #expect(boundary?.line == 2)
+  #expect(boundary?.column == 25)
+  #expect(boundary.map { $0.caret.end - $0.caret.start } == 1)
+}
+
+/// Code outside a body has no switch to stand in: a stored property's value, a default argument,
+/// a global.
+@Test func onlyBodiesGetSites() {
+  let source = """
+    let global = 1 + 2
+    struct S {
+      var stored = 3 * 4
+      func f(x: Int = 5 - 6) -> Int { x + 1 }
+    }
+    """
+  let found = sites(in: source, file: "s.swift")
+  #expect(Set(found.sites.map(\.scope.name)) == ["S.f(x:)"])
+  #expect(found.sites.allSatisfy { $0.original.contains("x + 1") || $0.original == "+" })
+}
+
+/// Each operator has an id of the family's form, and none is listed twice.
+@Test func operatorIdsAreNamespacedAndUnique() {
+  #expect(Set(OperatorID.all).count == OperatorID.all.count)
+  #expect(OperatorID.all.allSatisfy { $0.split(separator: "/").count == 2 })
+}

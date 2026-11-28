@@ -1,0 +1,583 @@
+{
+  "file" : "return-value.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 261,
+        "shape" : "statement",
+        "start" : 250
+      },
+      "caret" : {
+        "end" : 261,
+        "start" : 250
+      },
+      "column" : 20,
+      "end" : 261,
+      "line" : 7,
+      "operator" : "mutastic/return-value",
+      "original" : "items.count",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 263,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Order.count.get",
+        "start" : 248
+      },
+      "start" : 250
+    },
+    {
+      "arm" : {
+        "end" : 309,
+        "shape" : "condition",
+        "start" : 296
+      },
+      "caret" : {
+        "end" : 309,
+        "start" : 296
+      },
+      "column" : 8,
+      "end" : 309,
+      "line" : 10,
+      "operator" : "mutastic/other-comparison",
+      "original" : "items.isEmpty",
+      "replacement" : "!items.isEmpty",
+      "scope" : {
+        "end" : 356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.total()",
+        "start" : 267
+      },
+      "start" : 296
+    },
+    {
+      "arm" : {
+        "end" : 309,
+        "shape" : "condition",
+        "start" : 296
+      },
+      "caret" : {
+        "end" : 309,
+        "start" : 296
+      },
+      "column" : 8,
+      "end" : 309,
+      "line" : 10,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "items.isEmpty",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.total()",
+        "start" : 267
+      },
+      "start" : 296
+    },
+    {
+      "arm" : {
+        "end" : 309,
+        "shape" : "condition",
+        "start" : 296
+      },
+      "caret" : {
+        "end" : 309,
+        "start" : 296
+      },
+      "column" : 8,
+      "end" : 309,
+      "line" : 10,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "items.isEmpty",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.total()",
+        "start" : 267
+      },
+      "start" : 296
+    },
+    {
+      "arm" : {
+        "end" : 320,
+        "shape" : "statement",
+        "start" : 312
+      },
+      "caret" : {
+        "end" : 320,
+        "start" : 319
+      },
+      "column" : 31,
+      "end" : 320,
+      "line" : 10,
+      "operator" : "mutastic/return-value",
+      "original" : "0",
+      "replacement" : "1",
+      "scope" : {
+        "end" : 356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.total()",
+        "start" : 267
+      },
+      "start" : 319
+    },
+    {
+      "arm" : {
+        "end" : 352,
+        "shape" : "statement",
+        "start" : 327
+      },
+      "caret" : {
+        "end" : 352,
+        "start" : 334
+      },
+      "column" : 12,
+      "end" : 352,
+      "line" : 11,
+      "operator" : "mutastic/return-value",
+      "original" : "items.reduce(0, +)",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 356,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.total()",
+        "start" : 267
+      },
+      "start" : 334
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
+        "end" : 422,
+        "start" : 410
+      },
+      "column" : 12,
+      "end" : 422,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "balance == 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 410
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
+        "end" : 422,
+        "start" : 410
+      },
+      "column" : 12,
+      "end" : 422,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "balance == 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 410
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
+        "end" : 420,
+        "start" : 418
+      },
+      "column" : 20,
+      "end" : 420,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 418
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
+        "end" : 420,
+        "start" : 418
+      },
+      "column" : 20,
+      "end" : 420,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 418
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
+        "end" : 420,
+        "start" : 418
+      },
+      "column" : 20,
+      "end" : 420,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 418
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
+        "end" : 420,
+        "start" : 418
+      },
+      "column" : 20,
+      "end" : 420,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 418
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
+        "end" : 420,
+        "start" : 418
+      },
+      "column" : 20,
+      "end" : 420,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 418
+    },
+    {
+      "arm" : {
+        "end" : 470,
+        "shape" : "statement",
+        "start" : 459
+      },
+      "caret" : {
+        "end" : 470,
+        "start" : 466
+      },
+      "column" : 12,
+      "end" : 470,
+      "line" : 19,
+      "operator" : "mutastic/return-value",
+      "original" : "true",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 474,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isLarge()",
+        "start" : 430
+      },
+      "start" : 466
+    },
+    {
+      "arm" : {
+        "end" : 531,
+        "shape" : "statement",
+        "start" : 509
+      },
+      "caret" : {
+        "end" : 531,
+        "start" : 509
+      },
+      "column" : 5,
+      "end" : 531,
+      "line" : 23,
+      "operator" : "mutastic/return-value",
+      "original" : "\"\\(items.count) items\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 535,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.summary()",
+        "start" : 478
+      },
+      "start" : 509
+    },
+    {
+      "arm" : {
+        "end" : 575,
+        "shape" : "statement",
+        "start" : 571
+      },
+      "caret" : {
+        "end" : 575,
+        "start" : 571
+      },
+      "column" : 5,
+      "end" : 575,
+      "line" : 27,
+      "operator" : "mutastic/return-value",
+      "original" : "note",
+      "replacement" : "nil",
+      "scope" : {
+        "end" : 579,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.comment()",
+        "start" : 539
+      },
+      "start" : 571
+    },
+    {
+      "arm" : {
+        "end" : 660,
+        "shape" : "statement",
+        "start" : 613
+      },
+      "caret" : {
+        "end" : 660,
+        "start" : 613
+      },
+      "column" : 5,
+      "end" : 660,
+      "line" : 31,
+      "operator" : "mutastic/return-value",
+      "original" : "items.map { item in\n      return item * 2\n    }",
+      "replacement" : "[]",
+      "scope" : {
+        "end" : 664,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.doubled()",
+        "start" : 583
+      },
+      "start" : 613
+    },
+    {
+      "arm" : {
+        "end" : 654,
+        "shape" : "statement",
+        "start" : 639
+      },
+      "caret" : {
+        "end" : 652,
+        "start" : 651
+      },
+      "column" : 19,
+      "end" : 654,
+      "line" : 32,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "item * 2",
+      "replacement" : "item % 2",
+      "scope" : {
+        "end" : 664,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.doubled()",
+        "start" : 583
+      },
+      "start" : 646
+    },
+    {
+      "arm" : {
+        "end" : 654,
+        "shape" : "statement",
+        "start" : 639
+      },
+      "caret" : {
+        "end" : 652,
+        "start" : 651
+      },
+      "column" : 19,
+      "end" : 654,
+      "line" : 32,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "item * 2",
+      "replacement" : "item + 2",
+      "scope" : {
+        "end" : 664,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.doubled()",
+        "start" : 583
+      },
+      "start" : 646
+    },
+    {
+      "arm" : {
+        "end" : 654,
+        "shape" : "statement",
+        "start" : 639
+      },
+      "caret" : {
+        "end" : 652,
+        "start" : 651
+      },
+      "column" : 19,
+      "end" : 654,
+      "line" : 32,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "item * 2",
+      "replacement" : "item - 2",
+      "scope" : {
+        "end" : 664,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.doubled()",
+        "start" : 583
+      },
+      "start" : 646
+    },
+    {
+      "arm" : {
+        "end" : 654,
+        "shape" : "statement",
+        "start" : 639
+      },
+      "caret" : {
+        "end" : 652,
+        "start" : 651
+      },
+      "column" : 19,
+      "end" : 652,
+      "line" : 32,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 664,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.doubled()",
+        "start" : 583
+      },
+      "start" : 651
+    },
+    {
+      "arm" : {
+        "end" : 732,
+        "shape" : "statement",
+        "start" : 705
+      },
+      "caret" : {
+        "end" : 732,
+        "start" : 712
+      },
+      "column" : 12,
+      "end" : 732,
+      "line" : 37,
+      "operator" : "mutastic/return-value",
+      "original" : "[\"all\": items.count]",
+      "replacement" : "[:]",
+      "scope" : {
+        "end" : 736,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.byName()",
+        "start" : 668
+      },
+      "start" : 712
+    },
+    {
+      "arm" : {
+        "end" : 797,
+        "shape" : "statement",
+        "start" : 771
+      },
+      "caret" : {
+        "end" : 797,
+        "start" : 778
+      },
+      "column" : 12,
+      "end" : 797,
+      "line" : 41,
+      "operator" : "mutastic/return-value",
+      "original" : "Double(items.count)",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 801,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.average()",
+        "start" : 740
+      },
+      "start" : 778
+    }
+  ],
+  "unparsed" : 0
+}

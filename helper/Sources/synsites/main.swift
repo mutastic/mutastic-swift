@@ -1,21 +1,66 @@
-// synsites <file.swift>: prints the file's sites as one line of JSON on stdout.
+// synsites [--build-config FILE] [--can-import MODULE]... FILE...
+//
+// Prints each file's sites as one line of JSON on stdout, in the order the files are given (JSON
+// Lines; ARCHITECTURE.md has the schema). --build-config is the target's configuration as
+// `swiftc -frontend -parse -print-static-build-config` prints it; each --can-import names a module
+// `#if canImport(…)` finds. Without them, the machine it runs on. A file that can't be read is a
+// line that says so: one bad file never stops the rest.
 
 import Foundation
 import SiteFinder
+import SwiftIfConfig
 
-let arguments = CommandLine.arguments.dropFirst()
-guard arguments.count == 1, let path = arguments.first else {
-  FileHandle.standardError.write(Data("usage: synsites <file.swift>\n".utf8))
+func fail(_ message: String) -> Never {
+  FileHandle.standardError.write(Data("synsites: \(message)\n".utf8))
   exit(2)
 }
-guard let data = FileManager.default.contents(atPath: path) else {
-  FileHandle.standardError.write(Data("synsites: can't read \(path)\n".utf8))
-  exit(2)
+
+let usage = "usage: synsites [--build-config FILE] [--can-import MODULE]... FILE..."
+var configuration = Configuration.host
+var files: [String] = []
+var arguments = CommandLine.arguments.dropFirst()[...]
+var configured = false
+var imports: Set<String> = []
+while let argument = arguments.popFirst() {
+  switch argument {
+  case "--build-config":
+    guard let path = arguments.popFirst() else { fail("--build-config needs a file\n\(usage)") }
+    guard let data = FileManager.default.contents(atPath: path) else {
+      fail("can't read the build configuration \(path)")
+    }
+    do {
+      configuration.compiler = try JSONDecoder().decode(StaticBuildConfiguration.self, from: data)
+      configured = true
+    } catch {
+      fail("\(path) isn't a build configuration swiftc printed: \(error)")
+    }
+  case "--can-import":
+    guard let module = arguments.popFirst() else { fail("--can-import needs a module\n\(usage)") }
+    imports.insert(module)
+  case "--help", "-h":
+    print(usage)
+    exit(0)
+  default:
+    if argument.hasPrefix("--") { fail("\(argument) isn't an option\n\(usage)") }
+    files.append(argument)
+  }
 }
-// Bytes that aren't UTF-8 are replaced, never a crash: a file copied from a Mac can be anything.
-// swiftlint:disable:next optional_data_string_conversion - replacing bad bytes is the point
-let source = String(decoding: data, as: UTF8.self)
+guard !files.isEmpty else { fail("no files given\n\(usage)") }
+// A configuration given is the target's, with only the modules named for it.
+if configured || !imports.isEmpty { configuration.importable = imports }
+
 let encoder = JSONEncoder()
 encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-let json = try encoder.encode(sites(in: source, file: path))
-FileHandle.standardOutput.write(json + Data("\n".utf8))
+for file in files {
+  let found: FileSites
+  if let data = FileManager.default.contents(atPath: file) {
+    found = sites(in: [UInt8](data), file: file, configuration: configuration)
+  } else {
+    found = FileSites.unreadable(file)
+  }
+  do {
+    FileHandle.standardOutput.write(try encoder.encode(found) + Data("\n".utf8))
+  } catch {
+    fail("can't write \(file)'s sites as JSON: \(error)")
+  }
+}

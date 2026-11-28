@@ -1,0 +1,1209 @@
+{
+  "file" : "arid.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 384,
+        "shape" : "statement",
+        "start" : 354
+      },
+      "caret" : {
+        "end" : 359,
+        "start" : 354
+      },
+      "column" : 5,
+      "end" : 384,
+      "line" : 11,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "print(\"shipping \\(count + 1)\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 354
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 384,
+        "shape" : "statement",
+        "start" : 354
+      },
+      "caret" : {
+        "end" : 379,
+        "start" : 378
+      },
+      "column" : 29,
+      "end" : 381,
+      "line" : 11,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count % 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 372
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 384,
+        "shape" : "statement",
+        "start" : 354
+      },
+      "caret" : {
+        "end" : 379,
+        "start" : 378
+      },
+      "column" : 29,
+      "end" : 381,
+      "line" : 11,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count * 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 372
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 384,
+        "shape" : "statement",
+        "start" : 354
+      },
+      "caret" : {
+        "end" : 379,
+        "start" : 378
+      },
+      "column" : 29,
+      "end" : 381,
+      "line" : 11,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count / 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 372
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 384,
+        "shape" : "statement",
+        "start" : 354
+      },
+      "caret" : {
+        "end" : 379,
+        "start" : 378
+      },
+      "column" : 29,
+      "end" : 379,
+      "line" : 11,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 378
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 406,
+        "shape" : "statement",
+        "start" : 389
+      },
+      "caret" : {
+        "end" : 399,
+        "start" : 389
+      },
+      "column" : 5,
+      "end" : 406,
+      "line" : 12,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "debugPrint(count)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 389
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 438,
+        "shape" : "statement",
+        "start" : 411
+      },
+      "caret" : {
+        "end" : 416,
+        "start" : 411
+      },
+      "column" : 5,
+      "end" : 438,
+      "line" : 13,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "NSLog(\"shipping %d\", count)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 411
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 474,
+        "shape" : "statement",
+        "start" : 443
+      },
+      "caret" : {
+        "end" : 449,
+        "start" : 443
+      },
+      "column" : 5,
+      "end" : 474,
+      "line" : 14,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "os_log(\"shipped %d\", count * 2)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 443
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 474,
+        "shape" : "statement",
+        "start" : 443
+      },
+      "caret" : {
+        "end" : 471,
+        "start" : 470
+      },
+      "column" : 32,
+      "end" : 473,
+      "line" : 14,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count * 2",
+      "replacement" : "count % 2",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 464
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 474,
+        "shape" : "statement",
+        "start" : 443
+      },
+      "caret" : {
+        "end" : 471,
+        "start" : 470
+      },
+      "column" : 32,
+      "end" : 473,
+      "line" : 14,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count * 2",
+      "replacement" : "count + 2",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 464
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 474,
+        "shape" : "statement",
+        "start" : 443
+      },
+      "caret" : {
+        "end" : 471,
+        "start" : 470
+      },
+      "column" : 32,
+      "end" : 473,
+      "line" : 14,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count * 2",
+      "replacement" : "count - 2",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 464
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 474,
+        "shape" : "statement",
+        "start" : 443
+      },
+      "caret" : {
+        "end" : 471,
+        "start" : 470
+      },
+      "column" : 32,
+      "end" : 471,
+      "line" : 14,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 470
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 514,
+        "shape" : "statement",
+        "start" : 479
+      },
+      "caret" : {
+        "end" : 490,
+        "start" : 479
+      },
+      "column" : 5,
+      "end" : 514,
+      "line" : 15,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "logger.info(\"shipped \\(count - 1)\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 479
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 514,
+        "shape" : "statement",
+        "start" : 479
+      },
+      "caret" : {
+        "end" : 509,
+        "start" : 508
+      },
+      "column" : 34,
+      "end" : 511,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count - 1",
+      "replacement" : "count % 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 502
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 514,
+        "shape" : "statement",
+        "start" : 479
+      },
+      "caret" : {
+        "end" : 509,
+        "start" : 508
+      },
+      "column" : 34,
+      "end" : 511,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count - 1",
+      "replacement" : "count * 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 502
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 514,
+        "shape" : "statement",
+        "start" : 479
+      },
+      "caret" : {
+        "end" : 509,
+        "start" : 508
+      },
+      "column" : 34,
+      "end" : 511,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count - 1",
+      "replacement" : "count / 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 502
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 514,
+        "shape" : "statement",
+        "start" : 479
+      },
+      "caret" : {
+        "end" : 509,
+        "start" : 508
+      },
+      "column" : 34,
+      "end" : 509,
+      "line" : 15,
+      "operator" : "mutastic/math",
+      "original" : "-",
+      "replacement" : "+",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 508
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 541,
+        "shape" : "statement",
+        "start" : 519
+      },
+      "caret" : {
+        "end" : 533,
+        "start" : 519
+      },
+      "column" : 5,
+      "end" : 541,
+      "line" : 16,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "Self.log.debug(\"done\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 519
+    },
+    {
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 552,
+        "start" : 546
+      },
+      "column" : 5,
+      "end" : 602,
+      "line" : 17,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "assert(count > 0, \"count \\(count + 1) must be positive\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 546
+    },
+    {
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 562,
+        "start" : 553
+      },
+      "column" : 12,
+      "end" : 562,
+      "line" : 17,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "count > 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 553
+    },
+    {
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 562,
+        "start" : 553
+      },
+      "column" : 12,
+      "end" : 562,
+      "line" : 17,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "count > 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 553
+    },
+    {
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 560,
+        "start" : 559
+      },
+      "column" : 18,
+      "end" : 560,
+      "line" : 17,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 559
+    },
+    {
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 560,
+        "start" : 559
+      },
+      "column" : 18,
+      "end" : 560,
+      "line" : 17,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 559
+    },
+    {
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 560,
+        "start" : 559
+      },
+      "column" : 18,
+      "end" : 560,
+      "line" : 17,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 559
+    },
+    {
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 560,
+        "start" : 559
+      },
+      "column" : 18,
+      "end" : 560,
+      "line" : 17,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 559
+    },
+    {
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 560,
+        "start" : 559
+      },
+      "column" : 18,
+      "end" : 560,
+      "line" : 17,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 559
+    },
+    {
+      "arid" : "arid: only a failed check's message",
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 580,
+        "start" : 579
+      },
+      "column" : 38,
+      "end" : 582,
+      "line" : 17,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count % 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 573
+    },
+    {
+      "arid" : "arid: only a failed check's message",
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 580,
+        "start" : 579
+      },
+      "column" : 38,
+      "end" : 582,
+      "line" : 17,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count * 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 573
+    },
+    {
+      "arid" : "arid: only a failed check's message",
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 580,
+        "start" : 579
+      },
+      "column" : 38,
+      "end" : 582,
+      "line" : 17,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count / 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 573
+    },
+    {
+      "arid" : "arid: only a failed check's message",
+      "arm" : {
+        "end" : 602,
+        "shape" : "statement",
+        "start" : 546
+      },
+      "caret" : {
+        "end" : 580,
+        "start" : 579
+      },
+      "column" : 38,
+      "end" : 580,
+      "line" : 17,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 579
+    },
+    {
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 619,
+        "start" : 607
+      },
+      "column" : 5,
+      "end" : 667,
+      "line" : 18,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "precondition(weight < 100, \"weight \\(weight * 2) too heavy\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 607
+    },
+    {
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 632,
+        "start" : 620
+      },
+      "column" : 18,
+      "end" : 632,
+      "line" : 18,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "weight < 100",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 620
+    },
+    {
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 632,
+        "start" : 620
+      },
+      "column" : 18,
+      "end" : 632,
+      "line" : 18,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "weight < 100",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 620
+    },
+    {
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 628,
+        "start" : 627
+      },
+      "column" : 25,
+      "end" : 628,
+      "line" : 18,
+      "operator" : "mutastic/boundary",
+      "original" : "<",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 627
+    },
+    {
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 628,
+        "start" : 627
+      },
+      "column" : 25,
+      "end" : 628,
+      "line" : 18,
+      "operator" : "mutastic/comparison",
+      "original" : "<",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 627
+    },
+    {
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 628,
+        "start" : 627
+      },
+      "column" : 25,
+      "end" : 628,
+      "line" : 18,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 627
+    },
+    {
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 628,
+        "start" : 627
+      },
+      "column" : 25,
+      "end" : 628,
+      "line" : 18,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 627
+    },
+    {
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 628,
+        "start" : 627
+      },
+      "column" : 25,
+      "end" : 628,
+      "line" : 18,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 627
+    },
+    {
+      "arid" : "arid: only a failed check's message",
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 652,
+        "start" : 651
+      },
+      "column" : 49,
+      "end" : 654,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "weight * 2",
+      "replacement" : "weight % 2",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 644
+    },
+    {
+      "arid" : "arid: only a failed check's message",
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 652,
+        "start" : 651
+      },
+      "column" : 49,
+      "end" : 654,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "weight * 2",
+      "replacement" : "weight + 2",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 644
+    },
+    {
+      "arid" : "arid: only a failed check's message",
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 652,
+        "start" : 651
+      },
+      "column" : 49,
+      "end" : 654,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "weight * 2",
+      "replacement" : "weight - 2",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 644
+    },
+    {
+      "arid" : "arid: only a failed check's message",
+      "arm" : {
+        "end" : 667,
+        "shape" : "statement",
+        "start" : 607
+      },
+      "caret" : {
+        "end" : 652,
+        "start" : 651
+      },
+      "column" : 49,
+      "end" : 652,
+      "line" : 18,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 651
+    },
+    {
+      "arm" : {
+        "end" : 687,
+        "shape" : "statement",
+        "start" : 672
+      },
+      "caret" : {
+        "end" : 676,
+        "start" : 672
+      },
+      "column" : 5,
+      "end" : 687,
+      "line" : 19,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "send(count + 1)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 672
+    },
+    {
+      "arm" : {
+        "end" : 687,
+        "shape" : "statement",
+        "start" : 672
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 683
+      },
+      "column" : 16,
+      "end" : 686,
+      "line" : 19,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count % 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 677
+    },
+    {
+      "arm" : {
+        "end" : 687,
+        "shape" : "statement",
+        "start" : 672
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 683
+      },
+      "column" : 16,
+      "end" : 686,
+      "line" : 19,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count * 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 677
+    },
+    {
+      "arm" : {
+        "end" : 687,
+        "shape" : "statement",
+        "start" : 672
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 683
+      },
+      "column" : 16,
+      "end" : 686,
+      "line" : 19,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count + 1",
+      "replacement" : "count / 1",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 677
+    },
+    {
+      "arm" : {
+        "end" : 687,
+        "shape" : "statement",
+        "start" : 672
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 683
+      },
+      "column" : 16,
+      "end" : 684,
+      "line" : 19,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 691,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Shipper.ship(count:weight:)",
+        "start" : 313
+      },
+      "start" : 683
+    }
+  ],
+  "unparsed" : 0
+}

@@ -1,0 +1,808 @@
+{
+  "file" : "arithmetic.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "initializer",
+        "start" : 213
+      },
+      "caret" : {
+        "end" : 220,
+        "start" : 219
+      },
+      "column" : 19,
+      "end" : 226,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "price * count",
+      "replacement" : "(price % count)",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 213
+    },
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "initializer",
+        "start" : 213
+      },
+      "caret" : {
+        "end" : 220,
+        "start" : 219
+      },
+      "column" : 19,
+      "end" : 226,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "price * count",
+      "replacement" : "(price + count)",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 213
+    },
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "initializer",
+        "start" : 213
+      },
+      "caret" : {
+        "end" : 220,
+        "start" : 219
+      },
+      "column" : 19,
+      "end" : 226,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "price * count",
+      "replacement" : "(price - count)",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 213
+    },
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "initializer",
+        "start" : 213
+      },
+      "caret" : {
+        "end" : 220,
+        "start" : 219
+      },
+      "column" : 19,
+      "end" : 220,
+      "line" : 4,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 219
+    },
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "initializer",
+        "start" : 213
+      },
+      "caret" : {
+        "end" : 228,
+        "start" : 227
+      },
+      "column" : 27,
+      "end" : 232,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "price * count + tax",
+      "replacement" : "(price * count) % tax",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 213
+    },
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "initializer",
+        "start" : 213
+      },
+      "caret" : {
+        "end" : 228,
+        "start" : 227
+      },
+      "column" : 27,
+      "end" : 232,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "price * count + tax",
+      "replacement" : "(price * count) * tax",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 213
+    },
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "initializer",
+        "start" : 213
+      },
+      "caret" : {
+        "end" : 228,
+        "start" : 227
+      },
+      "column" : 27,
+      "end" : 232,
+      "line" : 4,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "price * count + tax",
+      "replacement" : "(price * count) / tax",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 213
+    },
+    {
+      "arm" : {
+        "end" : 232,
+        "shape" : "initializer",
+        "start" : 213
+      },
+      "caret" : {
+        "end" : 228,
+        "start" : 227
+      },
+      "column" : 27,
+      "end" : 228,
+      "line" : 4,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 227
+    },
+    {
+      "arm" : {
+        "end" : 251,
+        "shape" : "statement",
+        "start" : 235
+      },
+      "caret" : {
+        "end" : 241,
+        "start" : 239
+      },
+      "column" : 7,
+      "end" : 241,
+      "line" : 5,
+      "operator" : "mutastic/math",
+      "original" : "-=",
+      "replacement" : "+=",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 239
+    },
+    {
+      "arm" : {
+        "end" : 251,
+        "shape" : "statement",
+        "start" : 235
+      },
+      "caret" : {
+        "end" : 241,
+        "start" : 239
+      },
+      "column" : 7,
+      "end" : 241,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "-=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 239
+    },
+    {
+      "arm" : {
+        "end" : 251,
+        "shape" : "statement",
+        "start" : 235
+      },
+      "caret" : {
+        "end" : 241,
+        "start" : 239
+      },
+      "column" : 7,
+      "end" : 241,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "-=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 239
+    },
+    {
+      "arm" : {
+        "end" : 251,
+        "shape" : "statement",
+        "start" : 235
+      },
+      "caret" : {
+        "end" : 241,
+        "start" : 239
+      },
+      "column" : 7,
+      "end" : 241,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "-=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 239
+    },
+    {
+      "arm" : {
+        "end" : 251,
+        "shape" : "statement",
+        "start" : 235
+      },
+      "caret" : {
+        "end" : 249,
+        "start" : 248
+      },
+      "column" : 16,
+      "end" : 251,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count % 3",
+      "replacement" : "(count * 3)",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 242
+    },
+    {
+      "arm" : {
+        "end" : 251,
+        "shape" : "statement",
+        "start" : 235
+      },
+      "caret" : {
+        "end" : 249,
+        "start" : 248
+      },
+      "column" : 16,
+      "end" : 251,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count % 3",
+      "replacement" : "(count + 3)",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 242
+    },
+    {
+      "arm" : {
+        "end" : 251,
+        "shape" : "statement",
+        "start" : 235
+      },
+      "caret" : {
+        "end" : 249,
+        "start" : 248
+      },
+      "column" : 16,
+      "end" : 251,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count % 3",
+      "replacement" : "(count - 3)",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 242
+    },
+    {
+      "arm" : {
+        "end" : 251,
+        "shape" : "statement",
+        "start" : 235
+      },
+      "caret" : {
+        "end" : 249,
+        "start" : 248
+      },
+      "column" : 16,
+      "end" : 251,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "count % 3",
+      "replacement" : "(count / 3)",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 242
+    },
+    {
+      "arm" : {
+        "end" : 265,
+        "shape" : "statement",
+        "start" : 254
+      },
+      "caret" : {
+        "end" : 262,
+        "start" : 261
+      },
+      "column" : 10,
+      "end" : 265,
+      "line" : 6,
+      "operator" : "mutastic/remove-negation",
+      "original" : "-sum",
+      "replacement" : "sum",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 261
+    },
+    {
+      "arm" : {
+        "end" : 265,
+        "shape" : "statement",
+        "start" : 254
+      },
+      "caret" : {
+        "end" : 265,
+        "start" : 261
+      },
+      "column" : 10,
+      "end" : 265,
+      "line" : 6,
+      "operator" : "mutastic/return-value",
+      "original" : "-sum",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 267,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "total(price:tax:count:)",
+        "start" : 147
+      },
+      "start" : 261
+    },
+    {
+      "arm" : {
+        "end" : 363,
+        "shape" : "statement",
+        "start" : 342
+      },
+      "caret" : {
+        "end" : 363,
+        "start" : 349
+      },
+      "column" : 10,
+      "end" : 363,
+      "line" : 11,
+      "operator" : "mutastic/return-value",
+      "original" : "greeting + \"!\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 365,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "label(name:)",
+        "start" : 269
+      },
+      "start" : 349
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 435,
+        "start" : 415
+      },
+      "column" : 3,
+      "end" : 435,
+      "line" : 15,
+      "operator" : "mutastic/return-value",
+      "original" : "celsius * 9 / 5 + 32",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 424,
+        "start" : 423
+      },
+      "column" : 11,
+      "end" : 426,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9",
+      "replacement" : "(celsius % 9)",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 424,
+        "start" : 423
+      },
+      "column" : 11,
+      "end" : 426,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9",
+      "replacement" : "(celsius + 9)",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 424,
+        "start" : 423
+      },
+      "column" : 11,
+      "end" : 426,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9",
+      "replacement" : "(celsius - 9)",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 424,
+        "start" : 423
+      },
+      "column" : 11,
+      "end" : 424,
+      "line" : 15,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 423
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 427
+      },
+      "column" : 15,
+      "end" : 430,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9 / 5",
+      "replacement" : "((celsius * 9) % 5)",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 427
+      },
+      "column" : 15,
+      "end" : 430,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9 / 5",
+      "replacement" : "((celsius * 9) + 5)",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 427
+      },
+      "column" : 15,
+      "end" : 430,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9 / 5",
+      "replacement" : "((celsius * 9) - 5)",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 427
+      },
+      "column" : 15,
+      "end" : 428,
+      "line" : 15,
+      "operator" : "mutastic/math",
+      "original" : "/",
+      "replacement" : "*",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 427
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 432,
+        "start" : 431
+      },
+      "column" : 19,
+      "end" : 435,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9 / 5 + 32",
+      "replacement" : "(celsius * 9 / 5) % 32",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 432,
+        "start" : 431
+      },
+      "column" : 19,
+      "end" : 435,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9 / 5 + 32",
+      "replacement" : "(celsius * 9 / 5) * 32",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 432,
+        "start" : 431
+      },
+      "column" : 19,
+      "end" : 435,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "celsius * 9 / 5 + 32",
+      "replacement" : "(celsius * 9 / 5) / 32",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 435,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 432,
+        "start" : 431
+      },
+      "column" : 19,
+      "end" : 432,
+      "line" : 15,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 437,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "temperature(celsius:)",
+        "start" : 367
+      },
+      "start" : 431
+    }
+  ],
+  "unparsed" : 0
+}

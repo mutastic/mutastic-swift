@@ -1,0 +1,13 @@
+{
+  "file" : "generated.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+
+  ],
+  "skipped" : {
+    "code" : "generated",
+    "reason" : "its header says it's generated: // DO NOT EDIT."
+  },
+  "unparsed" : 0
+}

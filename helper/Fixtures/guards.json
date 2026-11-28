@@ -1,0 +1,584 @@
+{
+  "file" : "guards.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 366,
+        "shape" : "statement",
+        "start" : 324
+      },
+      "caret" : {
+        "end" : 329,
+        "start" : 324
+      },
+      "column" : 3,
+      "end" : 366,
+      "line" : 5,
+      "operator" : "swift/remove-guard",
+      "original" : "guard weight > 0 else { return \"nothing\" }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 324
+    },
+    {
+      "arm" : {
+        "end" : 340,
+        "shape" : "condition",
+        "start" : 330
+      },
+      "caret" : {
+        "end" : 340,
+        "start" : 330
+      },
+      "column" : 9,
+      "end" : 340,
+      "line" : 5,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "weight > 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 330
+    },
+    {
+      "arm" : {
+        "end" : 340,
+        "shape" : "condition",
+        "start" : 330
+      },
+      "caret" : {
+        "end" : 338,
+        "start" : 337
+      },
+      "column" : 16,
+      "end" : 338,
+      "line" : 5,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 337
+    },
+    {
+      "arm" : {
+        "end" : 340,
+        "shape" : "condition",
+        "start" : 330
+      },
+      "caret" : {
+        "end" : 338,
+        "start" : 337
+      },
+      "column" : 16,
+      "end" : 338,
+      "line" : 5,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 337
+    },
+    {
+      "arm" : {
+        "end" : 340,
+        "shape" : "condition",
+        "start" : 330
+      },
+      "caret" : {
+        "end" : 338,
+        "start" : 337
+      },
+      "column" : 16,
+      "end" : 338,
+      "line" : 5,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 337
+    },
+    {
+      "arm" : {
+        "end" : 340,
+        "shape" : "condition",
+        "start" : 330
+      },
+      "caret" : {
+        "end" : 338,
+        "start" : 337
+      },
+      "column" : 16,
+      "end" : 338,
+      "line" : 5,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 337
+    },
+    {
+      "arm" : {
+        "end" : 340,
+        "shape" : "condition",
+        "start" : 330
+      },
+      "caret" : {
+        "end" : 338,
+        "start" : 337
+      },
+      "column" : 16,
+      "end" : 338,
+      "line" : 5,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 337
+    },
+    {
+      "arm" : {
+        "end" : 364,
+        "shape" : "statement",
+        "start" : 348
+      },
+      "caret" : {
+        "end" : 364,
+        "start" : 355
+      },
+      "column" : 34,
+      "end" : 364,
+      "line" : 5,
+      "operator" : "mutastic/return-value",
+      "original" : "\"nothing\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 355
+    },
+    {
+      "arm" : {
+        "end" : 386,
+        "shape" : "insert",
+        "start" : 386
+      },
+      "caret" : {
+        "end" : 386,
+        "start" : 375
+      },
+      "column" : 9,
+      "end" : 386,
+      "line" : 6,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "",
+      "replacement" : ", !__mutastic.on({n})",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 386,
+      "subject" : "let address"
+    },
+    {
+      "arm" : {
+        "end" : 410,
+        "shape" : "statement",
+        "start" : 394
+      },
+      "caret" : {
+        "end" : 410,
+        "start" : 401
+      },
+      "column" : 35,
+      "end" : 410,
+      "line" : 6,
+      "operator" : "mutastic/return-value",
+      "original" : "\"nowhere\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 401
+    },
+    {
+      "arm" : {
+        "end" : 479,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 420,
+        "start" : 415
+      },
+      "column" : 3,
+      "end" : 479,
+      "line" : 7,
+      "operator" : "swift/remove-guard",
+      "original" : "guard weight < 100, !address.isEmpty else { return \"too heavy\" }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "condition",
+        "start" : 421
+      },
+      "caret" : {
+        "end" : 433,
+        "start" : 421
+      },
+      "column" : 9,
+      "end" : 433,
+      "line" : 7,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "weight < 100",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 421
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "condition",
+        "start" : 421
+      },
+      "caret" : {
+        "end" : 433,
+        "start" : 421
+      },
+      "column" : 9,
+      "end" : 433,
+      "line" : 7,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "weight < 100",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 421
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "condition",
+        "start" : 421
+      },
+      "caret" : {
+        "end" : 429,
+        "start" : 428
+      },
+      "column" : 16,
+      "end" : 429,
+      "line" : 7,
+      "operator" : "mutastic/boundary",
+      "original" : "<",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "condition",
+        "start" : 421
+      },
+      "caret" : {
+        "end" : 429,
+        "start" : 428
+      },
+      "column" : 16,
+      "end" : 429,
+      "line" : 7,
+      "operator" : "mutastic/comparison",
+      "original" : "<",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "condition",
+        "start" : 421
+      },
+      "caret" : {
+        "end" : 429,
+        "start" : 428
+      },
+      "column" : 16,
+      "end" : 429,
+      "line" : 7,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "condition",
+        "start" : 421
+      },
+      "caret" : {
+        "end" : 429,
+        "start" : 428
+      },
+      "column" : 16,
+      "end" : 429,
+      "line" : 7,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "condition",
+        "start" : 421
+      },
+      "caret" : {
+        "end" : 429,
+        "start" : 428
+      },
+      "column" : 16,
+      "end" : 429,
+      "line" : 7,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 451,
+        "shape" : "condition",
+        "start" : 435
+      },
+      "caret" : {
+        "end" : 451,
+        "start" : 435
+      },
+      "column" : 23,
+      "end" : 451,
+      "line" : 7,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!address.isEmpty",
+      "replacement" : "address.isEmpty",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 435
+    },
+    {
+      "arm" : {
+        "end" : 451,
+        "shape" : "condition",
+        "start" : 435
+      },
+      "caret" : {
+        "end" : 451,
+        "start" : 435
+      },
+      "column" : 23,
+      "end" : 451,
+      "line" : 7,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!address.isEmpty",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 435
+    },
+    {
+      "arm" : {
+        "end" : 451,
+        "shape" : "condition",
+        "start" : 435
+      },
+      "caret" : {
+        "end" : 451,
+        "start" : 435
+      },
+      "column" : 23,
+      "end" : 451,
+      "line" : 7,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "!address.isEmpty",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 435
+    },
+    {
+      "arm" : {
+        "end" : 477,
+        "shape" : "statement",
+        "start" : 459
+      },
+      "caret" : {
+        "end" : 477,
+        "start" : 466
+      },
+      "column" : 54,
+      "end" : 477,
+      "line" : 7,
+      "operator" : "mutastic/return-value",
+      "original" : "\"too heavy\"",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 466
+    },
+    {
+      "arm" : {
+        "end" : 496,
+        "shape" : "statement",
+        "start" : 482
+      },
+      "caret" : {
+        "end" : 496,
+        "start" : 489
+      },
+      "column" : 10,
+      "end" : 496,
+      "line" : 8,
+      "operator" : "mutastic/return-value",
+      "original" : "address",
+      "replacement" : "\"\"",
+      "scope" : {
+        "end" : 498,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "ship(weight:address:)",
+        "start" : 269
+      },
+      "start" : 489
+    }
+  ],
+  "unparsed" : 0
+}

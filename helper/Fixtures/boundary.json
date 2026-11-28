@@ -1,0 +1,408 @@
+{
+  "file" : "boundary.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
+        "end" : 98,
+        "start" : 89
+      },
+      "column" : 3,
+      "end" : 98,
+      "line" : 3,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "age >= 18",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 89
+    },
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
+        "end" : 98,
+        "start" : 89
+      },
+      "column" : 3,
+      "end" : 98,
+      "line" : 3,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "age >= 18",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 89
+    },
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
+        "end" : 95,
+        "start" : 93
+      },
+      "column" : 7,
+      "end" : 95,
+      "line" : 3,
+      "operator" : "mutastic/boundary",
+      "original" : ">=",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 93
+    },
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
+        "end" : 95,
+        "start" : 93
+      },
+      "column" : 7,
+      "end" : 95,
+      "line" : 3,
+      "operator" : "mutastic/comparison",
+      "original" : ">=",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 93
+    },
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
+        "end" : 95,
+        "start" : 93
+      },
+      "column" : 7,
+      "end" : 95,
+      "line" : 3,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">=",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 93
+    },
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
+        "end" : 95,
+        "start" : 93
+      },
+      "column" : 7,
+      "end" : 95,
+      "line" : 3,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">=",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 93
+    },
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
+        "end" : 95,
+        "start" : 93
+      },
+      "column" : 7,
+      "end" : 95,
+      "line" : 3,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">=",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 93
+    },
+    {
+      "arm" : {
+        "end" : 172,
+        "shape" : "initializer",
+        "start" : 159
+      },
+      "caret" : {
+        "end" : 172,
+        "start" : 159
+      },
+      "column" : 14,
+      "end" : 172,
+      "line" : 7,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "width > limit",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 159
+    },
+    {
+      "arm" : {
+        "end" : 172,
+        "shape" : "initializer",
+        "start" : 159
+      },
+      "caret" : {
+        "end" : 172,
+        "start" : 159
+      },
+      "column" : 14,
+      "end" : 172,
+      "line" : 7,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "width > limit",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 159
+    },
+    {
+      "arm" : {
+        "end" : 172,
+        "shape" : "initializer",
+        "start" : 159
+      },
+      "caret" : {
+        "end" : 166,
+        "start" : 165
+      },
+      "column" : 20,
+      "end" : 166,
+      "line" : 7,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 165
+    },
+    {
+      "arm" : {
+        "end" : 172,
+        "shape" : "initializer",
+        "start" : 159
+      },
+      "caret" : {
+        "end" : 166,
+        "start" : 165
+      },
+      "column" : 20,
+      "end" : 166,
+      "line" : 7,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 165
+    },
+    {
+      "arm" : {
+        "end" : 172,
+        "shape" : "initializer",
+        "start" : 159
+      },
+      "caret" : {
+        "end" : 166,
+        "start" : 165
+      },
+      "column" : 20,
+      "end" : 166,
+      "line" : 7,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 165
+    },
+    {
+      "arm" : {
+        "end" : 172,
+        "shape" : "initializer",
+        "start" : 159
+      },
+      "caret" : {
+        "end" : 166,
+        "start" : 165
+      },
+      "column" : 20,
+      "end" : 166,
+      "line" : 7,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 165
+    },
+    {
+      "arm" : {
+        "end" : 172,
+        "shape" : "initializer",
+        "start" : 159
+      },
+      "caret" : {
+        "end" : 166,
+        "start" : 165
+      },
+      "column" : 20,
+      "end" : 166,
+      "line" : 7,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 165
+    },
+    {
+      "arm" : {
+        "end" : 187,
+        "shape" : "statement",
+        "start" : 175
+      },
+      "caret" : {
+        "end" : 187,
+        "start" : 182
+      },
+      "column" : 10,
+      "end" : 187,
+      "line" : 8,
+      "operator" : "mutastic/return-value",
+      "original" : "!wide",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 182
+    },
+    {
+      "arm" : {
+        "end" : 187,
+        "shape" : "statement",
+        "start" : 175
+      },
+      "caret" : {
+        "end" : 187,
+        "start" : 182
+      },
+      "column" : 10,
+      "end" : 187,
+      "line" : 8,
+      "operator" : "mutastic/return-value",
+      "original" : "!wide",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 189,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "fits(width:limit:)",
+        "start" : 102
+      },
+      "start" : 182
+    }
+  ],
+  "unparsed" : 0
+}
