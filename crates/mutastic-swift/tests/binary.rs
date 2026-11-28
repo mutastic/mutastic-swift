@@ -1,6 +1,10 @@
 //! The test binary run directly, on the `outcomes` fixture package built with the Swift toolchain
 //! on `PATH`: Linux, as CI runs it in swift:6.3.3-noble. Without Swift this fails, as a skip would
 //! have checked nothing.
+//!
+//! Linux's alone: on macOS the `.xctest` is a bundle `swiftpm-testing-helper` loads, not an
+//! executable, and `xcode::testing_helper` runs it there.
+#![cfg(target_os = "linux")]
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
