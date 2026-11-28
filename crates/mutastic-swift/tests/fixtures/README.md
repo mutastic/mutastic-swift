@@ -20,3 +20,21 @@ Swift Testing's event stream, `swift test --skip-build --event-stream-output-pat
 
 To record them again, build each project's tests (`swift build --build-tests`) and run the command
 above in the image.
+
+## xctest/
+
+XCTest's results, which never reach the event stream.
+
+| File | From |
+|---|---|
+| `outcomes-parallel.xml` | `outcomes/`, `swift test --skip-build --skip Crashing --skip XCTestCrash --parallel --xunit-output FILE` |
+| `outcomes-direct.txt` | `outcomes/`'s test binary run directly, `OutcomesTests.XCTestOutcomes` |
+| `outcomes-crash.txt` | the same, `OutcomesTests.XCTestCrash`: a test that traps, exit 132 |
+| `outcomes-swift-test.txt` | `outcomes/`, `swift test --skip-build --skip Crashing`: both libraries' stdout |
+| `swift-nio-parallel.xml` | apple/swift-nio at 039d70fe6072, `--parallel --filter NIOCoreTests.ByteBufferTest` |
+| `swift-collections-parallel.xml` | apple/swift-collections at 3b10d15a65b1, `--parallel --filter DequeTests` |
+| `swift-algorithms-parallel.xml` | apple/swift-algorithms at 8fdd7fe21dc0, `--parallel --filter ChunkedTests` |
+| `swift-log-swift-test.txt` | apple/swift-log at b8b0487e6f78, `swift test --skip-build --xunit-output FILE`: Swift Testing alone, and XCTest's `Executed 0 tests` |
+
+The macOS form of a test's name, `-[Module.Class test]`, is in `tests/xctest.rs` as text: it was
+written from what the Mac's survey saw, and is checked against a recording on a Mac later.

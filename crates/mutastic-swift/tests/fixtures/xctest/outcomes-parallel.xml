@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<testsuites>
+<testsuite name="TestResults" errors="0" tests="3" failures="1" time="0.022197028">
+<testcase classname="OutcomesTests.XCTestOutcomes" name="testSkipped" time="0.007343805">
+</testcase>
+<testcase classname="OutcomesTests.XCTestOutcomes" name="testPasses" time="0.007384732">
+</testcase>
+<testcase classname="OutcomesTests.XCTestOutcomes" name="testFails" time="0.007468491">
+<failure message="failure"></failure>
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,15 @@
+Test Suite 'Selected tests' started at 2026-11-28 21:25:00.911
+Test Suite 'XCTestOutcomes' started at 2026-11-28 21:25:00.912
+Test Case 'XCTestOutcomes.testFails' started at 2026-11-28 21:25:00.912
+/work/o/Tests/OutcomesTests/XCTestOutcomes.swift:6: error: XCTestOutcomes.testFails : XCTAssertEqual failed: ("4") is not equal to ("5") - 
+Test Case 'XCTestOutcomes.testFails' failed (0.001 seconds)
+Test Case 'XCTestOutcomes.testPasses' started at 2026-11-28 21:25:00.913
+Test Case 'XCTestOutcomes.testPasses' passed (0.0 seconds)
+Test Case 'XCTestOutcomes.testSkipped' started at 2026-11-28 21:25:00.913
+/work/o/Tests/OutcomesTests/XCTestOutcomes.swift:7: XCTestOutcomes.testSkipped : Test skipped - not yet
+Test Case 'XCTestOutcomes.testSkipped' skipped (0.0 seconds)
+Test Suite 'XCTestOutcomes' failed at 2026-11-28 21:25:00.913
+	 Executed 3 tests, with 1 test skipped and 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-11-28 21:25:00.913
+	 Executed 3 tests, with 1 test skipped and 1 failure (0 unexpected) in 0.001 (0.001) seconds
+exit 1

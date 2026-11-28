@@ -5,6 +5,7 @@
 //! it can be found by running them again on their own.
 
 pub mod swift_testing;
+pub mod xctest;
 
 /// The test library that ran a test, kept with it: a test is selected again in its library's own
 /// words, and each library says what it did in its own output.

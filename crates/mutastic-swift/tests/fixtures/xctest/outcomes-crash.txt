@@ -1,0 +1,98 @@
+Test Suite 'Selected tests' started at 2026-11-28 21:25:00.920
+Test Suite 'XCTestCrash' started at 2026-11-28 21:25:00.921
+Test Case 'XCTestCrash.testTraps' started at 2026-11-28 21:25:00.921
+Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range
+
+*** Signal 4: Backtracing from 0x71a312251a7f... done ***
+
+*** Program crashed: Illegal instruction at 0x000071a312251a7f ***
+
+Platform: x86_64 Linux (Ubuntu 24.04.5 LTS)
+
+Thread 0 "OutcomesPackage" crashed:
+
+  0               0x000071a312251a7f closure #1 in closure #1 in _assertionFailure(_:_:file:line:flags:) + 623 in libswiftCore.so
+  1 [ra]          0x000071a3123dd02f _assertionFailure(_:_:file:line:flags:) + 302 in libswiftCore.so
+  2 [ra]          0x000071a312824f65 specialized Array.subscript.getter + 84 in libswiftSwiftOnoneSupport.so
+  3 [ra]          0x000061151e8aaa6d XCTestCrash.testTraps() + 76 in OutcomesPackageTests.xctest at /work/o/Tests/OutcomesTests/XCTestCrash.swift:7:15
+  4 [ra] [system] 0x000061151e87b0bb implicit closure #2 in implicit closure #1 in variable initialization expression of static XCTestCrash.__allTests__XCTestCrash + 26 in OutcomesPackageTests.xctest at /work/o/.build/x86_64-unknown-linux-gnu/debug/OutcomesPackageDiscoveredTests.derived/OutcomesTests.swift
+  5 [ra] [thunk]  0x000061151e87b19c thunk for @escaping @callee_guaranteed () -> () + 11 in OutcomesPackageTests.xctest at //<compiler-generated>
+...
+
+Thread 1:
+
+  0      0x000071a310a59e31 <unknown> in libc.so.6
+  1 [ra] 0x000071a310a65e53 <unknown> in libc.so.6
+  2 [ra] 0x000071a311e36cb1 _dispatch_sema4_timedwait + 80 in libdispatch.so
+  3 [ra] 0x000071a311e2f9b1 _dispatch_semaphore_wait_slow + 32 in libdispatch.so
+  4 [ra] 0x000071a311e2f2be _dispatch_worker_thread + 1037 in libdispatch.so
+  5 [ra] 0x000071a310a5db64 <unknown> in libc.so.6
+...
+
+Thread 2:
+
+  0      0x000071a310aeb292 <unknown> in libc.so.6
+  1 [ra] 0x000071a311e364c7 _dispatch_event_loop_drain + 54 in libdispatch.so
+  2 [ra] 0x000071a311e2bfb2 _dispatch_mgr_invoke + 129 in libdispatch.so
+  3 [ra] 0x000071a311e2bf1d _dispatch_mgr_thread + 108 in libdispatch.so
+  4 [ra] 0x000071a311e2f125 _dispatch_worker_thread + 628 in libdispatch.so
+  5 [ra] 0x000071a310a5db64 <unknown> in libc.so.6
+...
+
+Thread 3:
+
+  0      0x000071a310a59e31 <unknown> in libc.so.6
+  1 [ra] 0x000071a310a65e53 <unknown> in libc.so.6
+  2 [ra] 0x000071a311e36cb1 _dispatch_sema4_timedwait + 80 in libdispatch.so
+  3 [ra] 0x000071a311e2f9b1 _dispatch_semaphore_wait_slow + 32 in libdispatch.so
+  4 [ra] 0x000071a311e2f2be _dispatch_worker_thread + 1037 in libdispatch.so
+  5 [ra] 0x000071a310a5db64 <unknown> in libc.so.6
+...
+
+Thread 4:
+
+  0      0x000071a310a59e31 <unknown> in libc.so.6
+  1 [ra] 0x000071a310a65e53 <unknown> in libc.so.6
+  2 [ra] 0x000071a311e36cb1 _dispatch_sema4_timedwait + 80 in libdispatch.so
+  3 [ra] 0x000071a311e2f9b1 _dispatch_semaphore_wait_slow + 32 in libdispatch.so
+  4 [ra] 0x000071a311e2f2be _dispatch_worker_thread + 1037 in libdispatch.so
+  5 [ra] 0x000071a310a5db64 <unknown> in libc.so.6
+...
+
+
+Registers:
+
+rax 0x0000000000000001  1
+rdx 0x00000000000002b4  692
+rcx 0x0000000000000005  5
+rbx 0x000061133d61749a  106735262069914
+rsi 0x0000000000000004  4
+rdi 0x000061152c33ac60  00 00 00 00 00 00 00 00 31 00 00 00 00 00 00 00  ········1·······
+rbp 0x00007ffe189db850  00 b9 9d 18 fe 7f 00 00 2f d0 3d 12 a3 71 00 00  ·¹··þ···/Ð=·£q··
+rsp 0x00007ffe189db830  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+ r8 0x000061152c320010  06 00 05 00 02 00 03 00 02 00 00 00 02 00 03 00  ················
+ r9 0x0000000000000007  7
+r10 0x000061152c33ac70  9a 74 61 3d 13 61 00 00 93 41 89 4a b0 65 61 9b  ·ta=·a···A·J°ea·
+r11 0x9b6165b04a894193  11196341956458922387
+r12 0x0000000000000000  0
+r13 0x000061152c3370b0  88 4a 8c 1e 15 61 00 00 03 00 00 00 0a 00 00 00  ·J···a··········
+r14 0x0000000000000001  1
+r15 0x000000000000000b  11
+rip 0x000071a312251a7f  0f 0b 48 83 ec 08 48 8d 05 74 65 49 00 48 8d 3d  ··H·ì·H··teI·H·=
+
+rflags 0x0000000000010206  PF
+
+cs 0x0033  fs 0x0000  gs 0x0000
+
+
+Images (20 omitted):
+
+0x000061151e870000–0x000061151e8bc608 7f7fcfa0c5b1e4c1fd7a7c602d07c0870378849a OutcomesPackageTests.xctest  /work/o/.build/x86_64-unknown-linux-gnu/debug/OutcomesPackageTests.xctest
+0x000071a3109c1000–0x000071a310b71039 8cebda42d140fc2b09639f8b13a5d5f2e617ef09 libc.so.6                    /usr/lib/x86_64-linux-gnu/libc.so.6
+0x000071a311dfa000–0x000071a311e42140 15b8c0a5fee2122fa0f4579a8f026620c6aacc57 libdispatch.so               /usr/lib/swift/linux/libdispatch.so
+0x000071a3120e4000–0x000071a3126b74b0 7d4a799e2c94987855d527e2de660d4455172149 libswiftCore.so              /usr/lib/swift/linux/libswiftCore.so
+0x000071a3127fa000–0x000071a312839be0 32de8aaa416f6d3db6d51770ef4757fd55d022dc libswiftSwiftOnoneSupport.so /usr/lib/swift/linux/libswiftSwiftOnoneSupport.so
+
+Backtrace took 0.01s
+
+exit 132
