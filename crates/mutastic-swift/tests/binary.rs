@@ -1,0 +1,123 @@
+//! The test binary run directly, on the `outcomes` fixture package built with the Swift toolchain
+//! on `PATH`: Linux, as CI runs it in swift:6.3.3-noble. Without Swift this fails, as a skip would
+//! have checked nothing.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::OnceLock;
+
+use mutastic_swift::runner::binary::{self, Run};
+use mutastic_swift::runner::{Library, Outcome, Report, TestId};
+
+/// The fixture package, copied and its tests built once for every test here.
+fn built() -> &'static (PathBuf, PathBuf) {
+    static BUILT: OnceLock<(PathBuf, PathBuf)> = OnceLock::new();
+    BUILT.get_or_init(|| {
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/outcomes");
+        let work =
+            std::env::temp_dir().join(format!("mutastic-swift-binary-{}", std::process::id()));
+        let package = work.join("outcomes");
+        copy(&source, &package);
+        let status = Command::new("swift")
+            .args(["build", "--build-tests", "--package-path"])
+            .arg(&package)
+            .status()
+            .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
+        assert!(status.success(), "swift build --build-tests failed");
+        let bundle = binary::bundle_in(&package.join(".build/debug"))
+            .expect("the build directory")
+            .expect("a test bundle");
+        (work, bundle)
+    })
+}
+
+fn copy(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).expect("a directory to copy into");
+    for entry in std::fs::read_dir(from).expect("the fixture") {
+        let entry = entry.expect("an entry");
+        let target = to.join(entry.file_name());
+        if entry.file_type().expect("its type").is_dir() {
+            copy(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), &target).expect("a copy");
+        }
+    }
+}
+
+fn run(tests: &[(Library, &str)]) -> Report {
+    let (work, bundle) = built();
+    let scratch = work.join(format!("run-{}", tests.len()));
+    std::fs::create_dir_all(&scratch).expect("scratch");
+    let run = Run {
+        tests: tests
+            .iter()
+            .map(|(library, id)| TestId {
+                library: *library,
+                id: (*id).to_owned(),
+            })
+            .collect(),
+        environment: Vec::new(),
+    };
+    binary::run(bundle, &run, &scratch).expect("a run")
+}
+
+fn outcome<'a>(report: &'a Report, id: &str) -> &'a Outcome {
+    &report
+        .results
+        .iter()
+        .find(|result| result.test.id.starts_with(id))
+        .unwrap_or_else(|| panic!("{id} in {:?}", report.results))
+        .outcome
+}
+
+#[test]
+fn swift_testing_tests_are_selected_and_read_from_the_stream() {
+    let report = run(&[
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.Outcomes/passes()/SwiftTestingOutcomes.swift:5:4",
+        ),
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.Outcomes/fails()/SwiftTestingOutcomes.swift:6:4",
+        ),
+    ]);
+    assert!(report.ended);
+    assert_eq!(report.results.len(), 2, "{:?}", report.results);
+    assert_eq!(
+        outcome(&report, "OutcomesTests.Outcomes/passes()"),
+        &Outcome::Passed
+    );
+    assert!(matches!(
+        outcome(&report, "OutcomesTests.Outcomes/fails()"),
+        Outcome::Failed { .. }
+    ));
+}
+
+#[test]
+fn xctest_tests_are_selected_and_read_from_stdout() {
+    let report = run(&[
+        (Library::XCTest, "OutcomesTests.XCTestOutcomes/testPasses"),
+        (Library::XCTest, "OutcomesTests.XCTestOutcomes/testFails"),
+    ]);
+    assert!(report.ended);
+    assert_eq!(report.results.len(), 2, "{:?}", report.results);
+    assert_eq!(
+        outcome(&report, "OutcomesTests.XCTestOutcomes/testPasses"),
+        &Outcome::Passed
+    );
+    assert!(matches!(
+        outcome(&report, "OutcomesTests.XCTestOutcomes/testFails"),
+        Outcome::Failed { .. }
+    ));
+}
+
+#[test]
+fn a_trap_ends_the_run_with_its_test_unfinished() {
+    let report = run(&[(
+        Library::SwiftTesting,
+        "OutcomesTests.Crashing/traps()/SwiftTestingOutcomes.swift:12:4",
+    )]);
+    assert!(report.crashed());
+    assert_eq!(report.unfinished().count(), 1);
+}
