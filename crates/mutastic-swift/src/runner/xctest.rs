@@ -14,6 +14,7 @@
 //! which says nothing about Swift Testing's tests.
 
 use std::collections::HashMap;
+use std::time::Duration;
 
 use super::{Library, Outcome, Report, TestId, TestResult};
 
@@ -39,9 +40,14 @@ pub fn read_xunit(xml: &str) -> Report {
             )
         };
         if let Some(test) = xunit_test(attributes) {
+            let took = attribute(attributes, "time")
+                .and_then(|time| time.parse::<f64>().ok())
+                .filter(|seconds| seconds.is_finite() && *seconds >= 0.0)
+                .map(Duration::from_secs_f64);
             results.push(TestResult {
                 test,
                 outcome: xunit_outcome(body),
+                took,
             });
         }
         rest = &case[next..];
@@ -49,6 +55,7 @@ pub fn read_xunit(xml: &str) -> Report {
     Report {
         results,
         ended: xml.contains("</testsuites>"),
+        timed_out: false,
     }
 }
 
@@ -160,6 +167,8 @@ struct StdoutReading {
     outcomes: HashMap<String, Outcome>,
     running: Option<String>,
     issues: Vec<String>,
+    /// How long each test that ended took, as XCTest printed it.
+    took: HashMap<String, Duration>,
     /// How deep in suites the run is, and whether the outermost has ended.
     suites: usize,
     ended: bool,
@@ -214,6 +223,9 @@ impl StdoutReading {
         } else {
             return;
         };
+        if let Some(took) = printed_time(said) {
+            self.took.insert(id.clone(), took);
+        }
         self.see(&id, outcome);
         self.running = None;
     }
@@ -231,20 +243,31 @@ impl StdoutReading {
             .into_iter()
             .map(|id| {
                 let outcome = self.outcomes.remove(&id).unwrap_or(Outcome::Unfinished);
+                let took = self.took.remove(&id);
                 TestResult {
                     test: TestId {
                         library: Library::XCTest,
                         id,
                     },
                     outcome,
+                    took,
                 }
             })
             .collect();
         Report {
             results,
             ended: self.ended,
+            timed_out: false,
         }
     }
+}
+
+/// `0.001` seconds from `passed (0.001 seconds)`, as XCTest prints a test's time.
+fn printed_time(said: &str) -> Option<Duration> {
+    let (_, after) = said.split_once('(')?;
+    let (seconds, _) = after.split_once(" seconds")?;
+    let seconds: f64 = seconds.trim().parse().ok()?;
+    (seconds.is_finite() && seconds >= 0.0).then(|| Duration::from_secs_f64(seconds))
 }
 
 /// `Module.Class/testName` from macOS's `-[Module.Class testName]`; `Class/testName` from Linux's

@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 use mutastic_swift::runner::binary::{self, Run};
 use mutastic_swift::runner::{Library, Outcome, Report, TestId};
@@ -50,6 +51,10 @@ fn copy(from: &Path, to: &Path) {
 }
 
 fn run(tests: &[(Library, &str)]) -> Report {
+    run_within(tests, None)
+}
+
+fn run_within(tests: &[(Library, &str)], limit: Option<Duration>) -> Report {
     let (work, bundle) = built();
     // Each run its own directory: the tests run side by side, each writing its own event stream.
     static RUNS: AtomicUsize = AtomicUsize::new(0);
@@ -64,6 +69,7 @@ fn run(tests: &[(Library, &str)]) -> Report {
             })
             .collect(),
         environment: Vec::new(),
+        limit,
     };
     binary::run(bundle, &run, &scratch).expect("a run")
 }
@@ -157,4 +163,46 @@ fn crash_blame_names_the_test_that_traps_and_keeps_the_others_results() {
     let crashers: Vec<_> = blamed.crashers().map(|test| test.id.as_str()).collect();
     assert_eq!(crashers, [selected[1].1]);
     assert_eq!(blamed.results[0].outcome, Outcome::Passed);
+}
+
+#[test]
+fn each_test_that_ends_says_how_long_it_took() {
+    let report = run(&[
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.Outcomes/passes()/SwiftTestingOutcomes.swift:5:4",
+        ),
+        (Library::XCTest, "OutcomesTests.XCTestOutcomes/testPasses"),
+    ]);
+    assert_eq!(report.results.len(), 2, "{:?}", report.results);
+    for result in &report.results {
+        let took = result
+            .took
+            .unwrap_or_else(|| panic!("{result:?} without a time"));
+        assert!(took < Duration::from_secs(5), "{result:?}");
+    }
+}
+
+#[test]
+fn a_run_past_its_limit_is_killed_and_its_running_tests_timed_out() {
+    let limit = Duration::from_secs(2);
+    // Built first, so the build, once for every test, isn't timed as the run.
+    built();
+    for hanging in [
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.Hanging/hangs()/Hanging.swift:7:4",
+        ),
+        (Library::XCTest, "OutcomesTests.XCTestHanging/testHangs"),
+    ] {
+        let started = Instant::now();
+        let report = run_within(&[hanging], Some(limit));
+        assert!(
+            started.elapsed() < limit * 5,
+            "killed late: {:?}",
+            started.elapsed()
+        );
+        assert!(report.timed_out && !report.crashed(), "{report:?}");
+        assert_eq!(outcome(&report, hanging.1), &Outcome::TimedOut);
+    }
 }

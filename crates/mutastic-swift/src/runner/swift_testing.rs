@@ -15,6 +15,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
+use std::time::Duration;
 
 use serde_json::Value;
 
@@ -80,6 +81,10 @@ struct Reading {
     outcomes: HashMap<String, Outcome>,
     /// The issues recorded for each test still running.
     issues: HashMap<String, Vec<String>>,
+    /// When each test started, on the stream's monotonic clock (`instant.absolute`, seconds).
+    started_at: HashMap<String, f64>,
+    /// How long each test that ended took.
+    took: HashMap<String, Duration>,
     ended: bool,
 }
 
@@ -103,6 +108,9 @@ impl Reading {
         let test = payload["testID"].as_str().unwrap_or_default();
         match payload["kind"].as_str() {
             Some("testStarted") if self.is_test(test) => {
+                if let Some(at) = instant(payload) {
+                    self.started_at.insert(test.to_owned(), at);
+                }
                 self.see(test, Outcome::Unfinished);
             }
             Some("testSkipped") if self.is_test(test) => {
@@ -114,6 +122,11 @@ impl Reading {
                 self.issues.entry(test.to_owned()).or_default().push(said);
             }
             Some("testEnded") if self.is_test(test) => {
+                if let (Some(start), Some(end)) = (self.started_at.get(test), instant(payload)) {
+                    let seconds = (end - start).max(0.0);
+                    self.took
+                        .insert(test.to_owned(), Duration::from_secs_f64(seconds));
+                }
                 let outcome = match self.issues.remove(test) {
                     Some(issues) => Outcome::Failed { issues },
                     None => Outcome::Passed,
@@ -144,20 +157,28 @@ impl Reading {
             .into_iter()
             .map(|id| {
                 let outcome = self.outcomes.remove(&id).unwrap_or(Outcome::Unfinished);
+                let took = self.took.remove(&id);
                 TestResult {
                     test: TestId {
                         library: Library::SwiftTesting,
                         id,
                     },
                     outcome,
+                    took,
                 }
             })
             .collect();
         Report {
             results,
             ended: self.ended,
+            timed_out: false,
         }
     }
+}
+
+/// When an event happened, on the stream's monotonic clock: `instant.absolute`, in seconds.
+fn instant(payload: &Value) -> Option<f64> {
+    payload["instant"]["absolute"].as_f64()
 }
 
 /// The first of an event's messages, what Swift Testing prints for it.

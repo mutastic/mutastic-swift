@@ -78,7 +78,12 @@ frameworks, private ones too, on `DYLD_FRAMEWORK_PATH`.
 
 A run that crashed is followed by crash blame, `runner::blame`: each test it left unfinished or
 never reached runs again on its own, and the one that crashes alone is the one that crashed the
-run, `Outcome::Crashed`. A run that started no test judged nothing: never a
+run, `Outcome::Crashed`.
+
+Every run may be given a time limit, past which it's killed and its running tests are
+`Outcome::TimedOut`. The baseline, `runner::baseline`, runs every test against the unmutated build
+first: a red one stops the run, naming its failing, hanging and crashed tests, and a green one sets
+each mutant's limit from what its tests took. A run that started no test judged nothing: never a
 catch, and never a survivor.
 
 ## Tests
