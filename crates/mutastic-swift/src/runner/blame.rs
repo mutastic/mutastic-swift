@@ -43,27 +43,28 @@ where
             .results
             .iter()
             .find(|result| &result.test == test && result.outcome != Outcome::Unfinished);
-        let outcome = match finished {
-            Some(result) => result.outcome.clone(),
+        let (outcome, took) = match finished {
+            Some(result) => (result.outcome.clone(), result.took),
             None => alone(test, &run_alone(test)?),
         };
         results.push(TestResult {
             test: test.clone(),
             outcome,
+            took,
         });
     }
     Ok(Blamed { results })
 }
 
-/// What a test's run on its own says of it.
-fn alone(test: &TestId, report: &Report) -> Outcome {
+/// What a test's run on its own says of it, and how long it took.
+fn alone(test: &TestId, report: &Report) -> (Outcome, Option<std::time::Duration>) {
     let own = report.results.iter().find(|result| &result.test == test);
     match own {
         Some(result) if report.crashed() && result.outcome == Outcome::Unfinished => {
-            Outcome::Crashed
+            (Outcome::Crashed, result.took)
         }
-        Some(result) => result.outcome.clone(),
-        None => Outcome::Unfinished,
+        Some(result) => (result.outcome.clone(), result.took),
+        None => (Outcome::Unfinished, None),
     }
 }
 
@@ -83,6 +84,7 @@ mod tests {
         TestResult {
             test: test(name),
             outcome,
+            took: None,
         }
     }
 
@@ -95,6 +97,7 @@ mod tests {
                 result("c", Outcome::Unfinished),
             ],
             ended: false,
+            timed_out: false,
         };
         let mut ran = Vec::new();
         let blamed = blame(
@@ -106,10 +109,12 @@ mod tests {
                     "b" => Report {
                         results: vec![result("b", Outcome::Unfinished)],
                         ended: false,
+                        timed_out: false,
                     },
                     id => Report {
                         results: vec![result(id, Outcome::Passed)],
                         ended: true,
+                        timed_out: false,
                     },
                 })
             },
@@ -127,11 +132,13 @@ mod tests {
         let crashed = Report {
             results: vec![result("a", Outcome::Unfinished)],
             ended: false,
+            timed_out: false,
         };
         let blamed = blame(&[test("a")], &crashed, |_| {
             Ok(Report {
                 results: Vec::new(),
                 ended: false,
+                timed_out: false,
             })
         })
         .unwrap_or_else(|error| panic!("{error}"));

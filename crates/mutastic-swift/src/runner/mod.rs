@@ -4,6 +4,7 @@
 //! kill) is a crash, and the tests it started but didn't finish are named, so the one that crashed
 //! it can be found by running them again on their own.
 
+pub mod baseline;
 pub mod binary;
 pub mod blame;
 pub mod swift_testing;
@@ -49,6 +50,8 @@ pub enum Outcome {
     /// Run on its own, it ended the process: a trap, or a signal, that the run it was in ended on
     /// too. Only crash blame says it, having run the test alone ([`blame`]).
     Crashed,
+    /// It was still running when the run's time limit ran out, and the run was killed.
+    TimedOut,
 }
 
 /// One test's result.
@@ -58,6 +61,9 @@ pub struct TestResult {
     pub test: TestId,
     /// What became of it.
     pub outcome: Outcome,
+    /// How long it took, as its library timed it, when it says: a mutant's run is limited by what
+    /// its tests took in the baseline.
+    pub took: Option<std::time::Duration>,
 }
 
 /// What a run of tests did, as one library's output says.
@@ -67,6 +73,8 @@ pub struct Report {
     pub results: Vec<TestResult>,
     /// Whether the run reached its end. One that didn't crashed, whatever its tests say.
     pub ended: bool,
+    /// Whether the run was killed for running past its time limit: it didn't end, and didn't crash.
+    pub timed_out: bool,
 }
 
 impl Report {
@@ -75,11 +83,24 @@ impl Report {
     pub fn join(&mut self, other: Report) {
         self.results.extend(other.results);
         self.ended &= other.ended;
+        self.timed_out |= other.timed_out;
     }
 
-    /// Whether the run ended before its end: a trap, a signal or a kill ends a test process whole.
+    /// The run was killed for its time limit: it didn't end, and the tests it was in timed out.
+    pub fn mark_timed_out(&mut self) {
+        self.ended = false;
+        self.timed_out = true;
+        for result in &mut self.results {
+            if result.outcome == Outcome::Unfinished {
+                result.outcome = Outcome::TimedOut;
+            }
+        }
+    }
+
+    /// Whether the run ended before its end, not for its time limit: a trap or a signal ends a
+    /// test process whole.
     pub fn crashed(&self) -> bool {
-        !self.ended
+        !self.ended && !self.timed_out
     }
 
     /// Whether any test started. A run that ended or crashed before one did judged nothing: a

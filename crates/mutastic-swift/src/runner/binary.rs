@@ -8,10 +8,14 @@
 //! XCTest's stdout. The two reports are one run's.
 
 use std::ffi::OsString;
+use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
 use std::{fs, io};
 
+#[cfg(doc)]
+use super::Outcome;
 use super::{Library, Report, swift_testing, xctest};
 
 /// The test binary SwiftPM built for a package, in its build directory (`.build/debug`): the one
@@ -39,6 +43,9 @@ pub struct Run {
     pub tests: Vec<super::TestId>,
     /// Variables for the binary, on top of mutastic's own environment.
     pub environment: Vec<(OsString, OsString)>,
+    /// How long each library's run may take before it's killed: none, no limit. A run killed for
+    /// it is [`Report::timed_out`], and the tests it was in are [`Outcome::TimedOut`].
+    pub limit: Option<Duration>,
 }
 
 impl Run {
@@ -86,45 +93,98 @@ pub fn run(bundle: &Path, run: &Run, scratch: &Path) -> io::Result<Report> {
     let mut report = Report {
         results: Vec::new(),
         ended: true,
+        timed_out: false,
     };
     if whole || !swift_testing_ids.is_empty() {
         let stream = scratch.join("events.jsonl");
         let mut command = swift_testing_command(bundle, &stream, &swift_testing_ids);
         command.envs(run.environment.iter().cloned());
-        report.join(swift_testing_run(command, &stream)?);
+        report.join(swift_testing_run(command, &stream, run.limit)?);
     }
     if whole || !xctest_ids.is_empty() {
         let mut command = xctest_command(bundle, &xctest_ids);
         command.envs(run.environment.iter().cloned());
-        report.join(xctest_run(command, &xctest_ids)?);
+        report.join(xctest_run(command, &xctest_ids, run.limit)?);
     }
     Ok(report)
 }
 
-fn swift_testing_run(mut command: Command, stream: &Path) -> io::Result<Report> {
+fn swift_testing_run(
+    mut command: Command,
+    stream: &Path,
+    limit: Option<Duration>,
+) -> io::Result<Report> {
     // A stream left by an earlier run would be read as this one's.
     match fs::remove_file(stream) {
         Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
         _ => {}
     }
-    command
+    let child = command
         .stdout(Stdio::null())
         .stderr(Stdio::null())
-        .status()?;
+        .spawn()?;
+    let (timed_out, _) = finish(child, limit)?;
     let text = match fs::read(stream) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
         Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
         Err(error) => return Err(error),
     };
-    swift_testing::read(&text).map_err(|unreadable| io::Error::other(unreadable.to_string()))
-}
-
-fn xctest_run(mut command: Command, selected: &[&str]) -> io::Result<Report> {
-    let output = command.stderr(Stdio::null()).output()?;
-    let mut report = xctest::read_stdout(&String::from_utf8_lossy(&output.stdout));
-    named_as_selected(&mut report, selected);
+    let mut report = swift_testing::read(&text)
+        .map_err(|unreadable| io::Error::other(unreadable.to_string()))?;
+    if timed_out {
+        report.mark_timed_out();
+    }
     Ok(report)
 }
+
+fn xctest_run(
+    mut command: Command,
+    selected: &[&str],
+    limit: Option<Duration>,
+) -> io::Result<Report> {
+    let child = command
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()?;
+    let (timed_out, stdout) = finish(child, limit)?;
+    let mut report = xctest::read_stdout(&String::from_utf8_lossy(&stdout));
+    named_as_selected(&mut report, selected);
+    if timed_out {
+        report.mark_timed_out();
+    }
+    Ok(report)
+}
+
+/// Waits for `child`, killing it once `limit` has passed: whether it was killed, and what it
+/// printed. Its stdout is read as it goes, on a thread, so a full pipe never holds it up.
+fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<(bool, Vec<u8>)> {
+    let reader = child.stdout.take().map(|mut stdout| {
+        std::thread::spawn(move || {
+            let mut printed = Vec::new();
+            let _ = stdout.read_to_end(&mut printed);
+            printed
+        })
+    });
+    let deadline = limit.map(|limit| Instant::now() + limit);
+    let timed_out = loop {
+        if child.try_wait()?.is_some() {
+            break false;
+        }
+        if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+            child.kill()?;
+            child.wait()?;
+            break true;
+        }
+        std::thread::sleep(POLL);
+    };
+    let printed = reader
+        .map(|reader| reader.join().unwrap_or_default())
+        .unwrap_or_default();
+    Ok((timed_out, printed))
+}
+
+/// How often a run is checked for having ended or run out of time.
+const POLL: Duration = Duration::from_millis(20);
 
 /// Each result under the name its test was selected by: XCTest on Linux prints `Class/testName`,
 /// without the module that selected it as `Module.Class/testName`.
