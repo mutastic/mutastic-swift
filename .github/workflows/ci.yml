@@ -5,9 +5,12 @@
 # Linux first. macOS runners cost ten times Linux's minutes while the repository is private, and
 # most of the edition doesn't need one, so everything runs on Linux, in the official Swift image.
 # `changes` decides from the paths changed whether anything needs macOS: Xcode code under
-# crates/*/src/xcode/, the helper's Darwin* sources, or this workflow. Only then does the macOS job
-# run. A job skipped by its `if` counts as passed for a required check, so `macOS` can be required
-# and the merge queue still works. The nightly (nightly.yml) runs macOS whatever changed.
+# crates/*/src/xcode/, or the helper's Darwin* sources. Only then does the macOS job run, on a pull
+# request and in the merge queue; never on a push to main, which lands what the queue just tested.
+# A job skipped by its `if` counts as passed for a required check, so `macOS` can be required and
+# the merge queue still works. The nightly (nightly.yml) runs macOS whatever changed, so a change
+# to the macOS job is run there: the next night, or now with `gh workflow run nightly.yml --ref
+# <branch>`.
 #
 # On a pull request that changes nothing the build or the tests read (the changelog's entries, the
 # corpus list, the docs, the hooks, the other workflows), the Linux job is skipped too. If the
@@ -61,9 +64,8 @@ jobs:
           # (ARCHITECTURE.md is read, by the layers test), the templates and verb list under
           # .github (Commits reads the list), the other workflows, and the hooks.
           UNREAD: '^(changes/.*|scripts/(changelog|test-changelog)\.sh|corpus/.*|docs/.*|(README|AGENTS|CONTRIBUTING|CHANGELOG)\.md|\.github/(PULL_REQUEST_TEMPLATE\.md|just-verbs\.txt|workflows/(audit|commits|nightly)\.yml)|\.githooks/.*)$'
-          # What needs a Mac: Xcode and macOS code, kept to these places (AGENTS.md), and this
-          # workflow, so a change to the macOS job is run before it lands.
-          MACOS: '^(crates/[^/]+/src/xcode/.*|helper/Sources/(.*/)?Darwin[^/]*|\.github/workflows/ci\.yml)$'
+          # What needs a Mac: Xcode and macOS code, kept to these places (AGENTS.md).
+          MACOS: '^(crates/[^/]+/src/xcode/.*|helper/Sources/(.*/)?Darwin[^/]*)$'
         run: |
           code=true
           macos=true
@@ -143,11 +145,12 @@ jobs:
 
   # What only a Mac can check: Clippy over macOS-only Rust, and the tests built against Xcode's
   # toolchain. Xcode is pinned, so a runner image that moves it fails here, by name, rather than
-  # building with something else. Format and SwiftLint aren't run again: Linux did.
+  # building with something else. Format and SwiftLint aren't run again: Linux did. Not on a push
+  # to main: the merge queue ran it on the same code before it landed.
   macos:
     name: macOS
     needs: changes
-    if: needs.changes.outputs.macos == 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.macos == 'true'
     runs-on: macos-26
     timeout-minutes: 30
     env:

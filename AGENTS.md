@@ -36,8 +36,9 @@ rate. Most of the Swift edition doesn't need one: the engine, the helper, SwiftP
 and XCTest all run on Linux. So:
 
 - **Xcode and macOS code lives in one place:** `crates/*/src/xcode/` in Rust, and files named
-  `Darwin*` under `helper/Sources/` in Swift. CI's macOS job runs on a pull request only when one of
-  those changes (or the CI workflow itself); everything else is built and tested on Linux alone.
+  `Darwin*` under `helper/Sources/` in Swift. CI's macOS job runs on a pull request, and in the
+  merge queue, only when one of those changes, and never again on the push to main; everything else
+  is built and tested on Linux alone, and the nightly runs macOS whatever changed.
 - **Record on a Mac, test on Linux.** What `xcodebuild`, `xcrun simctl` and Xcode's errors print is
   recorded once on a Mac as fixtures, so parsing it and refusing on it are tested on Linux.
 - **Simulators stay out of pull requests:** they run in the nightly.
