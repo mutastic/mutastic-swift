@@ -28,7 +28,7 @@ project, behind a switch, so a single build holds them all and each test run pic
 | Path | What it is |
 |---|---|
 | `crates/mutastic-swift` | The engine and the command, Rust |
-| `crates/*/src/xcode/` | Everything that needs Xcode or macOS, behind one narrow interface. CI's macOS job runs on a pull request only when this changes |
+| `crates/*/src/xcode/` | Everything that needs Xcode or macOS, behind one narrow interface. CI's macOS job runs on a pull request and in the merge queue only when this changes |
 | `helper/` | The SwiftSyntax site finder, a SwiftPM package: `SiteFinder`, the library, and `synsites`, the executable |
 | `helper/Sources/**/Darwin*` | The helper's macOS-only code, if it ever needs any; macOS CI runs when it changes |
 | `samples/` | Swift projects the tests run mutastic on: `pricing`, the editions' shared sample |
