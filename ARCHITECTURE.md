@@ -65,7 +65,9 @@ against mutant N, within these limits, and say what each did. The answer is a `r
 
 Each library has a reader that gives that report from its own output: `runner::swift_testing`
 reads Swift Testing's event stream, versions 0 to 2. XCTest's tests never reach that stream, so
-XCTest's results come from its own output. A run that started no test judged nothing: never a
+`runner::xctest` reads XCTest's own output: the xUnit file `swift test --parallel` writes, which
+has XCTest's tests only with `--parallel` and no word for a skip, and what XCTest prints when the
+test binary is run directly, the fallback, which names a skip. A run that started no test judged nothing: never a
 catch, and never a survivor.
 
 ## Tests

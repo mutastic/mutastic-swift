@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<testsuites>
+<testsuite name="TestResults" errors="0" tests="12" failures="0" time="0.774148989">
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testSimple" time="0.007142907">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testChunksOfCount" time="0.008458735">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testChunksOfCountCount" time="0.008291607">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testChunkedBy" time="0.009882151">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testChunkedLazy" time="0.009887801">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testChunkedByComparesConsecutiveElements" time="0.009934425">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testChunkedOn" time="0.00989686">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testEvenChunks" time="0.112789507">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testEvenChunksIndexTraversals" time="0.112732513">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testEmptyChunksOfCountTraversal" time="0.161489587">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testChunksOfCountBidirectional" time="0.161823856">
+</testcase>
+<testcase classname="SwiftAlgorithmsTests.ChunkedTests" name="testChunksOfCountTraversal" time="0.16181904">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,562 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<testsuites>
+<testsuite name="TestResults" errors="0" tests="278" failures="0" time="8.069405819000005">
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testAllocatorGivesStableZeroSizedBuffers" time="0.027183557">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewLastIndexWithWhereClosure" time="0.025317933">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testAllocationOfReallyBigByteBuffer" time="0.028197536">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewEmpty" time="0.027099318">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewFirstIndex" time="0.027008868">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewCoWs" time="0.028452674">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewContains" time="0.028276304">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewMutationViaSubscriptIndex" time="0.028327655">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewReplaceSubrangeWithEqualLengthBytes" time="0.029441397">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewReplaceSubrangeWithFewerBytes" time="0.029399621">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewReplaceSubrangeWithMoreBytes" time="0.029201658">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewReplaceWithSubrangeOfSelf" time="0.029209788">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewMutationViaSubscriptRange" time="0.03047212">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewReplaceBeyondEndOfRange" time="0.030290827">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferDescriptionEmpty" time="0.027831581">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferDecodeWithInvalidLength" time="0.028006536">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferDecode" time="0.030023548">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferDescription" time="0.029001008">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferDecodeWithInvalidCharacters" time="0.03013557">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferFitsInACoupleOfEnums" time="0.028582181">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewFirstIndexWithWhereClosure" time="0.035002105">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewLastIndex" time="0.034941914">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferDescriptionTruncated" time="0.030150351">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferEncode" time="0.030199891">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferAllocatorSize1Capacity" time="0.032500579">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferWithZeroBytes" time="0.033187851">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferModifyIfUniquelyOwnedMayThrow" time="0.014246866">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferModifiedWithoutAllocationLogic" time="0.014858936">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearDoesAllocateStorageCorrectlyIfTheresTwoBuffersSharingStorage" time="0.014990161">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBuffersCanBeInitializedFromByteBufferViews" time="0.016473182">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferViewEqualityWithRange" time="0.016604205">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBytesView" time="0.016675205">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearDoesNotDupeStorageIfTheresOnlyOneBuffer" time="0.015141285">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testByteBufferViewAsDataProtocol" time="0.018455717">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearResetsTheSliceCapacityIfTheresOnlyOneBuffer" time="0.015761557">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearResetsTheSliceCapacityIfTheresTwoSlicesSharingStorage" time="0.015822626">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearWithBiggerMinimumCapacityDoesNotDupeStorageIfTheresOnlyOneBuffer" time="0.019280287">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearWithBiggerCapacityDoesReallocateStorageCorrectlyIfTheresOnlyOneBuffer" time="0.019518106">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearWithSmallerCapacityDoesReallocateStorageCorrectlyIfTheresOnlyOneBuffer" time="0.02038488">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearOnZeroCapacityActuallyAllocates" time="0.023044119">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearDupesStorageIfTheresTwoBuffersSharingStorage" time="0.023092324">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateRepeatingByte" time="0.022047985">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateBuffer" time="0.024607554">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCoWWorks" time="0.024652134">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateUInt8" time="0.01907436">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCopyBytesBeyondWriterIndex" time="0.016503557">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCopyBytesCoWs" time="0.015790267">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceStringInitWorks" time="0.017804969">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateSubstring" time="0.025532626">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateUInt64" time="0.021144936">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateStaticString" time="0.025632403">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCopyBytesOverSelf" time="0.016651332">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateDispatchData" time="0.026172701">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCopyBytesNonReadable" time="0.017231871">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearWithSmallerMinimumCapacityDoesNotDupeStorageIfTheresOnlyOneBuffer" time="0.028368699">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearWithBiggerMinimumCapacityDupesStorageIfTheresTwoBuffersSharingStorage" time="0.029358057">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testClearWithSmallerMinimumCapacityDupesStorageIfTheresTwoBuffersSharingStorage" time="0.028524008">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateBytes" time="0.027762605">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCopyZeroBytesOutOfBoundsIsOk" time="0.015599912">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCopyBytesWithNegativeLength" time="0.015960494">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testConvenienceCreateData" time="0.027708214">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCopyBytes" time="0.019929304">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCreateArrayFromBuffer" time="0.017771853">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCreateBufferFromArray" time="0.017629605">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCreateBufferFromSequence" time="0.01610815">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCreateDispatchDataFromBuffer" time="0.016375217">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCreateIntegersFromByteBuffer" time="0.016485301">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testCreateStringFromBuffer" time="0.015199023">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDiscardReadBytes" time="0.020180613">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testExpansion2" time="0.024187471">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDiscardReadBytesSlice" time="0.025043783">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDiscardReadBytesCoW" time="0.025127556">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDiscardReadBytesOnConsumedBuffer" time="0.025096526">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDumpBytesFormat" time="0.024978585">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetNullTerminatedStringOutOfRangeTests" time="0.017381366">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testEndianness" time="0.02520133">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetDispatchDataReadWrite" time="0.024095592">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetDispatchDataWorks" time="0.024071091">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testEqualsComparesReadBuffersOnly" time="0.025430852">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetBytesTooLong" time="0.024313455">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testExpansionOfCapacityWithPadding" time="0.025132361">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testExpansion" time="0.025428506">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetBytesThatAreNotReadable" time="0.024628472">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetAndSetMultipleIntegers" time="0.025033593">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetUTF8ValidatedString" time="0.016928703">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetIntegerBeyondCapacity" time="0.018941752">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetMultipleIntegersReturnsNilWhenOutOfBounds" time="0.019114248">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDataByteTransferStrategyNoCopy" time="0.028303638">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDataByteTransferStrategyCopy" time="0.028738975">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDataByteTransferStrategyAutomaticMayCopy" time="0.029332231">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDataByteTransferStrategyAutomaticMayNotCopy" time="0.029528195">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testDeprecatedSetBytes" time="0.028302458">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testGetStringBeyondCapacity" time="0.019306394">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHashableConformance" time="0.017263841">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHasherUsesReadBuffersOnly" time="0.015355738">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testInvalidBufferEqualityWithDifferentRange" time="0.029736078">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testNotEnoughBytesToReadForData" time="0.027941015">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testNotEnoughBytesToReadForIntegers" time="0.027838603">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testNotEnoughBytesToReadInlineArrayOfInt32" time="0.022187463">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testMisalignedIntegerRead" time="0.030210256">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testInvalidBufferEqualityWithDifferentContent" time="0.030941262">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexInitialiser" time="0.030974932">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testAllByteBufferMultiByteVersionsGetSet" time="0.12317492">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testAllocateAndCount" time="0.123141371">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testAllByteBufferMultiByteVersions" time="0.123461409">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewAppend" time="0.127179308">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testAllByteBufferMultiByteVersionsPeek" time="0.127528437">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testBufferViewAppendContentsOf" time="0.127072421">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekAndWriteMultipleIntegers" time="0.011842339">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekBytesDoesNotAdvanceReaderIndex" time="0.011750749">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testNullTerminatedString" time="0.012829386">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testMutableBytesCoW" time="0.043897397">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testMakeSureUniquelyOwnedSliceDoesNotGetReallocatedOnWrite" time="0.04413822">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testLargeSliceBegin16MBIsOkayAndDoesNotCopy" time="0.04422068">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testInvalidHash" time="0.044524288">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testLargeSliceBeginMoreThan16MBIsOkay" time="0.044425379">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPastEnd" time="0.015237195">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekBytesFull" time="0.015469119">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekBytesPartial" time="0.015502825">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekData_Repeated" time="0.012734194">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekBytesWhenBufferEmpty" time="0.015604578">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekData_Normal" time="0.015645332">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekData_OutOfRange" time="0.01564364">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekDispatchData_Normal" time="0.016208134">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekDispatchData_Empty" time="0.016262514">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekDispatchData_Repeated" time="0.016258853">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekIntegerAfterMultipleWrites" time="0.013617688">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekIntegerNotEnoughBytes" time="0.01354913">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekIntegerUInt16" time="0.014354005">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekNullTerminatedString_Repeated" time="0.017285257">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekNullTerminatedString_Normal" time="0.017539031">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekIntegerUInt8" time="0.017626517">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekNullTerminatedString_Incomplete" time="0.017608415">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekSlice_Normal" time="0.017403291">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekSlice_OutOfRange" time="0.017771478">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekString_Repeated" time="0.015927726">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekUTF8ValidatedString_Empty" time="0.015960841">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekSlice_Repeated" time="0.01878326">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekString_Normal" time="0.018793918">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekString_Empty" time="0.018923509">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekString_Partial" time="0.0188403">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekUUIDBytes_NotEnoughBytes" time="0.014954932">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekUTF8ValidatedString_Normal" time="0.01664877">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekUUIDBytes_Normal" time="0.016605896">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPeekUTF8ValidatedString_Repeated" time="0.016863853">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testPossiblyLazilyBridgedString" time="0.015519707">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadAndWriteMultipleIntegers" time="0.014363141">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadNullTerminatedStringWithoutNullTermination" time="0.0137245">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadSlice" time="0.014329969">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadInlineArrayWithNonZeroReaderIndex" time="0.017282337">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadEmptySliceFromEmpty" time="0.017499435">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadDataNotEnoughAvailable" time="0.017556989">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadInlineArrayOfUInt8" time="0.017322901">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadInlineArrayOfUInt64" time="0.017484286">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadStringTooMuch" time="0.014611964">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadStringOkay" time="0.014784954">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadUTF8InvalidString" time="0.014603355">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadTooLong" time="0.018176171">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadSliceNotEnoughAvailable" time="0.018413352">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadUTF8ValidatedString" time="0.015148344">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadWithUnsafeReadableBytesVariantsNothingToRead" time="0.016949814">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadWithFunctionsThatReturnNumberOfReadBytesAreDiscardable" time="0.016986778">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadWithUnsafeReadableBytesVariantsSomethingToRead" time="0.016868305">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadWrite" time="0.01821809">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadWriteBytesOkay" time="0.018265959">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadableBufferViewRangeEqualCapacity" time="0.015240441">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReserveCapacityWithMinimumWritableBytesWhenSameWritableBytes" time="0.015463813">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReserveCapacityWithMinimumWritableBytesWhenEnoughWritableBytes" time="0.015491438">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReserveCapacityWithMinimumWritableBytesWhenNotEnoughWritableBytes" time="0.015536988">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReserveCapacityWhenOversize" time="0.016246603">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReserveCapacitySameCapacity" time="0.016325473">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetABunchOfCollections" time="0.014267181">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetAndWriteBytes" time="0.014269057">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetBuffer" time="0.011911342">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReserveCapacityLargerMultipleReferenceCallsMalloc" time="0.01898005">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadableBytesView" time="0.019244907">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReserveCapacityLargerUniquelyReferencedCallsRealloc" time="0.018976275">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testReadableBytesViewNoReadableBytes" time="0.019204678">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetData" time="0.012774166">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetInt16" time="0.01282752">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetBytesRawSpan" time="0.016081174">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetExpandsBufferOnUpperBoundsCheckFailure" time="0.016130599">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetBytesAllFine" time="0.016129579">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetInt32" time="0.012650252">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetInt64" time="0.012661886">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetUInt16" time="0.012634312">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetInt8" time="0.012609637">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetUInt64" time="0.013667899">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetUInt32" time="0.013730518">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetSubstring" time="0.01374575">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetStringBeyondCapacity" time="0.013807235">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetRepeatingBytes_unqiueReference" time="0.013851863">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testShrinkBufferCapacityWithLeadingUnwrittenBytes" time="0.01374253">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpCompact" time="0.115645988">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testShrinkBufferCapacityWithNoLeadingUnwrittenBytes" time="0.01296361">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSimpleReadTest" time="0.014092988">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSliceEasy" time="0.013006788">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSliceNoCopy" time="0.012157998">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSimpleWrites" time="0.013190903">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSlice" time="0.013212578">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetGetUInt8" time="0.024195872">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetIntegerBeyondCapacity" time="0.02430128">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSetRepeatingBytes" time="0.024503049">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpPlainWithReaderIndexOffset" time="0.123674777">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpPlainEmptyBuffer" time="0.123775751">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpLongEmptyBuffer" time="0.123854037">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpDetailedWithMaxBytes" time="0.124462651">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpDetailed" time="0.124757794">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpDetailedWithMultilineFrontAndBack" time="0.124105468">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpCompactWithReaderIndexOffset" time="0.124831098">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpCompactWithMaxBytes" time="0.125003553">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpDetailedWithOffset" time="0.124308832">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpPlain" time="0.124215457">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpCompactReadableBytesLessThenMaxBytes" time="0.125033089">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpCompactEmptyBuffer" time="0.125252236">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testHexDumpPlainWithMaxBytes" time="0.124382607">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSlicesOfByteBufferViewsAreByteBufferViews" time="0.015037876">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSlicesThatAreOutOfBands" time="0.015036948">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testTryStringTooLong" time="0.011876348">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testUnderestimatingSequenceWorks" time="0.013711319">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testValidHashFromSlice" time="0.012462558">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testStaticStringReadTests" time="0.016657381">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSpecifyTypesAndEndiannessForIntegerMethods" time="0.01674847">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSomePotentialIntegerUnderOrOverflows" time="0.016802935">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testString" time="0.016772425">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithMutableReadPointerMovesReaderIndexAndReturnsNumBytesConsumed" time="0.012421453">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testVariousContiguousStorageAccessors" time="0.018109792">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWeDoNotResizeIfWeHaveExactlyTheRightCapacityAvailable" time="0.018140666">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testViewsStartIndexIsStable" time="0.01817152">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testViewBytesIsHappyWithNegativeValues" time="0.018206711">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWeUseFastWriteForContiguousCollections" time="0.016649779">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithDataSlices" time="0.016563191">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteAndSetAndGetAndReadEncoding" time="0.020484134">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithVeryUnsafeMutableBytesWorksOnEmptyByteBuffer" time="0.022977549">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithVeryUnsafeMutableBytesYieldsPointerToWholeStorage" time="0.022987045">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithUnsafeMutableReadableBytesAllThingsNonZero" time="0.023461791">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithMutableWritePointerWithMinimumSpecifiedWhileAtMaxCapacity" time="0.023569914">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithVeryUnsafeMutableBytesDoesCoW" time="0.023296327">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithMutableWritePointerMovesWriterIndexAndReturnsNumBytesWritten" time="0.023693959">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithUnsafeMutableReadableBytesCoWOfSlice" time="0.023554105">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithMutableWritePointerWithMinimumSpecifiedAdjustsCapacity" time="0.023778058">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWritableBytesTriggersCoW" time="0.022381937">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithVeryUnsafeMutableBytesDoesCoWonSlices" time="0.023480775">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithVeryUnsafeMutableBytesYieldsPointerToWholeStorageAndCanBeWritenTo" time="0.023441731">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithUnsafeMutableReadableBytesNoCoW" time="0.023992237">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWritableBytesAccountsForSlicing" time="0.023882848">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteABunchOfCollections" time="0.023124827">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWithUnsafeMutableReadableBytesCoWOfNonSlice" time="0.02448396">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteForNonContiguousCollections" time="0.018670356">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteHexEncodedBytes" time="0.018639097">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteEmptyByteArray" time="0.019450092">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteBuffer" time="0.019495181">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteBytesRawSpan" time="0.01959365">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteOptionalWorksForNonNilCase" time="0.014299321">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteForContiguousCollections" time="0.021634869">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteOptionalWorksForNilCase" time="0.017257526">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteImmutableOptionalWorksForNilCase" time="0.017369245">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteImmutableOptionalWorksForNonNilCase" time="0.017349895">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteHexEncodedBytesFails" time="0.018203906">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadData" time="0.015978026">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadInt16" time="0.015979725">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testZeroSizeByteBufferResizes" time="0.016772164">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadInt32" time="0.020538919">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteSubstring" time="0.020462447">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteStringMovesWriterIndex" time="0.020501439">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteRepeatingBytes" time="0.020635973">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadUInt64" time="0.020745458">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadInt8" time="0.02103486">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadUInt16" time="0.020997307">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWritingMultipleIntegers" time="0.020519635">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadUInt32" time="0.020986918">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadUInt8" time="0.020921012">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWritingToEmptyDoesNotCauseTrouble" time="0.020490454">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteReadInt64" time="0.021289885">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testWriteToUniquelyOwnedSliceWhichTriggersAReallocation" time="0.020926467">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSliceOfMassiveBufferWithAdvancedReaderIndexIsOk" time="0.124938447">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSliceWithParams" time="0.124947031">
+</testcase>
+<testcase classname="NIOCoreTests.ByteBufferTest" name="testSliceOnSliceAfterHitting16MBMark" time="0.125067621">
+</testcase>
+</testsuite>
+</testsuites>

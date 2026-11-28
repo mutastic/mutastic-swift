@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<testsuites>
+<testsuite name="TestResults" errors="0" tests="142" failures="0" time="15.425793475">
+<testcase classname="DequeTests.DequeTests" name="test_Encodable" time="0.012759565">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_Equatable_Hashable" time="0.012751724">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_debugDescription" time="0.011653367">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_ExpressibleByArrayLiteral" time="0.012977258">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_copyToContiguousArray" time="0.012886917">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_customMirror" time="0.012978354">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_popFirst" time="0.013439676">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_description" time="0.01752988">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_partial_copyContents" time="0.017601343">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_testingSPIs" time="0.017878387">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_unsafeUninitializedInitializer_nothrow" time="0.018025412">
+</testcase>
+<testcase classname="DequeTests.MutableCollectiontests" name="test_withContiguousMutableStorageIfAvailable" time="0.017692853">
+</testcase>
+<testcase classname="DequeTests.DequeAllocationTests" name="test_insertingIntoSharedStorage" time="0.026218678">
+</testcase>
+<testcase classname="DequeTests.DequeAllocationTests" name="test_bulkInsertions_growExponentially" time="0.026271718">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_emptyInitializer" time="0.009851376">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_customRemoveLast_one" time="0.013929123">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_removeAll_discardingCapacity" time="0.012185693">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_appendOne" time="0.023966582">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_customRemoveLast_many" time="0.023791182">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_popLast" time="0.0164601">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_removeFirst_one" time="0.014871551">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_removeLast" time="0.012445848">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_removeAll_keepingCapacity" time="0.023942132">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_removeFirst_many" time="0.023961636">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_insertOneElement" time="0.027536848">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_repeatingInitializer" time="0.012452837">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_prependManyFromBridgedArray" time="0.052471736">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_prependManyFromContiguousArray_asCollection" time="0.052268168">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_sequenceInitializer_ContiguousArray" time="0.008694152">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_sequenceInitializer_bridgedArray" time="0.007982078">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_appendManyFromBridgedArray" time="0.049765181">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_removeLast_many" time="0.023729708">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_append" time="0.010111554">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_singleElement" time="0.010119265">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_append_MinimalCollection" time="0.011269486">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_append_ContiguousArray_asSequence" time="0.011905097">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_append_ContiguousArray_asCollection" time="0.013228523">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_append_initializingWith_full" time="0.011612203">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_append_initializingWith_failing" time="0.011707998">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_basicProperties" time="0.008798785">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_append_initializingWith_partial" time="0.012168888">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initCopyingRange_classic" time="0.008755887">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_append_MinimalSequence" time="0.026110798">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initCopyingRange_modern" time="0.008304947">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_sequenceInitializer" time="0.039757872">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_reserveCapacity" time="0.03985312">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initCopyingSequence" time="0.008600795">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_imsert_initializingWith_full" time="0.021103106">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initEmpty" time="0.00904131">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initRepeatingValue" time="0.011805996">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initWithCapacity" time="0.010748804">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initWithClosure_Failing" time="0.011225935">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initWithClosure_Full" time="0.011236721">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_removeOne" time="0.063192078">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initWithClosure_Partial" time="0.008778605">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_removeSubrange" time="0.063303043">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_init_consumingUniqueDeque" time="0.010603474">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_insert" time="0.014996711">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_prepend" time="0.011039723">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_insert_initializingWith_failing" time="0.022881244">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_prepend_ContiguousArray_asCollection" time="0.014758053">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_prepend_ContiguousArray_asSequence" time="0.012272283">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_prepend_MinimalCollection" time="0.013219048">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_prepend_initializingWith_failing" time="0.011777198">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_popFirst" time="0.038039955">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_nextSpan_after" time="0.038205778">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_popLast" time="0.038040664">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_insert_initializingWith_partial" time="0.038470732">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_nextSpan_after_maxCount_limitedBy" time="0.038347612">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_insert_MinimalCollection" time="0.047005949">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_prepend_initializingWith_full" time="0.010347686">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_removeFirst_one" time="0.011620291">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_removeAll_keepingCapacity" time="0.01179956">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_pushLast" time="0.011845636">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_pushFirst" time="0.011892026">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_prependOne" time="0.147408454">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_prependManyFromMinimalCollection" time="0.147944286">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_removeFirst_many" time="0.01180498">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_prependManyFromMinimalSequence" time="0.147710102">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_prepend_MinimalSequence" time="0.026555119">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_prependManyFromContiguousArray_asSequence" time="0.148290905">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_prepend_initializingWith_partial" time="0.012705435">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_removeLast" time="0.01141065">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_removeLast_many" time="0.013584481">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_subscriptMutate" time="0.014565389">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_swapAt" time="0.014482665">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_testingSPIs" time="0.010193942">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_append" time="0.008879">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_append_MinimalCollection" time="0.012073731">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_append_ContiguousArray_asSequence" time="0.013102082">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_append_ContiguousArray_asCollection" time="0.013284092">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_subscriptBorrow" time="0.032696731">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_spanBoundary_before_maxDistance_limitedBy" time="0.032789381">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_append_MinimalSequence" time="0.019504638">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_initCopyingCollection" time="0.110962937">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_append_initializingWith_full" time="0.013478828">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_append_initializingWith_failing" time="0.013585791">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_append_initializingWith_partial" time="0.013423715">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_growth" time="0.011344068">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_prepend" time="0.013041715">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_prepend_ContiguousArray_asCollection" time="0.012981386">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_prepend_initializingWith_failing" time="0.010998804">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_prepend_ContiguousArray_asSequence" time="0.020711972">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_prepend_MinimalSequence" time="0.020694699">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_prepend_MinimalCollection" time="0.020722603">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_prepend_initializingWith_full" time="0.015365047">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_prepend_initializingWith_partial" time="0.015420036">
+</testcase>
+<testcase classname="DequeTests.UnsafeBufferTrimTests" name="test_immutableBuffer_trimFirst" time="0.008191106">
+</testcase>
+<testcase classname="DequeTests.UnsafeBufferTrimTests" name="test_immutableBuffer_trimLast" time="0.008137688">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_subscriptMutate" time="0.011148196">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_swapAt" time="0.011203701">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_subscriptBorrow" time="0.011288728">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_insertFromArray" time="0.21479751">
+</testcase>
+<testcase classname="DequeTests.UnsafeBufferTrimTests" name="test_trim_zeroIsNoOp" time="0.009710831">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_insertFromMinimalCollection" time="0.214758081">
+</testcase>
+<testcase classname="DequeTests.UnsafeBufferTrimTests" name="test_mutableBuffer_trimFirst" time="0.009777954">
+</testcase>
+<testcase classname="DequeTests.UnsafeBufferTrimTests" name="test_mutableBuffer_trimLast" time="0.009822655">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_appendManyFromMinimalCollection" time="0.235441996">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_appendManyFromContiguousArray" time="0.235534964">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_appendManyFromMinimalSequence" time="0.23545527">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_reserveCapacity" time="0.10771272">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_spanBoundary_before" time="0.107734844">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_setCapacity" time="0.107765484">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_replace_addingCount_partial" time="0.107938522">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_removeSubrange" time="0.108057146">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_removeOne" time="0.108061837">
+</testcase>
+<testcase classname="DequeTests.RigidDequeTests" name="test_replace_addingCount_full" time="0.108087561">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_basicProperties" time="0.111035986">
+</testcase>
+<testcase classname="DequeTests.UniqueDequeTests" name="test_replace_removing_addingCount" time="0.110168696">
+</testcase>
+<testcase classname="DequeTests.DequeAllocationTests" name="test_singleInsertions_growExponentially" time="0.32688129">
+</testcase>
+<testcase classname="DequeTests.DequeAllocationTests" name="test_reservedCapacity_isUsedWithoutReallocating" time="0.326940725">
+</testcase>
+<testcase classname="DequeTests.DequeAllocationTests" name="test_initializers_allocateExactCapacity" time="0.327063293">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_Decodable" time="0.326707604">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_CollectionConformance" time="0.326961127">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_replaceSubrange_withArray" time="0.393861012">
+</testcase>
+<testcase classname="DequeTests.RangeReplaceableCollectionTests" name="test_replaceSubrange_withMinimalCollection" time="0.607997037">
+</testcase>
+<testcase classname="DequeTests.MutableCollectiontests" name="test_subscript_inPlaceMutation" time="0.808754248">
+</testcase>
+<testcase classname="DequeTests.MutableCollectiontests" name="test_subscript_assignment" time="0.808899554">
+</testcase>
+<testcase classname="DequeTests.MutableCollectiontests" name="test_subscript_rangeAssignmentAcrossInstances" time="0.808866214">
+</testcase>
+<testcase classname="DequeTests.DequeTests" name="test_unsafeUninitializedInitializer_throw" time="0.809028183">
+</testcase>
+<testcase classname="DequeTests.MutableCollectiontests" name="test_swapAt" time="2.369574064">
+</testcase>
+<testcase classname="DequeTests.MutableCollectiontests" name="test_subscript_rangeAssignmentWithinTheSameInstance" time="2.369834482">
+</testcase>
+</testsuite>
+</testsuites>
