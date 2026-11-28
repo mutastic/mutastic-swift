@@ -186,6 +186,8 @@ fn each_test_that_ends_says_how_long_it_took() {
 #[test]
 fn a_run_past_its_limit_is_killed_and_its_running_tests_timed_out() {
     let limit = Duration::from_secs(2);
+    // Built first, so the build, once for every test, isn't timed as the run.
+    built();
     for hanging in [
         (
             Library::SwiftTesting,
