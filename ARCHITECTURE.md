@@ -47,6 +47,7 @@ everything it uses.
 |---|---|---|
 | command | `cli` | The command line: what's typed, and the exit status |
 | tests | `runner` | Running the tests, and reading what each library says they did |
+| project | `project` | The package: the copy its mutants are built in |
 | base | `failure` | Errors, written as the family writes them |
 
 Layers to come, as the engine grows, from the Rust edition's: output (the formats and the

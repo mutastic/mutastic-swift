@@ -3,4 +3,5 @@
 
 pub mod cli;
 pub mod failure;
+pub mod project;
 pub mod runner;
