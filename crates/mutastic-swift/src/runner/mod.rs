@@ -4,6 +4,7 @@
 //! kill) is a crash, and the tests it started but didn't finish are named, so the one that crashed
 //! it can be found by running them again on their own.
 
+pub mod binary;
 pub mod swift_testing;
 pub mod xctest;
 
@@ -65,6 +66,13 @@ pub struct Report {
 }
 
 impl Report {
+    /// This run's report and `other`'s, of the same run: their results together, and ended only if
+    /// both did.
+    pub fn join(&mut self, other: Report) {
+        self.results.extend(other.results);
+        self.ended &= other.ended;
+    }
+
     /// Whether the run ended before its end: a trap, a signal or a kill ends a test process whole.
     pub fn crashed(&self) -> bool {
         !self.ended

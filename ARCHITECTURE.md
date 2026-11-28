@@ -46,13 +46,13 @@ everything it uses.
 | Layer | Modules | What they are |
 |---|---|---|
 | command | `cli` | The command line: what's typed, and the exit status |
-| tests | `runner` | Running the tests, and reading what each library says they did |
+| tests | `runner`, `xcode` | Running the tests, and reading what each library says they did; `xcode`, what needs macOS |
 | project | `project` | The package: the copy its mutants are built in |
 | base | `failure` | Errors, written as the family writes them |
 
 Layers to come, as the engine grows, from the Rust edition's: output (the formats and the
 progress line), run (coverage and the mutants side by side), build (the one build), and project
-(the package, its mutants and its settings); `xcode` joins the tests layer.
+(the package, its mutants and its settings).
 
 ## Running tests
 
@@ -68,7 +68,13 @@ Each library has a reader that gives that report from its own output: `runner::s
 reads Swift Testing's event stream, versions 0 to 2. XCTest's tests never reach that stream, so
 `runner::xctest` reads XCTest's own output: the xUnit file `swift test --parallel` writes, which
 has XCTest's tests only with `--parallel` and no word for a skip, and what XCTest prints when the
-test binary is run directly, the fallback, which names a skip. A run that started no test judged nothing: never a
+test binary is run directly, the fallback, which names a skip.
+
+`runner::binary` runs a SwiftPM package's test binary directly, without `swift test`'s start-up:
+on Linux the `.xctest` executable, once for each library, Swift Testing's tests selected each by a
+`--filter` of its whole ID and XCTest's as one comma-separated argument. On macOS the bundle is
+loaded by `swiftpm-testing-helper`, which `xcode::testing_helper` runs with the platform's
+frameworks, private ones too, on `DYLD_FRAMEWORK_PATH`. A run that started no test judged nothing: never a
 catch, and never a survivor.
 
 ## Tests
