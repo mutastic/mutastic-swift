@@ -3,3 +3,4 @@
 //! on a Mac as fixtures, so reading it is tested on Linux too.
 
 pub mod testing_helper;
+pub mod xcodebuild;
