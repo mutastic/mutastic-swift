@@ -1,8 +1,9 @@
 #!/bin/sh
 # `just run [command] [arguments]`: checks the toolchains, builds the site finder and the engine,
 # then runs mutastic-swift. The command is mutastic's (`run`, `mutants`, `explain`, …), `run` unless
-# the first word names one, so `just run`, `just run run samples/pricing` and `just run explain ID`
-# all work; the package is samples/pricing unless an argument names one.
+# the first word names one, so `just run`, `just run <dir>`, `just run --option` and `just run
+# <command> [args]` all work; the package is samples/pricing unless an argument before `--` names
+# one.
 set -eu
 top=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -58,17 +59,34 @@ case ${1:-} in
     shift
     ;;
 esac
+# Whether an argument before `--` is a package: a directory with a Package.swift. What follows `--`
+# is the build's.
 has_package=false
 for argument in "$@"; do
   case $argument in
+    --) break ;;
     -*) ;;
     *) if [ -f "$argument/Package.swift" ]; then has_package=true; fi ;;
   esac
 done
-# The sample is named as typed from the top, and last, where every command takes its directory, so
-# the commands a card offers read as the docs' do.
+# The sample is named as typed from the top, and last of mutastic's own words, before any `--`,
+# where every command takes its directory, so the commands a card offers read as the docs' do.
 if [ "$has_package" = false ]; then
   cd "$top"
-  set -- "$@" samples/pricing
+  given=$#
+  placed=false
+  while [ "$given" -gt 0 ]; do
+    argument=$1
+    shift
+    given=$((given - 1))
+    if [ "$argument" = "--" ] && [ "$placed" = false ]; then
+      set -- "$@" samples/pricing
+      placed=true
+    fi
+    set -- "$@" "$argument"
+  done
+  if [ "$placed" = false ]; then
+    set -- "$@" samples/pricing
+  fi
 fi
 MUTASTIC_SWIFT_SYNSITES="$top/helper/.build/debug/synsites" exec "$top/target/debug/mutastic-swift" "$command" "$@"

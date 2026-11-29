@@ -39,8 +39,15 @@ impl Commanding for Swift {
         })
     }
 
+    /// The code, and the defines and traits the build's arguments turned on: shares built with
+    /// others are never put together.
     fn share_code(project: &Project<Self>) -> Result<String, Failure> {
-        Self::code(project)
+        let code = Self::code(project)?;
+        let conditions = crate::build::args::conditions();
+        if conditions.is_empty() {
+            return Ok(code);
+        }
+        Ok(mutastic_core::record::code_without(&code, &[conditions]))
     }
 
     /// The shares' results, put together as one run, as every edition does.
@@ -99,13 +106,15 @@ impl Commanding for Swift {
         crate::at::on(asked, found, chosen, dir)
     }
 
-    /// The build takes no arguments of the person's yet, so a record is keyed by none.
-    fn build_key(_: &Path) -> Result<String, Failure> {
-        Ok(String::new())
+    /// The build's arguments, as an HMAC under the work directory's key: a run with others is
+    /// never compared with this one.
+    fn build_key(work: &Path) -> Result<String, Failure> {
+        crate::build::args::key(work)
     }
 
+    /// What was typed after `--`, for the end of each command offered.
     fn ending() -> String {
-        String::new()
+        crate::build::args::ending()
     }
 
     /// A hash of the running binary, so a record from another mutastic isn't compared with.
@@ -227,11 +236,17 @@ fn body(source: &str, at: usize) -> &str {
 }
 
 impl Counting for Swift {
+    /// The build's arguments, for the count to build as the gate's run does.
     fn environment() -> Vec<(&'static str, String)> {
-        Vec::new()
+        vec![(
+            crate::build::args::FOR_COUNT,
+            crate::build::args::for_count(),
+        )]
     }
 
-    fn in_count() {}
+    fn in_count() {
+        crate::build::args::from_gate();
+    }
 
     fn read(dir: &str) -> Result<Project<Self>, Failure> {
         Swift::default().read(dir)
