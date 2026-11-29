@@ -1,0 +1,924 @@
+{
+  "file" : "arid-capacity.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 344
+      },
+      "caret" : {
+        "end" : 366,
+        "start" : 344
+      },
+      "column" : 5,
+      "end" : 379,
+      "line" : 9,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "colors.reserveCapacity(size * size)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 344
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 344
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 372
+      },
+      "column" : 33,
+      "end" : 378,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size * size",
+      "replacement" : "size % size",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 367
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 344
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 372
+      },
+      "column" : 33,
+      "end" : 378,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size * size",
+      "replacement" : "size + size",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 367
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 344
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 372
+      },
+      "column" : 33,
+      "end" : 378,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size * size",
+      "replacement" : "size - size",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 367
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 379,
+        "shape" : "statement",
+        "start" : 344
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 372
+      },
+      "column" : 33,
+      "end" : 373,
+      "line" : 9,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 372
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 452,
+        "shape" : "initializer",
+        "start" : 396
+      },
+      "caret" : {
+        "end" : 444,
+        "start" : 443
+      },
+      "column" : 64,
+      "end" : 446,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size + 1",
+      "replacement" : "size % 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 438
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 452,
+        "shape" : "initializer",
+        "start" : 396
+      },
+      "caret" : {
+        "end" : 444,
+        "start" : 443
+      },
+      "column" : 64,
+      "end" : 446,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size + 1",
+      "replacement" : "size * 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 438
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 452,
+        "shape" : "initializer",
+        "start" : 396
+      },
+      "caret" : {
+        "end" : 444,
+        "start" : 443
+      },
+      "column" : 64,
+      "end" : 446,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size + 1",
+      "replacement" : "size / 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 438
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 452,
+        "shape" : "initializer",
+        "start" : 396
+      },
+      "caret" : {
+        "end" : 444,
+        "start" : 443
+      },
+      "column" : 64,
+      "end" : 444,
+      "line" : 10,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 443
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 452,
+        "shape" : "initializer",
+        "start" : 396
+      },
+      "caret" : {
+        "end" : 449,
+        "start" : 448
+      },
+      "column" : 69,
+      "end" : 451,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "(size + 1) * 2",
+      "replacement" : "(size + 1) % 2",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 437
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 452,
+        "shape" : "initializer",
+        "start" : 396
+      },
+      "caret" : {
+        "end" : 449,
+        "start" : 448
+      },
+      "column" : 69,
+      "end" : 451,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "(size + 1) * 2",
+      "replacement" : "(size + 1) + 2",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 437
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 452,
+        "shape" : "initializer",
+        "start" : 396
+      },
+      "caret" : {
+        "end" : 449,
+        "start" : 448
+      },
+      "column" : 69,
+      "end" : 451,
+      "line" : 10,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "(size + 1) * 2",
+      "replacement" : "(size + 1) - 2",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 437
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 452,
+        "shape" : "initializer",
+        "start" : 396
+      },
+      "caret" : {
+        "end" : 449,
+        "start" : 448
+      },
+      "column" : 69,
+      "end" : 449,
+      "line" : 10,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 448
+    },
+    {
+      "arm" : {
+        "end" : 475,
+        "shape" : "statement",
+        "start" : 457
+      },
+      "caret" : {
+        "end" : 471,
+        "start" : 457
+      },
+      "column" : 5,
+      "end" : 475,
+      "line" : 11,
+      "operator" : "mutastic/remove-field-write",
+      "original" : "names[\"first\"] = 1",
+      "replacement" : "_ = 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 457
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 517,
+        "shape" : "initializer",
+        "start" : 493
+      },
+      "caret" : {
+        "end" : 514,
+        "start" : 513
+      },
+      "column" : 38,
+      "end" : 516,
+      "line" : 12,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size - 1",
+      "replacement" : "size % 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 508
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 517,
+        "shape" : "initializer",
+        "start" : 493
+      },
+      "caret" : {
+        "end" : 514,
+        "start" : 513
+      },
+      "column" : 38,
+      "end" : 516,
+      "line" : 12,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size - 1",
+      "replacement" : "size * 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 508
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 517,
+        "shape" : "initializer",
+        "start" : 493
+      },
+      "caret" : {
+        "end" : 514,
+        "start" : 513
+      },
+      "column" : 38,
+      "end" : 516,
+      "line" : 12,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size - 1",
+      "replacement" : "size / 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 508
+    },
+    {
+      "arid" : "arid: only sizes a collection's first allocation",
+      "arm" : {
+        "end" : 517,
+        "shape" : "initializer",
+        "start" : 493
+      },
+      "caret" : {
+        "end" : 514,
+        "start" : 513
+      },
+      "column" : 38,
+      "end" : 514,
+      "line" : 12,
+      "operator" : "mutastic/math",
+      "original" : "-",
+      "replacement" : "+",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 513
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "statement",
+        "start" : 567
+      },
+      "caret" : {
+        "end" : 578,
+        "start" : 567
+      },
+      "column" : 5,
+      "end" : 592,
+      "line" : 14,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "seen.insert(buffer.count)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 567
+    },
+    {
+      "arm" : {
+        "end" : 664,
+        "shape" : "statement",
+        "start" : 597
+      },
+      "caret" : {
+        "end" : 620,
+        "start" : 619
+      },
+      "column" : 27,
+      "end" : 625,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size * size",
+      "replacement" : "(size % size)",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 614
+    },
+    {
+      "arm" : {
+        "end" : 664,
+        "shape" : "statement",
+        "start" : 597
+      },
+      "caret" : {
+        "end" : 620,
+        "start" : 619
+      },
+      "column" : 27,
+      "end" : 625,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size * size",
+      "replacement" : "(size + size)",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 614
+    },
+    {
+      "arm" : {
+        "end" : 664,
+        "shape" : "statement",
+        "start" : 597
+      },
+      "caret" : {
+        "end" : 620,
+        "start" : 619
+      },
+      "column" : 27,
+      "end" : 625,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size * size",
+      "replacement" : "(size - size)",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 614
+    },
+    {
+      "arm" : {
+        "end" : 664,
+        "shape" : "statement",
+        "start" : 597
+      },
+      "caret" : {
+        "end" : 620,
+        "start" : 619
+      },
+      "column" : 27,
+      "end" : 620,
+      "line" : 15,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 619
+    },
+    {
+      "arm" : {
+        "end" : 658,
+        "shape" : "statement",
+        "start" : 634
+      },
+      "caret" : {
+        "end" : 655,
+        "start" : 654
+      },
+      "column" : 27,
+      "end" : 657,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "index % 7",
+      "replacement" : "index * 7",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 648
+    },
+    {
+      "arm" : {
+        "end" : 658,
+        "shape" : "statement",
+        "start" : 634
+      },
+      "caret" : {
+        "end" : 655,
+        "start" : 654
+      },
+      "column" : 27,
+      "end" : 657,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "index % 7",
+      "replacement" : "index + 7",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 648
+    },
+    {
+      "arm" : {
+        "end" : 658,
+        "shape" : "statement",
+        "start" : 634
+      },
+      "caret" : {
+        "end" : 655,
+        "start" : 654
+      },
+      "column" : 27,
+      "end" : 657,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "index % 7",
+      "replacement" : "index - 7",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 648
+    },
+    {
+      "arm" : {
+        "end" : 658,
+        "shape" : "statement",
+        "start" : 634
+      },
+      "caret" : {
+        "end" : 655,
+        "start" : 654
+      },
+      "column" : 27,
+      "end" : 657,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "index % 7",
+      "replacement" : "index / 7",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 648
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 721,
+        "start" : 676
+      },
+      "column" : 12,
+      "end" : 721,
+      "line" : 18,
+      "operator" : "mutastic/return-value",
+      "original" : "colors + Array(repeating: 0, count: size + 1)",
+      "replacement" : "[]",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 676
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 683
+      },
+      "column" : 19,
+      "end" : 721,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "colors + Array(repeating: 0, count: size + 1)",
+      "replacement" : "colors % Array(repeating: 0, count: size + 1)",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 676
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 683
+      },
+      "column" : 19,
+      "end" : 721,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "colors + Array(repeating: 0, count: size + 1)",
+      "replacement" : "colors * Array(repeating: 0, count: size + 1)",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 676
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 683
+      },
+      "column" : 19,
+      "end" : 721,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "colors + Array(repeating: 0, count: size + 1)",
+      "replacement" : "colors / Array(repeating: 0, count: size + 1)",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 676
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 683
+      },
+      "column" : 19,
+      "end" : 684,
+      "line" : 18,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 683
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 718,
+        "start" : 717
+      },
+      "column" : 53,
+      "end" : 720,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size + 1",
+      "replacement" : "size % 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 712
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 718,
+        "start" : 717
+      },
+      "column" : 53,
+      "end" : 720,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size + 1",
+      "replacement" : "size * 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 712
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 718,
+        "start" : 717
+      },
+      "column" : 53,
+      "end" : 720,
+      "line" : 18,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "size + 1",
+      "replacement" : "size / 1",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 712
+    },
+    {
+      "arm" : {
+        "end" : 721,
+        "shape" : "statement",
+        "start" : 669
+      },
+      "caret" : {
+        "end" : 718,
+        "start" : 717
+      },
+      "column" : 53,
+      "end" : 718,
+      "line" : 18,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 725,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Palette.colors(size:)",
+        "start" : 279
+      },
+      "start" : 717
+    }
+  ],
+  "unparsed" : 0
+}
