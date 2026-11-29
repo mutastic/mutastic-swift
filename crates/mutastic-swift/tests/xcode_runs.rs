@@ -273,3 +273,15 @@ fn a_failed_build_of_a_project_a_newer_xcode_saved_is_named_as_that() {
         "{why}"
     );
 }
+
+/// An iOS run's simulator is an iPhone of the newest iOS the Mac has, as `simctl` lists them.
+#[test]
+fn an_ios_runs_simulator_is_an_iphone_of_the_newest_ios() {
+    let chosen = mutastic_swift::xcode::simulators::choose(&recorded(
+        "clean-architecture-swiftui/simctl-devices.json",
+    ))
+    .unwrap_or_else(|| panic!("no simulator"));
+    assert_eq!(chosen.os, "26.5");
+    assert!(chosen.name.starts_with("iPhone"), "{chosen:?}");
+    assert_eq!(chosen.udid.len(), 36, "{chosen:?}");
+}

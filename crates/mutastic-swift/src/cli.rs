@@ -32,12 +32,17 @@ impl Parsing for Swift {
     const UNDECLARED: &'static [(&'static str, &'static str)] = &[];
     type Own = ();
 
-    /// `--scheme`, the Xcode project's scheme a run uses.
+    /// `--scheme`, the Xcode project's scheme a run uses, and `--build-system`, which build a
+    /// directory with both a package and an Xcode project uses.
     fn own(_: &mut (), name: &str, value: &str) -> Option<Result<(), String>> {
-        (name == "scheme").then(|| {
-            crate::run::xcode::scheme(value);
-            Ok(())
-        })
+        match name {
+            "scheme" => {
+                crate::run::xcode::scheme(value);
+                Some(Ok(()))
+            }
+            "build-system" => Some(crate::run::xcode::set_build_system(value)),
+            _ => None,
+        }
     }
 
     fn internal(_: &str, _: &str) -> bool {

@@ -28,9 +28,9 @@ pub fn tools_tmp(package: &Path) -> io::Result<std::path::PathBuf> {
     Ok(std::path::absolute(&tmp).unwrap_or(tmp))
 }
 
-/// The package at `package`: its name, as its manifest gives it, and its targets whose code is
-/// mutated.
-pub fn read(package: &Path) -> io::Result<(String, Vec<Target>)> {
+/// The package at `package`: its name, as its manifest gives it, its targets whose code is
+/// mutated, and how many test targets it has.
+pub fn read(package: &Path) -> io::Result<Described> {
     let output = Command::new("swift")
         .env("TMPDIR", tools_tmp(package)?)
         .args(["package", "--package-path"])
@@ -45,8 +45,50 @@ pub fn read(package: &Path) -> io::Result<(String, Vec<Target>)> {
     }
     let described: Value = serde_json::from_slice(&output.stdout)
         .map_err(|error| io::Error::other(format!("swift package describe: {error}")))?;
-    let name = described["name"].as_str().unwrap_or_default().to_owned();
-    Ok((name, mutated(&described)))
+    Ok(Described {
+        name: described["name"].as_str().unwrap_or_default().to_owned(),
+        targets: mutated(&described),
+        tests: test_targets(&described),
+        platforms: described["platforms"]
+            .as_array()
+            .map(|platforms| {
+                platforms
+                    .iter()
+                    .filter_map(|platform| platform["name"].as_str())
+                    .map(str::to_lowercase)
+                    .collect()
+            })
+            .unwrap_or_default(),
+    })
+}
+
+/// What `swift package describe` says of a package: its name, the targets whose code is mutated,
+/// and how many test targets it has.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Described {
+    pub name: String,
+    pub targets: Vec<Target>,
+    pub tests: usize,
+    /// The platforms its manifest names, `ios`, `macos`; none for every platform.
+    pub platforms: Vec<String>,
+}
+
+impl Described {
+    /// Whether it's for iOS and not for macOS, so `swift build` here can't build it.
+    pub fn ios_only(&self) -> bool {
+        let named = |name: &str| self.platforms.iter().any(|platform| platform == name);
+        named("ios") && !named("macos")
+    }
+}
+
+/// How many test targets a description holds.
+pub fn test_targets(described: &Value) -> usize {
+    described["targets"].as_array().map_or(0, |targets| {
+        targets
+            .iter()
+            .filter(|target| target["type"].as_str() == Some("test"))
+            .count()
+    })
 }
 
 /// The targets a description holds whose code is mutated.
@@ -101,5 +143,23 @@ mod tests {
                 sources: vec![PathBuf::from("Sources/Pricing/Pricing.swift")],
             }]
         );
+    }
+
+    #[test]
+    fn a_package_for_ios_and_not_macos_is_ios_only() {
+        let described = |platforms: &[&str]| Described {
+            name: String::new(),
+            targets: Vec::new(),
+            tests: 1,
+            platforms: platforms.iter().map(|p| (*p).to_owned()).collect(),
+        };
+        assert!(described(&["ios"]).ios_only());
+        assert!(!described(&["ios", "macos"]).ios_only());
+        assert!(!described(&[]).ios_only());
+        let json: Value = serde_json::from_str(
+            r#"{"targets": [{"type": "test"}, {"type": "library"}, {"type": "test"}]}"#,
+        )
+        .unwrap_or_default();
+        assert_eq!(test_targets(&json), 2);
     }
 }

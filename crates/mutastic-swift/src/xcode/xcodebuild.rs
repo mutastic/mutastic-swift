@@ -178,7 +178,8 @@ pub struct Run {
 impl Run {
     /// `xcodebuild`'s arguments for `test-without-building`. Parallel testing is off: on a
     /// simulator it clones the device for each worker (A7), and on a Mac it runs a test's process
-    /// alongside others, where a mutant's run is one at a time already.
+    /// alongside others, where a mutant's run is one at a time already. No diagnostics are
+    /// collected after a crash, which a mutant's run makes often and which waits on each.
     pub fn arguments(&self) -> Vec<OsString> {
         let mut arguments: Vec<OsString> = vec![
             "test-without-building".into(),
@@ -188,6 +189,8 @@ impl Run {
             self.destination.argument().into(),
             "-parallel-testing-enabled".into(),
             "NO".into(),
+            "-collect-test-diagnostics".into(),
+            "never".into(),
             "-resultBundlePath".into(),
             self.result_bundle.clone().into(),
         ];
@@ -335,6 +338,8 @@ mod tests {
                 "platform=iOS Simulator,name=iPhone 17,OS=26.0",
                 "-parallel-testing-enabled",
                 "NO",
+                "-collect-test-diagnostics",
+                "never",
                 "-resultBundlePath",
                 "R/1.xcresult",
                 "-only-testing:UnitTests/CountriesTests/loadsCountries()",

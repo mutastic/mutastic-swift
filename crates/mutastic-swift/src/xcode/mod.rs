@@ -4,5 +4,7 @@
 
 pub mod printed;
 pub mod results;
+pub mod run;
+pub mod simulators;
 pub mod testing_helper;
 pub mod xcodebuild;
