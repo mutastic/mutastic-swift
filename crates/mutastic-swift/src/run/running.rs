@@ -3,6 +3,7 @@
 //! in the core. The edition gives it its parts, settle in the build among them, and what only it
 //! knows: how a catch and a crash read, which test was running, and the toolchain.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::time::Duration;
@@ -62,11 +63,12 @@ impl Terminal for Tty {
 }
 
 impl Progressing for Swift {
-    /// SwiftPM's words; its build has one step.
+    /// SwiftPM's words; its build has one step. An Xcode project's are its own: see
+    /// [`Running::builder`].
     const BUILDER: Builder = Builder {
-        project: "the Swift project",
-        command: "swift",
-        unit: "module",
+        project: Cow::Borrowed("the Swift project"),
+        command: Cow::Borrowed("swift"),
+        unit: Cow::Borrowed("module"),
         steps: &["build"],
     };
     const COMPILER: &'static str = "swift";
@@ -90,6 +92,19 @@ impl Running for Swift {
 
     fn find(&self, project: &Project<Self>, operators: &[&str], (): &()) -> Crate<Self> {
         SiteFinder::find(self, project, operators)
+    }
+
+    /// xcodebuild's words for an Xcode project, its scheme named; SwiftPM's for a package.
+    fn builder(&self, project: &Project<Self>) -> Builder {
+        let Some(xcode) = &project.ext.xcode else {
+            return Self::BUILDER;
+        };
+        Builder {
+            project: Cow::Owned(format!("the Xcode project (scheme {})", xcode.scheme)),
+            command: Cow::Borrowed("xcodebuild"),
+            unit: Cow::Borrowed("target"),
+            steps: &["build-for-testing"],
+        }
     }
 
     fn find_all(&self, project: &Project<Self>) -> Crate<Self> {

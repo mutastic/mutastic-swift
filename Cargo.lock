@@ -105,7 +105,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "mutastic-core"
 version = "1.4.0"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=abd02bc879211438c161f932e3e45d610d3c3db0#abd02bc879211438c161f932e3e45d610d3c3db0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=dab2676672c585e9111ffbb5b90884c45caeeb0c#dab2676672c585e9111ffbb5b90884c45caeeb0c"
 dependencies = [
  "mutastic-output",
  "serde_json",
@@ -115,7 +115,7 @@ dependencies = [
 [[package]]
 name = "mutastic-output"
 version = "1.4.0"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=abd02bc879211438c161f932e3e45d610d3c3db0#abd02bc879211438c161f932e3e45d610d3c3db0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=dab2676672c585e9111ffbb5b90884c45caeeb0c#dab2676672c585e9111ffbb5b90884c45caeeb0c"
 dependencies = [
  "serde_json",
 ]
@@ -134,7 +134,7 @@ dependencies = [
 [[package]]
 name = "mutastic-terminal"
 version = "1.4.0"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=abd02bc879211438c161f932e3e45d610d3c3db0#abd02bc879211438c161f932e3e45d610d3c3db0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=dab2676672c585e9111ffbb5b90884c45caeeb0c#dab2676672c585e9111ffbb5b90884c45caeeb0c"
 
 [[package]]
 name = "proc-macro2"
