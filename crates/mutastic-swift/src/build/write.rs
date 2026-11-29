@@ -68,6 +68,9 @@ pub struct Written {
     /// The bytes of the text each mutant's copy, or insert, takes: an error the compiler finds
     /// there is that mutant's.
     pub copies: Vec<(Span, u32)>,
+    /// The bytes of the text each arm takes, written, and every mutant in it, its own and those of
+    /// the arms inside it: an error in an arm but in no copy is blamed on the arm.
+    pub arms: Vec<(Span, Vec<u32>)>,
 }
 
 impl Written {
@@ -78,6 +81,15 @@ impl Written {
             .filter(|(span, _)| span.start <= at && at < span.end)
             .min_by_key(|(span, _)| span.end - span.start)
             .map(|(_, number)| *number)
+    }
+
+    /// The mutants of the innermost arm around byte `at` of the text, inside arms included.
+    pub fn arm_at(&self, at: usize) -> Option<&[u32]> {
+        self.arms
+            .iter()
+            .filter(|(span, _)| span.start <= at && at < span.end)
+            .min_by_key(|(span, _)| span.end - span.start)
+            .map(|(_, numbers)| numbers.as_slice())
     }
 
     fn push(&mut self, text: &str) {
@@ -100,17 +112,23 @@ impl Written {
     /// `other` after what's written, its copies moved to where it now is.
     fn append(&mut self, other: Written) {
         let shift = self.text.len();
+        let moved = |span: Span| Span {
+            start: span.start + shift,
+            end: span.end + shift,
+        };
         self.text.push_str(&other.text);
-        self.copies
-            .extend(other.copies.into_iter().map(|(span, number)| {
-                (
-                    Span {
-                        start: span.start + shift,
-                        end: span.end + shift,
-                    },
-                    number,
-                )
-            }));
+        self.copies.extend(
+            other
+                .copies
+                .into_iter()
+                .map(|(span, number)| (moved(span), number)),
+        );
+        self.arms.extend(
+            other
+                .arms
+                .into_iter()
+                .map(|(span, numbers)| (moved(span), numbers)),
+        );
     }
 }
 
@@ -217,7 +235,19 @@ impl Writing<'_, '_> {
             let arm = &self.arms[index];
             let descendants = self.descendants(index, inside.end);
             self.gap(&mut written, cursor, arm.span.start, owner)?;
-            written.append(self.arm(index, index + 1..descendants)?);
+            let mut arm_written = self.arm(index, index + 1..descendants)?;
+            let numbers = self.arms[index..descendants]
+                .iter()
+                .flat_map(|arm| arm.mutants.iter().map(|mutant| mutant.number))
+                .collect();
+            arm_written.arms.push((
+                Span {
+                    start: 0,
+                    end: arm_written.text.len(),
+                },
+                numbers,
+            ));
+            written.append(arm_written);
             cursor = arm.span.end;
             index = descendants;
         }
@@ -376,6 +406,9 @@ mod tests {
         let outer = written.text.find(">= 1").unwrap_or_default();
         assert_eq!(written.mutant_at(outer), Some(1));
         assert_eq!(written.mutant_at(written.text.len() - 1), None);
+        let in_the_original = written.text.find("v > 1").unwrap_or_default();
+        assert_eq!(written.mutant_at(in_the_original), None);
+        assert_eq!(written.arm_at(in_the_original), Some(&[1, 2][..]));
     }
 
     #[test]
