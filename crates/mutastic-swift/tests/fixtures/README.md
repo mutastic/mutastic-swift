@@ -55,5 +55,6 @@ each one's licence.
 | `netnewswire/` | Settings in `.xcconfig` files, test plans naming local packages' tests |
 | `home-assistant/` | Twenty schemes, twenty-seven packages, `.xcconfig` files |
 | `local-ios-packages/` | Made by hand after IceCubesApp: an iOS app and its local packages' tests |
+| `synced-folders/` | Made by hand: Xcode 16's folders kept in step with the disk, with exceptions both ways, and their files |
 
 To copy them again, check each project out at its pin and copy those files, keeping their paths.

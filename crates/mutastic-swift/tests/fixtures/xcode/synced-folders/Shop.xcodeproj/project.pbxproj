@@ -1,0 +1,28 @@
+// !$*UTF8*$!
+// Hand-made: two targets in Xcode 16's folders kept in step with the disk. The app leaves its
+// Info.plist and a preview out of its folder, and the tests take one of the app's files too.
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		A1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = { LastUpgradeCheck = 1600; };
+			buildConfigurationList = C0;
+			mainGroup = G0;
+			targets = ( T1 /* Shop */, T2 /* ShopTests */, );
+		};
+		G0 = { isa = PBXGroup; children = ( R1 /* Shop */, R2 /* ShopTests */, ); sourceTree = "<group>"; };
+		R1 /* Shop */ = { isa = PBXFileSystemSynchronizedRootGroup; exceptions = ( E1, E2, ); path = Shop; sourceTree = "<group>"; };
+		R2 /* ShopTests */ = { isa = PBXFileSystemSynchronizedRootGroup; path = ShopTests; sourceTree = "<group>"; };
+		E1 = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = ( Info.plist, Cart/Preview.swift, ); target = T1 /* Shop */; };
+		E2 = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = ( Shared.swift, ); target = T2 /* ShopTests */; };
+		T1 /* Shop */ = { isa = PBXNativeTarget; buildConfigurationList = C0; fileSystemSynchronizedGroups = ( R1, ); name = Shop; productType = "com.apple.product-type.application"; };
+		T2 /* ShopTests */ = { isa = PBXNativeTarget; buildConfigurationList = C0; fileSystemSynchronizedGroups = ( R2, ); name = ShopTests; productType = "com.apple.product-type.bundle.unit-test"; };
+		C0 = { isa = XCConfigurationList; buildConfigurations = ( C1, ); };
+		C1 = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = macosx; }; name = Debug; };
+	};
+	rootObject = A1 /* Project object */;
+}
