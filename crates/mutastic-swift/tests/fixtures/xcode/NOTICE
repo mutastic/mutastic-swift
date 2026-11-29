@@ -1,0 +1,39 @@
+Xcode project files from public projects, copied as fixtures for the Xcode readers' tests: each
+project's project.pbxproj, shared schemes, workspace contents, test plans and .xcconfig files at
+the commit the corpus pins (corpus/corpus.yaml). Each is under its project's licence:
+
+kingfisher                  https://github.com/onevcat/Kingfisher
+                            4203444ccbf482c885e0b601fa50b9a609660ef4
+                            MIT License, Copyright (c) 2019 Wei Wang
+clean-architecture-swiftui  https://github.com/nalexn/clean-architecture-swiftui
+                            9eca97b8cfff96a14084b564b1fefd949c93d232
+                            MIT License, Copyright (c) 2019 Alexey
+alamofire                   https://github.com/Alamofire/Alamofire
+                            dea4bab91767a971d6e112bc955c6a82295589b7
+                            MIT License, Copyright (c) 2014-2022 Alamofire Software Foundation (http://alamofire.org/)
+rectangle                   https://github.com/rxhanson/Rectangle
+                            adbc8a0560367a6c0a56b2e8ae6f39a24740ab14
+                            MIT License, Copyright (c) 2019-2026 Ryan Hanson
+netnewswire                 https://github.com/Ranchero-Software/NetNewsWire
+                            2c50ffcc3cd307c3be6dc63c429b48d88826941b
+                            MIT License, Copyright (c) 2002-2025 Brent Simmons
+home-assistant              https://github.com/home-assistant/iOS
+                            8f55bb0c6c3e7aa45f75cfb6a954d98c79809611
+                            Apache License 2.0
+
+The MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions: The above copyright notice
+and this permission notice shall be included in all copies or substantial portions of the
+Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The Apache License 2.0's text is the repository's own LICENSE.
+
+local-ios-packages is made by hand, after IceCubesApp's shape (an iOS app, its code in local
+packages); none of IceCubesApp's files are here, as its licence is the AGPL.

@@ -1,0 +1,56 @@
+// !$*UTF8*$!
+// Hand-made: an iOS-only app whose code is mostly in local SwiftPM packages, as IceCubesApp is
+// (its files aren't copied here: its licence is the AGPL).
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		A0000000000000000000000A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					B0000000000000000000000B = { CreatedOnToolsVersion = 16.0; TestTargetID = B0000000000000000000000A; };
+				};
+			};
+			buildConfigurationList = C000000000000000000000AA /* Build configuration list for PBXProject "Feed" */;
+			mainGroup = D000000000000000000000AA;
+			packageReferences = (
+				E000000000000000000000AA /* XCLocalSwiftPackageReference "Packages/Timeline" */,
+				E000000000000000000000AB /* XCLocalSwiftPackageReference "Packages/Models" */,
+				E000000000000000000000AC /* XCRemoteSwiftPackageReference "Nuke" */,
+			);
+			targets = (
+				B0000000000000000000000A /* Feed */,
+				B0000000000000000000000B /* FeedTests */,
+			);
+		};
+		B0000000000000000000000A /* Feed */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C000000000000000000000AB;
+			name = Feed;
+			packageProductDependencies = ( F000000000000000000000AA /* Timeline */, );
+			productType = "com.apple.product-type.application";
+		};
+		B0000000000000000000000B /* FeedTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C000000000000000000000AC;
+			name = FeedTests;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		C000000000000000000000AA = { isa = XCConfigurationList; buildConfigurations = ( C100000000000000000000AA /* Debug */, ); };
+		C000000000000000000000AB = { isa = XCConfigurationList; buildConfigurations = ( C100000000000000000000AB /* Debug */, ); };
+		C000000000000000000000AC = { isa = XCConfigurationList; buildConfigurations = ( C100000000000000000000AC /* Debug */, ); };
+		C100000000000000000000AA /* Debug */ = { isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 6.0; }; name = Debug; };
+		C100000000000000000000AB /* Debug */ = { isa = XCBuildConfiguration; buildSettings = { SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Debug; };
+		C100000000000000000000AC /* Debug */ = { isa = XCBuildConfiguration; buildSettings = { TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Feed.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Feed"; }; name = Debug; };
+		D000000000000000000000AA = { isa = PBXGroup; children = ( ); sourceTree = "<group>"; };
+		E000000000000000000000AA /* XCLocalSwiftPackageReference "Packages/Timeline" */ = { isa = XCLocalSwiftPackageReference; relativePath = Packages/Timeline; };
+		E000000000000000000000AB /* XCLocalSwiftPackageReference "Packages/Models" */ = { isa = XCLocalSwiftPackageReference; relativePath = Packages/Models; };
+		E000000000000000000000AC /* XCRemoteSwiftPackageReference "Nuke" */ = { isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/kean/Nuke"; requirement = { kind = upToNextMajorVersion; minimumVersion = 12.0.0; }; };
+		F000000000000000000000AA /* Timeline */ = { isa = XCSwiftPackageProductDependency; package = E000000000000000000000AA; productName = Timeline; };
+	};
+	rootObject = A0000000000000000000000A /* Project object */;
+}

@@ -1,0 +1,183 @@
+//! Xcode projects and workspaces read from the files of real projects (the corpus's, at their
+//! pins; `tests/fixtures/xcode/NOTICE` has each one's licence) and one made by hand after
+//! IceCubesApp's shape: what each scheme tests, where, for which platforms, and the Xcode that
+//! saved it.
+
+use std::path::{Path, PathBuf};
+
+use mutastic_swift::project::xcode::pbxproj::{Kind, Platform, XcodeVersion};
+use mutastic_swift::project::xcode::{self, Holder, Xcode};
+
+fn fixture(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/xcode")
+        .join(name)
+}
+
+/// The workspace or project in the fixture `name`, read.
+fn read(name: &str) -> Xcode {
+    let opened = xcode::open(&fixture(name)).unwrap_or_else(|| panic!("{name}: no project"));
+    Xcode::read(&opened).unwrap_or_else(|error| panic!("{name}: {error}"))
+}
+
+/// The test targets scheme `scheme` runs, by name, with the platforms of each in a project.
+fn tested(xcode: &Xcode, scheme: &str) -> Vec<(String, Vec<Platform>)> {
+    let found = xcode
+        .scheme(scheme)
+        .unwrap_or_else(|| panic!("no scheme {scheme}"));
+    xcode
+        .tests(found, None)
+        .into_iter()
+        .map(|tests| {
+            let platforms = match tests.holder {
+                Holder::Project { target, .. } => target.platforms.iter().copied().collect(),
+                Holder::Package { .. } => Vec::new(),
+            };
+            (tests.name.to_owned(), platforms)
+        })
+        .collect()
+}
+
+fn names(xcode: &Xcode) -> Vec<&str> {
+    xcode
+        .schemes
+        .iter()
+        .map(|found| found.scheme.name.as_str())
+        .collect()
+}
+
+#[test]
+fn a_workspace_is_opened_over_its_projects() {
+    let kingfisher = read("kingfisher");
+    assert!(kingfisher.opened.ends_with("Kingfisher.xcworkspace"));
+    assert_eq!(kingfisher.projects.len(), 2);
+    assert_eq!(names(&kingfisher), ["Kingfisher", "Kingfisher-Demo"]);
+    let [(name, platforms)] = tested(&kingfisher, "Kingfisher")
+        .try_into()
+        .unwrap_or_else(|all: Vec<_>| panic!("{all:?}"));
+    assert_eq!(name, "KingfisherTests");
+    assert_eq!(platforms.len(), 5);
+    assert!(tested(&kingfisher, "Kingfisher-Demo").is_empty());
+}
+
+#[test]
+fn a_test_target_knows_what_it_tests_and_where_it_runs() {
+    let kingfisher = read("kingfisher");
+    let target = kingfisher
+        .projects
+        .values()
+        .flat_map(|project| &project.targets)
+        .find(|target| target.name == "KingfisherTests")
+        .unwrap_or_else(|| panic!("no KingfisherTests"));
+    assert_eq!(target.kind, Kind::UnitTests);
+    assert_eq!(target.swift_version.as_deref(), Some("5.0"));
+    assert_eq!(
+        target.deployment.get(&Platform::MacOs).map(String::as_str),
+        Some("14.0")
+    );
+    let project = kingfisher
+        .projects
+        .values()
+        .find(|project| project.target(&target.id).is_some())
+        .unwrap_or_else(|| panic!("no project"));
+    let under_test = target.tests.as_deref().and_then(|id| project.target(id));
+    assert_eq!(under_test.map(|t| t.name.as_str()), Some("Kingfisher"));
+
+    let countries = read("clean-architecture-swiftui");
+    assert_eq!(
+        tested(&countries, "CountriesSwiftUI"),
+        [("UnitTests".to_owned(), vec![Platform::Ios])]
+    );
+}
+
+#[test]
+fn a_scheme_with_a_test_plan_runs_the_plans_targets() {
+    let alamofire = read("alamofire");
+    assert_eq!(alamofire.schemes.len(), 7);
+    assert_eq!(alamofire.plans.len(), 5);
+    assert_eq!(
+        tested(&alamofire, "Alamofire macOS"),
+        [("Alamofire macOS Tests".to_owned(), vec![Platform::MacOs])]
+    );
+    assert_eq!(
+        tested(&alamofire, "Alamofire watchOS"),
+        [(
+            "Alamofire watchOS Tests".to_owned(),
+            vec![Platform::WatchOs]
+        )]
+    );
+    assert!(!Platform::WatchOs.runs_tests());
+}
+
+#[test]
+fn settings_from_configuration_files_are_read() {
+    let netnewswire = read("netnewswire");
+    let mac = tested(&netnewswire, "NetNewsWire");
+    assert_eq!(mac.len(), 13, "{mac:?}");
+    assert!(mac.contains(&("NetNewsWireTests".to_owned(), vec![Platform::MacOs])));
+    assert_eq!(
+        tested(&netnewswire, "NetNewsWire-iOS"),
+        [("NetNewsWire-iOSTests".to_owned(), vec![Platform::Ios])]
+    );
+    let target = netnewswire
+        .projects
+        .values()
+        .flat_map(|project| &project.targets)
+        .find(|target| target.name == "NetNewsWireTests")
+        .unwrap_or_else(|| panic!("no NetNewsWireTests"));
+    assert_eq!(target.swift_version.as_deref(), Some("6.2"));
+    assert_eq!(
+        target.deployment.get(&Platform::MacOs).map(String::as_str),
+        Some("15.0")
+    );
+
+    let home = read("home-assistant");
+    assert_eq!(home.schemes.len(), 20);
+    let project = home.projects.values().next();
+    assert_eq!(project.map(|project| project.packages.len()), Some(27));
+    let unit = tested(&home, "Tests-Unit");
+    let unit_names: Vec<&str> = unit.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(unit_names, ["Tests-App", "Tests-Shared", "HAAPITests"]);
+    assert_eq!(unit[0].1, [Platform::Ios]);
+}
+
+#[test]
+fn a_package_s_tests_are_held_by_its_directory() {
+    let feed = read("local-ios-packages");
+    let found = feed.scheme("Feed").unwrap_or_else(|| panic!("no scheme"));
+    let tests = feed.tests(found, None);
+    let held: Vec<(&str, bool)> = tests
+        .iter()
+        .map(|tests| (tests.name, matches!(tests.holder, Holder::Package { .. })))
+        .collect();
+    assert_eq!(held, [("FeedTests", false), ("TimelineTests", true)]);
+    let Holder::Package { directory } = &tests[1].holder else {
+        panic!("{tests:?}");
+    };
+    assert!(directory.ends_with("local-ios-packages/Packages/Timeline"));
+    let project = feed.projects.values().next();
+    assert_eq!(project.map(|project| project.packages.len()), Some(3));
+}
+
+#[test]
+fn a_project_saved_by_a_newer_xcode_is_named_when_its_build_fails() {
+    let rectangle = read("rectangle");
+    let found = rectangle
+        .scheme("Rectangle")
+        .unwrap_or_else(|| panic!("no scheme"));
+    let saved = rectangle.saved_by(found);
+    assert_eq!(
+        saved.map(|version| version.to_string()).as_deref(),
+        Some("27.0")
+    );
+    let installed = XcodeVersion::of_xcodebuild("Xcode 26.6\nBuild version 17G5")
+        .unwrap_or_else(|| panic!("no version"));
+    let said = xcode::too_old(saved, installed).unwrap_or_default();
+    assert!(
+        said.contains("saved by Xcode 27.0, newer than this Mac's Xcode 26.6"),
+        "{said}"
+    );
+    let feed = read("local-ios-packages");
+    let found = feed.scheme("Feed").unwrap_or_else(|| panic!("no scheme"));
+    assert_eq!(xcode::too_old(feed.saved_by(found), installed), None);
+}
