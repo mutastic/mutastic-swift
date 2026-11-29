@@ -1,0 +1,22 @@
+mutastic for Swift
+
+Tests that pass don't prove much. mutastic changes your code in small ways,
+such as >= to >, and checks that your tests notice. This is the Swift edition,
+for SwiftPM packages and Xcode projects; mutastic is the Java one, mutastic-rs
+the Rust one.
+
+Try it:
+  just setup                  turn on the commit hook
+  just run                    build mutastic, run it on samples/pricing
+  just run explain m86f9a31d  all it knows of the mutant no test catches
+
+Where things are:
+  crates/    the engine and the mutastic-swift command, in Rust
+  helper/    synsites, the site finder, in Swift with SwiftSyntax
+  samples/   the small packages the tests run mutastic on
+  corpus/    the real projects it's checked on, every night
+  docs/      the plan
+  scripts/   what the recipes run
+
+Read next: README.md, ARCHITECTURE.md, CONTRIBUTING.md
+All verbs: just
