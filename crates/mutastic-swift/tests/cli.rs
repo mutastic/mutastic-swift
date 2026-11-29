@@ -222,3 +222,47 @@ fn the_build_gets_what_follows_the_double_dash() {
     assert_eq!(code, Some(1), "{stderr}");
     assert!(stdout.contains("m86f9a31d is still missed"), "{stdout}");
 }
+
+/// An Xcode project's mutants are listed as a package's are, from the targets its scheme's tests
+/// test; with several schemes it could use and none named, it names them and the commands that
+/// choose each.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn an_xcode_projects_mutants_are_listed_and_its_scheme_chosen() {
+    let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode");
+    let list = |dir: &str, extra: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+            .arg("mutants")
+            .arg(dir)
+            .args(extra)
+            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .current_dir(&fixtures)
+            .output()
+            .unwrap_or_else(|error| panic!("{error}"));
+        (
+            output.status.code(),
+            String::from_utf8_lossy(&output.stdout).into_owned(),
+            String::from_utf8_lossy(&output.stderr).into_owned(),
+        )
+    };
+    let (code, stdout, stderr) = list("synced-folders", &[]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(
+        stdout.contains("Shop/Cart/Cart.swift:10:16 mutastic/boundary >= becomes > in Cart.total"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("9 mutants"), "{stdout}");
+    let (code, _, stderr) = list("alamofire", &[]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("has 2 schemes with tests mutastic can run, and none was named"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("mutastic run alamofire --scheme='Alamofire macOS'"),
+        "{stderr}"
+    );
+    let (code, stdout, stderr) = list("synced-folders", &["--scheme=Shop"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(stdout.contains("9 mutants"), "{stdout}");
+}

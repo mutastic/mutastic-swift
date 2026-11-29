@@ -48,7 +48,11 @@ impl parts::ProjectReader<Swift> for Parts {
     fn read(&self, dir: &str) -> Result<Project<Swift>, Failure> {
         let workspace = PathBuf::from(dir);
         if !workspace.join("Package.swift").is_file() {
-            return Err(Code::NoProject.with(format!("there's no Package.swift in {dir}.")));
+            return crate::run::xcode::read(dir, &workspace).unwrap_or_else(|| {
+                Err(Code::NoProject.with(format!(
+                    "there's no Package.swift, .xcodeproj or .xcworkspace in {dir}."
+                )))
+            });
         }
         let (name, targets) =
             package::read(&workspace).map_err(|error| Code::NoProject.with(format!("{error}.")))?;
@@ -63,7 +67,10 @@ impl parts::ProjectReader<Swift> for Parts {
             package: name,
             package_dir: PathBuf::new(),
             roots,
-            ext: Package { targets },
+            ext: Package {
+                targets,
+                xcode: None,
+            },
         })
     }
 }
@@ -455,6 +462,12 @@ impl parts::Build<Swift> for Parts {
         live: &BTreeSet<usize>,
         progress: &(dyn Fn(Building) + Sync),
     ) -> Result<Built<Artifact>, Failure> {
+        if project.ext.xcode.is_some() {
+            return Err(Code::OptionNotTaken.with(
+                "the Swift edition reads an Xcode project, and doesn't build or test it yet: \
+                 mutastic mutants lists its mutants",
+            ));
+        }
         let copy = project.copy_dir();
         copy::copy_package(&project.workspace, &copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;

@@ -207,6 +207,101 @@ impl Xcode {
     }
 }
 
+/// The scheme a run uses, and the platform its tests run on.
+#[derive(Debug, Clone)]
+pub struct Chosen<'a> {
+    pub found: &'a Found,
+    pub platform: pbxproj::Platform,
+}
+
+/// Why no scheme could be chosen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Unchosen {
+    /// `--scheme` named one there isn't, or one with no tests a run can use.
+    NotThere {
+        asked: String,
+        candidates: Vec<String>,
+    },
+    /// No scheme has tests for macOS or iOS.
+    None,
+    /// More than one has, and none was named.
+    Several { candidates: Vec<String> },
+}
+
+impl Xcode {
+    /// The scheme `asked` names, or else the only one with tests mutastic can run: test targets in
+    /// a project for macOS or iOS. macOS is its platform when its tests run on both.
+    pub fn choose(&self, asked: Option<&str>) -> Result<Chosen<'_>, Unchosen> {
+        let usable: Vec<Chosen<'_>> = self
+            .schemes
+            .iter()
+            .filter_map(|found| {
+                let platform = self.platform(found)?;
+                Some(Chosen { found, platform })
+            })
+            .collect();
+        let candidates = || {
+            usable
+                .iter()
+                .map(|chosen| chosen.found.scheme.name.clone())
+                .collect::<Vec<_>>()
+        };
+        if let Some(asked) = asked {
+            return usable
+                .iter()
+                .find(|chosen| chosen.found.scheme.name == asked)
+                .cloned()
+                .ok_or_else(|| Unchosen::NotThere {
+                    asked: asked.to_owned(),
+                    candidates: candidates(),
+                });
+        }
+        match usable.as_slice() {
+            [] => Err(Unchosen::None),
+            [only] => Ok(only.clone()),
+            _ => Err(Unchosen::Several {
+                candidates: candidates(),
+            }),
+        }
+    }
+
+    /// The platform `found`'s tests run on: macOS where any of its test targets is for it, else
+    /// iOS, else none.
+    fn platform(&self, found: &Found) -> Option<pbxproj::Platform> {
+        let platforms: Vec<pbxproj::Platform> = self
+            .tests(found, None)
+            .iter()
+            .filter_map(|tests| match &tests.holder {
+                Holder::Project { target, .. } => Some(target.platforms.iter().copied()),
+                Holder::Package { .. } => None,
+            })
+            .flatten()
+            .filter(|platform| platform.runs_tests())
+            .collect();
+        [pbxproj::Platform::MacOs, pbxproj::Platform::Ios]
+            .into_iter()
+            .find(|platform| platforms.contains(platform))
+    }
+
+    /// The targets `chosen`'s tests test, each with its project's `.xcodeproj`: what a run
+    /// mutates.
+    pub fn tested<'a>(&'a self, chosen: &Chosen<'a>) -> Vec<(&'a Path, &'a Target)> {
+        let mut seen = std::collections::BTreeSet::new();
+        self.tests(chosen.found, None)
+            .into_iter()
+            .filter_map(|tests| match tests.holder {
+                Holder::Project { project, target } => {
+                    let tested = target.tests.as_deref()?;
+                    let under_test = self.projects.get(project)?.target(tested)?;
+                    Some((project, under_test))
+                }
+                Holder::Package { .. } => None,
+            })
+            .filter(|(project, target)| seen.insert((project.to_path_buf(), target.id.clone())))
+            .collect()
+    }
+}
+
 /// Why a failed build is the Xcode's age, when it is: the project was saved by a newer Xcode than
 /// the one that failed to build it (the survey's A5, where Rectangle, saved by Xcode 27, fails in
 /// 26.6's `actool` with nothing that says so). Only for a build that failed: an older Xcode often
