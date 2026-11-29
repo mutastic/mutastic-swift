@@ -5,6 +5,7 @@ pub mod build;
 pub mod cli;
 pub mod failure;
 pub mod project;
+pub mod report;
 pub mod run;
 pub mod runner;
 pub mod xcode;

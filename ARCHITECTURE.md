@@ -40,6 +40,11 @@ arm's shape (a statement or a local's value is `Statement`, a condition `Express
 an error outside every arm as before. A mutant's id is the core's, made from its file, its
 declaration, its operator, its change, and which of the declaration's same changes it is.
 
+What a run finds and does is the core's `Report`, and the core's reports print it: every format
+and report file. `report` gives them what only the edition knows (`Reporting`): its docs, its arid
+rules, a statement's extent (its lines) and how its operators rank. A comparison's, a connector's
+or arithmetic's card quotes both sides of the operator, which the edition reads from the arm.
+
 ## Where things go
 
 | Path | What it is |
@@ -64,13 +69,14 @@ everything it uses.
 | Layer | Modules | What they are |
 |---|---|---|
 | command | `cli` | The command line: what's typed, and the exit status |
+| output | `report` | What the core's reports take from the edition: its docs, arid rules and statements |
 | run | `run` | A run end to end: the build settled, the baseline, and every mutant's tests |
 | tests | `runner`, `xcode` | Running the tests, and reading what each library says they did; `xcode`, what needs macOS |
 | build | `build` | The one build: the site finder's output read, and every mutant written into the copy |
 | project | `project` | The package: the copy its mutants are built in |
 | base | `failure` | Errors, written as the family writes them |
 
-A layer to come, as the engine grows: output, the core's formats and the progress line.
+A layer to come, as the engine grows: the progress line.
 
 ## Running tests
 
