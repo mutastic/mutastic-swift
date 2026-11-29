@@ -185,8 +185,17 @@ fn each_test_that_ends_says_how_long_it_took() {
 #[test]
 fn a_run_past_its_limit_is_killed_and_its_running_tests_timed_out() {
     let limit = Duration::from_secs(2);
-    // Built first, so the build, once for every test, isn't timed as the run.
+    // Built first, so the build, once for every test, isn't timed as the run; and launched once,
+    // warm, as macOS scans a new binary the first time it starts (the survey's B3), which on CI's
+    // Mac took past the limit before XCTest's test had started, so none was there to time out.
     built();
+    run(&[
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.Outcomes/passes()/SwiftTestingOutcomes.swift:5:4",
+        ),
+        (Library::XCTest, "OutcomesTests.XCTestOutcomes/testPasses"),
+    ]);
     for hanging in [
         (
             Library::SwiftTesting,
