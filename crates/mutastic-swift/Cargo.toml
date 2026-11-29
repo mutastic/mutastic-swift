@@ -21,6 +21,8 @@ mutastic-core = { git = "https://github.com/mutastic/mutastic-rs", rev = "dc5e8c
 # The terminal: its width, its keys and the signals that stop a run, the family's one crate with
 # unsafe code, at the same commit.
 mutastic-terminal = { git = "https://github.com/mutastic/mutastic-rs", rev = "dc5e8ca7646d5580d2ace0e78f9dc2d40f05135d" }
+# What the core's output writes with: a word as a shell takes it, for the command a refusal offers.
+mutastic-output = { git = "https://github.com/mutastic/mutastic-rs", rev = "dc5e8ca7646d5580d2ace0e78f9dc2d40f05135d" }
 serde_json = "1"
 # The hashes a run's records are keyed by, as the core makes its own: already the core's.
 sha2 = "0.10"
