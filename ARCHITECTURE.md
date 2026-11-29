@@ -49,6 +49,7 @@ everything it uses.
 |---|---|---|
 | command | `cli` | The command line: what's typed, and the exit status |
 | tests | `runner`, `xcode` | Running the tests, and reading what each library says they did; `xcode`, what needs macOS |
+| build | `build` | The one build: the site finder's output read, and every mutant written into the copy |
 | project | `project` | The package: the copy its mutants are built in |
 | base | `failure` | Errors, written as the family writes them |
 
@@ -168,7 +169,7 @@ Every offset is a byte of the file as it is on disk, from 0, with `end` the byte
 ### Writing the arms
 
 Each mutant's arm is a whole statement, a local's value, or a condition, so no expression holds two
-mutants and an error inside an arm names one. The engine writes them as follows:
+mutants and an error inside an arm names one. The engine writes them, in `build::write`, as follows:
 
 1. **Group sites by arm,** its shape and bytes. Arms nest or stand apart, never overlap, so write
    them from the inside out.
