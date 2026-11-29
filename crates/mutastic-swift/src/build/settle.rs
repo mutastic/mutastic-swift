@@ -7,12 +7,18 @@
 //! those of the declaration holding it. Each round withdraws for every error it reads at once, as
 //! the compiler often finds one more each time. An error none of these reach stops the loop and
 //! says where it is, rather than build forever.
+//!
+//! A build can also fail with no error at all, when the compiler crashes: then the mutants of the
+//! declaration the crash dump names, else of its files, else every live one, are bisected, half
+//! switched off a build, until the one the crash goes with is withdrawn, its reason that the
+//! compiler crashed building it. Each of those builds counts toward the most a settle takes.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use super::crash;
 use super::sites::{Site, Span};
 use super::write::{self, Numbered, Unwritable, Written};
 
@@ -64,6 +70,8 @@ pub enum Blamed {
     InItsClosure,
     /// The error is in the declaration it's in, outside every closure's arm.
     InItsScope,
+    /// The compiler crashed, and a bisect of the mutants it may be of left this one.
+    CompilerCrash,
 }
 
 /// A mutant withdrawn as unviable, and why.
@@ -149,14 +157,22 @@ where
     let mut settled = Settled::default();
     while settled.rounds < MOST_ROUNDS {
         settled.rounds += 1;
-        let written = write_live(files, &settled.withdrawn)?;
+        let written = write_live(files, &settled.withdrawn, &BTreeSet::new())?;
         let built = build()?;
         if built.passed {
             return Ok(settled);
         }
         let errors = diagnostics(&built.output);
         if errors.is_empty() {
-            return Err(Stalled::NoError(tail(&built.output)));
+            let Some(signal) = crash::signal(&built.output) else {
+                return Err(Stalled::NoError(tail(&built.output)));
+            };
+            let suspects = suspects(files, &crash::compiling(&built.output), &settled.withdrawn);
+            let culprit = bisect(files, suspects, &mut settled, &mut build)?;
+            settled
+                .withdrawn
+                .insert(culprit, crashed(files, culprit, &signal, settled.rounds));
+            continue;
         }
         let before = settled.withdrawn.len();
         for error in errors {
@@ -178,17 +194,110 @@ where
     Err(Stalled::Rounds(MOST_ROUNDS))
 }
 
-/// Writes each file with its live mutants: what each looks like, by its path.
+/// The live mutants a crash may be of: those of each declaration the dump says the compiler was
+/// in, else of each file it names, else every one.
+fn suspects(
+    files: &[Mutated],
+    compiling: &[crash::Compiling],
+    withdrawn: &BTreeMap<u32, Withdrawn>,
+) -> Vec<u32> {
+    let live = |file: &Mutated| -> Vec<(u32, Span)> {
+        file.sites
+            .iter()
+            .filter(|(number, _)| !withdrawn.contains_key(number))
+            .map(|(number, site)| (*number, site.scope.span))
+            .collect()
+    };
+    let mut suspects = BTreeSet::new();
+    for place in compiling {
+        let Some(file) = files.iter().find(|file| same_file(&file.path, &place.file)) else {
+            continue;
+        };
+        let lines = Lines::of(&file.source);
+        let mutants = live(file);
+        let in_declaration: Vec<u32> = mutants
+            .iter()
+            .filter(|(_, scope)| place.line.is_some_and(|line| lines.holds(*scope, line)))
+            .map(|(number, _)| *number)
+            .collect();
+        if in_declaration.is_empty() {
+            suspects.extend(mutants.iter().map(|(number, _)| *number));
+        } else {
+            suspects.extend(in_declaration);
+        }
+    }
+    if suspects.is_empty() {
+        suspects.extend(files.iter().flat_map(live).map(|(number, _)| number));
+    }
+    suspects.into_iter().collect()
+}
+
+/// The one mutant of `suspects` the crash is of: each round switches half of them off and builds,
+/// and keeps the half the crash goes with, until one is left. Every build counts toward the most a
+/// settle takes.
+fn bisect<B>(
+    files: &[Mutated],
+    mut suspects: Vec<u32>,
+    settled: &mut Settled,
+    build: &mut B,
+) -> Result<u32, Stalled>
+where
+    B: FnMut() -> io::Result<Build>,
+{
+    while suspects.len() > 1 {
+        if settled.rounds >= MOST_ROUNDS {
+            return Err(Stalled::Rounds(MOST_ROUNDS));
+        }
+        settled.rounds += 1;
+        let off = suspects.split_off(suspects.len() / 2);
+        write_live(files, &settled.withdrawn, &off.iter().copied().collect())?;
+        let built = build()?;
+        let still_crashes = !built.passed && crash::signal(&built.output).is_some();
+        if !still_crashes {
+            suspects = off;
+        }
+    }
+    suspects.first().copied().ok_or_else(|| {
+        Stalled::NoError("the compiler crashed, and no mutant is live to blame".to_owned())
+    })
+}
+
+/// A mutant withdrawn for crashing the compiler, at its own place.
+fn crashed(files: &[Mutated], number: u32, signal: &str, round: usize) -> Withdrawn {
+    let site = files.iter().find_map(|file| {
+        file.sites
+            .iter()
+            .find(|(each, _)| *each == number)
+            .map(|(_, site)| (file, site))
+    });
+    let (file, line, column) = site.map_or((PathBuf::new(), 0, 0), |(file, site)| {
+        (file.path.clone(), site.line, site.column)
+    });
+    Withdrawn {
+        error: Diagnostic {
+            file,
+            line,
+            column,
+            message: format!("the compiler crashed ({signal}) building it"),
+        },
+        blamed: Blamed::CompilerCrash,
+        round,
+    }
+}
+
+/// Writes each file with its live mutants, those `off` switched off for this build alone: what
+/// each looks like, by its path.
 fn write_live(
     files: &[Mutated],
     withdrawn: &BTreeMap<u32, Withdrawn>,
+    off: &BTreeSet<u32>,
 ) -> Result<Vec<Written>, Stalled> {
     let mut all = Vec::with_capacity(files.len());
     for file in files {
         let live: Vec<Numbered<'_>> = file
             .sites
             .iter()
-            .filter(|(number, _)| !withdrawn.contains_key(number))
+            .filter(|(number, _)| !withdrawn.contains_key(number) && !off.contains(number))
             .map(|(number, site)| Numbered {
                 number: *number,
                 site,
@@ -493,5 +602,55 @@ mod tests {
         });
         let _ = std::fs::remove_file(&scratch);
         assert!(matches!(stalled, Err(Stalled::Unblamed(error)) if error.line == 3));
+    }
+
+    #[test]
+    fn a_compiler_crash_is_bisected_to_the_mutant_it_goes_with() {
+        let scratch = std::env::temp_dir().join(format!(
+            "mutastic-swift-settle-crash-{}",
+            std::process::id()
+        ));
+        let files = [file(&scratch)];
+        let settled = settle(&files, || {
+            // Crashes while mutant 2 is written live: its switch is in the file.
+            let written = std::fs::read_to_string(&scratch).unwrap_or_default();
+            let crashes = written.contains("__mutastic.on(2)");
+            Ok(Build {
+                passed: !crashes,
+                output: if crashes {
+                    "error: compile command failed due to signal 11 (use -v to see invocation)"
+                        .to_owned()
+                } else {
+                    String::new()
+                },
+            })
+        })
+        .unwrap_or_else(|stalled| panic!("{stalled}"));
+        let _ = std::fs::remove_file(&scratch);
+        assert_eq!(settled.withdrawn.keys().copied().collect::<Vec<_>>(), [2]);
+        let withdrawn = &settled.withdrawn[&2];
+        assert_eq!(withdrawn.blamed, Blamed::CompilerCrash);
+        assert_eq!(
+            withdrawn.reason(),
+            "unviable: the compiler crashed (signal 11) building it"
+        );
+        // The crash, one bisect build of the two suspects, and the build that passes.
+        assert_eq!(settled.rounds, 3);
+    }
+
+    #[test]
+    fn a_crash_that_never_goes_away_stops_at_the_cap() {
+        let scratch =
+            std::env::temp_dir().join(format!("mutastic-swift-settle-cap-{}", std::process::id()));
+        let files = [file(&scratch)];
+        let stalled = settle(&files, || {
+            Ok(Build {
+                passed: false,
+                output: "error: compile command failed due to signal 11".to_owned(),
+            })
+        });
+        let _ = std::fs::remove_file(&scratch);
+        // Each crash withdraws one suspect; with none left to blame, it says so.
+        assert!(matches!(stalled, Err(Stalled::NoError(_))), "{stalled:?}");
     }
 }
