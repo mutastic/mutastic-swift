@@ -10,9 +10,8 @@ use mutastic_core::edition::{Edition, Extension};
 
 use crate::project::package;
 
-/// The Swift edition, as the core names it. `Default`, as the core's `Crate` derives its own over
-/// the edition's type.
-#[derive(Debug, Clone, Copy, Default)]
+/// The Swift edition, as the core names it.
+#[derive(Debug, Clone, Copy)]
 pub struct Swift;
 
 impl Edition for Swift {
@@ -20,6 +19,8 @@ impl Edition for Swift {
     const ISSUES: &'static str = "https://github.com/mutastic/mutastic-swift/issues";
     const TOOLS: &'static [&'static str] = &["mutastic-swift ", "git ", "swift ", "xcrun "];
     const SOURCES: &'static [&'static str] = &["*.swift"];
+    const PATH_SEPARATOR: &'static str = ".";
+    const BUILD_STEPS: &'static [&'static str] = &["build"];
 }
 
 impl Extension for Swift {

@@ -677,27 +677,26 @@ pub fn displayed(name: &str) -> String {
     }
 }
 
-/// What the core's run reads of a run of one library's tests. A run that started none of them
-/// isn't passed: the core has no word yet for a run that learned nothing ([`NOTHING_RAN`]).
+/// What the core's run reads of a run of one library's tests: how many it started, as its library
+/// said, and how they went. A run that couldn't start, or started none, says so in `started`, and
+/// the run judges it against the baseline (`Outcome::none_started`).
 fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcome {
     let Ok(report) = report else {
         return Outcome {
-            failure: Some(NOTHING_RAN.to_owned()),
             took,
             ..Outcome::default()
         };
     };
+    let started = report
+        .results
+        .iter()
+        .filter(|result| !matches!(result.outcome, TestOutcome::Skipped { .. }))
+        .count();
     if report.timed_out {
         return Outcome {
             timed_out: true,
             took,
-            ..Outcome::default()
-        };
-    }
-    if !report.started_any() {
-        return Outcome {
-            failure: Some(NOTHING_RAN.to_owned()),
-            took,
+            started,
             ..Outcome::default()
         };
     }
@@ -712,7 +711,7 @@ fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcome {
         })
         .map(|result| result.test.id.clone())
         .collect();
-    let crashed = report.crashed();
+    let crashed = report.crashed() && started > 0;
     let failure = if crashed {
         Some("crash".to_owned())
     } else {
@@ -724,12 +723,10 @@ fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcome {
         failures,
         failure,
         took,
+        started,
         ..Outcome::default()
     }
 }
-
-/// How an [`Outcome`] says no test of its library started: never passed, never caught.
-pub const NOTHING_RAN: &str = "nothing-ran";
 
 #[cfg(test)]
 mod tests {

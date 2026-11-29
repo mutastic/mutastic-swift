@@ -24,7 +24,7 @@ use mutastic_core::status::Status;
 
 use crate::failure::Failure;
 use crate::runner::binary::Launcher;
-use parts::{Artifact, NOTHING_RAN, Parts, Swift};
+use parts::{Artifact, Parts, Swift};
 
 /// What a run is given.
 #[derive(Debug, Clone)]
@@ -72,9 +72,9 @@ pub fn run(options: &Options) -> std::result::Result<Report, Failure> {
         .map_err(from_core)?;
     let setup = began.elapsed();
     let suite = Suite::of(&parts, &project, &built, &tests, &live);
-    let limit = suite.baseline()?;
+    let baseline = suite.baseline()?;
     let coverage = began.elapsed() - setup;
-    let results = run_each(&found, &built, &suite, limit, &tests)
+    let results = run_each(&found, &built, &suite, &baseline, &tests)
         .into_iter()
         .filter(|result| chosen(&found.mutants[result.mutant].id))
         .collect();
@@ -288,10 +288,11 @@ impl<'a> Suite<'a> {
     }
 
     /// The tests run once with no mutant live: a red baseline stops the run. What a mutant's run
-    /// may take: five times what the baseline took, and a second, or ten seconds.
-    fn baseline(&self) -> std::result::Result<Duration, Failure> {
+    /// may take (five times what the baseline took, and a second, or ten seconds), and how many
+    /// tests each artifact started, which a mutant's run of it must start too.
+    fn baseline(&self) -> std::result::Result<(Duration, Vec<usize>), Failure> {
         let outcomes = self.run(Switches::Off, BASELINE_LIMIT);
-        if self.runs.is_empty() || outcomes.iter().any(nothing_ran) {
+        if self.runs.is_empty() || outcomes.iter().any(|outcome| outcome.started == 0) {
             return Err(red_baseline(
                 "The tests didn't start against the unmutated code.",
                 Vec::new(),
@@ -317,7 +318,11 @@ impl<'a> Suite<'a> {
             ));
         }
         let took: Duration = outcomes.iter().map(|outcome| outcome.took).sum();
-        Ok((took * 5 + Duration::from_secs(1)).max(Duration::from_secs(10)))
+        let limit = (took * 5 + Duration::from_secs(1)).max(Duration::from_secs(10));
+        Ok((
+            limit,
+            outcomes.iter().map(|outcome| outcome.started).collect(),
+        ))
     }
 }
 
@@ -334,19 +339,16 @@ fn red_baseline(headline: &str, mut notes: Vec<String>) -> Failure {
 /// How long the unmutated tests may take, before they're taken to hang.
 const BASELINE_LIMIT: Duration = Duration::from_secs(30 * 60);
 
-fn nothing_ran(outcome: &mutastic_core::parts::Outcome) -> bool {
-    outcome.failure.as_deref() == Some(NOTHING_RAN)
-}
-
 /// Each mutant's result: the arid ignored, as the site finder made them, the withdrawn
 /// unviable, and every other run against every test.
 fn run_each(
     found: &Crate<Swift>,
     built: &Built<Artifact>,
     suite: &Suite<'_>,
-    limit: Duration,
+    baseline: &(Duration, Vec<usize>),
     tests: &[Test],
 ) -> Vec<MutantResult> {
+    let (limit, started) = baseline;
     let every_test: Vec<String> = tests.iter().map(|test| test.display.clone()).collect();
     found
         .mutants
@@ -367,8 +369,8 @@ fn run_each(
                 ),
                 None => {
                     let began = std::time::Instant::now();
-                    let outcomes = suite.run(Switches::Live(mutant.ordinal), limit);
-                    let mut ran = fate(index, &outcomes, every_test.clone());
+                    let outcomes = suite.run(Switches::Live(mutant.ordinal), *limit);
+                    let mut ran = fate(index, &outcomes, started, every_test.clone());
                     ran.took = began.elapsed();
                     ran
                 }
@@ -404,20 +406,27 @@ fn result(
     }
 }
 
-/// What a mutant's runs say of it. A run that started none of its library's tests learned
-/// nothing: it's out of the score, never a catch nor a miss, as a launcher that runs no tests
-/// would otherwise read as every mutant missed.
+/// What a mutant's runs say of it, each against how many tests its artifact started in the
+/// baseline. A run that started none where the baseline started some learned nothing: it's not
+/// run, out of the score and never a catch nor a miss, as a launcher that runs no tests would
+/// otherwise read as every mutant missed.
 fn fate(
     index: usize,
     outcomes: &[mutastic_core::parts::Outcome],
+    baseline: &[usize],
     every_test: Vec<String>,
 ) -> MutantResult {
+    let none_started = outcomes
+        .iter()
+        .zip(baseline)
+        .any(|(outcome, started)| outcome.none_started(*started));
+    if outcomes.is_empty() || none_started {
+        let mut not_run = result(index, Status::Survived, None, every_test);
+        not_run.none_started();
+        return not_run;
+    }
     if outcomes.iter().any(|outcome| outcome.timed_out) {
         return result(index, Status::Timeout, None, every_test);
-    }
-    if outcomes.is_empty() || outcomes.iter().any(nothing_ran) {
-        let reason = Some("not run: no test of a library the baseline ran started".to_owned());
-        return result(index, Status::RuntimeError, reason, every_test);
     }
     match outcomes.iter().find_map(|outcome| outcome.failed()) {
         Some(test) => {
@@ -462,31 +471,38 @@ fn from_core(failure: mutastic_core::failure::Failure) -> Failure {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mutastic_core::parts::Outcome;
+    use mutastic_core::parts::{NONE_STARTED, Outcome};
 
     #[test]
     fn a_failed_test_catches_and_a_run_that_started_nothing_never_does() {
-        let passed = Outcome::passed();
+        let passed = Outcome {
+            started: 2,
+            ..Outcome::passed()
+        };
         let failed = Outcome {
             failures: vec!["M.t()".to_owned()],
             failure: Some("assertion".to_owned()),
+            started: 2,
             ..Outcome::default()
         };
-        let nothing = Outcome {
-            failure: Some(NOTHING_RAN.to_owned()),
-            ..Outcome::default()
-        };
+        let nothing = Outcome::passed();
         let timed_out = Outcome {
             timed_out: true,
+            started: 1,
             ..Outcome::default()
         };
-        let status = |outcomes: &[Outcome]| fate(0, outcomes, Vec::new()).status;
-        let caught = fate(0, &[passed.clone(), failed], Vec::new());
+        let judged = |outcomes: &[Outcome]| fate(0, outcomes, &[2, 2], Vec::new());
+        let caught = judged(&[passed.clone(), failed]);
         assert_eq!(caught.status, Status::Killed);
         assert_eq!(caught.killed_by.as_deref(), Some("M.t()"));
-        assert_eq!(status(std::slice::from_ref(&passed)), Status::Survived);
-        assert_eq!(status(&[timed_out]), Status::Timeout);
-        assert_eq!(status(&[passed, nothing]), Status::RuntimeError);
-        assert_eq!(status(&[]), Status::RuntimeError);
+        assert_eq!(
+            judged(std::slice::from_ref(&passed)).status,
+            Status::Survived
+        );
+        assert_eq!(judged(&[timed_out]).status, Status::Timeout);
+        let not_run = judged(&[passed, nothing]);
+        assert_eq!(not_run.status, Status::Ignored);
+        assert_eq!(not_run.reason.as_deref(), Some(NONE_STARTED));
+        assert_eq!(judged(&[]).status, Status::Ignored);
     }
 }
