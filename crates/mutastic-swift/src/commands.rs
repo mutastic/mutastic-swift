@@ -5,7 +5,7 @@
 
 use mutastic_core::commands::{CliOption, Command, Declaring, Entry, Kind};
 
-use crate::project::edition::Swift;
+use crate::run::edition::Swift;
 
 const RUN: Command = Command {
     name: "run",
@@ -72,6 +72,17 @@ const OPTIONS: &[CliOption] = &[
         commands: &["run"],
         environment: "",
         example: "--operators=stronger",
+    },
+    CliOption {
+        name: "workers",
+        value: "N",
+        kind: Kind::Value,
+        group: "Running",
+        choices: &[],
+        help: "How many mutants run side by side; half the cores, from 1 to 4, unless set",
+        commands: &["run"],
+        environment: "",
+        example: "--workers=2",
     },
     CliOption {
         name: "format",

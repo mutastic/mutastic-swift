@@ -172,6 +172,7 @@ impl Reading {
             results,
             ended: self.ended,
             timed_out: false,
+            signal: None,
         }
     }
 }

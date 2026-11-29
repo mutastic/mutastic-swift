@@ -75,6 +75,8 @@ pub struct Report {
     pub ended: bool,
     /// Whether the run was killed for running past its time limit: it didn't end, and didn't crash.
     pub timed_out: bool,
+    /// The signal that ended the process, when one did and it wasn't the run's own for a timeout.
+    pub signal: Option<i32>,
 }
 
 impl Report {
@@ -84,6 +86,7 @@ impl Report {
         self.results.extend(other.results);
         self.ended &= other.ended;
         self.timed_out |= other.timed_out;
+        self.signal = self.signal.or(other.signal);
     }
 
     /// The run was killed for its time limit: it didn't end, and the tests it was in timed out.
