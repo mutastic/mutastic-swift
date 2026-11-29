@@ -1,10 +1,15 @@
-//! The command, run as a person runs it, says it can't test anything yet, and exits 2.
+//! Every command but `run` on Linux, run as a person runs it, says the edition can't test anything
+//! yet, and exits 2.
 
 use std::process::Command;
 
 #[test]
-fn every_command_says_the_edition_is_not_ready() {
-    for args in [&[][..], &["run", "."][..], &["--version"][..]] {
+fn every_command_but_a_run_on_linux_says_the_edition_is_not_ready() {
+    let mut commands = vec![&[][..], &["--version"][..], &["explain", "m1"][..]];
+    if !cfg!(target_os = "linux") {
+        commands.push(&["run", "."][..]);
+    }
+    for args in commands {
         let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
             .args(args)
             .output()

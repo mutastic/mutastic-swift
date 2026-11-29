@@ -10,6 +10,7 @@ justfile-check
 lint
 lock
 merge
+run
 sanitize
 setup
 test
