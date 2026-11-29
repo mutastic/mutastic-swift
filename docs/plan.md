@@ -51,6 +51,16 @@ The first release is done when all of these hold:
    page. The agent plugin's skill knows Swift.
 8. **Installed by the same command:** the front door finds `Package.swift`, `.xcodeproj` or
    `.xcworkspace` and fetches the Swift edition the first time, as it does for Java.
+9. **Installed whole:** the site finder, `synsites`, beside `mutastic-swift`, where it looks
+   first, and the banner and `--version` showing the train's version, not the crate's `0.0.0`.
+10. **Order-dependent catches guarded (core):** a catch counts only if the tests a mutant ran
+    pass, in the same order, with no mutant live; otherwise the mutant is judged on the whole
+    suite, and the test is named order-dependent, its other catches standing. swift-log's
+    `traceAndAbove()` fails after its `GlobalLoggerTest` tests when coverage runs a few together,
+    and was a false catch of an equivalent mutant (29 Nov).
+11. **One run a package (core):** a lock in `.build/mutastic`, as the Java edition's
+    `build/mutastic/lock`, and a clear "another mutastic run is using <dir>" when it's held: two
+    runs on one package rewrite each other's files.
 
 ## Lessons applied
 
