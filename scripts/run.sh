@@ -1,24 +1,74 @@
 #!/bin/sh
-# `just run [package directory] [--threshold=N]`: builds the site finder and the engine, then runs
-# mutastic-swift on the package, samples/pricing unless one is named.
+# `just run [command] [arguments]`: checks the toolchains, builds the site finder and the engine,
+# then runs mutastic-swift. The command is mutastic's (`run`, `mutants`, `explain`, …), `run` unless
+# the first word names one, so `just run`, `just run run samples/pricing` and `just run explain ID`
+# all work; the package is samples/pricing unless an argument names one.
 set -eu
 top=$(cd "$(dirname "$0")/.." && pwd)
+
+# Whether version $1 is below $2, both as MAJOR.MINOR[.PATCH].
+below() {
+  awk -v have="$1" -v need="$2" 'BEGIN {
+    split(have, h, "."); split(need, n, ".")
+    for (i = 1; i <= 3; i++) { if (h[i] + 0 < n[i] + 0) exit 0; if (h[i] + 0 > n[i] + 0) exit 1 }
+    exit 1
+  }'
+}
+
+# The toolchains, before anything is built, so a wrong one is named at once, not after the build.
+# rustup applies rust-toolchain.toml's pin in the checkout; a Rust from anywhere else doesn't.
+rustup_url="curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
+pinned=$(sed -n 's/^channel = "\([0-9.]*\)"$/\1/p' "$top/rust-toolchain.toml")
+rustc=$(command -v rustc || true)
+if [ -z "$rustc" ]; then
+  echo "mutastic: this checkout builds with Rust $pinned (rust-toolchain.toml), and there's no rustc on your PATH. Install rustup, which applies the pin:" >&2
+  echo "  $rustup_url" >&2
+  exit 2
+fi
+rust_have=$(cd "$top" && rustc --version | sed -n 's/^rustc \([0-9][0-9.]*\).*/\1/p')
+if [ -z "$rust_have" ] || below "$rust_have" "$pinned"; then
+  echo "mutastic: this checkout builds with Rust $pinned (rust-toolchain.toml); the rustc on your PATH is ${rust_have:-unknown} ($rustc), which isn't rustup's, so the pin isn't applied. Install rustup, or put Rust $pinned first on your PATH:" >&2
+  echo "  $rustup_url" >&2
+  exit 2
+fi
+swift_needed=6.0
+swift=$(command -v swift || true)
+swift_have=
+if [ -n "$swift" ]; then
+  swift_have=$(swift --version 2>&1 | sed -n 's/.*Swift version \([0-9][0-9.]*\).*/\1/p' | head -n 1)
+fi
+if [ -z "$swift_have" ] || below "$swift_have" "$swift_needed"; then
+  echo "mutastic: this checkout builds with Swift $swift_needed or later (helper/Package.swift); the swift on your PATH is ${swift_have:-missing}${swift:+ ($swift)}. Install Swift 6 from swift.org, or Xcode 16 or later on macOS:" >&2
+  echo "  https://www.swift.org/install/" >&2
+  exit 2
+fi
+
 # The Swift image has clang and no cc, which Rust links with by default: link with clang there.
 if ! command -v cc > /dev/null 2>&1 && command -v clang > /dev/null 2>&1; then
   export CC=clang RUSTFLAGS="${RUSTFLAGS:-} -C linker=clang"
 fi
 swift build --package-path "$top/helper" --product synsites --force-resolved-versions
 cargo build --locked --manifest-path "$top/Cargo.toml"
+
+# The command, when the first word is one of mutastic's; `run` otherwise.
+command=run
+case ${1:-} in
+  run | verify | explain | ignore | next | mutants | gate | baseline)
+    command=$1
+    shift
+    ;;
+esac
 has_package=false
 for argument in "$@"; do
   case $argument in
-    --*) ;;
-    *) has_package=true ;;
+    -*) ;;
+    *) if [ -f "$argument/Package.swift" ]; then has_package=true; fi ;;
   esac
 done
-# The sample is named as typed from the top, so the commands a card offers read as the docs' do.
+# The sample is named as typed from the top, and last, where every command takes its directory, so
+# the commands a card offers read as the docs' do.
 if [ "$has_package" = false ]; then
   cd "$top"
-  set -- samples/pricing "$@"
+  set -- "$@" samples/pricing
 fi
-MUTASTIC_SWIFT_SYNSITES="$top/helper/.build/debug/synsites" exec "$top/target/debug/mutastic-swift" run "$@"
+MUTASTIC_SWIFT_SYNSITES="$top/helper/.build/debug/synsites" exec "$top/target/debug/mutastic-swift" "$command" "$@"
