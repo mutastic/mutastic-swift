@@ -596,11 +596,12 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
     }
 }
 
-/// `swift build --build-tests` in the copy.
+/// `swift build --build-tests` in the copy, with the build's arguments (`build::args`).
 fn build_copy(copy: &Path) -> std::io::Result<settle::Build> {
     let output = Command::new("swift")
         .args(["build", "--build-tests", "--package-path"])
         .arg(copy)
+        .args(crate::build::args::words())
         .output()?;
     Ok(settle::Build {
         passed: output.status.success(),

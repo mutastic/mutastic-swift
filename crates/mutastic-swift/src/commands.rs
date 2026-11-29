@@ -20,7 +20,9 @@ const COMMANDS: &[Command] = &[
                  --at, writes report files, and offers the commands to work on each missed mutant. Its \
                  progress goes to stderr, so stdout holds only the result. --shard runs one share \
                  of the mutants, for splitting a run across CI jobs, and --from-shards puts the \
-                 shares back together as the whole run.",
+                 shares back together as the whole run. A package that needs an argument to build, \
+                 a define or a trait to turn on, say, gets what follows -- on the line, for swift \
+                 build.",
         exits: "0 when the score reaches the threshold, 1 when it doesn't; with --fail-on-new, 0 \
                 when every mutant no test catches is in the baseline, 1 when one isn't; with \
                 --only or --at, 0 when each mutant named is caught or skipped, as verify judges \
@@ -710,6 +712,14 @@ const ENVIRONMENT: &[Entry] = &[
         meaning: "In a Maven or Gradle project, the JDK the build runs on",
         detail: "`java` on the `PATH` unless set. mutastic leaves it as it is for the build and \
                  its tests, and runs on it too when it's the newest JDK 25 or later found.",
+    },
+    Entry {
+        name: "MUTASTIC_BUILD_ARGS",
+        meaning: "Arguments for swift build, unless the command line gives some",
+        detail: "Split at spaces, with quotes around an argument that has some: `-Xswiftc \
+                 -DPOSTGRES --traits Redis`. The tests don't get them, and no command mutastic \
+                 offers repeats them, so a secret goes here rather than after `--`. It replaces \
+                 `build:`'s `args:` in `mutastic.yaml`.",
     },
     Entry {
         name: "MUTASTIC_SWIFT_SYNSITES",

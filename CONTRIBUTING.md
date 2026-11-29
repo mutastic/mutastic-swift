@@ -37,7 +37,7 @@ the work can still be done without it.
 |---|---|
 | `setup` | Turns on the commit message hook |
 | `build` | Compiles the engine and the helper |
-| `run` | Checks the Rust and Swift toolchains, builds the site finder and the engine, and runs a mutastic command on a package: `run` unless the first word names one (`just run explain <id>`, or `just run run samples/pricing`), and `samples/pricing` unless an argument names one |
+| `run` | Checks the Rust and Swift toolchains, builds the site finder and the engine, and runs mutastic: `just run`, `just run <dir>`, `just run --option` or `just run <command> [args]`, on `samples/pricing` unless an argument names a package. What follows `--` is `swift build`'s |
 | `lock` | Writes `Cargo.lock` and each package's `Package.resolved` again, after changing a version |
 | `fmt` | Formats the Rust and the Swift |
 | `lint` | The format and every lint as errors: rustfmt, Clippy, swift-format and SwiftLint |

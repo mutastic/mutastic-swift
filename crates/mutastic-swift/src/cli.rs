@@ -12,6 +12,8 @@ use mutastic_core::config::Configuration;
 use mutastic_core::failure::{Code, Failure as CoreFailure};
 use mutastic_core::gate_count;
 
+use crate::build::args;
+
 use crate::failure::Failure;
 use crate::run::edition::{DEFAULTS, Swift};
 
@@ -58,8 +60,9 @@ impl Parsing for Swift {
         )))
     }
 
-    fn configured(_: &Configuration) -> Result<(), CoreFailure> {
-        Ok(())
+    /// The build's arguments, settled from what was typed, the variable or the file.
+    fn configured(config: &Configuration) -> Result<(), CoreFailure> {
+        crate::build::args::settle(config.build_args.as_deref())
     }
 
     fn project_dir(given: &str) -> Option<PathBuf> {
@@ -74,7 +77,13 @@ pub fn main() -> ExitCode {
         let arguments: Vec<std::ffi::OsString> = std::env::args_os().collect();
         return gate_count::run::<Swift>(&arguments);
     }
-    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let line: Vec<String> = std::env::args().skip(1).collect();
+    // Nothing after `--` is mutastic's own: it's what `swift build` gets.
+    let (own, build) = args::split_line(&line);
+    if let Some(build) = build {
+        args::typed(build);
+    }
+    let arguments = cli::joined::<Swift>(own);
     match dispatch(&arguments) {
         Ok(status) => status,
         Err(Said::Edition(failure)) => {
@@ -87,7 +96,8 @@ pub fn main() -> ExitCode {
             } else {
                 COULDNT_RUN
             };
-            eprintln!("mutastic: {}", failure.corrected(&arguments));
+            let said = failure.corrected(&arguments);
+            eprintln!("mutastic: {}", args::with_ending(&said.to_string()));
             ExitCode::from(status)
         }
     }

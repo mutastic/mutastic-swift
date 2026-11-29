@@ -20,6 +20,17 @@ fn mutastic(args: &[&str]) -> (Option<i32>, String, String) {
     )
 }
 
+/// Held by each test that runs pricing's mutants: two runs on one package rewrite each other's
+/// `.build/mutastic`, until the core locks it (the plan's "one run a package").
+static PRICING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// The lock on pricing's runs, whether or not a test that held it failed.
+fn pricing_runs() -> std::sync::MutexGuard<'static, ()> {
+    PRICING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 /// The site finder, built for the tests: `swift build` in the helper package.
 fn synsites() -> std::path::PathBuf {
     let helper = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../helper");
@@ -148,6 +159,7 @@ fn at_refuses_a_line_with_no_mutant_and_names_the_nearest() {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
 fn shares_put_together_are_the_whole_run() {
+    let _runs = pricing_runs();
     for share in ["--shard=1/2", "--shard=2/2"] {
         let (code, _, stderr) = mutastic(&["run", share, "--threshold=0", "--report=json"]);
         assert_eq!(code, Some(0), "{share}: {stderr}");
@@ -161,4 +173,52 @@ fn shares_put_together_are_the_whole_run() {
     assert_eq!(code, Some(0), "{stderr}");
     assert!(stdout.contains("✓ 10 caught · ✗ 1 missed"), "{stdout}");
     assert!(stdout.contains("90.9%"), "{stdout}");
+}
+
+/// An argument after `--` that fights how mutastic builds is refused by name, as is one in
+/// `MUTASTIC_BUILD_ARGS`, before anything is built.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn a_build_argument_that_fights_mutastic_is_refused() {
+    let (code, _, stderr) = mutastic(&["run", "--", "-c", "release"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("-c can't be passed to swift build: mutastic runs the debug build's tests"),
+        "{stderr}"
+    );
+    let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["mutants"])
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_BUILD_ARGS", "--triple x86_64-unknown-linux-musl")
+        .current_dir(pricing)
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("MUTASTIC_BUILD_ARGS: --triple can't be passed to swift build"),
+        "{stderr}"
+    );
+}
+
+/// What follows `--` reaches `swift build`: an option it doesn't take fails the build, where the
+/// same run without it passes.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn the_build_gets_what_follows_the_double_dash() {
+    let _runs = pricing_runs();
+    let (code, _, stderr) = mutastic(&["run", "--only=m86f9a31d", "--", "--sanitize", "nonsense"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stderr.contains("build"), "{stderr}");
+    let (code, stdout, stderr) = mutastic(&[
+        "run",
+        "--only=m86f9a31d",
+        "--format=concise",
+        "--",
+        "-Xswiftc",
+        "-DMUTASTIC_TEST_FLAG",
+    ]);
+    assert_eq!(code, Some(1), "{stderr}");
+    assert!(stdout.contains("m86f9a31d is still missed"), "{stdout}");
 }
