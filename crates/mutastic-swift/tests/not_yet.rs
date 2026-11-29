@@ -1,33 +1,46 @@
-//! Every command but `run` on Linux and macOS, run as a person runs it, says the edition can't
-//! test anything yet, and exits 2.
+//! The command line as a person meets it: the help, a mistake, and every command every edition
+//! has that the Swift edition is still building, each said as the core's parser says it.
 
 use std::process::Command;
 
+/// mutastic run with `args` in the pricing sample, a SwiftPM package: its status, stdout and
+/// stderr.
+fn mutastic(args: &[&str]) -> (Option<i32>, String, String) {
+    let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(args)
+        .current_dir(pricing)
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    (
+        output.status.code(),
+        String::from_utf8_lossy(&output.stdout).into_owned(),
+        String::from_utf8_lossy(&output.stderr).into_owned(),
+    )
+}
+
+/// With nothing to do, the help goes to stderr and mutastic exits 2: stdout holds only results.
 #[test]
-fn every_command_but_a_run_says_the_edition_is_not_ready() {
-    let mut commands = vec![&[][..], &["--version"][..]];
-    if !cfg!(any(target_os = "linux", target_os = "macos")) {
-        commands.push(&["run", "."][..]);
-    }
-    for args in commands {
-        let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
-            .args(args)
-            .output()
-            .unwrap();
-        let stderr = String::from_utf8(output.stderr).unwrap();
-        assert_eq!(output.status.code(), Some(2), "{args:?}: {stderr}");
-        assert!(
-            output.stdout.is_empty(),
-            "{args:?}: stdout holds only results"
-        );
-        assert_eq!(
-            stderr,
-            "mutastic: the Swift edition can't test a project yet: it's still being built.\n\
-             Until its first release, mutastic tests Java and Rust projects. To test one:\n  \
-             mutastic run <project directory>\n",
-            "{args:?}"
-        );
-    }
+fn nothing_to_do_is_the_help_on_stderr() {
+    let (code, stdout, stderr) = mutastic(&[]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stdout.is_empty(), "{stdout}");
+    assert!(stderr.contains("run [DIR] [OPTIONS]"), "{stderr}");
+    assert!(stderr.contains("verify ID[,ID…] [DIR]"), "{stderr}");
+}
+
+/// A mistyped command or option is named, with the one meant and the line to run.
+#[test]
+fn a_mistake_is_corrected() {
+    let (code, _, stderr) = mutastic(&["rnu", "."]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stderr.contains("There's one called run."), "{stderr}");
+    let (code, _, stderr) = mutastic(&["run", ".", "--thresold=70"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("There's one called --threshold."),
+        "{stderr}"
+    );
 }
 
 /// A command every edition has that the Swift edition is still building says so, by its name,
@@ -35,13 +48,19 @@ fn every_command_but_a_run_says_the_edition_is_not_ready() {
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
 fn a_command_still_being_built_names_itself() {
-    for command in ["explain", "ignore", "next", "mutants", "gate", "baseline"] {
-        let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
-            .arg(command)
-            .output()
-            .unwrap();
-        let stderr = String::from_utf8(output.stderr).unwrap();
-        assert_eq!(output.status.code(), Some(2), "{command}: {stderr}");
+    // `gate` alone asks what to do; `open` is one of its actions.
+    let lines: [&[&str]; 6] = [
+        &["explain"],
+        &["ignore"],
+        &["next"],
+        &["mutants"],
+        &["gate", "open"],
+        &["baseline"],
+    ];
+    for line in lines {
+        let command = line[0];
+        let (code, _, stderr) = mutastic(line);
+        assert_eq!(code, Some(2), "{command}: {stderr}");
         assert!(
             stderr.starts_with(&format!(
                 "mutastic: the Swift edition has no `{command}` yet"
