@@ -181,3 +181,71 @@ fn a_project_saved_by_a_newer_xcode_is_named_when_its_build_fails() {
     let found = feed.scheme("Feed").unwrap_or_else(|| panic!("no scheme"));
     assert_eq!(xcode::too_old(feed.saved_by(found), installed), None);
 }
+
+/// The Swift files of a target, by its project's paths: Kingfisher lists each in its Sources
+/// phase, through its groups. Every path the corpus's projects resolve to is a file at its pin.
+#[test]
+fn a_targets_listed_sources_are_found_through_its_groups() {
+    let kingfisher = read("kingfisher");
+    let framework = kingfisher
+        .projects
+        .values()
+        .flat_map(|project| &project.targets)
+        .find(|target| target.name == "Kingfisher")
+        .unwrap_or_else(|| panic!("no Kingfisher target"));
+    assert_eq!(framework.sources.listed.len(), 71);
+    assert!(framework.sources.folders.is_empty());
+    assert!(
+        framework
+            .sources
+            .listed
+            .iter()
+            .all(|path| path.starts_with("Sources")
+                && path.extension().is_some_and(|e| e == "swift")),
+        "{:?}",
+        framework.sources.listed
+    );
+    assert!(
+        framework
+            .sources
+            .listed
+            .contains(&PathBuf::from("Sources/Cache/ImageCache.swift"))
+    );
+}
+
+/// A folder Xcode keeps in step with the disk holds every Swift file under it that's the target's:
+/// not those its exceptions leave out, and with those another folder's exceptions add.
+#[test]
+fn a_synchronized_folders_files_are_the_targets_but_its_exceptions() {
+    let shop = read("synced-folders");
+    let directory = fixture("synced-folders");
+    let project = shop
+        .projects
+        .values()
+        .next()
+        .unwrap_or_else(|| panic!("no project"));
+    let files = |name: &str| -> Vec<PathBuf> {
+        project
+            .targets
+            .iter()
+            .find(|target| target.name == name)
+            .unwrap_or_else(|| panic!("no {name}"))
+            .sources
+            .files(&directory)
+    };
+    assert_eq!(
+        files("Shop"),
+        [
+            PathBuf::from("Shop/Cart/Cart.swift"),
+            PathBuf::from("Shop/Shared.swift"),
+            PathBuf::from("Shop/Shop.swift"),
+        ]
+    );
+    assert_eq!(
+        files("ShopTests"),
+        [
+            PathBuf::from("ShopTests/CartTests.swift"),
+            PathBuf::from("Shop/Shared.swift"),
+        ]
+    );
+}

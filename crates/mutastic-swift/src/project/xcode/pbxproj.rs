@@ -165,6 +165,69 @@ pub struct Target {
     pub tests: Option<String>,
     /// The package products it links.
     pub products: Vec<String>,
+    /// The Swift files it compiles, as the project lists them.
+    pub sources: Sources,
+}
+
+/// A target's Swift sources, each path from the project's directory: the files its Sources build
+/// phase lists, and the folders Xcode 16 keeps in step with the disk, where every file is the
+/// target's but those an exception names. A folder's files are on the disk, not in the project:
+/// [`Sources::files`] lists them.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Sources {
+    pub listed: Vec<PathBuf>,
+    pub folders: Vec<PathBuf>,
+    /// Files in its folders that aren't its own.
+    pub excluded: BTreeSet<PathBuf>,
+    /// Files in other targets' folders that are its own too.
+    pub added: Vec<PathBuf>,
+}
+
+impl Sources {
+    /// Every Swift file the target compiles, from `directory`, the project's: those listed, those
+    /// in its folders but the excluded, and those added, in order, each once.
+    pub fn files(&self, directory: &Path) -> Vec<PathBuf> {
+        let in_folders = self.folders.iter().flat_map(|folder| {
+            let mut inside = Vec::new();
+            walk(directory, folder, &mut inside);
+            inside.sort();
+            inside
+        });
+        let candidates = self
+            .listed
+            .iter()
+            .cloned()
+            .chain(in_folders.filter(|file| !self.excluded.contains(file)))
+            .chain(self.added.iter().cloned());
+        let mut found = BTreeSet::new();
+        candidates
+            .filter(|file| is_swift(file) && found.insert(file.clone()))
+            .collect()
+    }
+}
+
+fn is_swift(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|extension| extension == "swift")
+}
+
+/// The files under `folder`, from `directory`, at any depth, skipping hidden ones.
+fn walk(directory: &Path, folder: &Path, found: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(directory.join(folder)) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        if name.to_string_lossy().starts_with('.') {
+            continue;
+        }
+        let relative = folder.join(&name);
+        match entry.file_type() {
+            Ok(kind) if kind.is_dir() => walk(directory, &relative, found),
+            Ok(_) => found.push(relative),
+            Err(_) => {}
+        }
+    }
 }
 
 /// A project.
@@ -363,6 +426,7 @@ impl<'a> Reading<'a> {
             swift_version: settings.get("SWIFT_VERSION").cloned(),
             tests,
             products,
+            sources: self.sources(id, target),
         })
     }
 
@@ -390,6 +454,64 @@ impl<'a> Reading<'a> {
             .or_else(by_name)
             .or_else(|| host(settings, &self.names))
             .or_else(|| self.depended_on(target))
+    }
+
+    /// The Swift sources of the target `id`, `target`.
+    fn sources(&self, id: &str, target: &Value) -> Sources {
+        let listed = target
+            .strs("buildPhases")
+            .into_iter()
+            .filter_map(|phase| self.object(phase))
+            .filter(|phase| phase.str("isa") == Some("PBXSourcesBuildPhase"))
+            .flat_map(|phase| phase.strs("files"))
+            .filter_map(|file| self.object(file)?.str("fileRef"))
+            .filter_map(|reference| self.path_of(reference))
+            .filter(|path| is_swift(path))
+            .collect();
+        let own: Vec<&str> = target.strs("fileSystemSynchronizedGroups");
+        let folders = own.iter().filter_map(|group| self.path_of(group)).collect();
+        let (excluded, added) = self.exceptions(id, &own);
+        Sources {
+            listed,
+            folders,
+            excluded,
+            added,
+        }
+    }
+
+    /// The files the synchronized folders' exceptions name for the target `id`, whose own folders
+    /// are `own`: those in its own folders aren't its, and those in others' are.
+    fn exceptions(&self, id: &str, own: &[&str]) -> (BTreeSet<PathBuf>, Vec<PathBuf>) {
+        let named: Vec<(bool, PathBuf)> = self
+            .objects
+            .iter()
+            .filter(|(_, group)| group.str("isa") == Some("PBXFileSystemSynchronizedRootGroup"))
+            .filter_map(|(group_id, group)| {
+                let folder = self.path_of(group_id)?;
+                let is_own = own.contains(&group_id.as_str());
+                let files: Vec<(bool, PathBuf)> = group
+                    .strs("exceptions")
+                    .into_iter()
+                    .filter_map(|set| self.object(set))
+                    .filter(|set| set.str("target") == Some(id))
+                    .flat_map(|set| set.strs("membershipExceptions"))
+                    .map(|file| (is_own, folder.join(file)))
+                    .collect();
+                Some(files)
+            })
+            .flatten()
+            .collect();
+        let excluded = named
+            .iter()
+            .filter(|(is_own, _)| *is_own)
+            .map(|(_, file)| file.clone())
+            .collect();
+        let added = named
+            .into_iter()
+            .filter(|(is_own, _)| !*is_own)
+            .map(|(_, file)| file)
+            .collect();
+        (excluded, added)
     }
 
     /// The first target `target` depends on that isn't itself tests: the framework a framework's
