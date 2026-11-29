@@ -1,0 +1,138 @@
+//! The command line as a person meets it: the help, a mistake, and the commands every edition
+//! has, run by the core, each said as the core says it.
+
+use std::process::Command;
+
+/// mutastic run with `args` in the pricing sample, a SwiftPM package: its status, stdout and
+/// stderr.
+fn mutastic(args: &[&str]) -> (Option<i32>, String, String) {
+    let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(args)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .current_dir(pricing)
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    (
+        output.status.code(),
+        String::from_utf8_lossy(&output.stdout).into_owned(),
+        String::from_utf8_lossy(&output.stderr).into_owned(),
+    )
+}
+
+/// The site finder, built for the tests: `swift build` in the helper package.
+fn synsites() -> std::path::PathBuf {
+    let helper = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../helper");
+    let built = Command::new("swift")
+        .args([
+            "build",
+            "--product",
+            "synsites",
+            "--force-resolved-versions",
+        ])
+        .current_dir(&helper)
+        .status()
+        .unwrap_or_else(|error| panic!("swift build: {error}"));
+    assert!(built.success(), "swift build failed for the site finder");
+    helper.join(".build/debug/synsites")
+}
+
+/// Without the site finder, a command says where it looked and how to build it.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_missing_site_finder_is_named_with_the_way_to_build_it() {
+    let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["mutants"])
+        .env("MUTASTIC_SWIFT_SYNSITES", "/nowhere/synsites")
+        .current_dir(pricing)
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("the site finder, synsites, isn't at /nowhere/synsites"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("swift build --package-path helper --product synsites"),
+        "{stderr}"
+    );
+}
+
+/// With nothing to do, the help goes to stderr and mutastic exits 2: stdout holds only results.
+#[test]
+fn nothing_to_do_is_the_help_on_stderr() {
+    let (code, stdout, stderr) = mutastic(&[]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stdout.is_empty(), "{stdout}");
+    assert!(stderr.contains("run [DIR] [OPTIONS]"), "{stderr}");
+    assert!(stderr.contains("verify ID... [DIR]"), "{stderr}");
+}
+
+/// A mistyped command or option is named, with the one meant and the line to run.
+#[test]
+fn a_mistake_is_corrected() {
+    let (code, _, stderr) = mutastic(&["rnu", "."]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stderr.contains("There's one called run."), "{stderr}");
+    let (code, _, stderr) = mutastic(&["run", ".", "--thresold=70"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("There's one called --threshold."),
+        "{stderr}"
+    );
+}
+
+/// `mutants` lists the package's mutants, by id, without building anything.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn mutants_lists_them_by_id() {
+    let (code, stdout, stderr) = mutastic(&["mutants"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(
+        stdout.contains("m86f9a31d Sources/Pricing/Pricing.swift:12:14 mutastic/boundary"),
+        "{stdout}"
+    );
+}
+
+/// `gate check` with no task open says so, and exits 2.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn the_gate_has_nothing_to_check_until_a_task_opens() {
+    let (code, _, stderr) = mutastic(&["gate", "check"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(stderr.starts_with("mutastic"), "{stderr}");
+}
+
+/// `--at` says it isn't the Swift edition's yet, rather than run every mutant.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn at_says_it_is_not_here_yet() {
+    let (code, _, stderr) = mutastic(&["mutants", "--at=Sources/Pricing/Pricing.swift:12"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("can't run the mutants on some lines with --at yet"),
+        "{stderr}"
+    );
+}
+
+/// A run split in two shares, put back together with `--from-shards`, is the whole run: pricing's
+/// 11 mutants, 10 caught and 1 missed.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn shares_put_together_are_the_whole_run() {
+    for share in ["--shard=1/2", "--shard=2/2"] {
+        let (code, _, stderr) = mutastic(&["run", share, "--threshold=0", "--report=json"]);
+        assert_eq!(code, Some(0), "{share}: {stderr}");
+    }
+    let (code, stdout, stderr) = mutastic(&[
+        "run",
+        "--from-shards=.build/mutastic/shares",
+        "--format=concise",
+        "--report=none",
+    ]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(stdout.contains("✓ 10 caught · ✗ 1 missed"), "{stdout}");
+    assert!(stdout.contains("90.9%"), "{stdout}");
+}

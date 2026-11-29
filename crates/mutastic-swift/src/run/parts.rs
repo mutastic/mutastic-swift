@@ -50,8 +50,8 @@ impl parts::ProjectReader<Swift> for Parts {
         if !workspace.join("Package.swift").is_file() {
             return Err(Code::NoProject.with(format!("there's no Package.swift in {dir}.")));
         }
-        let targets = package::targets(&workspace)
-            .map_err(|error| Code::NoProject.with(format!("{error}.")))?;
+        let (name, targets) =
+            package::read(&workspace).map_err(|error| Code::NoProject.with(format!("{error}.")))?;
         let roots = targets
             .iter()
             .flat_map(|target| target.sources.clone())
@@ -60,7 +60,7 @@ impl parts::ProjectReader<Swift> for Parts {
             given: dir.to_owned(),
             target: workspace.join(".build"),
             workspace,
-            package: String::new(),
+            package: name,
             package_dir: PathBuf::new(),
             roots,
             ext: Package { targets },

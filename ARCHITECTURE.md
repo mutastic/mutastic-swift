@@ -75,7 +75,7 @@ everything it uses.
 
 | Layer | Modules | What they are |
 |---|---|---|
-| command | `cli`, `commands` | The command line: what's typed, and the exit status |
+| command | `cli`, `commands`, `commanding` | The command line: what's typed, the exit status, and what the core's commands ask of the edition |
 | output | `report` | What the core's reports take from the edition: its docs, arid rules and statements |
 | run | `run` | A run end to end, through the core's: the edition, its parts and what only it knows |
 | tests | `runner`, `xcode` | Running the tests, and reading what each library says they did; `xcode`, what needs macOS |
@@ -123,7 +123,7 @@ what its `TestRunner` stands on.)
 | Where | What it holds |
 |---|---|
 | `#[cfg(test)]` modules in `src/` | Unit tests, beside the code |
-| `crates/mutastic-swift/tests/not_yet.rs` | The command, run as a person runs it |
+| `crates/mutastic-swift/tests/cli.rs` | The commands, run as a person runs them |
 | `crates/mutastic-swift/tests/layers.rs` | Each module uses only its own layer and those below, as [Layers](#layers) has them |
 | `helper/Tests/` | The site finder's tests, with Swift Testing: each fixture against its JSON, and what every site promises the engine |
 | `samples/pricing/Tests/` | The sample's own tests, which mutastic will run |

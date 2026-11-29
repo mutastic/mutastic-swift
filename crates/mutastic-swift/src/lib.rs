@@ -3,6 +3,7 @@
 
 pub mod build;
 pub mod cli;
+pub mod commanding;
 pub mod commands;
 pub mod failure;
 pub mod project;
