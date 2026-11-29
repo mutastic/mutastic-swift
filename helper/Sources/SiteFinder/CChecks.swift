@@ -57,13 +57,19 @@ enum CChecks {
     return name == "fatalError" || name == "preconditionFailure"
   }
 
+  /// The expression a tuple of one holds, `(x)`'s `x`; none for anything else.
+  private static func onlyElement(of expression: ExprSyntax) -> ExprSyntax? {
+    guard let tuple = expression.as(TupleExprSyntax.self), tuple.elements.count == 1 else {
+      return nil
+    }
+    return tuple.elements.first?.expression
+  }
+
   /// Whether `expression` compares a C call's result with a constant.
   private static func checksResult(_ expression: ExprSyntax, at statement: Syntax) -> Bool {
     var expression = expression
-    while let tuple = expression.as(TupleExprSyntax.self), tuple.elements.count == 1,
-      let only = tuple.elements.first
-    {
-      expression = only.expression
+    while let inner = onlyElement(of: expression) {
+      expression = inner
     }
     guard let infix = expression.as(InfixOperatorExprSyntax.self),
       let written = infix.operator.as(BinaryOperatorExprSyntax.self)?.operator.text,
