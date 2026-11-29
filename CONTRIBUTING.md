@@ -36,7 +36,7 @@ the work can still be done without it.
 | Verb | What it does |
 |---|---|
 | `setup` | Turns on the commit message hook |
-| `intro` | Says what this repository is, how to try it and where things are |
+| `start-here` | Says what this repository is, how to try it and where things are |
 | `build` | Compiles the engine and the helper |
 | `run` | Checks the Rust and Swift toolchains, builds the site finder and the engine, and runs mutastic: `just run`, `just run <dir>`, `just run --option` or `just run <command> [args]`, on `samples/pricing` unless an argument names a package. What follows `--` is `swift build`'s |
 | `lock` | Writes `Cargo.lock` and each package's `Package.resolved` again, after changing a version |
