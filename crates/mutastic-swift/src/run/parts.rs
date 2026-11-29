@@ -43,7 +43,32 @@ impl Edition for Swift {
 impl Extension for Swift {
     type Function = Declaration;
     type Project = Package;
-    type Run = ();
+    type Run = Toolchain;
+}
+
+/// The Swift a run built with, as `swift --version` names it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Toolchain {
+    /// `6.3.3`, or empty when it couldn't be read.
+    pub version: String,
+}
+
+impl Toolchain {
+    /// The `swift` on `PATH`'s version: the number after `Swift version`.
+    pub fn here() -> Self {
+        let said = Command::new("swift")
+            .arg("--version")
+            .output()
+            .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+            .unwrap_or_default();
+        let version = said
+            .split("Swift version ")
+            .nth(1)
+            .and_then(|rest| rest.split_whitespace().next())
+            .unwrap_or_default()
+            .to_owned();
+        Toolchain { version }
+    }
 }
 
 /// What the edition knows of a declaration with mutants in it besides the core's model.
@@ -196,16 +221,18 @@ fn function_for(
     {
         Some(index) => index,
         None => {
-            let name = site
+            // `Pricing.discount(total:)`: the core writes a function as its name and `()`.
+            let declared = site
                 .scope
                 .name
-                .rsplit('.')
+                .split('(')
                 .next()
                 .unwrap_or(&site.scope.name);
+            let name = declared.rsplit('.').next().unwrap_or(declared);
             found.functions.push(Function {
                 ordinal: u32::try_from(found.functions.len() + 1).unwrap_or(u32::MAX),
                 name: name.to_owned(),
-                path: site.scope.name.clone(),
+                path: declared.to_owned(),
                 module: module_of(project, path),
                 file: path.to_path_buf(),
                 range: range.clone(),
@@ -292,12 +319,15 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
         id,
         fingerprint,
         operator,
-        change: change(site),
+        change: change(operator, site),
         file: place.path.to_path_buf(),
         site: site_range,
         caret: site.caret.start..site.caret.end,
         replacement,
-        operands: Vec::new(),
+        operands: match site.shape {
+            Shape::Insert => Vec::new(),
+            _ => operands(place.text, site),
+        },
         line: site.line,
         column: site.column,
         function: place.function,
@@ -318,13 +348,160 @@ fn arm_copy(text: &str, site: &Site) -> String {
     format!("{before}{}{after}", site.replacement)
 }
 
-/// What the mutant changes: the finder's original and replacement, as they are. The core's words
-/// for each operator's card come with the core's reports.
-fn change(site: &Site) -> Change {
-    Change::Replaced {
-        before: site.original.clone(),
-        after: site.replacement.clone(),
+/// What the mutant changes, in the core's words for its card.
+///
+/// Code is written as the card quotes it, its whitespace collapsed to one space; a condition, as
+/// every edition's, in its backticks.
+fn change(operator: &str, site: &Site) -> Change {
+    let before = plain(&site.original);
+    let after = without_runtime(&plain(&site.replacement));
+    match operator {
+        "mutastic/boundary" => Change::Boundary { before, after },
+        "mutastic/comparison" => Change::Compared {
+            differs: differs(&before, &after),
+            before,
+            after,
+        },
+        "mutastic/other-comparison" if after.starts_with('!') || before.starts_with('!') => {
+            Change::Replaced { before, after }
+        }
+        "mutastic/other-comparison" => Change::Reversed { before, after },
+        "mutastic/remove-conditional" => Change::Always {
+            condition: format!("`{}`", site.subject.as_deref().map_or(before, plain)),
+            truth: after == "true",
+        },
+        "mutastic/logical-connector" => Change::Connector { before, after },
+        "mutastic/math" | "mutastic/other-arithmetic" | "mutastic/bitwise" => {
+            Change::Math { before, after }
+        }
+        "mutastic/return-value" => Change::Returns { value: after },
+        "mutastic/remove-void-call"
+        | "mutastic/remove-discarded-call"
+        | "mutastic/remove-assignment"
+        | "mutastic/remove-field-write"
+        | "swift/remove-guard" => Change::Removed { statement: before },
+        "library/swap-string"
+        | "library/swap-math"
+        | "library/swap-ends"
+        | "library/swap-index-of"
+        | "stream/swap-match" => Change::Swapped { before, after },
+        _ => Change::Replaced { before, after },
     }
+}
+
+/// Where a comparison and the one that agrees with it at its edge differ, as the operator the
+/// core writes between the two sides: `<` and `!=` only where the left side is the greater, `>`;
+/// `>=` and `==` there too.
+fn differs(before: &str, after: &str) -> String {
+    match (before, after) {
+        ("<", "!=") | (">=", "==") | ("==", ">=") => ">".to_owned(),
+        (">", "!=") | ("<=", "==") | ("==", "<=") => "<".to_owned(),
+        _ => String::new(),
+    }
+}
+
+/// The two sides of an operator a mutant changes, as its arm writes them: each from the operator
+/// out to the nearest place an expression starts or ends (a bracket it's in, a comma, `=`,
+/// `return`, a keyword's or a connector's edge), skipping over a bracket or a string of its own,
+/// whitespace collapsed. The core's words for a comparison, a connector or arithmetic quote both.
+fn operands(text: &str, site: &Site) -> Vec<String> {
+    let (Some(left), Some(right)) = (
+        text.get(site.arm.start..site.caret.start),
+        text.get(site.caret.end..site.arm.end),
+    ) else {
+        return Vec::new();
+    };
+    vec![plain(left_side(left)), plain(right_side(right))]
+}
+
+/// Where an operand starts, looking left from its operator.
+const LEFT_EDGES: &[&str] = &[
+    "(", "[", "{", ",", " = ", "return ", "if ", "while ", "guard ", "&&", "||", "?", ": ",
+];
+
+/// Where an operand ends, looking right from its operator.
+const RIGHT_EDGES: &[&str] = &[")", "]", "{", "}", ",", "&&", "||", "?", " else", "\n"];
+
+/// The end of `before` that's the operand: back from its end to the first edge outside every
+/// bracket and string it closes.
+fn left_side(before: &str) -> &str {
+    let mut depth = 0u32;
+    let mut in_string = false;
+    for (at, character) in before.char_indices().rev() {
+        if in_string {
+            in_string = character != '"';
+            continue;
+        }
+        match character {
+            '"' => in_string = true,
+            ')' | ']' | '}' => depth += 1,
+            '(' | '[' | '{' if depth > 0 => depth -= 1,
+            _ => {
+                let end = at + character.len_utf8();
+                if depth == 0 && LEFT_EDGES.iter().any(|edge| before[..end].ends_with(edge)) {
+                    return &before[end..];
+                }
+            }
+        }
+    }
+    before
+}
+
+/// The start of `after` that's the operand: on from its start to the first edge outside every
+/// bracket and string it opens.
+fn right_side(after: &str) -> &str {
+    let mut depth = 0u32;
+    let mut in_string = false;
+    for (at, character) in after.char_indices() {
+        if in_string {
+            in_string = character != '"';
+            continue;
+        }
+        if depth == 0 && RIGHT_EDGES.iter().any(|edge| after[at..].starts_with(edge)) {
+            return &after[..at];
+        }
+        match character {
+            '"' => in_string = true,
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    after
+}
+
+/// A replacement as the code it stands for: `__mutastic.none(x)` is `nil` typed as `x` is, so a
+/// card says `nil ?? .trace`, never the runtime's own call.
+fn without_runtime(code: &str) -> String {
+    const NONE: &str = "__mutastic.none(";
+    let mut out = String::with_capacity(code.len());
+    let mut rest = code;
+    while let Some(at) = rest.find(NONE) {
+        out.push_str(&rest[..at]);
+        let inside = &rest[at + NONE.len()..];
+        let mut depth = 1u32;
+        let close = inside.char_indices().find_map(|(index, character)| {
+            match character {
+                '(' => depth += 1,
+                ')' => depth -= 1,
+                _ => {}
+            }
+            (depth == 0).then_some(index)
+        });
+        let Some(close) = close else {
+            out.push_str(&rest[at..]);
+            return out;
+        };
+        out.push_str("nil");
+        rest = &inside[close + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Code as a card quotes it: its whitespace, line breaks too, collapsed to one space.
+fn plain(code: &str) -> String {
+    code.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// The operators the site finder makes, by the ids every edition gives them where Swift has the
@@ -543,7 +720,7 @@ impl parts::TestRunner for Parts {
             .map_err(|error| Code::NoTests.with(format!("{error}.")))?;
             tests.extend(names.into_iter().map(|name| Test {
                 artifact: index,
-                display: name.clone(),
+                display: displayed(&name),
                 name,
             }));
         }
@@ -578,6 +755,16 @@ impl parts::TestRunner for Parts {
         let _ = std::fs::create_dir_all(&artifact.scratch);
         let report = binary::run(&artifact.bundle, &run, &artifact.scratch);
         outcome(report, started.elapsed())
+    }
+}
+
+/// A test as the run shows it: Swift Testing's whole ID without where it's declared,
+/// `PricingTests.bigOrders()` for `PricingTests.bigOrders()/PricingTests.swift:17:2`; XCTest's
+/// `Module.Class/test` as it is.
+pub fn displayed(name: &str) -> String {
+    match name.rsplit_once('/') {
+        Some((test, place)) if place.contains(".swift:") => test.to_owned(),
+        _ => name.to_owned(),
     }
 }
 
@@ -718,5 +905,85 @@ mod tests {
                 .collect()
         };
         assert_eq!(ids(&found), ids(&again));
+    }
+
+    #[test]
+    fn an_operators_sides_are_its_expressions_not_its_statements() {
+        let (project, file) = pricing();
+        let mut found = Crate::default();
+        add_file(&mut found, &project, &file, OPERATORS);
+        let sides = |operator: &str, replacement: &str| {
+            found
+                .mutants
+                .iter()
+                .zip(&file.sites)
+                .find(|(mutant, site)| {
+                    mutant.operator == operator && site.replacement == replacement
+                })
+                .map(|(mutant, _)| mutant.operands.clone())
+                .unwrap_or_default()
+        };
+        assert_eq!(sides("mutastic/boundary", ">"), ["total", "100"]);
+        assert_eq!(sides("mutastic/math", "*"), ["total", "10"]);
+    }
+
+    #[test]
+    fn a_swift_testing_test_is_shown_without_where_it_is_declared() {
+        assert_eq!(
+            displayed("PricingTests.bigOrders()/PricingTests.swift:17:2"),
+            "PricingTests.bigOrders()"
+        );
+        assert_eq!(
+            displayed("LibTests.LibTests/testTwice"),
+            "LibTests.LibTests/testTwice"
+        );
+    }
+
+    #[test]
+    fn a_side_cut_inside_a_string_is_the_arms_whole_side() {
+        let text = r#"x = "\(l)" > "\(r)""#;
+        let at = text.find(" > ").unwrap_or_default() + 1;
+        let site = Site {
+            operator: "mutastic/boundary".to_owned(),
+            line: 1,
+            column: 1,
+            change: Span {
+                start: at,
+                end: at + 1,
+            },
+            original: ">".to_owned(),
+            replacement: ">=".to_owned(),
+            caret: Span {
+                start: at,
+                end: at + 1,
+            },
+            shape: Shape::Condition,
+            arm: Span {
+                start: 4,
+                end: text.len(),
+            },
+            scope: sites::Scope {
+                kind: "function".to_owned(),
+                name: "f()".to_owned(),
+                span: Span {
+                    start: 0,
+                    end: text.len(),
+                },
+                inlinable: false,
+            },
+            closure: None,
+            subject: None,
+            arid: None,
+        };
+        assert_eq!(operands(text, &site), [r#""\(l)""#, r#""\(r)""#]);
+    }
+
+    #[test]
+    fn a_card_says_nil_for_the_runtimes_none() {
+        assert_eq!(
+            without_runtime("__mutastic.none(handlers.map { $0.level }.min()) ?? .trace"),
+            "nil ?? .trace"
+        );
+        assert_eq!(without_runtime("a + b"), "a + b");
     }
 }

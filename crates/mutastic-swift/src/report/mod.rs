@@ -1,0 +1,216 @@
+//! What the core's reports take from the Swift edition ([`Reporting`]): its docs, its arid rules,
+//! where a card's statement starts and ends, and what it knows of its operators. The words are
+//! every edition's, the core's; Swift has no idioms of its own yet, and suggests no test yet.
+
+use std::collections::BTreeMap;
+use std::ops::Range;
+
+use mutastic_core::project::Project;
+use mutastic_core::report::{AridRule, CallShape, Case, Named, Places, Reporting, SuggestedTest};
+use mutastic_core::run::{MutantResult, Suggestion};
+use mutastic_core::sites::{Function, Mutant};
+use mutastic_core::words::{Advice, Idioms};
+use serde_json::{Map, Value};
+
+use crate::run::parts::{Swift, Toolchain};
+
+/// One of the site finder's arid rules: what it makes and doesn't run, by the reason it gives.
+#[derive(Debug)]
+pub struct Arid {
+    id: &'static str,
+    reason: &'static str,
+    description: &'static str,
+}
+
+/// The site finder's arid rules (`ARCHITECTURE.md`'s "What gets no sites").
+static ARID: [Arid; 2] = [
+    Arid {
+        id: "only-writes-output",
+        reason: "arid: only writes output",
+        description: "A call that only writes output, and the code in its arguments: `print`, \
+                      `dump`, `NSLog`, `os_log`, or a logger's log method.",
+    },
+    Arid {
+        id: "failed-check-message",
+        reason: "arid: only a failed check's message",
+        description: "The message of `assert`, `precondition`, `assertionFailure`, \
+                      `preconditionFailure` or `fatalError`, which only a failed check reads.",
+    },
+];
+
+impl AridRule for Arid {
+    fn id(&self) -> &'static str {
+        self.id
+    }
+
+    fn description(&self) -> &'static str {
+        self.description
+    }
+
+    fn url(&self) -> String {
+        format!("{}arid#{}", Swift::DOCS, self.id)
+    }
+
+    fn bring_back(&self, path: &str) -> String {
+        format!(
+            "arid:\n  keep:\n    - rule: {}\n      in: {path}\n",
+            self.id
+        )
+    }
+}
+
+/// Swift's words for its own shapes: none yet, so every card has every edition's.
+#[derive(Debug)]
+pub struct SwiftIdioms;
+
+impl Idioms for SwiftIdioms {
+    const WHOLE_NUMBER_SUFFIXES: &'static [&'static str] = &[];
+
+    fn advise(_: &Mutant, _: &str, _: &BTreeMap<String, Vec<i128>>) -> Option<Advice> {
+        None
+    }
+
+    fn near_unsafe(near: &str) -> String {
+        near.to_owned()
+    }
+}
+
+/// The operators whose mutant changes what the code decides or does when no test notices it,
+/// ranked first, as every edition ranks them.
+const DECIDING: &[&str] = &[
+    "mutastic/boundary",
+    "mutastic/remove-conditional",
+    "mutastic/comparison",
+    "mutastic/other-comparison",
+    "mutastic/logical-connector",
+    "mutastic/return-value",
+    "mutastic/remove-negation",
+    "swift/remove-guard",
+];
+
+impl Reporting for Swift {
+    const VERSION: &'static str = env!("CARGO_PKG_VERSION");
+    const DOCS: &'static str = "https://docs.mutastic.io/swift/";
+    const SOURCE_EXTENSION: &'static str = "swift";
+    const NO_TESTS: &'static str =
+        "write a test with Swift Testing or XCTest that calls the code, in a test target";
+    type Idioms = SwiftIdioms;
+    type Arid = Arid;
+
+    fn operator_url(operator: &str) -> Option<String> {
+        let (family, name) = operator.split_once('/')?;
+        Some(format!("{}operators/{family}#{name}", Self::DOCS))
+    }
+
+    fn explanation(_: &str) -> Option<String> {
+        None
+    }
+
+    fn arid_rule(reason: &str) -> Option<&'static Arid> {
+        ARID.iter().find(|rule| rule.reason == reason)
+    }
+
+    fn at_ceiling(_: Option<&str>) -> Option<&str> {
+        None
+    }
+
+    fn build_args() -> String {
+        String::new()
+    }
+
+    fn caught_case(_: &Project<Self>, _: &MutantResult) -> Option<Case> {
+        None
+    }
+
+    fn property_tests(_: &Project<Self>) -> Option<Value> {
+        None
+    }
+
+    fn test_places<'a>(_: &'a Project<Self>) -> Places<'a> {
+        Box::new(|_| None)
+    }
+
+    /// The whole lines the change is on: Swift's statements end at a line's end, as a rule, and the
+    /// writer adds no line break.
+    fn statement_extent(text: &str, range: &Range<usize>) -> Range<usize> {
+        let start = text[..range.start.min(text.len())]
+            .rfind('\n')
+            .map_or(0, |at| at + 1);
+        let end = text[range.end.min(text.len())..]
+            .find('\n')
+            .map_or(text.len(), |at| range.end + at);
+        start..end
+    }
+
+    fn prior(operator: &str) -> u8 {
+        if DECIDING.contains(&operator) { 2 } else { 1 }
+    }
+
+    fn is_main(function: &Function<Self>) -> bool {
+        function.name == "main"
+    }
+
+    fn crate_name(project: &Project<Self>) -> &str {
+        &project.package
+    }
+
+    fn toolchain(run: &Toolchain) -> (&'static str, &str) {
+        ("swift", &run.version)
+    }
+
+    fn run_fields(_: &Toolchain) -> Map<String, Value> {
+        Map::new()
+    }
+
+    fn named(
+        _: &Function<Self>,
+        _: &[String],
+        _: &str,
+        _: &[i128],
+        _: Option<&str>,
+    ) -> Option<Named> {
+        None
+    }
+
+    fn suggested_test(
+        _: &Function<Self>,
+        _: &Mutant,
+        _: &Suggestion,
+        _: Option<&str>,
+        _: Option<&Named>,
+    ) -> Option<SuggestedTest> {
+        None
+    }
+
+    fn starting_point(_: &Function<Self>, _: &Suggestion) -> Option<String> {
+        None
+    }
+
+    fn starting_call(_: &Function<Self>, _: &Suggestion) -> Option<String> {
+        None
+    }
+
+    fn call_shape(_: &Function<Self>) -> Option<CallShape> {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cards_statement_is_the_lines_its_change_is_on() {
+        let text = "a\nif total >= 100 {\nb\n";
+        let at = text.find(">=").unwrap_or_default();
+        let extent = Swift::statement_extent(text, &(at..at + 2));
+        assert_eq!(&text[extent], "if total >= 100 {");
+    }
+
+    #[test]
+    fn each_arid_reason_names_its_rule() {
+        let rule = Swift::arid_rule("arid: only writes output");
+        assert_eq!(rule.map(AridRule::id), Some("only-writes-output"));
+        assert!(Swift::arid_rule("equivalent: same").is_none());
+    }
+}

@@ -9,13 +9,16 @@
 
 pub mod parts;
 
-use std::io::{self, Write};
+use std::collections::BTreeMap;
+
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use mutastic_core::parts::{Build, Built, ProjectReader, SiteFinder, Switches, Test, TestRunner};
 use mutastic_core::project::Project;
-use mutastic_core::sites::{Change, Crate};
+use mutastic_core::run::MutantResult;
+use mutastic_core::sites::Crate;
+use mutastic_core::status::Status;
 
 use crate::failure::Failure;
 use crate::runner::binary::Launcher;
@@ -32,73 +35,13 @@ pub struct Options {
     pub threshold: u8,
 }
 
-/// What became of a mutant.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Fate {
-    /// A test failed, or the mutant crashed the tests.
-    Caught,
-    /// Every test passed.
-    Missed,
-    /// The tests ran past their limit.
-    TimedOut,
-    /// No test of a library with tests started, so nothing was learned: never a catch.
-    NotRun,
-    /// It doesn't compile: the compiler's reason.
-    Unviable(String),
-}
+/// What a run of every mutant made, in the core's model, which the core's reports print.
+pub type Report = mutastic_core::run::Report<Swift>;
 
-/// A mutant and its fate.
-#[derive(Debug, Clone)]
-pub struct Result {
-    /// Its file, from the package's top.
-    pub file: String,
-    /// Its line, from 1.
-    pub line: usize,
-    /// Its operator's id.
-    pub operator: &'static str,
-    /// The code it changes.
-    pub original: String,
-    /// What the code becomes.
-    pub replacement: String,
-    /// What became of it.
-    pub fate: Fate,
-}
-
-/// What a run found.
-#[derive(Debug, Clone, Default)]
-pub struct Summary {
-    /// Every mutant, in the order found.
-    pub results: Vec<Result>,
-    /// How many builds the settle took.
-    pub rounds: usize,
-    /// How many mutants the site finder made arid, left out of the run.
-    pub arid: usize,
-}
-
-impl Summary {
-    fn count(&self, fate: impl Fn(&Fate) -> bool) -> usize {
-        self.results
-            .iter()
-            .filter(|result| fate(&result.fate))
-            .count()
-    }
-
-    /// The caught among the mutants the tests ran to an end, a timeout counted as caught, as the
-    /// editions count it: from 0 to 100.
-    pub fn score(&self) -> f64 {
-        let caught = self.count(|fate| matches!(fate, Fate::Caught | Fate::TimedOut));
-        let judged = caught + self.count(|fate| *fate == Fate::Missed);
-        if judged == 0 {
-            return 100.0;
-        }
-        let whole = |count: usize| f64::from(u32::try_from(count).unwrap_or(u32::MAX));
-        100.0 * whole(caught) / whole(judged)
-    }
-}
-
-/// The mutants of the package, run, with a line on `out` for each the tests missed or timed out
-/// on.
-pub fn run(options: &Options, out: &mut dyn Write) -> std::result::Result<Summary, Failure> {
+/// The mutants of the package, run: the core's report of each one's fate.
+pub fn run(options: &Options) -> std::result::Result<Report, Failure> {
+    let began = std::time::Instant::now();
+    let started = std::time::SystemTime::now();
     let launcher = Launcher::here().map_err(|error| Failure {
         code: "no-xcode",
         headline: format!("Xcode's test helper wasn't found: {error}."),
@@ -128,11 +71,86 @@ pub fn run(options: &Options, out: &mut dyn Write) -> std::result::Result<Summar
     let tests = parts
         .list(&built.artifacts, &project.workspace)
         .map_err(from_core)?;
+    let setup = began.elapsed();
     let suite = Suite::of(&parts, &project, &built, &tests);
     let limit = suite.baseline()?;
-    let summary = run_each(&found, &built, &suite, limit);
-    report(&summary, out).map_err(|error| io_failure("output-failed", &error))?;
-    Ok(summary)
+    let coverage = began.elapsed() - setup;
+    let results = run_each(&found, &built, &suite, limit, &tests);
+    let mutants = began.elapsed() - setup - coverage;
+    let ran = Ran {
+        tests: tests.len(),
+        rounds: built.rounds.len(),
+        threshold: f64::from(options.threshold),
+        setup,
+        coverage,
+        mutants,
+        took: began.elapsed(),
+        started,
+    };
+    Ok(report(project, found, results, &ran))
+}
+
+/// What a run took and counted, besides each mutant's result.
+struct Ran {
+    tests: usize,
+    rounds: usize,
+    threshold: f64,
+    setup: Duration,
+    coverage: Duration,
+    mutants: Duration,
+    took: Duration,
+    started: std::time::SystemTime,
+}
+
+/// The core's report of the run.
+fn report(
+    project: Project<Swift>,
+    found: Crate<Swift>,
+    results: Vec<MutantResult>,
+    ran: &Ran,
+) -> Report {
+    let test_runs = results.iter().map(|result| result.tests_run).sum();
+    mutastic_core::run::Report {
+        project,
+        found,
+        results,
+        tests: ran.tests,
+        test_runs,
+        rounds: ran.rounds,
+        workers: 1,
+        threshold: ran.threshold,
+        setup: ran.setup,
+        build: Duration::ZERO,
+        coverage: ran.coverage,
+        mutants: ran.mutants,
+        checking: None,
+        reporting: None,
+        streamed: false,
+        took: ran.took,
+        slept: Duration::ZERO,
+        started_at: None,
+        started: ran.started,
+        reports: Vec::new(),
+        written: Vec::new(),
+        pages: None,
+        stale_ignores: Vec::new(),
+        scope: None,
+        flaky: Vec::new(),
+        revised: BTreeMap::new(),
+        likely_flaky: Vec::new(),
+        watched: Vec::new(),
+        share: None,
+        operators: parts::OPERATORS.to_vec(),
+        comparison: None,
+        fail_on_new: None,
+        built: true,
+        only: false,
+        at: Vec::new(),
+        audited: Vec::new(),
+        left_out: Vec::new(),
+        measured: BTreeMap::new(),
+        ext: parts::Toolchain::here(),
+    }
 }
 
 fn no_site_finder(synsites: &Path) -> Failure {
@@ -244,91 +262,93 @@ fn nothing_ran(outcome: &mutastic_core::parts::Outcome) -> bool {
     outcome.failure.as_deref() == Some(NOTHING_RAN)
 }
 
-/// Each mutant's fate: the arid are left out, the withdrawn are unviable, and every other is run
-/// against every test.
+/// Each mutant's result: the arid ignored, as the site finder made them, the withdrawn
+/// unviable, and every other run against every test.
 fn run_each(
     found: &Crate<Swift>,
     built: &Built<Artifact>,
     suite: &Suite<'_>,
     limit: Duration,
-) -> Summary {
-    let mut summary = Summary {
-        results: Vec::new(),
-        rounds: built.rounds.len(),
-        arid: 0,
-    };
-    for (index, mutant) in found.mutants.iter().enumerate() {
-        if mutant.skipped.is_some() {
-            summary.arid += 1;
-            continue;
-        }
-        let fate = match built.unviable.get(&index) {
-            Some(reason) => Fate::Unviable(reason.clone()),
-            None => fate(&suite.run(Switches::Live(mutant.ordinal), limit)),
-        };
-        let (original, replacement) = match &mutant.change {
-            Change::Replaced { before, after } => (before.clone(), after.clone()),
-            _ => (String::new(), mutant.replacement.clone()),
-        };
-        summary.results.push(Result {
-            file: shown_path(&mutant.file),
-            line: mutant.line,
-            operator: mutant.operator,
-            original,
-            replacement,
-            fate,
-        });
+    tests: &[Test],
+) -> Vec<MutantResult> {
+    let every_test: Vec<String> = tests.iter().map(|test| test.display.clone()).collect();
+    found
+        .mutants
+        .iter()
+        .enumerate()
+        .map(|(index, mutant)| {
+            let skipped = mutant
+                .skipped
+                .clone()
+                .or_else(|| built.unviable.get(&index).cloned());
+            match skipped {
+                Some(reason) => result(index, Status::Ignored, Some(reason), Vec::new()),
+                None => {
+                    let began = std::time::Instant::now();
+                    let outcomes = suite.run(Switches::Live(mutant.ordinal), limit);
+                    let mut ran = fate(index, &outcomes, every_test.clone());
+                    ran.took = began.elapsed();
+                    ran
+                }
+            }
+        })
+        .collect()
+}
+
+fn result(
+    index: usize,
+    status: Status,
+    reason: Option<String>,
+    covered_by: Vec<String>,
+) -> MutantResult {
+    MutantResult {
+        mutant: index,
+        status,
+        reason,
+        tests_run: covered_by.len(),
+        covered_by,
+        killed_by: None,
+        killed_with: None,
+        killed_input: None,
+        killed_by_all: Vec::new(),
+        unconfirmed: None,
+        failure_origin: None,
+        false_catch_by: None,
+        flaky_catch_by: None,
+        took: Duration::ZERO,
+        inputs: BTreeMap::new(),
+        suggestion: None,
+        by_assertion: false,
     }
-    summary
 }
 
 /// What a mutant's runs say of it. A run that started none of its library's tests learned
-/// nothing, and is never a catch, nor a miss: a launcher that runs no tests would otherwise read
-/// as every mutant missed.
-fn fate(outcomes: &[mutastic_core::parts::Outcome]) -> Fate {
+/// nothing: it's out of the score, never a catch nor a miss, as a launcher that runs no tests
+/// would otherwise read as every mutant missed.
+fn fate(
+    index: usize,
+    outcomes: &[mutastic_core::parts::Outcome],
+    every_test: Vec<String>,
+) -> MutantResult {
     if outcomes.iter().any(|outcome| outcome.timed_out) {
-        return Fate::TimedOut;
+        return result(index, Status::Timeout, None, every_test);
     }
     if outcomes.is_empty() || outcomes.iter().any(nothing_ran) {
-        return Fate::NotRun;
+        let reason = Some("not run: no test of a library the baseline ran started".to_owned());
+        return result(index, Status::RuntimeError, reason, every_test);
     }
-    if outcomes.iter().any(|outcome| !outcome.passed) {
-        Fate::Caught
-    } else {
-        Fate::Missed
+    match outcomes.iter().find_map(|outcome| outcome.failed()) {
+        Some(test) => {
+            let mut caught = result(index, Status::Killed, None, every_test);
+            caught.killed_by = Some(parts::displayed(test));
+            caught.failure_origin = outcomes.iter().find_map(|outcome| outcome.failure.clone());
+            caught
+        }
+        None if outcomes.iter().any(|outcome| !outcome.passed) => {
+            result(index, Status::Killed, None, every_test)
+        }
+        None => result(index, Status::Survived, None, every_test),
     }
-}
-
-/// A line for each mutant the tests missed or timed out on, then the summary.
-fn report(summary: &Summary, out: &mut dyn Write) -> io::Result<()> {
-    for result in &summary.results {
-        let said = match result.fate {
-            Fate::Missed => "missed",
-            Fate::TimedOut => "timed out",
-            _ => continue,
-        };
-        writeln!(
-            out,
-            "{said} {}:{} {}: `{}` becomes `{}`",
-            result.file, result.line, result.operator, result.original, result.replacement
-        )?;
-    }
-    let count = |wanted: fn(&Fate) -> bool| summary.count(wanted);
-    writeln!(
-        out,
-        "{} mutants: {} caught, {} missed, {} timed out, {} unviable, {} not run; {} arid left \
-         out; score {:.1}%; settled in {} build{}",
-        summary.results.len(),
-        count(|fate| *fate == Fate::Caught),
-        count(|fate| *fate == Fate::Missed),
-        count(|fate| *fate == Fate::TimedOut),
-        count(|fate| matches!(fate, Fate::Unviable(_))),
-        count(|fate| *fate == Fate::NotRun),
-        summary.arid,
-        summary.score(),
-        summary.rounds,
-        if summary.rounds == 1 { "" } else { "s" }
-    )
 }
 
 /// The variables a test process is given: the live mutant's number, 0 for none, and the same hash
@@ -357,15 +377,6 @@ fn from_core(failure: mutastic_core::failure::Failure) -> Failure {
     }
 }
 
-fn io_failure(code: &'static str, error: &io::Error) -> Failure {
-    Failure {
-        code,
-        headline: format!("{}.", error.to_string().trim_end_matches('.')),
-        notes: Vec::new(),
-        commands: Vec::new(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -387,10 +398,13 @@ mod tests {
             timed_out: true,
             ..Outcome::default()
         };
-        assert_eq!(fate(&[passed.clone(), failed]), Fate::Caught);
-        assert_eq!(fate(std::slice::from_ref(&passed)), Fate::Missed);
-        assert_eq!(fate(&[timed_out]), Fate::TimedOut);
-        assert_eq!(fate(&[passed, nothing]), Fate::NotRun);
-        assert_eq!(fate(&[]), Fate::NotRun);
+        let status = |outcomes: &[Outcome]| fate(0, outcomes, Vec::new()).status;
+        let caught = fate(0, &[passed.clone(), failed], Vec::new());
+        assert_eq!(caught.status, Status::Killed);
+        assert_eq!(caught.killed_by.as_deref(), Some("M.t()"));
+        assert_eq!(status(std::slice::from_ref(&passed)), Status::Survived);
+        assert_eq!(status(&[timed_out]), Status::Timeout);
+        assert_eq!(status(&[passed, nothing]), Status::RuntimeError);
+        assert_eq!(status(&[]), Status::RuntimeError);
     }
 }

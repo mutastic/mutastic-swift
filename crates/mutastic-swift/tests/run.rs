@@ -35,7 +35,7 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
     let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
-        .arg("run")
+        .args(["run", "--format=concise"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
         .output()
@@ -44,17 +44,19 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     let errors = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(0), "{said}{errors}");
     assert!(
-        said.contains("22 mutants: 20 caught, 2 missed, 0 timed out, 0 unviable, 0 not run; 0 arid left out; score 90.9%; settled in 1 build"),
+        said.contains("Mutants  ✓ 20 caught · ✗ 2 missed (22)"),
+        "{said}"
+    );
+    assert!(said.contains("Score  90.9%  [PASS]"), "{said}");
+    assert!(
+        said.contains("Pricing.swift:12 no test checks discount() at total == 100"),
         "{said}"
     );
     assert!(
-        said.contains("Pricing.swift:12 mutastic/boundary: `>=` becomes `>`"),
+        said.contains("Pricing.swift:20 no test checks shipping() with total > freeShippingFrom"),
         "{said}"
     );
-    assert!(
-        said.contains("Pricing.swift:20 mutastic/comparison: `<` becomes `!=`"),
-        "{said}"
-    );
+    assert!(sample.join(".build/mutastic/mutation.json").is_file());
 }
 
 #[test]
