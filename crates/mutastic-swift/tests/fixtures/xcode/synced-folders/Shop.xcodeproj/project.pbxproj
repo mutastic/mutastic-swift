@@ -9,7 +9,7 @@
 	objects = {
 		A1 /* Project object */ = {
 			isa = PBXProject;
-			attributes = { LastUpgradeCheck = 1600; };
+			attributes = { LastUpgradeCheck = 1600; TargetAttributes = { T2 = { TestTargetID = T1; }; }; };
 			buildConfigurationList = C0;
 			mainGroup = G0;
 			targets = ( T1 /* Shop */, T2 /* ShopTests */, );

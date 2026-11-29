@@ -32,15 +32,19 @@ impl Parsing for Swift {
     const UNDECLARED: &'static [(&'static str, &'static str)] = &[];
     type Own = ();
 
-    fn own(_: &mut (), _: &str, _: &str) -> Option<Result<(), String>> {
-        None
+    /// `--scheme`, the Xcode project's scheme a run uses.
+    fn own(_: &mut (), name: &str, value: &str) -> Option<Result<(), String>> {
+        (name == "scheme").then(|| {
+            crate::run::xcode::scheme(value);
+            Ok(())
+        })
     }
 
     fn internal(_: &str, _: &str) -> bool {
         false
     }
 
-    /// The directory as typed, when it's a SwiftPM package.
+    /// The directory as typed, when it's a SwiftPM package or holds an Xcode project.
     fn located(
         _: &str,
         typed: &str,
@@ -48,15 +52,15 @@ impl Parsing for Swift {
         _: &str,
         _: &[String],
     ) -> Result<Located, CoreFailure> {
-        if std::path::Path::new(typed).join("Package.swift").is_file() {
+        if is_project(std::path::Path::new(typed)) {
             return Ok(Located {
                 dir: typed.to_owned(),
                 note: None,
             });
         }
         Err(Code::NoProject.with(format!(
-            "there's no SwiftPM package in {typed}: it has no Package.swift. Name the package's \
-             directory, the one with its Package.swift"
+            "there's no Swift project in {typed}: it has no Package.swift, .xcodeproj or \
+             .xcworkspace. Name the project's directory, the one with one of them"
         )))
     }
 
@@ -67,8 +71,13 @@ impl Parsing for Swift {
 
     fn project_dir(given: &str) -> Option<PathBuf> {
         let dir = PathBuf::from(given);
-        dir.join("Package.swift").is_file().then_some(dir)
+        is_project(&dir).then_some(dir)
     }
+}
+
+/// Whether `dir` holds a SwiftPM package or an Xcode project.
+fn is_project(dir: &std::path::Path) -> bool {
+    dir.join("Package.swift").is_file() || crate::project::xcode::open(dir).is_some()
 }
 
 /// Runs the command: the gate's count, when this process is one, or the command the line names.

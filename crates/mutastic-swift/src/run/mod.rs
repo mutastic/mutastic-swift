@@ -7,6 +7,7 @@
 pub mod edition;
 pub mod parts;
 pub mod running;
+pub mod xcode;
 
 use std::path::Path;
 

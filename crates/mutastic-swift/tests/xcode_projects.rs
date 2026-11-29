@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use mutastic_swift::project::xcode::pbxproj::{Kind, Platform, XcodeVersion};
-use mutastic_swift::project::xcode::{self, Holder, Xcode};
+use mutastic_swift::project::xcode::{self, Holder, Unchosen, Xcode};
 
 fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -248,4 +248,44 @@ fn a_synchronized_folders_files_are_the_targets_but_its_exceptions() {
             PathBuf::from("Shop/Shared.swift"),
         ]
     );
+}
+
+/// A run's scheme is the only one with tests for macOS or iOS, its platform macOS where it can be;
+/// with several, or one named that isn't there, none is chosen, and the candidates are named.
+#[test]
+fn a_scheme_is_chosen_when_only_one_can_run() {
+    let kingfisher = read("kingfisher");
+    let chosen = kingfisher
+        .choose(None)
+        .unwrap_or_else(|unchosen| panic!("{unchosen:?}"));
+    assert_eq!(chosen.found.scheme.name, "Kingfisher");
+    assert_eq!(chosen.platform, Platform::MacOs);
+    let tested: Vec<&str> = kingfisher
+        .tested(&chosen)
+        .iter()
+        .map(|(_, target)| target.name.as_str())
+        .collect();
+    assert_eq!(tested, ["Kingfisher"]);
+
+    let countries = read("clean-architecture-swiftui");
+    let chosen = countries
+        .choose(None)
+        .unwrap_or_else(|unchosen| panic!("{unchosen:?}"));
+    assert_eq!(chosen.platform, Platform::Ios);
+
+    let alamofire = read("alamofire");
+    assert_eq!(
+        alamofire.choose(None).err(),
+        Some(Unchosen::Several {
+            candidates: vec!["Alamofire iOS".to_owned(), "Alamofire macOS".to_owned()]
+        })
+    );
+    let chosen = alamofire
+        .choose(Some("Alamofire macOS"))
+        .unwrap_or_else(|unchosen| panic!("{unchosen:?}"));
+    assert_eq!(chosen.platform, Platform::MacOs);
+    assert!(matches!(
+        alamofire.choose(Some("Alamofire watchOS")),
+        Err(Unchosen::NotThere { .. })
+    ));
 }

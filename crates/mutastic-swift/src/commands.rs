@@ -356,6 +356,18 @@ const OPTIONS: &[CliOption] = &[
         example: "--exclude-tests=PricingTests.smallOrdersPayFullPrice()",
     },
     CliOption {
+        name: "scheme",
+        value: "SCHEME",
+        kind: Kind::Value,
+        group: "Running",
+        choices: &[],
+        help: "The Xcode scheme whose tests a run uses, for a project or workspace with several: \
+               the only one with tests for macOS or iOS unless set",
+        commands: &["run", "mutants", "verify", "explain", "next", "baseline"],
+        environment: "",
+        example: "--scheme=Shop",
+    },
+    CliOption {
         name: "operators",
         value: "OPERATORS",
         kind: Kind::Repeated,

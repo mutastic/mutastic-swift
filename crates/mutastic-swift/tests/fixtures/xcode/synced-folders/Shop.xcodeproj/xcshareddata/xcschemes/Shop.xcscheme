@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-made: the app's scheme, whose test action runs its tests. -->
+<Scheme
+   LastUpgradeVersion = "1600"
+   version = "1.7">
+   <TestAction
+      buildConfiguration = "Debug">
+      <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "T2"
+               BuildableName = "ShopTests.xctest"
+               BlueprintName = "ShopTests"
+               ReferencedContainer = "container:Shop.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
+   </TestAction>
+</Scheme>

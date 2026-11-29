@@ -98,11 +98,15 @@ pub struct Declaration {
     pub closures: Vec<Range<usize>>,
 }
 
-/// What the edition knows of the package besides the core's model: its mutated targets.
+/// What the edition knows of the package besides the core's model: its mutated targets, and for
+/// an Xcode project, the scheme a run uses.
 #[derive(Debug, Clone, Default)]
 pub struct Package {
     /// The targets whose Swift sources are mutated.
     pub targets: Vec<package::Target>,
+    /// An Xcode project's or workspace's: what's opened, its scheme and platform. None for a
+    /// SwiftPM package.
+    pub xcode: Option<crate::run::xcode::XcodeRun>,
 }
 
 /// The operators the site finder makes, by the ids every edition gives them where Swift has the
