@@ -182,7 +182,7 @@ impl Configuring for Swift {
         match reason {
             "arid: only writes output" => Some("mutastic:output"),
             "arid: only a failed check's message" => Some("mutastic:check-message"),
-            "arid: only checks a C call's result" => Some("mutastic:c-result"),
+            "arid: only checks a C call's result" => Some("mutastic:c-results"),
             _ => None,
         }
     }
@@ -191,7 +191,7 @@ impl Configuring for Swift {
         vec![
             "mutastic:output",
             "mutastic:check-message",
-            "mutastic:c-result",
+            "mutastic:c-results",
         ]
     }
 

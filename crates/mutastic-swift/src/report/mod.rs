@@ -37,7 +37,7 @@ static ARID: [Arid; 3] = [
                       `preconditionFailure` or `fatalError`, which only a failed check reads.",
     },
     Arid {
-        id: "checks-c-result",
+        id: "checks-c-results",
         reason: "arid: only checks a C call's result",
         description: "A `precondition`, an `assert` or a `guard` that fails, of a C call's \
                       result against a constant (`err == 0` after `pthread_mutex_init`), and \
@@ -219,7 +219,7 @@ mod tests {
         let rule = Swift::arid_rule("arid: only writes output");
         assert_eq!(rule.map(AridRule::id), Some("only-writes-output"));
         let c_result = Swift::arid_rule("arid: only checks a C call's result");
-        assert_eq!(c_result.map(AridRule::id), Some("checks-c-result"));
+        assert_eq!(c_result.map(AridRule::id), Some("checks-c-results"));
         assert!(Swift::arid_rule("equivalent: same").is_none());
     }
 }
