@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-made, after IceCubesApp's shape: the app's tests and a local package's, together. -->
+<Scheme
+   LastUpgradeVersion = "1640"
+   version = "1.7">
+   <TestAction
+      buildConfiguration = "Debug">
+      <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B0000000000000000000000B"
+               BuildableName = "FeedTests.xctest"
+               BlueprintName = "FeedTests"
+               ReferencedContainer = "container:Feed.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "TimelineTests"
+               BuildableName = "TimelineTests"
+               BlueprintName = "TimelineTests"
+               ReferencedContainer = "container:Packages/Timeline">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "ModelsTests"
+               BuildableName = "ModelsTests"
+               BlueprintName = "ModelsTests"
+               ReferencedContainer = "container:Packages/Models">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
+   </TestAction>
+</Scheme>

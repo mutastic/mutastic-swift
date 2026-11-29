@@ -38,3 +38,22 @@ XCTest's results, which never reach the event stream.
 
 The macOS form of a test's name, `-[Module.Class test]`, is in `tests/xctest.rs` as text: it was
 written from what the Mac's survey saw, and is checked against a recording on a Mac later.
+
+## xcode/
+
+Xcode projects' own files, not recorded output: what the Xcode readers (`project::xcode`) are
+tested on. Each project's `project.pbxproj`, shared schemes, workspace contents, test plans and
+`.xcconfig` files, at the commit `corpus/corpus.yaml` pins, with their paths kept; `NOTICE` has
+each one's licence.
+
+| Directory | What it holds |
+|---|---|
+| `kingfisher/` | A workspace over a framework project and a demo; tests for five platforms |
+| `clean-architecture-swiftui/` | An iOS app with one test target |
+| `alamofire/` | A workspace of three projects, seven schemes with spaces in their names, a test plan each |
+| `rectangle/` | A macOS app saved by Xcode 27 (`LastUpgradeCheck = 2700`): the survey's A5 |
+| `netnewswire/` | Settings in `.xcconfig` files, test plans naming local packages' tests |
+| `home-assistant/` | Twenty schemes, twenty-seven packages, `.xcconfig` files |
+| `local-ios-packages/` | Made by hand after IceCubesApp: an iOS app and its local packages' tests |
+
+To copy them again, check each project out at its pin and copy those files, keeping their paths.
