@@ -27,6 +27,7 @@ use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
 use crate::project::{copy, package};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
+use crate::run::xcode::BuildSystem;
 use crate::runner::binary::{self, Run};
 use crate::runner::{Library, Outcome as TestOutcome, Report, TestId};
 
@@ -42,20 +43,42 @@ pub struct Artifact {
     pub library: Library,
     /// Where a run of it keeps its event stream.
     pub scratch: PathBuf,
+    /// For an Xcode project, where its tests run: `bundle` is then the `.xctestrun`.
+    pub xcode: Option<XcodeArtifact>,
+}
+
+/// What a run of an Xcode project's tests needs besides its `.xctestrun`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct XcodeArtifact {
+    pub destination: crate::xcode::xcodebuild::Destination,
 }
 
 impl parts::ProjectReader<Swift> for Parts {
     fn read(&self, dir: &str) -> Result<Project<Swift>, Failure> {
         let workspace = PathBuf::from(dir);
-        if !workspace.join("Package.swift").is_file() {
-            return crate::run::xcode::read(dir, &workspace).unwrap_or_else(|| {
-                Err(Code::NoProject.with(format!(
-                    "there's no Package.swift, .xcodeproj or .xcworkspace in {dir}."
-                )))
-            });
+        let none = || {
+            Code::NoProject.with(format!(
+                "there's no Package.swift, .xcodeproj or .xcworkspace in {dir}."
+            ))
+        };
+        let has_package = workspace.join("Package.swift").is_file();
+        let has_xcode = crate::project::xcode::open(&workspace).is_some();
+        match crate::run::xcode::build_system() {
+            Some(BuildSystem::Xcode) => {
+                return crate::run::xcode::read(dir, &workspace).unwrap_or_else(|| Err(none()));
+            }
+            Some(BuildSystem::SwiftPm) if !has_package => return Err(none()),
+            None if !has_package => {
+                return crate::run::xcode::read(dir, &workspace).unwrap_or_else(|| Err(none()));
+            }
+            _ => {}
         }
-        let (name, targets) =
+        let described =
             package::read(&workspace).map_err(|error| Code::NoProject.with(format!("{error}.")))?;
+        if let Some(chosen) = beside_xcode(dir, &workspace, &described, has_xcode) {
+            return chosen;
+        }
+        let package::Described { name, targets, .. } = described;
         let roots = targets
             .iter()
             .flat_map(|target| target.sources.clone())
@@ -462,11 +485,8 @@ impl parts::Build<Swift> for Parts {
         live: &BTreeSet<usize>,
         progress: &(dyn Fn(Building) + Sync),
     ) -> Result<Built<Artifact>, Failure> {
-        if project.ext.xcode.is_some() {
-            return Err(Code::OptionNotTaken.with(
-                "the Swift edition reads an Xcode project, and doesn't build or test it yet: \
-                 mutastic mutants lists its mutants",
-            ));
+        if let Some(xcode) = &project.ext.xcode {
+            return crate::run::xcode_parts::build(project, found, live, progress, xcode);
         }
         let copy = project.copy_dir();
         copy::copy_package(&project.workspace, &copy)
@@ -491,10 +511,10 @@ impl parts::Build<Swift> for Parts {
             });
             build_copy(&copy, &project.workspace)
         })
-        .map_err(|stalled| Code::CopyBuildFailed.with(format!("{stalled}.")))?;
+        .map_err(|stalled| stalled_build(project, &stalled))?;
         let bundle = binary::bundle_in(&copy.join(".build/debug"))
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?
-            .ok_or_else(|| Code::NoTests.with("the build made no test bundle to run."))?;
+            .ok_or_else(|| no_bundle(project))?;
         Ok(Built {
             artifacts: artifacts(&bundle, &project.mutastic_dir().join("runs")),
             rounds: rounds(&settled, started.elapsed()),
@@ -511,9 +531,99 @@ impl parts::Build<Swift> for Parts {
     }
 }
 
+/// The Xcode project's build, when a package beside one is the project's own and not where its
+/// tests run: one with no tests (Kingfisher's), or for iOS and not macOS, which `swift build`
+/// can't build here (clean-architecture-swiftui's). With tests in both, a run says which to use.
+/// None when the package's build is the one, or a run was told which.
+fn beside_xcode(
+    dir: &str,
+    workspace: &Path,
+    described: &package::Described,
+    has_xcode: bool,
+) -> Option<Result<Project<Swift>, Failure>> {
+    if !has_xcode
+        || crate::run::xcode::build_system().is_some()
+        || !crate::run::xcode::has_tests(workspace)
+    {
+        return None;
+    }
+    if described.tests == 0 || described.ios_only() {
+        return crate::run::xcode::read(dir, workspace);
+    }
+    Some(Err(crate::run::xcode::both(dir, workspace)))
+}
+
+/// Frameworks only Apple's platforms have, which `swift build` can't find on Linux, nor for macOS
+/// when they're iOS's.
+const APPLE_ONLY: &[&str] = &[
+    "UIKit",
+    "AppKit",
+    "Cocoa",
+    "WatchKit",
+    "SwiftUI",
+    "Combine",
+    "SwiftData",
+    "CoreData",
+    "MapKit",
+    "StoreKit",
+    "WidgetKit",
+    "ActivityKit",
+    "CoreLocation",
+    "AVFoundation",
+];
+
+/// Why the build didn't settle: a framework the platform doesn't have, said as that, with the
+/// Xcode project to build it with when there's one; else what the settle said.
+fn stalled_build(project: &Project<Swift>, stalled: &settle::Stalled) -> Failure {
+    let said = stalled.to_string();
+    let missing = said
+        .split("no such module '")
+        .nth(1)
+        .and_then(|rest| rest.split('\'').next())
+        .filter(|module| APPLE_ONLY.contains(module));
+    let Some(module) = missing else {
+        return Code::CopyBuildFailed.with(format!("{stalled}."));
+    };
+    let platform = if cfg!(target_os = "linux") {
+        "Linux"
+    } else {
+        "macOS"
+    };
+    let xcode = crate::project::xcode::open(&project.workspace).map(|_| {
+        format!(
+            ": its Xcode project builds it for its platform\n  mutastic run {} --build-system=xcode",
+            mutastic_output::untrusted::shell_word(&project.given)
+        )
+    });
+    crate::run::xcode::Refusal::AppleOnly.with(format!(
+        "the package imports {module}, which swift build for {platform} doesn't have{}",
+        xcode.unwrap_or_else(|| ".".to_owned())
+    ))
+}
+
+/// The build made no test bundle: the package has no test target, so there's nothing to judge a
+/// mutant by, and an Xcode project beside it, when there's one, may have the tests.
+fn no_bundle(project: &Project<Swift>) -> Failure {
+    let beside = crate::project::xcode::open(&project.workspace).map(|opened| {
+        format!(
+            ". Its Xcode project, {}, may have them:\n  mutastic run {} --build-system=xcode",
+            opened
+                .file_name()
+                .map_or(String::new(), |name| name.to_string_lossy().into_owned()),
+            mutastic_output::untrusted::shell_word(&project.given)
+        )
+    });
+    Code::NoTests.with(format!(
+        "the SwiftPM package in {} has no test target, so its build made no tests to run a \
+         mutant against{}",
+        project.given,
+        beside.unwrap_or_default()
+    ))
+}
+
 /// A round for each build the settle took, with the mutants it withdrew; the whole took is
 /// the last's, as the settle doesn't time each.
-fn rounds(settled: &settle::Settled, took: Duration) -> Vec<Round> {
+pub(crate) fn rounds(settled: &settle::Settled, took: Duration) -> Vec<Round> {
     (1..=settled.rounds)
         .map(|round| {
             let withdrawn = settled.withdrawn.values().filter(|w| w.round == round);
@@ -544,13 +654,14 @@ fn artifacts(bundle: &Path, runs: &Path) -> Vec<Artifact> {
                 Library::SwiftTesting => "swift-testing",
                 Library::XCTest => "xctest",
             }),
+            xcode: None,
         })
         .collect()
 }
 
 /// Each file with mutants, its live ones as the writer takes them: the core's mutant back to the
 /// site the writer writes, numbered by its ordinal.
-fn mutated(found: &Crate<Swift>, live: &BTreeSet<usize>, copy: &Path) -> Vec<Mutated> {
+pub(crate) fn mutated(found: &Crate<Swift>, live: &BTreeSet<usize>, copy: &Path) -> Vec<Mutated> {
     found
         .files
         .iter()
@@ -632,6 +743,12 @@ impl parts::TestRunner for Parts {
     type Artifact = Artifact;
 
     fn list(&self, artifacts: &[Artifact], _cwd: &Path) -> Result<Vec<Test>, Failure> {
+        if let Some((artifact, xcode)) = artifacts
+            .first()
+            .and_then(|artifact| Some((artifact, artifact.xcode.as_ref()?)))
+        {
+            return crate::run::xcode_parts::list(artifact, xcode);
+        }
         let mut tests = Vec::new();
         for (index, artifact) in artifacts.iter().enumerate() {
             let names = binary::list(
@@ -658,6 +775,9 @@ impl parts::TestRunner for Parts {
         switches: Switches,
         timeout: Duration,
     ) -> Outcome {
+        if let Some(xcode) = &artifact.xcode {
+            return crate::run::xcode_parts::run(artifact, xcode, tests, switches, timeout);
+        }
         let live = match switches {
             Switches::Live(number) => number,
             Switches::Off | Switches::Recording(_) => 0,
@@ -714,7 +834,7 @@ pub fn displayed(name: &str) -> String {
 /// What the core's run reads of a run of one library's tests: how many it started, as its library
 /// said, and how they went. A run that couldn't start, or started none, says so in `started`, and
 /// the run judges it against the baseline (`Outcome::none_started`).
-fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcome {
+pub(crate) fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcome {
     let Ok(report) = report else {
         return Outcome {
             took,

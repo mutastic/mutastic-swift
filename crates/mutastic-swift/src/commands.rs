@@ -356,6 +356,18 @@ const OPTIONS: &[CliOption] = &[
         example: "--exclude-tests=PricingTests.smallOrdersPayFullPrice()",
     },
     CliOption {
+        name: "build-system",
+        value: "BUILD",
+        kind: Kind::Value,
+        group: "Running",
+        choices: &["swiftpm", "xcode"],
+        help: "Which build a directory with both a Package.swift and an Xcode project uses: the \
+               one with tests unless set, and a refusal when both have them",
+        commands: &["run", "mutants", "verify", "explain", "next", "baseline"],
+        environment: "",
+        example: "--build-system=xcode",
+    },
+    CliOption {
         name: "scheme",
         value: "SCHEME",
         kind: Kind::Value,

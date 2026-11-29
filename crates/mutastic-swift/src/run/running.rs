@@ -64,7 +64,7 @@ impl Terminal for Tty {
 impl Progressing for Swift {
     /// SwiftPM's words; its build has one step.
     const BUILDER: Builder = Builder {
-        project: "the SwiftPM package",
+        project: "the Swift project",
         command: "swift",
         unit: "module",
         steps: &["build"],
@@ -117,6 +117,16 @@ impl Running for Swift {
     }
 
     fn names(&self, artifacts: &[Artifact], cwd: &Path) -> Result<Names, Failure> {
+        if let Some((artifact, xcode)) = artifacts
+            .first()
+            .and_then(|artifact| Some((artifact, artifact.xcode.as_ref()?)))
+        {
+            let listed = crate::run::xcode_parts::listed(artifact, xcode)?;
+            return Ok(Names {
+                run: listed.run.into_iter().collect(),
+                ignored: listed.skipped.into_iter().collect(),
+            });
+        }
         let run = self
             .list(artifacts, cwd)?
             .into_iter()

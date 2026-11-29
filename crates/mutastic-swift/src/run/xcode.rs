@@ -14,6 +14,61 @@ use crate::project::xcode::{self, Unchosen, Xcode};
 use crate::run::edition::{Package, Swift};
 
 static SCHEME: OnceLock<String> = OnceLock::new();
+static BUILD_SYSTEM: OnceLock<BuildSystem> = OnceLock::new();
+
+/// Which build a project with both a `Package.swift` and an Xcode project uses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BuildSystem {
+    SwiftPm,
+    Xcode,
+}
+
+/// Keeps `--build-system`'s value: `swiftpm` or `xcode`.
+pub fn set_build_system(value: &str) -> Result<(), String> {
+    let chosen = match value {
+        "swiftpm" => BuildSystem::SwiftPm,
+        "xcode" => BuildSystem::Xcode,
+        other => {
+            return Err(format!(
+                "--build-system takes swiftpm or xcode, not {other}"
+            ));
+        }
+    };
+    let _ = BUILD_SYSTEM.set(chosen);
+    Ok(())
+}
+
+/// The build a run was told to use: `--build-system`'s, or Xcode's when `--scheme` names one.
+pub fn build_system() -> Option<BuildSystem> {
+    BUILD_SYSTEM
+        .get()
+        .copied()
+        .or_else(|| asked().map(|_| BuildSystem::Xcode))
+}
+
+/// Whether the Xcode project in `workspace` has a scheme with tests a run can use.
+pub fn has_tests(workspace: &Path) -> bool {
+    let Some(opened) = xcode::open(workspace) else {
+        return false;
+    };
+    let Ok(read) = Xcode::read(&opened) else {
+        return false;
+    };
+    !matches!(read.choose(None), Err(Unchosen::None))
+}
+
+/// Both a package and an Xcode project with tests, and nothing said which to use.
+pub fn both(dir: &str, workspace: &Path) -> Failure {
+    let opened = xcode::open(workspace)
+        .and_then(|opened| Some(opened.file_name()?.to_string_lossy().into_owned()))
+        .unwrap_or_default();
+    let dir = mutastic_output::untrusted::shell_word(dir);
+    Refusal::BothBuilds.with(format!(
+        "{dir} has a SwiftPM package and an Xcode project, {opened}, both with tests: say which a \
+         run uses\n  mutastic run {dir} --build-system=swiftpm\n  mutastic run {dir} \
+         --build-system=xcode"
+    ))
+}
 
 /// Keeps `--scheme`'s value for the whole process: one command runs in it, and the core reads the
 /// project with no options.
@@ -36,6 +91,10 @@ pub enum Refusal {
     XcodeTooOld,
     /// xcodebuild ran none of the tests it was given, or couldn't run them.
     RunnerFailed,
+    /// A package and an Xcode project, both with tests, and neither named.
+    BothBuilds,
+    /// A framework only Apple's platforms have, on a platform without it.
+    AppleOnly,
 }
 
 impl Refusal {
@@ -46,6 +105,8 @@ impl Refusal {
             Self::SchemeAmbiguous => Code::NoProject,
             Self::XcodeTooOld => Code::BuildFailed,
             Self::RunnerFailed => Code::Other,
+            Self::BothBuilds => Code::BothEditions,
+            Self::AppleOnly => Code::BuildFailed,
         }
     }
 
@@ -173,5 +234,6 @@ mod tests {
         assert_eq!(Refusal::SchemeAmbiguous.code(), Code::NoProject);
         assert_eq!(Refusal::XcodeTooOld.code(), Code::BuildFailed);
         assert_eq!(Refusal::RunnerFailed.code(), Code::Other);
+        assert_eq!(Refusal::BothBuilds.code(), Code::BothEditions);
     }
 }
