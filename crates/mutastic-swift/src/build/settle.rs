@@ -1,0 +1,497 @@
+//! Settling the one build: write every live mutant, build, and withdraw the mutants the compiler's
+//! errors blame, until it builds. A withdrawn mutant is unviable, with the compiler's message.
+//!
+//! An error inside a mutant's own copy names it. One that isn't, since Swift types a statement, a
+//! closure and the call it's passed to together, is blamed as near to it as the code says: on the
+//! arm around it, written; else on the mutants of the innermost closure holding its line; else on
+//! those of the declaration holding it. Each round withdraws for every error it reads at once, as
+//! the compiler often finds one more each time. An error none of these reach stops the loop and
+//! says where it is, rather than build forever.
+
+use std::collections::BTreeMap;
+use std::fmt;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use super::sites::{Site, Span};
+use super::write::{self, Numbered, Unwritable, Written};
+
+/// A file to mutate: where it goes in the copy, its source, and its numbered sites.
+#[derive(Debug, Clone)]
+pub struct Mutated {
+    /// The file's path in the copy.
+    pub path: PathBuf,
+    /// Its text, unmutated.
+    pub source: String,
+    /// Its mutants, each with its number.
+    pub sites: Vec<(u32, Site)>,
+}
+
+/// An error the compiler printed: `path:line:column: error: message`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Diagnostic {
+    /// The file, as the compiler named it.
+    pub file: PathBuf,
+    /// Its line, from 1.
+    pub line: usize,
+    /// Its column, from 1, in bytes.
+    pub column: usize,
+    /// What it says, after `error: `.
+    pub message: String,
+}
+
+impl fmt::Display for Diagnostic {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{}:{}:{}: {}",
+            self.file.display(),
+            self.line,
+            self.column,
+            self.message
+        )
+    }
+}
+
+/// How a withdrawn mutant was blamed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Blamed {
+    /// The error is in its own copy.
+    InItsCopy,
+    /// The error is in the arm it's in, outside every copy.
+    InItsArm,
+    /// The error is in the closure it's in, outside every arm.
+    InItsClosure,
+    /// The error is in the declaration it's in, outside every closure's arm.
+    InItsScope,
+}
+
+/// A mutant withdrawn as unviable, and why.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Withdrawn {
+    /// What the compiler said.
+    pub error: Diagnostic,
+    /// How it was blamed.
+    pub blamed: Blamed,
+    /// The round it was withdrawn in, from 1.
+    pub round: usize,
+}
+
+impl Withdrawn {
+    /// Why, as the contract words it: `unviable: ` and the compiler's message.
+    pub fn reason(&self) -> String {
+        format!("unviable: {}", self.error.message)
+    }
+}
+
+/// A build that settled.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Settled {
+    /// Each withdrawn mutant, by number.
+    pub withdrawn: BTreeMap<u32, Withdrawn>,
+    /// How many builds it took, the last the one that passed.
+    pub rounds: usize,
+}
+
+/// What a build did: whether it passed, and what the compiler printed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Build {
+    /// Whether it built.
+    pub passed: bool,
+    /// Its output, stdout and stderr.
+    pub output: String,
+}
+
+/// Why a build didn't settle.
+#[derive(Debug)]
+pub enum Stalled {
+    /// It failed with no error read: the output's last lines.
+    NoError(String),
+    /// An error no mutant is near.
+    Unblamed(Diagnostic),
+    /// It took more rounds than allowed.
+    Rounds(usize),
+    /// A file's mutants couldn't be written.
+    Unwritable(PathBuf, Unwritable),
+    /// Writing a file, or building, failed.
+    Io(io::Error),
+}
+
+impl fmt::Display for Stalled {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Stalled::NoError(tail) => {
+                write!(f, "the build failed without an error to blame:\n{tail}")
+            }
+            Stalled::Unblamed(error) => write!(f, "an error no mutant is near: {error}"),
+            Stalled::Rounds(rounds) => write!(f, "the build didn't settle in {rounds} rounds"),
+            Stalled::Unwritable(path, why) => write!(f, "{}: {why}", path.display()),
+            Stalled::Io(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+impl From<io::Error> for Stalled {
+    fn from(error: io::Error) -> Self {
+        Stalled::Io(error)
+    }
+}
+
+/// The most builds a settle takes: swift-algorithms took 25 in the prototype.
+pub const MOST_ROUNDS: usize = 60;
+
+/// Writes the files with every mutant not yet withdrawn, builds with `build`, and withdraws what
+/// each failed build's errors blame, until a build passes.
+pub fn settle<B>(files: &[Mutated], mut build: B) -> Result<Settled, Stalled>
+where
+    B: FnMut() -> io::Result<Build>,
+{
+    let mut settled = Settled::default();
+    while settled.rounds < MOST_ROUNDS {
+        settled.rounds += 1;
+        let written = write_live(files, &settled.withdrawn)?;
+        let built = build()?;
+        if built.passed {
+            return Ok(settled);
+        }
+        let errors = diagnostics(&built.output);
+        if errors.is_empty() {
+            return Err(Stalled::NoError(tail(&built.output)));
+        }
+        let before = settled.withdrawn.len();
+        for error in errors {
+            blame(
+                files,
+                &written,
+                &error,
+                settled.rounds,
+                &mut settled.withdrawn,
+            )?;
+        }
+        if settled.withdrawn.len() == before {
+            let first = diagnostics(&built.output).into_iter().next();
+            return Err(
+                first.map_or_else(|| Stalled::NoError(tail(&built.output)), Stalled::Unblamed)
+            );
+        }
+    }
+    Err(Stalled::Rounds(MOST_ROUNDS))
+}
+
+/// Writes each file with its live mutants: what each looks like, by its path.
+fn write_live(
+    files: &[Mutated],
+    withdrawn: &BTreeMap<u32, Withdrawn>,
+) -> Result<Vec<Written>, Stalled> {
+    let mut all = Vec::with_capacity(files.len());
+    for file in files {
+        let live: Vec<Numbered<'_>> = file
+            .sites
+            .iter()
+            .filter(|(number, _)| !withdrawn.contains_key(number))
+            .map(|(number, site)| Numbered {
+                number: *number,
+                site,
+            })
+            .collect();
+        let written = write::write(&file.source, &live)
+            .map_err(|why| Stalled::Unwritable(file.path.clone(), why))?;
+        if std::fs::read_to_string(&file.path).ok().as_deref() != Some(written.text.as_str()) {
+            std::fs::write(&file.path, &written.text)?;
+        }
+        all.push(written);
+    }
+    Ok(all)
+}
+
+/// Withdraws what `error` blames. An error in a file not mutated, or one already withdrawn for
+/// this round, blames nothing here.
+fn blame(
+    files: &[Mutated],
+    written: &[Written],
+    error: &Diagnostic,
+    round: usize,
+    withdrawn: &mut BTreeMap<u32, Withdrawn>,
+) -> Result<(), Stalled> {
+    let Some(index) = files
+        .iter()
+        .position(|file| same_file(&file.path, &error.file))
+    else {
+        return Ok(());
+    };
+    let (file, text) = (&files[index], &written[index]);
+    let at = offset(&text.text, error.line, error.column);
+    let (blamed, numbers) = if let Some(number) = at.and_then(|at| text.mutant_at(at)) {
+        (Blamed::InItsCopy, vec![number])
+    } else if let Some(numbers) = at.and_then(|at| text.arm_at(at)) {
+        (Blamed::InItsArm, numbers.to_vec())
+    } else {
+        around(file, error.line, withdrawn)
+    };
+    for number in numbers {
+        withdrawn.entry(number).or_insert_with(|| Withdrawn {
+            error: error.clone(),
+            blamed,
+            round,
+        });
+    }
+    Ok(())
+}
+
+/// The live mutants of the innermost closure holding `line`, or failing that, of the innermost
+/// declaration: lines are the file's own, as the writer adds none.
+fn around(file: &Mutated, line: usize, withdrawn: &BTreeMap<u32, Withdrawn>) -> (Blamed, Vec<u32>) {
+    let lines = Lines::of(&file.source);
+    let live = || {
+        file.sites
+            .iter()
+            .filter(|(number, _)| !withdrawn.contains_key(number))
+    };
+    let innermost = |spans: Vec<Span>| spans.into_iter().min_by_key(|span| span.end - span.start);
+    let closure = innermost(
+        live()
+            .filter_map(|(_, site)| site.closure)
+            .filter(|span| lines.holds(*span, line))
+            .collect(),
+    );
+    if let Some(closure) = closure {
+        let numbers = live()
+            .filter(|(_, site)| site.closure == Some(closure))
+            .map(|(number, _)| *number)
+            .collect();
+        return (Blamed::InItsClosure, numbers);
+    }
+    let scope = innermost(
+        live()
+            .map(|(_, site)| site.scope.span)
+            .filter(|span| lines.holds(*span, line))
+            .collect(),
+    );
+    let numbers = live()
+        .filter(|(_, site)| Some(site.scope.span) == scope)
+        .map(|(number, _)| *number)
+        .collect();
+    (Blamed::InItsScope, numbers)
+}
+
+/// Where each line of a text starts.
+struct Lines(Vec<usize>);
+
+impl Lines {
+    fn of(text: &str) -> Self {
+        let mut starts = vec![0];
+        starts.extend(text.match_indices('\n').map(|(at, _)| at + 1));
+        Lines(starts)
+    }
+
+    /// The line, from 1, byte `at` is on.
+    fn line_of(&self, at: usize) -> usize {
+        self.0.partition_point(|&start| start <= at)
+    }
+
+    /// Whether `span` holds any of `line`.
+    fn holds(&self, span: Span, line: usize) -> bool {
+        self.line_of(span.start) <= line && line <= self.line_of(span.end.saturating_sub(1))
+    }
+}
+
+/// The byte of `text` at a line and column, both from 1, the column in bytes.
+fn offset(text: &str, line: usize, column: usize) -> Option<usize> {
+    let lines = Lines::of(text);
+    let start = *lines.0.get(line.checked_sub(1)?)?;
+    Some(start + column.saturating_sub(1))
+}
+
+/// Whether the compiler's name for a file is this one: the same path, or the same once both are
+/// made whole.
+fn same_file(path: &Path, named: &Path) -> bool {
+    path == named
+        || match (path.canonicalize(), named.canonicalize()) {
+            (Ok(path), Ok(named)) => path == named,
+            _ => false,
+        }
+}
+
+/// Every error in the compiler's output, once each: `path:line:column: error: message`.
+pub fn diagnostics(output: &str) -> Vec<Diagnostic> {
+    let mut seen = Vec::new();
+    for line in output.lines() {
+        if let Some(diagnostic) = diagnostic(line)
+            && !seen.contains(&diagnostic)
+        {
+            seen.push(diagnostic);
+        }
+    }
+    seen
+}
+
+fn diagnostic(line: &str) -> Option<Diagnostic> {
+    let (place, message) = line.split_once(": error: ")?;
+    let mut parts = place.rsplitn(3, ':');
+    let column = parts.next()?.parse().ok()?;
+    let row = parts.next()?.parse().ok()?;
+    let file = parts.next()?;
+    Some(Diagnostic {
+        file: PathBuf::from(file),
+        line: row,
+        column,
+        message: message.trim().to_owned(),
+    })
+}
+
+/// The last lines of a build's output, for a failure with nothing else to say.
+fn tail(output: &str) -> String {
+    let lines: Vec<&str> = output.lines().collect();
+    lines[lines.len().saturating_sub(20)..].join("\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_error_is_read_with_its_place() {
+        let read = diagnostics(
+            "/p/Sources/A/a.swift:12:5: error: '%' is unavailable: use truncatingRemainder\n\
+             /p/Sources/A/a.swift:12:5: error: '%' is unavailable: use truncatingRemainder\n\
+             /p/Sources/A/a.swift:3:1: warning: unused\n",
+        );
+        assert_eq!(
+            read,
+            [Diagnostic {
+                file: PathBuf::from("/p/Sources/A/a.swift"),
+                line: 12,
+                column: 5,
+                message: "'%' is unavailable: use truncatingRemainder".to_owned(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_line_holds_what_spans_it() {
+        let lines = Lines::of("a\nbc\nd\n");
+        assert_eq!(lines.line_of(0), 1);
+        assert_eq!(lines.line_of(2), 2);
+        assert_eq!(lines.line_of(5), 3);
+        assert!(lines.holds(Span { start: 2, end: 6 }, 3));
+        assert!(!lines.holds(Span { start: 2, end: 4 }, 3));
+        assert_eq!(offset("a\nbc\n", 2, 2), Some(3));
+    }
+
+    use crate::build::sites::{Scope, Shape};
+
+    /// `f` and `g`, each a function of two lines with one statement mutant, `g`'s in a closure.
+    fn file(path: &Path) -> Mutated {
+        //            0         1          2         3
+        //            0123456789012 3456789012345678901 2
+        let source = "func f() {\n  a = 1\n}\nfunc g() {\n  h { b = 2 }\n}\n".to_owned();
+        let span = |start, end| Span { start, end };
+        let site = |arm: Span, change: Span, scope: Span, closure| Site {
+            operator: "mutastic/test".to_owned(),
+            line: 1,
+            column: 1,
+            change,
+            original: String::new(),
+            replacement: "_ = 0".to_owned(),
+            caret: change,
+            shape: Shape::Statement,
+            arm,
+            scope: Scope {
+                kind: "function".to_owned(),
+                name: "f()".to_owned(),
+                span: scope,
+                inlinable: false,
+            },
+            closure,
+            subject: None,
+            arid: None,
+        };
+        let b = source.find("b = 2").unwrap_or_default();
+        let h = source.find("{ b").unwrap_or_default();
+        Mutated {
+            path: path.to_owned(),
+            sites: vec![
+                (1, site(span(13, 18), span(13, 18), span(0, 20), None)),
+                (
+                    2,
+                    site(
+                        span(b, b + 5),
+                        span(b, b + 5),
+                        span(21, source.len()),
+                        Some(span(h, h + 11)),
+                    ),
+                ),
+            ],
+            source,
+        }
+    }
+
+    fn settled(error_line: usize, column: usize) -> Settled {
+        let scratch = std::env::temp_dir().join(format!(
+            "mutastic-swift-settle-{}-{error_line}-{column}",
+            std::process::id()
+        ));
+        let files = [file(&scratch)];
+        let mut builds = 0;
+        let settled = settle(&files, || {
+            builds += 1;
+            Ok(Build {
+                passed: builds > 1,
+                output: format!(
+                    "{}:{error_line}:{column}: error: it fails",
+                    scratch.display()
+                ),
+            })
+        })
+        .unwrap_or_else(|stalled| panic!("{stalled}"));
+        let _ = std::fs::remove_file(&scratch);
+        settled
+    }
+
+    #[test]
+    fn an_error_in_a_copy_withdraws_its_mutant_alone() {
+        // Line 2 of the written file: `  if __mutastic.on(1) { _ = 0 } else { a = 1 }`.
+        let settled = settled(2, 26);
+        assert_eq!(settled.rounds, 2);
+        assert_eq!(settled.withdrawn.keys().copied().collect::<Vec<_>>(), [1]);
+        assert_eq!(settled.withdrawn[&1].blamed, Blamed::InItsCopy);
+        assert_eq!(settled.withdrawn[&1].reason(), "unviable: it fails");
+    }
+
+    #[test]
+    fn an_error_in_an_arm_outside_its_copies_withdraws_the_arm() {
+        // The original copy, `a = 1`, at the end of line 2.
+        let settled = settled(2, 41);
+        assert_eq!(settled.withdrawn[&1].blamed, Blamed::InItsArm);
+    }
+
+    #[test]
+    fn an_error_outside_every_arm_withdraws_the_closures_then_the_declarations_mutants() {
+        // `h {` on line 5, before the arm: in the closure.
+        let in_the_closure = settled(5, 3);
+        assert_eq!(
+            in_the_closure.withdrawn.keys().copied().collect::<Vec<_>>(),
+            [2]
+        );
+        assert_eq!(in_the_closure.withdrawn[&2].blamed, Blamed::InItsClosure);
+        // `func f() {` on line 1: in `f`, in no closure.
+        let in_f = settled(1, 1);
+        assert_eq!(in_f.withdrawn.keys().copied().collect::<Vec<_>>(), [1]);
+        assert_eq!(in_f.withdrawn[&1].blamed, Blamed::InItsScope);
+    }
+
+    #[test]
+    fn an_error_no_mutant_is_near_stops_the_loop_and_says_where() {
+        let scratch =
+            std::env::temp_dir().join(format!("mutastic-swift-settle-far-{}", std::process::id()));
+        let files = [file(&scratch)];
+        let stalled = settle(&files, || {
+            Ok(Build {
+                passed: false,
+                output: "/elsewhere/Other.swift:3:1: error: it fails".to_owned(),
+            })
+        });
+        let _ = std::fs::remove_file(&scratch);
+        assert!(matches!(stalled, Err(Stalled::Unblamed(error)) if error.line == 3));
+    }
+}

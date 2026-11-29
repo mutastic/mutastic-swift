@@ -193,9 +193,9 @@ mutants and an error inside an arm names one. The engine writes them, in `build:
 
 ### Blame
 
-A mutant that doesn't compile is withdrawn as unviable, with the compiler's message. That works
-when the error lands inside a changed copy, which names its mutant. So the finder makes no site
-whose error, as far as syntax can tell, would land anywhere else:
+A mutant that doesn't compile is withdrawn as unviable, with the compiler's message, by
+`build::settle`. That works when the error lands inside a changed copy, which names its mutant. So
+the finder makes no site whose error, as far as syntax can tell, would land anywhere else:
 
 - **Accessors are bodies, never arms.** A `get`, `set`, `_read` or `_modify` is mutated inside its
   body. Wrapping an accessor itself in an `if` turns the block into a getter, and every write to
