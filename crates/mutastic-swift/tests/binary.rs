@@ -12,16 +12,24 @@ use std::time::{Duration, Instant};
 use mutastic_swift::runner::binary::{self, Run};
 use mutastic_swift::runner::{Library, Outcome, Report, TestId};
 
-/// The fixture package, copied and its tests built once for every test here.
+/// The fixture package, copied and its tests built once for every test here: in Cargo's own
+/// directory for tests' files, under `target`, one copy for every run, which a static's would
+/// otherwise leave in the temporary directory each time (it's never dropped). The runs' own
+/// directories in it are cleared first.
 fn built() -> &'static (PathBuf, PathBuf) {
     static BUILT: OnceLock<(PathBuf, PathBuf)> = OnceLock::new();
     BUILT.get_or_init(|| {
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/outcomes");
-        let work =
-            std::env::temp_dir().join(format!("mutastic-swift-binary-{}", std::process::id()));
+        let work = Path::new(env!("CARGO_TARGET_TMPDIR")).join("binary-outcomes");
+        for entry in std::fs::read_dir(&work).into_iter().flatten().flatten() {
+            if entry.file_name().to_string_lossy().starts_with("run-") {
+                let _ = std::fs::remove_dir_all(entry.path());
+            }
+        }
         let package = work.join("outcomes");
         copy(&source, &package);
         let status = Command::new("swift")
+            .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
             .args(["build", "--build-tests", "--package-path"])
             .arg(&package)
             .status()

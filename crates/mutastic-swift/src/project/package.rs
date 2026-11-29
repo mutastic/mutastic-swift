@@ -19,10 +19,20 @@ pub struct Target {
     pub sources: Vec<PathBuf>,
 }
 
+/// The temporary directory the Swift tools mutastic starts in the package at `package` are given:
+/// its `.build/mutastic/tmp`, which goes with the build. SwiftPM leaves a lock file and an empty
+/// directory in the temporary directory each time it runs, which add up over runs.
+pub fn tools_tmp(package: &Path) -> io::Result<std::path::PathBuf> {
+    let tmp = package.join(".build").join("mutastic").join("tmp");
+    std::fs::create_dir_all(&tmp)?;
+    Ok(std::path::absolute(&tmp).unwrap_or(tmp))
+}
+
 /// The package at `package`: its name, as its manifest gives it, and its targets whose code is
 /// mutated.
 pub fn read(package: &Path) -> io::Result<(String, Vec<Target>)> {
     let output = Command::new("swift")
+        .env("TMPDIR", tools_tmp(package)?)
         .args(["package", "--package-path"])
         .arg(package)
         .args(["describe", "--type", "json"])

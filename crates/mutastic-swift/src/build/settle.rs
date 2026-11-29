@@ -536,10 +536,8 @@ mod tests {
     }
 
     fn settled(error_line: usize, column: usize) -> Settled {
-        let scratch = std::env::temp_dir().join(format!(
-            "mutastic-swift-settle-{}-{error_line}-{column}",
-            std::process::id()
-        ));
+        let held = crate::scratch::Scratch::new("settle").unwrap_or_else(|error| panic!("{error}"));
+        let scratch = held.path().join("F.swift");
         let files = [file(&scratch)];
         let mut builds = 0;
         let settled = settle(&files, || {
@@ -591,8 +589,8 @@ mod tests {
 
     #[test]
     fn an_error_no_mutant_is_near_stops_the_loop_and_says_where() {
-        let scratch =
-            std::env::temp_dir().join(format!("mutastic-swift-settle-far-{}", std::process::id()));
+        let held = crate::scratch::Scratch::new("settle").unwrap_or_else(|error| panic!("{error}"));
+        let scratch = held.path().join("F.swift");
         let files = [file(&scratch)];
         let stalled = settle(&files, || {
             Ok(Build {
@@ -606,10 +604,8 @@ mod tests {
 
     #[test]
     fn a_compiler_crash_is_bisected_to_the_mutant_it_goes_with() {
-        let scratch = std::env::temp_dir().join(format!(
-            "mutastic-swift-settle-crash-{}",
-            std::process::id()
-        ));
+        let held = crate::scratch::Scratch::new("settle").unwrap_or_else(|error| panic!("{error}"));
+        let scratch = held.path().join("F.swift");
         let files = [file(&scratch)];
         let settled = settle(&files, || {
             // Crashes while mutant 2 is written live: its switch is in the file.
@@ -640,8 +636,8 @@ mod tests {
 
     #[test]
     fn a_crash_that_never_goes_away_stops_at_the_cap() {
-        let scratch =
-            std::env::temp_dir().join(format!("mutastic-swift-settle-cap-{}", std::process::id()));
+        let held = crate::scratch::Scratch::new("settle").unwrap_or_else(|error| panic!("{error}"));
+        let scratch = held.path().join("F.swift");
         let files = [file(&scratch)];
         let stalled = settle(&files, || {
             Ok(Build {

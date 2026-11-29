@@ -489,7 +489,7 @@ impl parts::Build<Swift> for Parts {
                 units: files.len(),
                 last: "",
             });
-            build_copy(&copy)
+            build_copy(&copy, &project.workspace)
         })
         .map_err(|stalled| Code::CopyBuildFailed.with(format!("{stalled}.")))?;
         let bundle = binary::bundle_in(&copy.join(".build/debug"))
@@ -609,9 +609,11 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
     }
 }
 
-/// `swift build --build-tests` in the copy, with the build's arguments (`build::args`).
-fn build_copy(copy: &Path) -> std::io::Result<settle::Build> {
+/// `swift build --build-tests` in the copy, with the build's arguments (`build::args`), its
+/// temporary files in the package's `.build/mutastic/tmp`.
+fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
     let output = Command::new("swift")
+        .env("TMPDIR", package::tools_tmp(package)?)
         .args(["build", "--build-tests", "--package-path"])
         .arg(copy)
         .args(crate::build::args::words())

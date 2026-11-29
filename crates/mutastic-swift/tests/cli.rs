@@ -35,6 +35,7 @@ fn pricing_runs() -> std::sync::MutexGuard<'static, ()> {
 fn synsites() -> std::path::PathBuf {
     let helper = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../helper");
     let built = Command::new("swift")
+        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
         .args([
             "build",
             "--product",

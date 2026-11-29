@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use mutastic_swift::build::{runtime, sites, write};
+use mutastic_swift::scratch::Scratch;
 
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../helper/Fixtures")
@@ -79,7 +80,8 @@ fn offset(text: &str, row: usize, column: usize) -> usize {
 /// stall the build no withdrawal could fix.
 #[test]
 fn every_error_in_a_written_fixture_names_a_mutant() {
-    let scratch = std::env::temp_dir().join(format!("mutastic-swift-write-{}", std::process::id()));
+    let scratch_scratch = Scratch::new("write").unwrap_or_else(|error| panic!("{error}"));
+    let scratch = scratch_scratch.path().join("write");
     std::fs::create_dir_all(&scratch).unwrap_or_else(|error| panic!("{error}"));
     let runtime_file = scratch.join(runtime::FILE);
     std::fs::write(&runtime_file, runtime::SOURCE).unwrap_or_else(|error| panic!("{error}"));
@@ -138,7 +140,8 @@ fn the_switch_picks_the_live_mutant_and_none_without_one() {
     use mutastic_swift::runner::binary;
 
     let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
-    let copy = std::env::temp_dir().join(format!("mutastic-swift-switch-{}", std::process::id()));
+    let copy_scratch = Scratch::new("switch").unwrap_or_else(|error| panic!("{error}"));
+    let copy = copy_scratch.path().join("switch");
     copy_package(&sample, &copy).unwrap_or_else(|error| panic!("{error}"));
     let (source, file) = fixture("pricing-sample");
     let module = copy.join("Sources/Pricing");
@@ -147,6 +150,7 @@ fn the_switch_picks_the_live_mutant_and_none_without_one() {
     std::fs::write(module.join(runtime::FILE), runtime::SOURCE)
         .unwrap_or_else(|error| panic!("{error}"));
     let built = Command::new("swift")
+        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
         .args(["build", "--build-tests", "--package-path"])
         .arg(&copy)
         .status()

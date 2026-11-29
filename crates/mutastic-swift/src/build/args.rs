@@ -513,7 +513,8 @@ mod tests {
 
     #[test]
     fn a_record_is_keyed_by_an_hmac_of_the_arguments_and_by_nothing_without_any() {
-        let work = std::env::temp_dir().join(format!("mutastic-args-{}", std::process::id()));
+        let held = crate::scratch::Scratch::new("args").unwrap_or_else(|error| panic!("{error}"));
+        let work = held.path().to_path_buf();
         let none = key_of(&[], &work).unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(none, "");
         let one = key_of(&words("-Xswiftc -DA"), &work).unwrap_or_else(|error| panic!("{error}"));
@@ -523,7 +524,6 @@ mod tests {
         assert_eq!(one, again);
         assert_ne!(one, other);
         assert!(!one.contains("-DA"));
-        let _ = std::fs::remove_dir_all(&work);
     }
 
     #[test]

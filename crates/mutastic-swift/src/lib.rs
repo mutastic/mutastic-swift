@@ -11,4 +11,5 @@ pub mod project;
 pub mod report;
 pub mod run;
 pub mod runner;
+pub mod scratch;
 pub mod xcode;

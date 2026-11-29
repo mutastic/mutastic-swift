@@ -69,9 +69,15 @@ pub struct Toolchain {
 }
 
 impl Toolchain {
-    /// The `swift` on `PATH`'s version: the number after `Swift version`.
+    /// The `swift` on `PATH`'s version: the number after `Swift version`. It's given a temporary
+    /// directory of its own, gone after, as it leaves one behind in any it's given.
     pub fn here() -> Self {
-        let said = Command::new("swift")
+        let tmp = crate::scratch::Scratch::new("toolchain").ok();
+        let mut command = Command::new("swift");
+        if let Some(tmp) = &tmp {
+            command.env("TMPDIR", tmp.path());
+        }
+        let said = command
             .arg("--version")
             .output()
             .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
