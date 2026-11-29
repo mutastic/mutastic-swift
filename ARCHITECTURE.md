@@ -185,7 +185,7 @@ Every offset is a byte of the file as it is on disk, from 0, with `end` the byte
 | `scope` | The declaration whose body holds the site: `kind` (`function`, `initializer`, `deinitializer`, `accessor`), `name` (the types it's in and its own name, `Logger.handler.set`, stable for the mutant's id), its bytes, and `inlinable` |
 | `closure` | Only in a closure: the innermost one's bytes, `{"start", "end"}` |
 | `subject` | Only for an `insert`: the code it's about, `let user = session.user`, for the card |
-| `arid` | Only for a mutant made but not run, the reason in the contract's words: `arid: only writes output`, `arid: only a failed check's message` |
+| `arid` | Only for a mutant made but not run, the reason in the contract's words: `arid: only writes output`, `arid: only a failed check's message`, `arid: only checks a C call's result` |
 
 ### Writing the arms
 
@@ -261,6 +261,15 @@ Calls that only write output (`print`, `debugPrint`, `dump`, `NSLog`, `os_log`, 
 log method on a logger: `logger.info`, `Self.log.error`), and the code in their arguments, are made
 and marked `arid: only writes output`. The message of `assert`, `precondition`, `assertionFailure`,
 `preconditionFailure` and `fatalError` is `arid: only a failed check's message`.
+
+A check of a C call's result is `arid: only checks a C call's result`, its condition and the check
+itself: `precondition(err == 0, …)` after `let err = pthread_mutex_init(…)`, which no test can make
+fail. Without types, a C call is told by its shape, and the rule misses one rather than call Swift
+logic arid: a free function, not a method, named in lower case with an underscore
+(`pthread_mutex_init`, `clock_gettime`), as Swift's names never are, or one of a few POSIX names
+without one (`open`, `close`, `fcntl`, `kevent`); compared with a constant (a whole number, or a
+name in capitals, `EINTR`), directly or through a name the nearest earlier statement of its block
+sets to the call; in `precondition` or `assert`, or a `guard` whose `else` only fails.
 
 ### The operators
 

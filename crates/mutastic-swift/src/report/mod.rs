@@ -23,7 +23,7 @@ pub struct Arid {
 }
 
 /// The site finder's arid rules (`ARCHITECTURE.md`'s "What gets no sites").
-static ARID: [Arid; 2] = [
+static ARID: [Arid; 3] = [
     Arid {
         id: "only-writes-output",
         reason: "arid: only writes output",
@@ -35,6 +35,13 @@ static ARID: [Arid; 2] = [
         reason: "arid: only a failed check's message",
         description: "The message of `assert`, `precondition`, `assertionFailure`, \
                       `preconditionFailure` or `fatalError`, which only a failed check reads.",
+    },
+    Arid {
+        id: "checks-c-result",
+        reason: "arid: only checks a C call's result",
+        description: "A `precondition`, an `assert` or a `guard` that fails, of a C call's \
+                      result against a constant (`err == 0` after `pthread_mutex_init`), and \
+                      the check itself: no test can make the C library fail.",
     },
 ];
 
@@ -211,6 +218,8 @@ mod tests {
     fn each_arid_reason_names_its_rule() {
         let rule = Swift::arid_rule("arid: only writes output");
         assert_eq!(rule.map(AridRule::id), Some("only-writes-output"));
+        let c_result = Swift::arid_rule("arid: only checks a C call's result");
+        assert_eq!(c_result.map(AridRule::id), Some("checks-c-result"));
         assert!(Swift::arid_rule("equivalent: same").is_none());
     }
 }
