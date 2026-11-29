@@ -1,26 +1,24 @@
 //! The command line, read as every edition reads it: the core's parser takes the line, the help,
 //! a mistyped command or option, the variables that stand in for options, the directory and
-//! `mutastic.yaml` ([`Parsing`]), and the edition runs what it does, `run` and `verify`, on Linux and
-//! macOS. Every other command every edition has says, by name, that it's still being built.
+//! `mutastic.yaml` ([`Parsing`]), and every command is the core's, on Linux and macOS, with what the
+//! Swift edition gives it ([`crate::commanding`]).
 
-use std::io::IsTerminal;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use mutastic_core::cli::{self, Located, Parsed, Parsing, Prepared};
+use mutastic_core::cli::{self, Located, Parsing, Prepared};
+use mutastic_core::command;
 use mutastic_core::config::Configuration;
 use mutastic_core::failure::{Code, Failure as CoreFailure};
-use mutastic_core::report::files;
+use mutastic_core::gate_count;
 
 use crate::failure::Failure;
 use crate::run::edition::{DEFAULTS, Swift};
-use crate::run::{self, Options};
 
-/// The exit status of a run that passed, and one that didn't.
-const PASSED: u8 = 0;
-const FAILED_RUN: u8 = 1;
-/// The status mutastic exits with when it couldn't run, as both editions use.
+/// The status mutastic exits with when it couldn't run, as every edition uses.
 const COULDNT_RUN: u8 = 2;
+/// The status when the tests fail without any mutant, as the Rust edition exits.
+const TESTS_FAIL: u8 = 3;
 
 /// Whether a run runs here: on Linux, and on macOS with Xcode.
 const RUNS_HERE: bool = cfg!(any(target_os = "linux", target_os = "macos"));
@@ -70,18 +68,27 @@ impl Parsing for Swift {
     }
 }
 
-/// Runs the command.
+/// Runs the command: the gate's count, when this process is one, or the command the line names.
 pub fn main() -> ExitCode {
+    if gate_count::active() {
+        let arguments: Vec<std::ffi::OsString> = std::env::args_os().collect();
+        return gate_count::run::<Swift>(&arguments);
+    }
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     match dispatch(&arguments) {
-        Ok(status) => ExitCode::from(status),
+        Ok(status) => status,
         Err(Said::Edition(failure)) => {
             eprint!("{failure}");
             ExitCode::from(failure.exit_status())
         }
         Err(Said::Core(failure)) => {
+            let status = if failure.code == Code::RedBaseline {
+                TESTS_FAIL
+            } else {
+                COULDNT_RUN
+            };
             eprintln!("mutastic: {}", failure.corrected(&arguments));
-            ExitCode::from(COULDNT_RUN)
+            ExitCode::from(status)
         }
     }
 }
@@ -104,101 +111,45 @@ impl From<CoreFailure> for Said {
     }
 }
 
-fn dispatch(arguments: &[String]) -> Result<u8, Said> {
+fn dispatch(arguments: &[String]) -> Result<ExitCode, Said> {
     if matches!(
         arguments.first().map(String::as_str),
         Some("--version" | "-V")
     ) {
         println!("mutastic-swift {}", env!("CARGO_PKG_VERSION"));
-        return Ok(PASSED);
+        return Ok(ExitCode::SUCCESS);
     }
     let parsed = match cli::prepare::<Swift>(arguments, &|note| eprintln!("{note}"))? {
         Prepared::Usage(help) => {
             eprintln!("{help}");
-            return Ok(COULDNT_RUN);
+            return Ok(ExitCode::from(COULDNT_RUN));
         }
         Prepared::Help(help) => {
             println!("{help}");
-            return Ok(PASSED);
+            return Ok(ExitCode::SUCCESS);
         }
-        Prepared::Quiet => return Ok(PASSED),
+        Prepared::Quiet => return Ok(ExitCode::SUCCESS),
         Prepared::Ready(parsed) => *parsed,
     };
-    match arguments.first().map(String::as_str) {
-        Some("run") if RUNS_HERE => run_command(&parsed),
-        Some("verify") if RUNS_HERE => verify_command(&parsed),
-        Some(verb) if RUNS_HERE => Err(not_yet_command(verb).into()),
-        _ => Err(not_yet().into()),
+    if !RUNS_HERE {
+        return Err(not_yet().into());
     }
-}
-
-/// The run's options, from what the core read.
-fn options(parsed: &Parsed<()>, package: Option<&String>, only: Vec<String>) -> Options {
-    Options {
-        package: PathBuf::from(package.map_or(".", String::as_str)),
-        synsites: crate::run::edition::synsites(),
-        threshold: parsed.threshold,
-        operators: parsed.operators.clone(),
-        only,
-        workers: parsed.workers,
-    }
-}
-
-/// `run [DIR]`, with the options every edition's run takes as far as this one has them.
-fn run_command(parsed: &Parsed<()>) -> Result<u8, Said> {
-    let options = options(parsed, parsed.positional.first(), parsed.only.clone());
-    let mut report = run::run(&options)?;
-    write_reports(&mut report, parsed)?;
-    let format = cli::format(parsed);
-    let style = cli::style(parsed, std::io::stdout().is_terminal());
-    print!("{}", mutastic_core::report::render(&report, format, style));
-    Ok(if report.passed() { PASSED } else { FAILED_RUN })
-}
-
-/// `verify ID[,ID…] [DIR]`: runs only those mutants, under every operator, and says of each
-/// whether a test catches it now, as every edition's `verify` says it.
-fn verify_command(parsed: &Parsed<()>) -> Result<u8, Said> {
-    let (ids, slot) = cli::verify_ids(&parsed.positional);
-    let mut options = options(parsed, parsed.positional.get(slot), ids);
-    options.operators = mutastic_core::config::resolve::<Swift>(&["all".to_owned()], "")?;
-    let report = run::run(&options)?;
-    let (said, settled) = mutastic_core::verify::verified(&report, &options.only);
-    print!("{said}");
-    Ok(if settled { PASSED } else { FAILED_RUN })
-}
-
-/// Writes the report files `--report` asks for, `mutation.json` and its page unless it says, to
-/// `.build/mutastic`, and names them in the report.
-fn write_reports(report: &mut run::Report, parsed: &Parsed<()>) -> Result<(), Said> {
-    let reports: Vec<_> = parsed.reports.clone().unwrap_or_else(|| {
-        files::DEFAULT
-            .iter()
-            .map(|(kind, path)| (*kind, path.map(str::to_owned)))
-            .collect()
-    });
-    let folder = report.project.mutastic_dir();
-    let written = files::write(report, &reports, &folder).map_err(mutastic_core::failure::disk)?;
-    let given = PathBuf::from(&report.project.given);
-    report.reports = written
-        .iter()
-        .map(|file| mutastic_core::project::shown(&given, file))
-        .collect();
-    report.written = written;
-    Ok(())
-}
-
-/// The commands every edition has that the Swift edition doesn't yet: each says so, by name,
-/// rather than run as something else. Their bodies are the editions' own, coming to the core.
-fn not_yet_command(verb: &str) -> Failure {
-    Failure {
-        code: "not-yet",
-        headline: format!("the Swift edition has no `{verb}` yet: it's still being built."),
-        notes: vec!["A run, and a run of some mutants by id, work now:".to_owned()],
-        commands: vec![
-            "mutastic run <package directory>".to_owned(),
-            "mutastic verify <id> <package directory>".to_owned(),
-        ],
-    }
+    crate::run::tools_here()?;
+    let ran = match arguments.first().map(String::as_str) {
+        Some("run") => command::run::<Swift>(&parsed),
+        Some("verify") => command::verify::<Swift>(&parsed),
+        Some("explain") => command::explain::<Swift>(&parsed),
+        Some("ignore") => command::ignore::<Swift>(&parsed),
+        Some("gate") => command::gate::gate_command::<Swift>(&parsed),
+        Some("mutants") => command::mutants::mutants::<Swift>(&parsed),
+        Some("next") => command::next::<Swift>(&parsed),
+        Some("baseline") => command::baseline_command::<Swift>(&parsed),
+        _ => Err(Code::UnknownCommand.with(format!(
+            "mutastic has no command {}",
+            arguments.first().map_or("", String::as_str)
+        ))),
+    };
+    Ok(ran?)
 }
 
 /// The Swift edition can't test anything on this platform yet, and what can be tested instead.

@@ -19,8 +19,9 @@ pub struct Target {
     pub sources: Vec<PathBuf>,
 }
 
-/// The targets of the package at `package` whose code is mutated.
-pub fn targets(package: &Path) -> io::Result<Vec<Target>> {
+/// The package at `package`: its name, as its manifest gives it, and its targets whose code is
+/// mutated.
+pub fn read(package: &Path) -> io::Result<(String, Vec<Target>)> {
     let output = Command::new("swift")
         .args(["package", "--package-path"])
         .arg(package)
@@ -34,7 +35,8 @@ pub fn targets(package: &Path) -> io::Result<Vec<Target>> {
     }
     let described: Value = serde_json::from_slice(&output.stdout)
         .map_err(|error| io::Error::other(format!("swift package describe: {error}")))?;
-    Ok(mutated(&described))
+    let name = described["name"].as_str().unwrap_or_default().to_owned();
+    Ok((name, mutated(&described)))
 }
 
 /// The targets a description holds whose code is mutated.

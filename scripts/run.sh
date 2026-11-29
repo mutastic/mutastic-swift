@@ -16,7 +16,9 @@ for argument in "$@"; do
     *) has_package=true ;;
   esac
 done
+# The sample is named as typed from the top, so the commands a card offers read as the docs' do.
 if [ "$has_package" = false ]; then
-  set -- "$top/samples/pricing" "$@"
+  cd "$top"
+  set -- samples/pricing "$@"
 fi
 MUTASTIC_SWIFT_SYNSITES="$top/helper/.build/debug/synsites" exec "$top/target/debug/mutastic-swift" run "$@"
