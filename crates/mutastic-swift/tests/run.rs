@@ -3,6 +3,7 @@
 //! run, then each mutant's tests. The sample's tests miss two of its mutants, at the edges.
 #![cfg(any(target_os = "linux", target_os = "macos"))]
 
+use mutastic_swift::scratch::Scratch;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -14,6 +15,7 @@ fn repository() -> PathBuf {
 fn synsites() -> PathBuf {
     let helper = repository().join("helper");
     let built = Command::new("swift")
+        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
         .args([
             "build",
             "--product",
@@ -30,7 +32,8 @@ fn synsites() -> PathBuf {
 
 #[test]
 fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
-    let sample = std::env::temp_dir().join(format!("mutastic-swift-run-{}", std::process::id()));
+    let sample_scratch = Scratch::new("run").unwrap_or_else(|error| panic!("{error}"));
+    let sample = sample_scratch.path().join("run");
     let _ = std::fs::remove_dir_all(&sample);
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
@@ -58,8 +61,8 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
 
 #[test]
 fn a_threshold_above_the_score_fails_the_run() {
-    let sample =
-        std::env::temp_dir().join(format!("mutastic-swift-run-high-{}", std::process::id()));
+    let sample_scratch = Scratch::new("run-high").unwrap_or_else(|error| panic!("{error}"));
+    let sample = sample_scratch.path().join("run-high");
     let _ = std::fs::remove_dir_all(&sample);
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
@@ -80,7 +83,8 @@ fn a_threshold_above_the_score_fails_the_run() {
 /// `verify` runs only the mutant it names, and fails while no test catches it.
 #[test]
 fn verify_says_a_mutant_no_test_catches_is_still_missed() {
-    let sample = std::env::temp_dir().join(format!("mutastic-swift-verify-{}", std::process::id()));
+    let sample_scratch = Scratch::new("verify").unwrap_or_else(|error| panic!("{error}"));
+    let sample = sample_scratch.path().join("verify");
     let _ = std::fs::remove_dir_all(&sample);
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
@@ -98,4 +102,32 @@ fn verify_says_a_mutant_no_test_catches_is_still_missed() {
         String::from_utf8_lossy(&output.stderr)
     );
     assert_eq!(said, "mutastic: m86f9a31d is still missed\n");
+}
+
+/// A run leaves nothing in the temporary directory: what it builds and records is in the
+/// package's `.build/mutastic`, and a copy left behind each run filled two machines' disks.
+#[test]
+fn a_run_leaves_nothing_in_the_temporary_directory() {
+    let held = Scratch::new("leaves-nothing").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let temporary = held.path().join("tmp");
+    std::fs::create_dir_all(&temporary).unwrap_or_else(|error| panic!("{error}"));
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["run", "--format=concise", "--threshold=0"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("TMPDIR", &temporary)
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let left: Vec<_> = std::fs::read_dir(&temporary)
+        .map(|entries| entries.flatten().map(|entry| entry.file_name()).collect())
+        .unwrap_or_default();
+    assert!(left.is_empty(), "the run left {left:?} in TMPDIR");
 }

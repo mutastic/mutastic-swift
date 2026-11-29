@@ -9,11 +9,13 @@ use std::process::Command;
 use mutastic_swift::build::settle::{self, Blamed, Build, Mutated};
 use mutastic_swift::build::{runtime, sites};
 use mutastic_swift::project::copy::copy_package;
+use mutastic_swift::scratch::Scratch;
 
 #[test]
 fn the_mutants_that_cant_compile_are_withdrawn_and_the_build_settles() {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/settle");
-    let copy = std::env::temp_dir().join(format!("mutastic-swift-settle-{}", std::process::id()));
+    let copy_scratch = Scratch::new("settle").unwrap_or_else(|error| panic!("{error}"));
+    let copy = copy_scratch.path().join("settle");
     copy_package(&fixture, &copy).unwrap_or_else(|error| panic!("{error}"));
     let recorded = std::fs::read_to_string(fixture.join("sites.jsonl"))
         .unwrap_or_else(|error| panic!("{error}"));
@@ -39,6 +41,7 @@ fn the_mutants_that_cant_compile_are_withdrawn_and_the_build_settles() {
     .unwrap_or_else(|error| panic!("{error}"));
     let settled = settle::settle(&files, || {
         let output = Command::new("swift")
+            .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
             .args(["build", "--build-tests", "--package-path"])
             .arg(&copy)
             .output()?;

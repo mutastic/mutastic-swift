@@ -81,7 +81,7 @@ everything it uses.
 | tests | `runner`, `xcode` | Running the tests, and reading what each library says they did; `xcode`, what needs macOS |
 | build | `build` | The one build: the site finder's output read, and every mutant written into the copy |
 | project | `project` | The package: the copy its mutants are built in, and an Xcode project or workspace read from its files (`project::xcode`) |
-| base | `failure` | Errors, written as the family writes them |
+| base | `failure`, `scratch` | Errors, written as the family writes them; a temporary directory removed when dropped |
 
 A layer to come, as the engine grows: the progress line.
 

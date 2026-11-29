@@ -6,22 +6,26 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use mutastic_swift::project::copy::copy_package;
+use mutastic_swift::scratch::Scratch;
 
 fn fixture() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/c-target")
 }
 
-fn scratch(name: &str) -> PathBuf {
-    let path =
-        std::env::temp_dir().join(format!("mutastic-swift-copy-{}-{name}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&path);
-    path
+/// A directory for the test holding `held`, which removes it when the test ends.
+fn scratch(held: &Scratch, name: &str) -> PathBuf {
+    held.path().join(name)
+}
+
+/// What each test holds: its directories, gone when it ends.
+fn held() -> Scratch {
+    Scratch::new("copy").unwrap_or_else(|error| panic!("{error}"))
 }
 
 /// The fixture, with what a Mac and a build leave in a package: an AppleDouble file whose bytes
 /// aren't UTF-8, and a `.build` directory.
-fn package_with_leftovers(name: &str) -> PathBuf {
-    let package = scratch(&format!("{name}-from"));
+fn package_with_leftovers(held: &Scratch, name: &str) -> PathBuf {
+    let package = scratch(held, &format!("{name}-from"));
     let copied = copy_package(&fixture(), &package).unwrap_or_else(|error| panic!("{error}"));
     assert!(copied.written > 0);
     std::fs::write(
@@ -35,8 +39,9 @@ fn package_with_leftovers(name: &str) -> PathBuf {
 
 #[test]
 fn the_c_target_is_kept_and_apple_double_and_the_build_are_left_out() {
-    let from = package_with_leftovers("to");
-    let to = scratch("to");
+    let held = held();
+    let from = package_with_leftovers(&held, "to");
+    let to = scratch(&held, "to");
     let copied = copy_package(&from, &to).unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(copied.apple_double, 1);
     assert!(to.join("Sources/CHelpers/helpers.c").is_file());
@@ -47,8 +52,9 @@ fn the_c_target_is_kept_and_apple_double_and_the_build_are_left_out() {
 
 #[test]
 fn copying_again_writes_only_what_changed() {
-    let from = package_with_leftovers("again");
-    let to = scratch("again");
+    let held = held();
+    let from = package_with_leftovers(&held, "again");
+    let to = scratch(&held, "again");
     copy_package(&from, &to).unwrap_or_else(|error| panic!("{error}"));
     std::fs::write(
         from.join("Sources/Uses/Uses.swift"),
@@ -63,10 +69,11 @@ fn copying_again_writes_only_what_changed() {
 #[cfg(unix)]
 #[test]
 fn a_link_is_copied_as_a_link() {
-    let from = package_with_leftovers("links");
+    let held = held();
+    let from = package_with_leftovers(&held, "links");
     std::os::unix::fs::symlink("helpers.h", from.join("Sources/CHelpers/include/linked.h"))
         .unwrap_or_else(|error| panic!("{error}"));
-    let to = scratch("links");
+    let to = scratch(&held, "links");
     copy_package(&from, &to).unwrap_or_else(|error| panic!("{error}"));
     let link = std::fs::read_link(to.join("Sources/CHelpers/include/linked.h"))
         .unwrap_or_else(|error| panic!("{error}"));
@@ -75,9 +82,12 @@ fn a_link_is_copied_as_a_link() {
 
 #[test]
 fn the_copy_builds_and_its_tests_pass() {
-    let to = scratch("build");
-    copy_package(&package_with_leftovers("build"), &to).unwrap_or_else(|error| panic!("{error}"));
+    let held = held();
+    let to = scratch(&held, "build");
+    copy_package(&package_with_leftovers(&held, "build"), &to)
+        .unwrap_or_else(|error| panic!("{error}"));
     let status = Command::new("swift")
+        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
         .args(["test", "--package-path"])
         .arg(&to)
         .status()
