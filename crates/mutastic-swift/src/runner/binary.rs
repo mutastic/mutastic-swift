@@ -137,6 +137,62 @@ pub fn xctest_command(launcher: &Launcher, bundle: &Path, tests: &[&str]) -> Com
     command
 }
 
+/// Every test of `library` in `bundle`, by the name a run selects it by: Swift Testing's whole IDs,
+/// from the event stream it writes when asked to list its tests (`scratch` holds it), and XCTest's
+/// `Module.Class/testName`, from the JSON it dumps: the bundle's own `--dump-tests-json` on Linux,
+/// and on macOS `swiftpm-xctest-helper`'s, as `swift test --list-tests` gets it there.
+pub fn list(
+    launcher: &Launcher,
+    bundle: &Path,
+    library: Library,
+    scratch: &Path,
+) -> io::Result<Vec<String>> {
+    fs::create_dir_all(scratch)?;
+    match library {
+        Library::SwiftTesting => {
+            let stream = scratch.join("tests.jsonl");
+            match fs::remove_file(&stream) {
+                Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+                _ => {}
+            }
+            let mut command = launcher.command(bundle, Library::SwiftTesting);
+            command
+                .arg("--list-tests")
+                .arg("--event-stream-output-path")
+                .arg(&stream)
+                .args(["--event-stream-version", "0"])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()?;
+            let text = fs::read_to_string(&stream).unwrap_or_default();
+            Ok(swift_testing::listed(&text))
+        }
+        Library::XCTest => {
+            let dumped = match launcher {
+                Launcher::Direct => {
+                    Command::new(bundle)
+                        .arg("--dump-tests-json")
+                        .stderr(Stdio::null())
+                        .output()?
+                        .stdout
+                }
+                Launcher::Helper(xcode) => {
+                    let output = scratch.join("xctests.json");
+                    xcode
+                        .xctest_helper()
+                        .arg(bundle)
+                        .arg(&output)
+                        .stdout(Stdio::null())
+                        .stderr(Stdio::null())
+                        .status()?;
+                    fs::read(&output).unwrap_or_default()
+                }
+            };
+            Ok(xctest::listed(&String::from_utf8_lossy(&dumped)))
+        }
+    }
+}
+
 /// Runs both libraries' selected tests, each from `bundle`, and reads what each did. `scratch`
 /// holds the event stream. A library with no test selected is run whole only when no test of the
 /// other is selected either.

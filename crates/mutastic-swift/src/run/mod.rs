@@ -1,23 +1,25 @@
-//! A run, end to end, on Linux or macOS: copy the package, find its sites, write every mutant into the
-//! copy and settle the build, run the tests once unmutated, then once for each mutant.
+//! A run, end to end, on Linux or macOS, through the core's parts ([`parts`]): read the package,
+//! find its mutants, build them all into the copy and settle it, list the tests, run them once
+//! with no mutant live, then once with each mutant live.
 //!
-//! Until the editions share an engine crate, this is the thin adapter between the Swift parts and
-//! the family's words: a mutant's fate is caught, missed, timed out, unviable or not run, and the
-//! score is the caught among those the tests ran to an end. Every test runs against every mutant,
-//! as there's no coverage yet, and the output is a line a mutant the tests missed and a summary.
+//! The run around the parts is this edition's own until the core has one: a mutant's fate is
+//! caught, missed, timed out, unviable or not run, and the score is the caught among those the
+//! tests ran to an end. Every test runs against every mutant, as there's no coverage yet, and the
+//! output is a line for each mutant the tests missed or timed out on, and a summary.
+
+pub mod parts;
 
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::Duration;
 
-use crate::build::settle::{self, Build, Mutated, Settled};
-use crate::build::{runtime, sites};
+use mutastic_core::parts::{Build, Built, ProjectReader, SiteFinder, Switches, Test, TestRunner};
+use mutastic_core::project::Project;
+use mutastic_core::sites::{Change, Crate};
+
 use crate::failure::Failure;
-use crate::project::{copy, package};
-use crate::runner::baseline::{self, Baseline};
-use crate::runner::binary::{self, Launcher, Run};
-use crate::runner::{Library, Outcome, Report};
+use crate::runner::binary::Launcher;
+use parts::{Artifact, NOTHING_RAN, Parts, Swift};
 
 /// What a run is given.
 #[derive(Debug, Clone)]
@@ -39,7 +41,7 @@ pub enum Fate {
     Missed,
     /// The tests ran past their limit.
     TimedOut,
-    /// No test started, so nothing was learned: never a catch.
+    /// No test of a library with tests started, so nothing was learned: never a catch.
     NotRun,
     /// It doesn't compile: the compiler's reason.
     Unviable(String),
@@ -50,8 +52,14 @@ pub enum Fate {
 pub struct Result {
     /// Its file, from the package's top.
     pub file: String,
-    /// What the finder said of it.
-    pub site: sites::Site,
+    /// Its line, from 1.
+    pub line: usize,
+    /// Its operator's id.
+    pub operator: &'static str,
+    /// The code it changes.
+    pub original: String,
+    /// What the code becomes.
+    pub replacement: String,
     /// What became of it.
     pub fate: Fate,
 }
@@ -88,239 +96,203 @@ impl Summary {
     }
 }
 
-/// The mutants of the package, run, with a line on `out` for each the tests missed.
+/// The mutants of the package, run, with a line on `out` for each the tests missed or timed out
+/// on.
 pub fn run(options: &Options, out: &mut dyn Write) -> std::result::Result<Summary, Failure> {
-    let copy = options.package.join(".build/mutastic/copy");
-    copy::copy_package(&options.package, &copy)
-        .map_err(|error| io_failure("copy-failed", &error))?;
-    let (files, arid) = mutated(options, &copy)?;
-    let settled = settle::settle(&files, || build(&copy)).map_err(|stalled| Failure {
-        code: "build-failed",
-        headline: "the copy with every mutant written didn't settle.".to_owned(),
-        notes: vec![stalled.to_string()],
-        commands: Vec::new(),
-    })?;
-    let bundle = binary::bundle_in(&copy.join(".build/debug"))
-        .map_err(|error| io_failure("no-test-binary", &error))?
-        .ok_or_else(|| Failure {
-            code: "no-test-binary",
-            headline: "the build made no test binary to run.".to_owned(),
-            notes: vec!["A package needs a test target for mutastic to run its tests.".to_owned()],
-            commands: Vec::new(),
-        })?;
-    let scratch = options.package.join(".build/mutastic/runs");
-    std::fs::create_dir_all(&scratch).map_err(|error| io_failure("copy-failed", &error))?;
     let launcher = Launcher::here().map_err(|error| Failure {
         code: "no-xcode",
         headline: format!("Xcode's test helper wasn't found: {error}."),
         notes: vec!["mutastic runs a package's tests on macOS with Xcode's own tools.".to_owned()],
         commands: vec!["xcode-select --install".to_owned()],
     })?;
-    let unlimited = Tests {
-        bundle: &bundle,
-        scratch: &scratch,
-        copy: &copy,
-        limit: BASELINE_LIMIT,
-        launcher: &launcher,
-        libraries: Vec::new(),
+    let parts = Parts {
+        synsites: options.synsites.clone(),
+        launcher,
     };
-    let (baseline, libraries) = baseline_of(&unlimited)?;
-    let tests = Tests {
-        limit: baseline.limit_for_all(),
-        libraries,
-        ..unlimited
-    };
-    let mut summary = run_each(&files, &settled, &tests);
-    summary.arid = arid;
+    let given = options.package.display().to_string();
+    let project = parts.read(&given).map_err(from_core)?;
+    let found = parts.find(&project, parts::OPERATORS);
+    if found.files.is_empty() && !project.roots.is_empty() {
+        return Err(no_site_finder(&options.synsites));
+    }
+    let live = found
+        .mutants
+        .iter()
+        .enumerate()
+        .filter(|(_, mutant)| mutant.skipped.is_none())
+        .map(|(index, _)| index)
+        .collect();
+    let built = parts
+        .build(&project, &found, &live, &|_| {})
+        .map_err(from_core)?;
+    let tests = parts
+        .list(&built.artifacts, &project.workspace)
+        .map_err(from_core)?;
+    let suite = Suite::of(&parts, &project, &built, &tests);
+    let limit = suite.baseline()?;
+    let summary = run_each(&found, &built, &suite, limit);
     report(&summary, out).map_err(|error| io_failure("output-failed", &error))?;
     Ok(summary)
 }
 
-/// Every file of the package's mutated targets, with its sites, numbered from 1 across the
-/// package, and the runtime written beside each target's sources in the copy; and how many sites
-/// were arid, which are left out.
-fn mutated(options: &Options, copy: &Path) -> std::result::Result<(Vec<Mutated>, usize), Failure> {
-    let targets =
-        package::targets(&options.package).map_err(|error| io_failure("no-package", &error))?;
-    let sources: Vec<PathBuf> = targets
-        .iter()
-        .flat_map(|target| target.sources.clone())
-        .collect();
-    let found = find_sites(&options.synsites, &options.package, &sources)?;
-    let mut number = 0;
-    let mut arid = 0;
-    let mut files = Vec::new();
-    for file in found {
-        let source = std::fs::read_to_string(options.package.join(&file.file))
-            .map_err(|error| io_failure("unreadable", &error))?;
-        let sites = file
-            .sites
-            .into_iter()
-            .filter(|site| {
-                arid += usize::from(site.arid.is_some());
-                site.arid.is_none()
-            })
-            .map(|site| {
-                number += 1;
-                (number, site)
-            })
-            .collect();
-        files.push(Mutated {
-            path: copy.join(&file.file),
-            source,
-            sites,
-        });
-    }
-    for target in &targets {
-        std::fs::write(copy.join(&target.path).join(runtime::FILE), runtime::SOURCE)
-            .map_err(|error| io_failure("copy-failed", &error))?;
-    }
-    Ok((files, arid))
-}
-
-fn find_sites(
-    synsites: &Path,
-    package: &Path,
-    sources: &[PathBuf],
-) -> std::result::Result<Vec<sites::FileSites>, Failure> {
-    let output = Command::new(synsites)
-        .args(sources)
-        .current_dir(package)
-        .output()
-        .map_err(|error| Failure {
-            code: "no-site-finder",
-            headline: format!(
-                "the site finder, {}, didn't start: {error}.",
-                synsites.display()
-            ),
-            notes: vec!["Build it, or name it with MUTASTIC_SWIFT_SYNSITES:".to_owned()],
-            commands: vec!["swift build --package-path helper --product synsites".to_owned()],
-        })?;
-    let read = sites::read(&String::from_utf8_lossy(&output.stdout));
-    read.map_err(|unreadable| Failure {
-        code: "site-finder-unread",
-        headline: format!("{unreadable}."),
-        notes: Vec::new(),
-        commands: Vec::new(),
-    })
-}
-
-/// `swift build --build-tests` in the copy.
-fn build(copy: &Path) -> io::Result<Build> {
-    let output = Command::new("swift")
-        .args(["build", "--build-tests", "--package-path"])
-        .arg(copy)
-        .output()?;
-    Ok(Build {
-        passed: output.status.success(),
-        output: format!(
-            "{}{}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
+fn no_site_finder(synsites: &Path) -> Failure {
+    Failure {
+        code: "no-site-finder",
+        headline: format!(
+            "the site finder, {}, found nothing to read.",
+            synsites.display()
         ),
-    })
+        notes: vec!["Build it, or name it with MUTASTIC_SWIFT_SYNSITES:".to_owned()],
+        commands: vec!["swift build --package-path helper --product synsites".to_owned()],
+    }
+}
+
+/// The tests, by the artifact each runs from: only an artifact with tests is run.
+struct Suite<'a> {
+    parts: &'a Parts,
+    project: &'a Project<Swift>,
+    runs: Vec<(&'a Artifact, Vec<&'a str>)>,
+}
+
+impl<'a> Suite<'a> {
+    fn of(
+        parts: &'a Parts,
+        project: &'a Project<Swift>,
+        built: &'a Built<Artifact>,
+        tests: &'a [Test],
+    ) -> Self {
+        let runs = built
+            .artifacts
+            .iter()
+            .enumerate()
+            .map(|(index, artifact)| {
+                let names: Vec<&str> = tests
+                    .iter()
+                    .filter(|test| test.artifact == index)
+                    .map(|test| test.name.as_str())
+                    .collect();
+                (artifact, names)
+            })
+            .filter(|(_, names)| !names.is_empty())
+            .collect();
+        Suite {
+            parts,
+            project,
+            runs,
+        }
+    }
+
+    /// Each artifact's tests, run with `switches`, within `limit`.
+    fn run(&self, switches: Switches, limit: Duration) -> Vec<mutastic_core::parts::Outcome> {
+        self.runs
+            .iter()
+            .map(|(artifact, names)| {
+                self.parts
+                    .run(artifact, &self.project.workspace, names, switches, limit)
+            })
+            .collect()
+    }
+
+    /// The tests run once with no mutant live: a red baseline stops the run. What a mutant's run
+    /// may take: five times what the baseline took, and a second, or ten seconds.
+    fn baseline(&self) -> std::result::Result<Duration, Failure> {
+        let outcomes = self.run(Switches::Off, BASELINE_LIMIT);
+        if self.runs.is_empty() || outcomes.iter().any(nothing_ran) {
+            return Err(red_baseline(
+                "The tests didn't start against the unmutated code.",
+                Vec::new(),
+            ));
+        }
+        if outcomes.iter().any(|outcome| !outcome.passed) {
+            let notes = outcomes
+                .iter()
+                .flat_map(|outcome| {
+                    let hung = outcome
+                        .timed_out
+                        .then(|| "Hung: the run, past its limit".to_owned());
+                    let failed = outcome
+                        .failures
+                        .iter()
+                        .map(|name| format!("Failed: {name}"));
+                    failed.chain(hung).collect::<Vec<_>>()
+                })
+                .collect();
+            return Err(red_baseline(
+                "The tests don't pass against the unmutated code.",
+                notes,
+            ));
+        }
+        let took: Duration = outcomes.iter().map(|outcome| outcome.took).sum();
+        Ok((took * 5 + Duration::from_secs(1)).max(Duration::from_secs(10)))
+    }
+}
+
+fn red_baseline(headline: &str, mut notes: Vec<String>) -> Failure {
+    notes.push("A mutant is caught only by a test that passes without it.".to_owned());
+    Failure {
+        code: "red-baseline",
+        headline: headline.to_owned(),
+        notes,
+        commands: vec!["swift test".to_owned()],
+    }
 }
 
 /// How long the unmutated tests may take, before they're taken to hang.
 const BASELINE_LIMIT: Duration = Duration::from_secs(30 * 60);
 
-/// The tests, run once with no mutant live: a red baseline stops the run.
-/// And the libraries whose tests it started, each of which a mutant's run must start too.
-fn baseline_of(tests: &Tests<'_>) -> std::result::Result<(Baseline, Vec<Library>), Failure> {
-    let report = run_live(tests, 0).map_err(|error| io_failure("test-run-failed", &error))?;
-    let baseline = baseline::check(&report).map_err(|red| red.failure())?;
-    let libraries = [Library::SwiftTesting, Library::XCTest]
-        .into_iter()
-        .filter(|library| started(&report, *library))
-        .collect();
-    Ok((baseline, libraries))
+fn nothing_ran(outcome: &mutastic_core::parts::Outcome) -> bool {
+    outcome.failure.as_deref() == Some(NOTHING_RAN)
 }
 
-/// Whether the run started any of `library`'s tests.
-fn started(report: &Report, library: Library) -> bool {
-    report.results.iter().any(|result| {
-        result.test.library == library && !matches!(result.outcome, Outcome::Skipped { .. })
-    })
-}
-
-/// The tests, with mutant `live` live, 0 for none, within the run's limit.
-fn run_live(tests: &Tests<'_>, live: u32) -> io::Result<Report> {
-    let run = Run {
-        tests: Vec::new(),
-        // The same hash seed every run: a dictionary's order otherwise changes from one run to the
-        // next, and a mutant of a sort over its keys (swift-log's `StreamLogHandler`) is caught in
-        // one run and missed in the next.
-        environment: vec![
-            ("MUTASTIC_ACTIVE".into(), live.to_string().into()),
-            ("SWIFT_DETERMINISTIC_HASHING".into(), "1".into()),
-        ],
-        limit: Some(tests.limit),
-        launcher: tests.launcher.clone(),
-    };
-    binary::run(tests.bundle, &run, tests.scratch)
-}
-
-/// Where the mutants' tests run, and how long each run may take.
-struct Tests<'a> {
-    bundle: &'a Path,
-    scratch: &'a Path,
-    copy: &'a Path,
+/// Each mutant's fate: the arid are left out, the withdrawn are unviable, and every other is run
+/// against every test.
+fn run_each(
+    found: &Crate<Swift>,
+    built: &Built<Artifact>,
+    suite: &Suite<'_>,
     limit: Duration,
-    launcher: &'a Launcher,
-    /// The libraries whose tests the baseline started.
-    libraries: Vec<Library>,
-}
-
-/// Each mutant's fate: the withdrawn are unviable, and every other is run against every test.
-fn run_each(files: &[Mutated], settled: &Settled, tests: &Tests<'_>) -> Summary {
+) -> Summary {
     let mut summary = Summary {
         results: Vec::new(),
-        rounds: settled.rounds,
+        rounds: built.rounds.len(),
         arid: 0,
     };
-    for file in files {
-        let name = file
-            .path
-            .strip_prefix(tests.copy)
-            .unwrap_or(&file.path)
-            .display()
-            .to_string();
-        for (number, site) in &file.sites {
-            let fate = match settled.withdrawn.get(number) {
-                Some(withdrawn) => Fate::Unviable(withdrawn.reason()),
-                None => fate(run_live(tests, *number), &tests.libraries),
-            };
-            summary.results.push(Result {
-                file: name.clone(),
-                site: site.clone(),
-                fate,
-            });
+    for (index, mutant) in found.mutants.iter().enumerate() {
+        if mutant.skipped.is_some() {
+            summary.arid += 1;
+            continue;
         }
+        let fate = match built.unviable.get(&index) {
+            Some(reason) => Fate::Unviable(reason.clone()),
+            None => fate(&suite.run(Switches::Live(mutant.ordinal), limit)),
+        };
+        let (original, replacement) = match &mutant.change {
+            Change::Replaced { before, after } => (before.clone(), after.clone()),
+            _ => (String::new(), mutant.replacement.clone()),
+        };
+        summary.results.push(Result {
+            file: shown_path(&mutant.file),
+            line: mutant.line,
+            operator: mutant.operator,
+            original,
+            replacement,
+            fate,
+        });
     }
     summary
 }
 
-/// What a mutant's run says of it. A failure to run, or a run in which a library whose tests the
-/// baseline started starts none, learned nothing, and is never a catch, nor a miss: a launcher
-/// that runs no tests would otherwise read as every mutant missed.
-fn fate(report: io::Result<Report>, libraries: &[Library]) -> Fate {
-    let Ok(report) = report else {
-        return Fate::NotRun;
-    };
-    if report.timed_out {
+/// What a mutant's runs say of it. A run that started none of its library's tests learned
+/// nothing, and is never a catch, nor a miss: a launcher that runs no tests would otherwise read
+/// as every mutant missed.
+fn fate(outcomes: &[mutastic_core::parts::Outcome]) -> Fate {
+    if outcomes.iter().any(|outcome| outcome.timed_out) {
         return Fate::TimedOut;
     }
-    let all_started = libraries.iter().all(|library| started(&report, *library));
-    if !report.started_any() || !all_started {
+    if outcomes.is_empty() || outcomes.iter().any(nothing_ran) {
         return Fate::NotRun;
     }
-    let failed = report.results.iter().any(|result| {
-        matches!(
-            result.outcome,
-            Outcome::Failed { .. } | Outcome::Unfinished | Outcome::Crashed
-        )
-    });
-    if failed || report.crashed() {
+    if outcomes.iter().any(|outcome| !outcome.passed) {
         Fate::Caught
     } else {
         Fate::Missed
@@ -335,11 +307,10 @@ fn report(summary: &Summary, out: &mut dyn Write) -> io::Result<()> {
             Fate::TimedOut => "timed out",
             _ => continue,
         };
-        let site = &result.site;
         writeln!(
             out,
             "{said} {}:{} {}: `{}` becomes `{}`",
-            result.file, site.line, site.operator, site.original, site.replacement
+            result.file, result.line, result.operator, result.original, result.replacement
         )?;
     }
     let count = |wanted: fn(&Fate) -> bool| summary.count(wanted);
@@ -360,6 +331,32 @@ fn report(summary: &Summary, out: &mut dyn Write) -> io::Result<()> {
     )
 }
 
+/// The variables a test process is given: the live mutant's number, 0 for none, and the same hash
+/// seed every run. A dictionary's order otherwise changes from one run to the next, and a mutant
+/// of a sort over its keys (swift-log's `StreamLogHandler`) is caught in one run and missed in the
+/// next.
+pub fn environment(live: u32) -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
+    vec![
+        ("MUTASTIC_ACTIVE".into(), live.to_string().into()),
+        ("SWIFT_DETERMINISTIC_HASHING".into(), "1".into()),
+    ]
+}
+
+/// A file's path as the run shows it, `/` between its parts.
+pub fn shown_path(path: &Path) -> String {
+    mutastic_core::project::slashed(path)
+}
+
+/// The core's failure, as this edition writes it until the core's reports print it.
+fn from_core(failure: mutastic_core::failure::Failure) -> Failure {
+    Failure {
+        code: failure.code.name(),
+        headline: failure.message,
+        notes: Vec::new(),
+        commands: Vec::new(),
+    }
+}
+
 fn io_failure(code: &'static str, error: &io::Error) -> Failure {
     Failure {
         code,
@@ -372,63 +369,28 @@ fn io_failure(code: &'static str, error: &io::Error) -> Failure {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::runner::{Library, TestId, TestResult};
-
-    fn report(outcomes: &[Outcome], ended: bool, timed_out: bool) -> Report {
-        Report {
-            results: outcomes
-                .iter()
-                .map(|outcome| TestResult {
-                    test: TestId {
-                        library: Library::SwiftTesting,
-                        id: "M.t()".to_owned(),
-                    },
-                    outcome: outcome.clone(),
-                    took: None,
-                })
-                .collect(),
-            ended,
-            timed_out,
-        }
-    }
+    use mutastic_core::parts::Outcome;
 
     #[test]
-    fn a_failed_test_catches_and_a_run_in_which_nothing_started_never_does() {
-        let failed = Outcome::Failed { issues: Vec::new() };
-        assert_eq!(
-            fate(Ok(report(&[Outcome::Passed, failed], true, false)), &[]),
-            Fate::Caught
-        );
-        assert_eq!(
-            fate(Ok(report(&[Outcome::Passed], true, false)), &[]),
-            Fate::Missed
-        );
-        assert_eq!(
-            fate(Ok(report(&[Outcome::Unfinished], false, false)), &[]),
-            Fate::Caught
-        );
-        assert_eq!(
-            fate(Ok(report(&[Outcome::TimedOut], false, true)), &[]),
-            Fate::TimedOut
-        );
-        assert_eq!(fate(Ok(report(&[], false, false)), &[]), Fate::NotRun);
-        assert_eq!(fate(Err(io::Error::other("no binary")), &[]), Fate::NotRun);
-    }
-
-    #[test]
-    fn a_library_the_baseline_ran_that_runs_nothing_against_a_mutant_learns_nothing() {
-        // Swift Testing's test passed; XCTest, which the baseline ran, started nothing.
-        let only_swift_testing = report(&[Outcome::Passed], true, false);
-        assert_eq!(
-            fate(
-                Ok(only_swift_testing.clone()),
-                &[Library::SwiftTesting, Library::XCTest]
-            ),
-            Fate::NotRun
-        );
-        assert_eq!(
-            fate(Ok(only_swift_testing), &[Library::SwiftTesting]),
-            Fate::Missed
-        );
+    fn a_failed_test_catches_and_a_run_that_started_nothing_never_does() {
+        let passed = Outcome::passed();
+        let failed = Outcome {
+            failures: vec!["M.t()".to_owned()],
+            failure: Some("assertion".to_owned()),
+            ..Outcome::default()
+        };
+        let nothing = Outcome {
+            failure: Some(NOTHING_RAN.to_owned()),
+            ..Outcome::default()
+        };
+        let timed_out = Outcome {
+            timed_out: true,
+            ..Outcome::default()
+        };
+        assert_eq!(fate(&[passed.clone(), failed]), Fate::Caught);
+        assert_eq!(fate(std::slice::from_ref(&passed)), Fate::Missed);
+        assert_eq!(fate(&[timed_out]), Fate::TimedOut);
+        assert_eq!(fate(&[passed, nothing]), Fate::NotRun);
+        assert_eq!(fate(&[]), Fate::NotRun);
     }
 }

@@ -176,6 +176,18 @@ impl Reading {
     }
 }
 
+/// The whole ID of each test a listing's stream names, in its order: its `test` records that are
+/// functions, not suites.
+pub fn listed(stream: &str) -> Vec<String> {
+    stream
+        .lines()
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .filter(|record| record["kind"].as_str() == Some("test"))
+        .filter(|record| record["payload"]["kind"].as_str() == Some("function"))
+        .filter_map(|record| record["payload"]["id"].as_str().map(str::to_owned))
+        .collect()
+}
+
 /// When an event happened, on the stream's monotonic clock: `instant.absolute`, in seconds.
 fn instant(payload: &Value) -> Option<f64> {
     payload["instant"]["absolute"].as_f64()
@@ -193,4 +205,20 @@ fn skip_reason(message: &str) -> String {
         .and_then(|(_, quoted)| quoted.strip_suffix('"'))
         .unwrap_or(message)
         .to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_listing_names_each_test_function_by_its_whole_id() {
+        let stream = concat!(
+            r#"{"kind":"test","payload":{"kind":"suite","id":"M.Suite"},"version":0}"#,
+            "\n",
+            r#"{"kind":"test","payload":{"kind":"function","id":"M.Suite/t()/F.swift:3:4"},"version":0}"#,
+            "\n",
+        );
+        assert_eq!(listed(stream), ["M.Suite/t()/F.swift:3:4"]);
+    }
 }

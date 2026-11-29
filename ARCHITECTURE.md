@@ -1,8 +1,8 @@
 # Architecture
 
 How mutastic for Swift is built, for people working on it. For the conventions the code is held
-to, see [AGENTS.md](AGENTS.md). The engine isn't written yet: this page says where its pieces will
-go, and holds the boundaries from the first module on.
+to, see [AGENTS.md](AGENTS.md). The engine runs a SwiftPM package's mutants end to end, on Linux
+and macOS; this page says where its pieces are and will go, and holds the boundaries between them.
 
 ## The shape
 
@@ -23,6 +23,22 @@ project, behind a switch, so a single build holds them all and each test run pic
    `test-without-building` with `-only-testing` per test.
 5. **The report.** The family's formats, cards and events, from the library crates mutastic-rs
    shares, taken by git tag.
+
+## The core
+
+What every edition shares, its model of a run and the traits a run's parts implement, is
+mutastic-rs's `mutastic-core`, taken from its repository at a commit (`Cargo.toml`), and moved
+forward on purpose. `run::parts` implements the four parts for SwiftPM, each by wrapping this
+crate's own: `ProjectReader` reads the package with `swift package describe`, `SiteFinder` runs the
+site finder, `Build` writes and settles the copy, and `TestRunner` lists and runs the bundle's
+tests, one artifact for each library.
+
+The core's mutant replaces its site with its replacement; a Swift mutant is written in an arm. So
+a mutant's site is its arm's bytes, its replacement the arm with only its change, and its form the
+arm's shape (a statement or a local's value is `Statement`, a condition `Expression`, an insert
+`Insert`). A declaration's extension keeps the closures in it that hold mutants, so settle blames
+an error outside every arm as before. A mutant's id is the core's, made from its file, its
+declaration, its operator, its change, and which of the declaration's same changes it is.
 
 ## Where things go
 
@@ -54,9 +70,7 @@ everything it uses.
 | project | `project` | The package: the copy its mutants are built in |
 | base | `failure` | Errors, written as the family writes them |
 
-Layers to come, as the engine grows, from the Rust edition's: output (the formats and the
-progress line), run (coverage and the mutants side by side), build (the one build), and project
-(the package, its mutants and its settings).
+A layer to come, as the engine grows: output, the core's formats and the progress line.
 
 ## Running tests
 
