@@ -8,9 +8,11 @@ enum Arid {
   static let writesOutput = "arid: only writes output"
   static let checkMessage = "arid: only a failed check's message"
   static let checksCResult = "arid: only checks a C call's result"
+  static let onlySizes = "arid: only sizes a collection's first allocation"
 
   /// Why `node`'s mutant is arid, or `nil` when it isn't.
   static func reason(for node: Syntax) -> String? {
+    if Capacity.onlySizes(node) { return onlySizes }
     var current: Syntax? = node
     while let here = current {
       if isBoundary(here) { return nil }

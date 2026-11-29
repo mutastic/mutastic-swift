@@ -183,6 +183,7 @@ impl Configuring for Swift {
             "arid: only writes output" => Some("mutastic:output"),
             "arid: only a failed check's message" => Some("mutastic:check-message"),
             "arid: only checks a C call's result" => Some("mutastic:c-results"),
+            "arid: only sizes a collection's first allocation" => Some("mutastic:capacity"),
             _ => None,
         }
     }
@@ -192,6 +193,7 @@ impl Configuring for Swift {
             "mutastic:output",
             "mutastic:check-message",
             "mutastic:c-results",
+            "mutastic:capacity",
         ]
     }
 

@@ -23,7 +23,7 @@ pub struct Arid {
 }
 
 /// The site finder's arid rules (`ARCHITECTURE.md`'s "What gets no sites").
-static ARID: [Arid; 3] = [
+static ARID: [Arid; 4] = [
     Arid {
         id: "only-writes-output",
         reason: "arid: only writes output",
@@ -42,6 +42,13 @@ static ARID: [Arid; 3] = [
         description: "A `precondition`, an `assert` or a `guard` that fails, of a C call's \
                       result against a constant (`err == 0` after `pthread_mutex_init`), and \
                       the check itself: no test can make the C library fail.",
+    },
+    Arid {
+        id: "capacity",
+        reason: "arid: only sizes a collection's first allocation",
+        description: "The room a collection or a buffer starts with or makes, and the arithmetic \
+                      that works it out: `reserveCapacity(_:)`'s argument, a `minimumCapacity:` \
+                      or `Data(capacity:)`'s. Removing the call itself is counted.",
     },
 ];
 
@@ -220,6 +227,8 @@ mod tests {
         assert_eq!(rule.map(AridRule::id), Some("only-writes-output"));
         let c_result = Swift::arid_rule("arid: only checks a C call's result");
         assert_eq!(c_result.map(AridRule::id), Some("checks-c-results"));
+        let capacity = Swift::arid_rule("arid: only sizes a collection's first allocation");
+        assert_eq!(capacity.map(AridRule::id), Some("capacity"));
         assert!(Swift::arid_rule("equivalent: same").is_none());
     }
 }
