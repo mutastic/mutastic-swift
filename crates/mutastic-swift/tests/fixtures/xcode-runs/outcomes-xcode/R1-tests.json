@@ -1,0 +1,145 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64e",
+      "deviceId" : "00008112-0000000000000000",
+      "deviceName" : "My Mac",
+      "modelName" : "MacBook Air",
+      "osBuildNumber" : "25F71",
+      "osVersion" : "26.5",
+      "platform" : "macOS"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "OutcomesXCTests.swift:6: XCTAssertEqual failed: (\"1\") is not equal to (\"2\")",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "5s",
+                  "durationInSeconds" : 5.266200065612793,
+                  "name" : "testFails()",
+                  "nodeIdentifier" : "OutcomesXCTests/testFails()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesXCTests/testFails",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                },
+                {
+                  "duration" : "0.091s",
+                  "durationInSeconds" : 0.09078097343444824,
+                  "name" : "testPasses()",
+                  "nodeIdentifier" : "OutcomesXCTests/testPasses()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesXCTests/testPasses",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "Test skipped - not yet",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "0.054s",
+                  "durationInSeconds" : 0.05377197265625,
+                  "name" : "testSkipped()",
+                  "nodeIdentifier" : "OutcomesXCTests/testSkipped()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesXCTests/testSkipped",
+                  "nodeType" : "Test Case",
+                  "result" : "Skipped"
+                }
+              ],
+              "name" : "OutcomesXCTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesXCTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.0012s",
+                  "durationInSeconds" : 0.00121307373046875,
+                  "name" : "passes()",
+                  "nodeIdentifier" : "OutcomesSwiftTests/passes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesSwiftTests/passes()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "OutcomesSwiftTests.swift:6: Expectation failed: 1 == 2",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "0.0035s",
+                  "durationInSeconds" : 0.003459930419921875,
+                  "name" : "fails()",
+                  "nodeIdentifier" : "OutcomesSwiftTests/fails()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesSwiftTests/fails()",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "Test skipped: not yet",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "0.000068s",
+                  "durationInSeconds" : 6.794929504394531e-05,
+                  "name" : "skipped()",
+                  "nodeIdentifier" : "OutcomesSwiftTests/skipped()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesSwiftTests/skipped()",
+                  "nodeType" : "Test Case",
+                  "result" : "Skipped"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "twice is known to be wrong here",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "duration" : "0.00018s",
+                  "durationInSeconds" : 0.00017595291137695312,
+                  "name" : "knownIssue()",
+                  "nodeIdentifier" : "OutcomesSwiftTests/knownIssue()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesSwiftTests/knownIssue()",
+                  "nodeType" : "Test Case",
+                  "result" : "Expected Failure"
+                }
+              ],
+              "name" : "OutcomesSwiftTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesSwiftTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            }
+          ],
+          "name" : "OutcomesTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "Outcomes",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

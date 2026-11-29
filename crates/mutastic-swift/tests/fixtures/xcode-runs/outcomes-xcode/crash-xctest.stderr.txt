@@ -1,0 +1,23 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath RX.xcresult -only-testing:OutcomesTests/OutcomesXCTests/testCrashes
+2026-11-29 02:51:08.406 xcodebuild[29323:17127507] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:51:08.418 xcodebuild[29323:17127507] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64e, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:DriverKit, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Designed for [iPad,iPhone], id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00008112-0000000000000000, name:My Mac }
+2026-11-29 02:51:09.440 xcodebuild[29323:17127507] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:51:50.841 xcodebuild[29323:17127507] [MT] IDETestOperationsObserverDebug: 41.391 elapsed -- Testing started completed.
+2026-11-29 02:51:50.842 xcodebuild[29323:17127507] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-29 02:51:50.842 xcodebuild[29323:17127507] [MT] IDETestOperationsObserverDebug: 41.391 sec, +41.391 sec -- end
+Failing tests:
+	OutcomesXCTests.testCrashes()
+
+** TEST EXECUTE FAILED **
+

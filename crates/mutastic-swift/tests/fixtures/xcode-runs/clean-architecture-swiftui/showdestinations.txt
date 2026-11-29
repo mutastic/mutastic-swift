@@ -1,0 +1,42 @@
+# xcodebuild -showdestinations -scheme CountriesSwiftUI
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -showdestinations -scheme CountriesSwiftUI
+
+Resolve Package Graph
+
+Fetching from https://github.com/nalexn/EnvironmentOverrides
+
+Fetching from https://github.com/nalexn/ViewInspector
+
+Creating working copy of package ‘EnvironmentOverrides’
+
+Checking out 0.0.4 of package ‘EnvironmentOverrides’
+
+Creating working copy of package ‘ViewInspector’
+
+Checking out 0.10.5 of package ‘ViewInspector’
+
+
+Resolved source packages:
+  ViewInspector: https://github.com/nalexn/ViewInspector @ 0.10.5
+  EnvironmentOverrides: https://github.com/nalexn/EnvironmentOverrides @ 0.0.4
+
+
+
+	Available destinations for the "CountriesSwiftUI" scheme:
+		{ platform:macOS, arch:arm64, id:00008112-0000000000000000, name:My Mac }
+		{ platform:iOS, arch:arm64, id:00008130-0000000000000000, name:Your iPhone }
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
+		{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
+		{ platform:macOS, name:Any Mac }
+		{ platform:iOS Simulator, arch:arm64, id:62882EF4-6EF0-4F4B-8D83-D7E33B1F1A68, OS:26.5, name:iPad (A16) }
+		{ platform:iOS Simulator, arch:arm64, id:A3F0EC19-49AA-4160-A455-14AF42EDDD18, OS:26.5, name:iPad Air 11-inch (M4) }
+		{ platform:iOS Simulator, arch:arm64, id:A6B4D9F0-A213-4DA3-8E97-433D287C3498, OS:26.5, name:iPad Air 13-inch (M4) }
+		{ platform:iOS Simulator, arch:arm64, id:A5EF74C0-CE51-4A33-8260-7416AC74D062, OS:26.5, name:iPad Pro 11-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:D91FF23C-05B6-4B80-9E4F-C20BCCEF4AF0, OS:26.5, name:iPad Pro 13-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:3A51F3BA-8BE9-433A-8ED8-B88872AD6F90, OS:26.5, name:iPad mini (A17 Pro) }
+		{ platform:iOS Simulator, arch:arm64, id:2D14E139-08F4-4BA7-B460-CDFE2FBD37D7, OS:26.5, name:iPhone 17 }
+		{ platform:iOS Simulator, arch:arm64, id:16A141EC-A389-4B50-BCF3-8AE1DBA084A0, OS:26.5, name:iPhone 17 Pro }
+		{ platform:iOS Simulator, arch:arm64, id:3494CBE8-66E0-49F6-B5C1-82B77EA9C3E2, OS:26.5, name:iPhone 17 Pro Max }
+		{ platform:iOS Simulator, arch:arm64, id:9F0366A1-53B0-4D64-A93C-01D18B2D5C6B, OS:26.5, name:iPhone 17e }
+		{ platform:iOS Simulator, arch:arm64, id:4C9FED5B-F2CB-4350-B186-B028FD887D3C, OS:26.5, name:iPhone Air }

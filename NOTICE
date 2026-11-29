@@ -1,0 +1,14 @@
+mutastic for Swift
+
+The test fixtures in crates/mutastic-swift/tests/fixtures/xcode-runs/ hold output recorded from
+building and testing these projects, each at its pin in corpus/corpus.yaml. The output is the
+tools', not the projects' code, but it names their files and tests, so they are credited here:
+
+- Kingfisher, https://github.com/onevcat/Kingfisher, MIT License, Copyright (c) 2019 Wei Wang
+- clean-architecture-swiftui, https://github.com/nalexn/clean-architecture-swiftui, MIT License,
+  Copyright (c) 2019 Alexey
+- NetNewsWire, https://github.com/Ranchero-Software/NetNewsWire, MIT License,
+  Copyright (c) 2002-2025 Brent Simmons
+- Alamofire, https://github.com/Alamofire/Alamofire, MIT License,
+  Copyright (c) 2014-2022 Alamofire Software Foundation (http://alamofire.org/)
+- Rectangle, https://github.com/rxhanson/Rectangle, MIT License, Copyright (c) 2019-2026 Ryan Hanson

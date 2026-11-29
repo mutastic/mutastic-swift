@@ -1,0 +1,10 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -enumerate-tests -test-enumeration-format json -test-enumeration-output-path enumerate.json
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -enumerate-tests -test-enumeration-format json -test-enumeration-output-path enumerate.json
+
+
+Test session results, code coverage, and logs:
+	/Users/you/Library/Developer/Xcode/DerivedData/Outcomes-fffoujhmgrtmxtbtgvlszhmlcprx/Logs/Test/Test-Outcomes-2026.11.29_02-49-42--0500.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+

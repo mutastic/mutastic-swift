@@ -1,0 +1,24 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath R1.xcresult -skip-testing:OutcomesTests/OutcomesXCTests/testCrashes '-skip-testing:OutcomesTests/OutcomesSwiftTests/crashes()'
+2026-11-29 02:50:07.780 xcodebuild[28596:17114135] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:50:07.787 xcodebuild[28596:17114135] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64e, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:DriverKit, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Designed for [iPad,iPhone], id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00008112-0000000000000000, name:My Mac }
+2026-11-29 02:50:09.293 xcodebuild[28596:17114135] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:50:43.314 xcodebuild[28596:17114135] [MT] IDETestOperationsObserverDebug: 34.011 elapsed -- Testing started completed.
+2026-11-29 02:50:43.314 xcodebuild[28596:17114135] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-29 02:50:43.314 xcodebuild[28596:17114135] [MT] IDETestOperationsObserverDebug: 34.011 sec, +34.011 sec -- end
+Failing tests:
+	OutcomesXCTests.testFails()
+	OutcomesSwiftTests.fails()
+
+** TEST EXECUTE FAILED **
+

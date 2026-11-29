@@ -58,3 +58,10 @@ each one's licence.
 | `synced-folders/` | Made by hand: Xcode 16's folders kept in step with the disk, with exceptions both ways, and their files |
 
 To copy them again, check each project out at its pin and copy those files, keeping their paths.
+
+## xcode-runs/
+
+What `xcodebuild`, `xcresulttool`, `xccov` and `simctl` print, recorded with Xcode 26.6 on a Mac on
+29 Nov 2026: our own `outcomes-xcode` project, Kingfisher, clean-architecture-swiftui on a
+simulator, three projects' listings, and Rectangle's failed build. Its
+[README](xcode-runs/README.md) and each folder's say what made each file.

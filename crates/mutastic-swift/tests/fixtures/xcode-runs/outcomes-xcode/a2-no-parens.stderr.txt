@@ -1,0 +1,19 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath A2N.xcresult -only-testing:OutcomesTests/OutcomesSwiftTests/passes
+2026-11-29 02:52:36.629 xcodebuild[30516:17152195] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:52:36.636 xcodebuild[30516:17152195] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64e, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:DriverKit, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Designed for [iPad,iPhone], id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00008112-0000000000000000, name:My Mac }
+2026-11-29 02:52:36.978 xcodebuild[30516:17152195] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:52:37.240 xcodebuild[30516:17152195] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:52:39.724 xcodebuild[30516:17152195] [MT] IDETestOperationsObserverDebug: 2.704 elapsed -- Testing started completed.
+2026-11-29 02:52:39.724 xcodebuild[30516:17152195] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-29 02:52:39.724 xcodebuild[30516:17152195] [MT] IDETestOperationsObserverDebug: 2.704 sec, +2.704 sec -- end

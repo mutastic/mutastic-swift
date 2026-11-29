@@ -1,0 +1,11 @@
+# xcodebuild build-for-testing -project Rectangle.xcodeproj -scheme Rectangle -destination platform=macOS -derivedDataPath DD CODE_SIGNING_ALLOWED=NO
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00008112-0000000000000000, name:My Mac }
+** TEST BUILD FAILED **
+
+
+The following build commands failed:
+	CompileAssetCatalogVariant thinned /Users/you/work/rectangle/DD/Build/Products/Debug/Rectangle.app/Contents/Resources /Users/you/work/rectangle/Rectangle/AppIcon.icon /Users/you/work/rectangle/Rectangle/Assets.xcassets (in target 'Rectangle' from project 'Rectangle')
+	Building project Rectangle for testing with scheme Rectangle
+(2 failures)

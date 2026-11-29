@@ -1,0 +1,24 @@
+{
+  "devicesAndConfigurations" : [
+
+  ],
+  "environmentDescription" : "CountriesSwiftUI · Built with macOS 26.5",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1795939036.622,
+  "passedTests" : 0,
+  "result" : "unknown",
+  "skippedTests" : 0,
+  "startTime" : 1795939000.377,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - CountriesSwiftUI",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 0
+}

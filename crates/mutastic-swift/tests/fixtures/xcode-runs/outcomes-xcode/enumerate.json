@@ -1,0 +1,67 @@
+{
+  "errors" : [
+
+  ],
+  "values" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "crashes()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "fails()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "knownIssue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "passes()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "skipped()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "OutcomesSwiftTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testCrashes()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFails()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPasses()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSkipped()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "OutcomesXCTests"
+            }
+          ],
+          "kind" : "target",
+          "name" : "OutcomesTests"
+        }
+      ],
+      "kind" : "plan",
+      "name" : "Outcomes"
+    }
+  ]
+}

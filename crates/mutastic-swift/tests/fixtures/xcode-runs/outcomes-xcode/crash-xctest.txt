@@ -1,0 +1,27 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath RX.xcresult -only-testing:OutcomesTests/OutcomesXCTests/testCrashes
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath RX.xcresult "-only-testing:OutcomesTests/OutcomesXCTests/testCrashes"
+
+Writing result bundle at path:
+	/Users/you/work/outcomes-xcode/RX.xcresult
+
+Test Suite 'Selected tests' started at 2026-11-29 02:51:14.731.
+Test Suite 'OutcomesTests.xctest' started at 2026-11-29 02:51:14.733.
+Test Suite 'OutcomesXCTests' started at 2026-11-29 02:51:14.733.
+Test Case '-[OutcomesTests.OutcomesXCTests testCrashes]' started.
+OutcomesTests/OutcomesXCTests.swift:8: Fatal error: crashes on purpose
+2026-11-29 02:51:14.740763-0500 xctest[29416:17128443] OutcomesTests/OutcomesXCTests.swift:8: Fatal error: crashes on purpose
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-11-29 02:51:36.595.
+Test Suite 'OutcomesTests.xctest' started at 2026-11-29 02:51:36.596.
+Test Suite 'OutcomesTests.xctest' passed at 2026-11-29 02:51:36.596.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-29 02:51:36.596.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+
+Test session results, code coverage, and logs:
+	/Users/you/work/outcomes-xcode/RX.xcresult
+
+Testing started
