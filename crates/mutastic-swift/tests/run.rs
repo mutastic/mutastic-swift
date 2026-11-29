@@ -1,0 +1,79 @@
+//! `mutastic-swift run` end to end, on Linux, on a copy of the pricing sample: the site finder
+//! built from `helper/` (CI keeps its build), every mutant written and settled, the baseline run,
+//! then each mutant's tests. The sample's tests miss two of its mutants, at the edges.
+#![cfg(target_os = "linux")]
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn repository() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+/// The site finder, built as the helper's tests build it.
+fn synsites() -> PathBuf {
+    let helper = repository().join("helper");
+    let built = Command::new("swift")
+        .args([
+            "build",
+            "--product",
+            "synsites",
+            "--force-resolved-versions",
+            "--package-path",
+        ])
+        .arg(&helper)
+        .status()
+        .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
+    assert!(built.success(), "the site finder builds");
+    helper.join(".build/debug/synsites")
+}
+
+#[test]
+fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
+    let sample = std::env::temp_dir().join(format!("mutastic-swift-run-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&sample);
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .arg("run")
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(
+        said.contains("22 mutants: 20 caught, 2 missed, 0 timed out, 0 unviable, 0 not run; 0 arid left out; score 90.9%; settled in 1 build"),
+        "{said}"
+    );
+    assert!(
+        said.contains("Pricing.swift:12 mutastic/boundary: `>=` becomes `>`"),
+        "{said}"
+    );
+    assert!(
+        said.contains("Pricing.swift:20 mutastic/comparison: `<` becomes `!=`"),
+        "{said}"
+    );
+}
+
+#[test]
+fn a_threshold_above_the_score_fails_the_run() {
+    let sample =
+        std::env::temp_dir().join(format!("mutastic-swift-run-high-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&sample);
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["run", "--threshold=95"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

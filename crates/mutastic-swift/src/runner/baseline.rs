@@ -16,6 +16,13 @@ pub struct Baseline {
 }
 
 impl Baseline {
+    /// How long a run of every test the baseline ran may take against a mutant, as
+    /// [`Baseline::limit`] says.
+    pub fn limit_for_all(&self) -> Duration {
+        let all: Vec<TestId> = self.took.keys().cloned().collect();
+        self.limit(&all)
+    }
+
     /// How long a run of `tests` against a mutant may take: five times what they took here, and a
     /// second, or ten seconds, as the Rust edition allows. A test whose library gave no time counts
     /// as none; the ten seconds cover it.
