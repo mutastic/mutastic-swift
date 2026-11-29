@@ -327,17 +327,20 @@ fn fate(report: io::Result<Report>, libraries: &[Library]) -> Fate {
     }
 }
 
-/// A line for each mutant the tests missed, then the summary.
+/// A line for each mutant the tests missed or timed out on, then the summary.
 fn report(summary: &Summary, out: &mut dyn Write) -> io::Result<()> {
     for result in &summary.results {
-        if result.fate == Fate::Missed {
-            let site = &result.site;
-            writeln!(
-                out,
-                "missed {}:{} {}: `{}` becomes `{}`",
-                result.file, site.line, site.operator, site.original, site.replacement
-            )?;
-        }
+        let said = match result.fate {
+            Fate::Missed => "missed",
+            Fate::TimedOut => "timed out",
+            _ => continue,
+        };
+        let site = &result.site;
+        writeln!(
+            out,
+            "{said} {}:{} {}: `{}` becomes `{}`",
+            result.file, site.line, site.operator, site.original, site.replacement
+        )?;
     }
     let count = |wanted: fn(&Fate) -> bool| summary.count(wanted);
     writeln!(
