@@ -20,7 +20,7 @@ swift-sources := "helper/Package.swift helper/Sources helper/Tests samples/prici
 setup:
     git config core.hooksPath .githooks
 
-# Runs mutastic-swift on a package (Linux, so far), samples/pricing unless named, building it first
+# Runs mutastic-swift on a package, samples/pricing unless named, building the finder and engine
 [group('run')]
 run *args:
     sh scripts/run.sh "$@"

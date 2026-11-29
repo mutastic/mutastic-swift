@@ -1,12 +1,12 @@
-//! Every command but `run` on Linux, run as a person runs it, says the edition can't test anything
-//! yet, and exits 2.
+//! Every command but `run` on Linux and macOS, run as a person runs it, says the edition can't
+//! test anything yet, and exits 2.
 
 use std::process::Command;
 
 #[test]
-fn every_command_but_a_run_on_linux_says_the_edition_is_not_ready() {
+fn every_command_but_a_run_says_the_edition_is_not_ready() {
     let mut commands = vec![&[][..], &["--version"][..], &["explain", "m1"][..]];
-    if !cfg!(target_os = "linux") {
+    if !cfg!(any(target_os = "linux", target_os = "macos")) {
         commands.push(&["run", "."][..]);
     }
     for args in commands {

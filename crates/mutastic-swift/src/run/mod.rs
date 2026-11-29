@@ -1,4 +1,4 @@
-//! A run, end to end, on Linux: copy the package, find its sites, write every mutant into the
+//! A run, end to end, on Linux or macOS: copy the package, find its sites, write every mutant into the
 //! copy and settle the build, run the tests once unmutated, then once for each mutant.
 //!
 //! Until the editions share an engine crate, this is the thin adapter between the Swift parts and
@@ -16,8 +16,8 @@ use crate::build::{runtime, sites};
 use crate::failure::Failure;
 use crate::project::{copy, package};
 use crate::runner::baseline::{self, Baseline};
-use crate::runner::binary::{self, Run};
-use crate::runner::{Outcome, Report};
+use crate::runner::binary::{self, Launcher, Run};
+use crate::runner::{Library, Outcome, Report};
 
 /// What a run is given.
 #[derive(Debug, Clone)]
@@ -110,12 +110,25 @@ pub fn run(options: &Options, out: &mut dyn Write) -> std::result::Result<Summar
         })?;
     let scratch = options.package.join(".build/mutastic/runs");
     std::fs::create_dir_all(&scratch).map_err(|error| io_failure("copy-failed", &error))?;
-    let baseline = baseline_of(&bundle, &scratch)?;
-    let tests = Tests {
+    let launcher = Launcher::here().map_err(|error| Failure {
+        code: "no-xcode",
+        headline: format!("Xcode's test helper wasn't found: {error}."),
+        notes: vec!["mutastic runs a package's tests on macOS with Xcode's own tools.".to_owned()],
+        commands: vec!["xcode-select --install".to_owned()],
+    })?;
+    let unlimited = Tests {
         bundle: &bundle,
         scratch: &scratch,
         copy: &copy,
+        limit: BASELINE_LIMIT,
+        launcher: &launcher,
+        libraries: Vec::new(),
+    };
+    let (baseline, libraries) = baseline_of(&unlimited)?;
+    let tests = Tests {
         limit: baseline.limit_for_all(),
+        libraries,
+        ..unlimited
     };
     let mut summary = run_each(&files, &settled, &tests);
     summary.arid = arid;
@@ -212,18 +225,26 @@ fn build(copy: &Path) -> io::Result<Build> {
 const BASELINE_LIMIT: Duration = Duration::from_secs(30 * 60);
 
 /// The tests, run once with no mutant live: a red baseline stops the run.
-fn baseline_of(bundle: &Path, scratch: &Path) -> std::result::Result<Baseline, Failure> {
-    let report = run_live(bundle, scratch, 0, Some(BASELINE_LIMIT))
-        .map_err(|error| io_failure("test-run-failed", &error))?;
-    baseline::check(&report).map_err(|red| red.failure())
+/// And the libraries whose tests it started, each of which a mutant's run must start too.
+fn baseline_of(tests: &Tests<'_>) -> std::result::Result<(Baseline, Vec<Library>), Failure> {
+    let report = run_live(tests, 0).map_err(|error| io_failure("test-run-failed", &error))?;
+    let baseline = baseline::check(&report).map_err(|red| red.failure())?;
+    let libraries = [Library::SwiftTesting, Library::XCTest]
+        .into_iter()
+        .filter(|library| started(&report, *library))
+        .collect();
+    Ok((baseline, libraries))
 }
 
-fn run_live(
-    bundle: &Path,
-    scratch: &Path,
-    live: u32,
-    limit: Option<Duration>,
-) -> io::Result<Report> {
+/// Whether the run started any of `library`'s tests.
+fn started(report: &Report, library: Library) -> bool {
+    report.results.iter().any(|result| {
+        result.test.library == library && !matches!(result.outcome, Outcome::Skipped { .. })
+    })
+}
+
+/// The tests, with mutant `live` live, 0 for none, within the run's limit.
+fn run_live(tests: &Tests<'_>, live: u32) -> io::Result<Report> {
     let run = Run {
         tests: Vec::new(),
         // The same hash seed every run: a dictionary's order otherwise changes from one run to the
@@ -233,9 +254,10 @@ fn run_live(
             ("MUTASTIC_ACTIVE".into(), live.to_string().into()),
             ("SWIFT_DETERMINISTIC_HASHING".into(), "1".into()),
         ],
-        limit,
+        limit: Some(tests.limit),
+        launcher: tests.launcher.clone(),
     };
-    binary::run(bundle, &run, scratch)
+    binary::run(tests.bundle, &run, tests.scratch)
 }
 
 /// Where the mutants' tests run, and how long each run may take.
@@ -244,6 +266,9 @@ struct Tests<'a> {
     scratch: &'a Path,
     copy: &'a Path,
     limit: Duration,
+    launcher: &'a Launcher,
+    /// The libraries whose tests the baseline started.
+    libraries: Vec<Library>,
 }
 
 /// Each mutant's fate: the withdrawn are unviable, and every other is run against every test.
@@ -263,12 +288,7 @@ fn run_each(files: &[Mutated], settled: &Settled, tests: &Tests<'_>) -> Summary 
         for (number, site) in &file.sites {
             let fate = match settled.withdrawn.get(number) {
                 Some(withdrawn) => Fate::Unviable(withdrawn.reason()),
-                None => fate(run_live(
-                    tests.bundle,
-                    tests.scratch,
-                    *number,
-                    Some(tests.limit),
-                )),
+                None => fate(run_live(tests, *number), &tests.libraries),
             };
             summary.results.push(Result {
                 file: name.clone(),
@@ -280,16 +300,18 @@ fn run_each(files: &[Mutated], settled: &Settled, tests: &Tests<'_>) -> Summary 
     summary
 }
 
-/// What a mutant's run says of it. A failure to run, or a run in which no test started, learned
-/// nothing, and is never a catch.
-fn fate(report: io::Result<Report>) -> Fate {
+/// What a mutant's run says of it. A failure to run, or a run in which a library whose tests the
+/// baseline started starts none, learned nothing, and is never a catch, nor a miss: a launcher
+/// that runs no tests would otherwise read as every mutant missed.
+fn fate(report: io::Result<Report>, libraries: &[Library]) -> Fate {
     let Ok(report) = report else {
         return Fate::NotRun;
     };
     if report.timed_out {
         return Fate::TimedOut;
     }
-    if !report.started_any() {
+    let all_started = libraries.iter().all(|library| started(&report, *library));
+    if !report.started_any() || !all_started {
         return Fate::NotRun;
     }
     let failed = report.results.iter().any(|result| {
@@ -371,22 +393,39 @@ mod tests {
     fn a_failed_test_catches_and_a_run_in_which_nothing_started_never_does() {
         let failed = Outcome::Failed { issues: Vec::new() };
         assert_eq!(
-            fate(Ok(report(&[Outcome::Passed, failed], true, false))),
+            fate(Ok(report(&[Outcome::Passed, failed], true, false)), &[]),
             Fate::Caught
         );
         assert_eq!(
-            fate(Ok(report(&[Outcome::Passed], true, false))),
+            fate(Ok(report(&[Outcome::Passed], true, false)), &[]),
             Fate::Missed
         );
         assert_eq!(
-            fate(Ok(report(&[Outcome::Unfinished], false, false))),
+            fate(Ok(report(&[Outcome::Unfinished], false, false)), &[]),
             Fate::Caught
         );
         assert_eq!(
-            fate(Ok(report(&[Outcome::TimedOut], false, true))),
+            fate(Ok(report(&[Outcome::TimedOut], false, true)), &[]),
             Fate::TimedOut
         );
-        assert_eq!(fate(Ok(report(&[], false, false))), Fate::NotRun);
-        assert_eq!(fate(Err(io::Error::other("no binary"))), Fate::NotRun);
+        assert_eq!(fate(Ok(report(&[], false, false)), &[]), Fate::NotRun);
+        assert_eq!(fate(Err(io::Error::other("no binary")), &[]), Fate::NotRun);
+    }
+
+    #[test]
+    fn a_library_the_baseline_ran_that_runs_nothing_against_a_mutant_learns_nothing() {
+        // Swift Testing's test passed; XCTest, which the baseline ran, started nothing.
+        let only_swift_testing = report(&[Outcome::Passed], true, false);
+        assert_eq!(
+            fate(
+                Ok(only_swift_testing.clone()),
+                &[Library::SwiftTesting, Library::XCTest]
+            ),
+            Fate::NotRun
+        );
+        assert_eq!(
+            fate(Ok(only_swift_testing), &[Library::SwiftTesting]),
+            Fate::Missed
+        );
     }
 }
