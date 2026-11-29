@@ -143,6 +143,14 @@ impl Declaring for Swift {
     const ENVIRONMENT: &'static [Entry] = ENVIRONMENT;
     const EXIT_CODES: &'static [Entry] = EXIT_CODES;
     const RUNNERS: &'static [(&'static str, &'static str)] = &[];
+    const WORDS: &'static [&'static str] = &[
+        "run", "verify", "explain", "ignore", "next", "mutants", "gate", "baseline", "help",
+    ];
+    const EXAMPLES: &'static [&'static str] = &[
+        "mutastic run",
+        "mutastic run samples/pricing --threshold=70",
+        "mutastic verify m86f9a31d samples/pricing",
+    ];
     const PAGE_HEAD: &'static str = "The Swift edition's commands, written from their \
                                      declarations in `crates/mutastic-swift/src/commands.rs`.";
 }

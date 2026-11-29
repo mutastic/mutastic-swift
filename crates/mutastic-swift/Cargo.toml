@@ -17,7 +17,7 @@ path = "src/main.rs"
 [dependencies]
 # What every edition shares: the model of a run, its parts' traits, the reports and the commands.
 # Taken from mutastic-rs's repository at a commit; moved forward on purpose.
-mutastic-core = { git = "https://github.com/mutastic/mutastic-rs", rev = "93c71508cbfaf6b963ae578a07409df0bf6d5a0a" }
+mutastic-core = { git = "https://github.com/mutastic/mutastic-rs", rev = "882d15d224fea63c34b51a4ffe52c29a12dbd112" }
 serde_json = "1"
 
 [lints]
