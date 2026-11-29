@@ -742,6 +742,7 @@ fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcome {
         failure,
         took,
         started,
+        signal: report.signal,
         ..Outcome::default()
     }
 }

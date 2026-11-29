@@ -206,6 +206,7 @@ pub fn run(bundle: &Path, run: &Run, scratch: &Path) -> io::Result<Report> {
         results: Vec::new(),
         ended: true,
         timed_out: false,
+        signal: None,
     };
     if whole || !swift_testing_ids.is_empty() {
         let stream = scratch.join("events.jsonl");
@@ -238,7 +239,8 @@ fn swift_testing_run(
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()?;
-    let (timed_out, _) = finish(child, limit)?;
+    let finished = finish(child, limit)?;
+    let timed_out = finished.timed_out;
     let text = match fs::read(stream) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
         Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
@@ -249,6 +251,7 @@ fn swift_testing_run(
     if timed_out {
         report.mark_timed_out();
     }
+    report.signal = finished.signal;
     Ok(report)
 }
 
@@ -262,30 +265,32 @@ fn xctest_run(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
-    let (timed_out, printed) = finish(child, limit)?;
+    let finished = finish(child, limit)?;
+    let (timed_out, printed) = (finished.timed_out, finished.printed);
     let mut report = xctest::read_stdout(&String::from_utf8_lossy(&printed));
     named_as_selected(&mut report, selected);
     if timed_out {
         report.mark_timed_out();
     }
+    report.signal = finished.signal;
     Ok(report)
 }
 
 /// Waits for `child`, killing it once `limit` has passed: whether it was killed, and what it
 /// printed, stdout and then stderr. Each is read as it goes, on a thread, so a full pipe never
 /// holds it up.
-fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<(bool, Vec<u8>)> {
+fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<Finished> {
     let stdout = child.stdout.take().map(read_all);
     let stderr = child.stderr.take().map(read_all);
     let deadline = limit.map(|limit| Instant::now() + limit);
-    let timed_out = loop {
-        if child.try_wait()?.is_some() {
-            break false;
+    let (timed_out, signal) = loop {
+        if let Some(status) = child.try_wait()? {
+            break (false, signal_of(status));
         }
         if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
             child.kill()?;
             child.wait()?;
-            break true;
+            break (true, None);
         }
         std::thread::sleep(POLL);
     };
@@ -293,7 +298,32 @@ fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<(bool, Vec<u8
     for reader in [stdout, stderr].into_iter().flatten() {
         printed.extend(reader.join().unwrap_or_default());
     }
-    Ok((timed_out, printed))
+    Ok(Finished {
+        timed_out,
+        signal,
+        printed,
+    })
+}
+
+/// How a test process finished: killed for its time limit, the signal it died of, and what it
+/// printed.
+struct Finished {
+    timed_out: bool,
+    signal: Option<i32>,
+    printed: Vec<u8>,
+}
+
+/// The signal a process died of, where the platform says.
+fn signal_of(status: std::process::ExitStatus) -> Option<i32> {
+    #[cfg(unix)]
+    {
+        std::os::unix::process::ExitStatusExt::signal(&status)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = status;
+        None
+    }
 }
 
 /// Everything `pipe` gives, read on a thread of its own.

@@ -37,6 +37,7 @@ the work can still be done without it.
 |---|---|
 | `setup` | Turns on the commit message hook |
 | `build` | Compiles the engine and the helper |
+| `run` | Builds the site finder and the engine, and runs mutastic on a package: `samples/pricing` unless one is named |
 | `lock` | Writes `Cargo.lock` and each package's `Package.resolved` again, after changing a version |
 | `fmt` | Formats the Rust and the Swift |
 | `lint` | The format and every lint as errors: rustfmt, Clippy, swift-format and SwiftLint |
@@ -63,6 +64,10 @@ people and agents type these words, so none goes or comes unseen.
   a release gathers the files into it.
 - **Dependencies:** commit `Cargo.lock` and `Package.resolved` with the change (`just lock`). A new
   Rust dependency's licence must be one [deny.toml](deny.toml) allows.
+- **Stopping a test process by time:** use `timeout -s KILL`, never plain `timeout`. Its SIGTERM is
+  one a project's tests may handle themselves: swift-service-lifecycle's take it as the signal to
+  shut down gracefully, and a mutant that breaks shutdown then runs until it's killed another way.
+  mutastic's own runs kill with SIGKILL.
 
 ## Pull requests
 

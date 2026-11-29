@@ -22,34 +22,42 @@ use super::edition::{OPERATORS, Swift, Toolchain};
 use super::parts::{Artifact, ONE_AT_A_TIME, UNCAPTURED};
 use crate::runner::Library;
 
-/// A terminal read without the platform's calls, which this crate leaves to the Rust edition's
-/// own: no keys, no signals, no tab progress, its width from `COLUMNS`.
+/// The terminal, as `mutastic-terminal` reads it: the family's one crate with unsafe code, which
+/// this crate leaves to it.
 #[derive(Debug)]
-pub struct Plain;
+pub struct Tty;
 
-impl Terminal for Plain {
-    type Guard = ();
-    type Keys = ();
-    const TAB_CLEARED: &'static str = "";
+impl Terminal for Tty {
+    type Guard = mutastic_terminal::Guard;
+    type Keys = mutastic_terminal::Keys;
+    const TAB_CLEARED: &'static str = mutastic_terminal::TAB_CLEARED;
 
-    fn guard() {}
-    fn keys() {}
-    fn listening((): &()) -> bool {
-        false
+    fn guard() -> mutastic_terminal::Guard {
+        mutastic_terminal::Guard::take()
     }
-    fn tab_progress(_: impl Fn(&str) -> Option<String>) -> bool {
-        false
+    fn keys() -> mutastic_terminal::Keys {
+        mutastic_terminal::Keys::listen()
     }
-    fn tab_shown(_: bool) {}
-    fn listen_for_signals() {}
+    fn listening(keys: &mutastic_terminal::Keys) -> bool {
+        keys.listening()
+    }
+    fn tab_progress(var: impl Fn(&str) -> Option<String>) -> bool {
+        mutastic_terminal::tab_progress(var)
+    }
+    fn tab_shown(shown: bool) {
+        mutastic_terminal::tab_shown(shown);
+    }
+    fn listen_for_signals() {
+        mutastic_terminal::listen_for_signals();
+    }
     fn stopping() -> bool {
-        false
+        mutastic_terminal::stopping()
     }
     fn asked() -> bool {
-        false
+        mutastic_terminal::asked()
     }
     fn width() -> Option<usize> {
-        std::env::var("COLUMNS").ok()?.parse().ok()
+        mutastic_terminal::width()
     }
 }
 
@@ -63,7 +71,7 @@ impl Progressing for Swift {
     };
     const COMPILER: &'static str = "swift";
     type Started = ();
-    type Terminal = Plain;
+    type Terminal = Tty;
 
     fn started(_: &Value, (): &()) -> Map<String, Value> {
         Map::new()

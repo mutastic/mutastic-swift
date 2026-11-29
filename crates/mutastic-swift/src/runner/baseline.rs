@@ -132,6 +132,7 @@ mod tests {
                 .collect(),
             ended,
             timed_out: false,
+            signal: None,
         }
     }
 

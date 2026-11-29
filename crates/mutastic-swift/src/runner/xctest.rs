@@ -56,6 +56,7 @@ pub fn read_xunit(xml: &str) -> Report {
         results,
         ended: xml.contains("</testsuites>"),
         timed_out: false,
+        signal: None,
     }
 }
 
@@ -283,6 +284,7 @@ impl StdoutReading {
             results,
             ended: self.ended,
             timed_out: false,
+            signal: None,
         }
     }
 }

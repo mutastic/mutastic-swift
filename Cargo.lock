@@ -125,8 +125,14 @@ name = "mutastic-swift"
 version = "0.0.0"
 dependencies = [
  "mutastic-core",
+ "mutastic-terminal",
  "serde_json",
 ]
+
+[[package]]
+name = "mutastic-terminal"
+version = "1.4.0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=2181e13b12cb58c0576c6f590e2d92458477a532#2181e13b12cb58c0576c6f590e2d92458477a532"
 
 [[package]]
 name = "proc-macro2"

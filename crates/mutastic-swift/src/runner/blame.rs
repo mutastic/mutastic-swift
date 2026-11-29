@@ -98,6 +98,7 @@ mod tests {
             ],
             ended: false,
             timed_out: false,
+            signal: None,
         };
         let mut ran = Vec::new();
         let blamed = blame(
@@ -110,11 +111,13 @@ mod tests {
                         results: vec![result("b", Outcome::Unfinished)],
                         ended: false,
                         timed_out: false,
+                        signal: None,
                     },
                     id => Report {
                         results: vec![result(id, Outcome::Passed)],
                         ended: true,
                         timed_out: false,
+                        signal: None,
                     },
                 })
             },
@@ -133,12 +136,14 @@ mod tests {
             results: vec![result("a", Outcome::Unfinished)],
             ended: false,
             timed_out: false,
+            signal: None,
         };
         let blamed = blame(&[test("a")], &crashed, |_| {
             Ok(Report {
                 results: Vec::new(),
                 ended: false,
                 timed_out: false,
+                signal: None,
             })
         })
         .unwrap_or_else(|error| panic!("{error}"));
