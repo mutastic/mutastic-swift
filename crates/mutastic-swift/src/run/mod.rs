@@ -14,7 +14,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use mutastic_core::config::{self, Configuration};
 use mutastic_core::ignores;
 use mutastic_core::parts::{Build, Built, ProjectReader, SiteFinder, Switches, Test, TestRunner};
 use mutastic_core::project::Project;
@@ -34,10 +33,10 @@ pub struct Options {
     /// The site finder.
     pub synsites: PathBuf,
     /// The score, from 0 to 100, the run must reach.
-    pub threshold: u8,
-    /// `--operators`: the sets, namespaces and operators to run, as `operators:` takes them; none
-    /// for mutastic.yaml's, or the defaults.
-    pub operators: Vec<String>,
+    pub threshold: f64,
+    /// The operators to run, as `--operators`, mutastic.yaml's `operators:` or the defaults
+    /// choose them.
+    pub operators: Vec<&'static str>,
     /// `--only`: the mutants to run, by id; none for every one. Each one's fate is the verdict.
     pub only: Vec<String>,
 }
@@ -61,7 +60,7 @@ pub fn run(options: &Options) -> std::result::Result<Report, Failure> {
     };
     let given = options.package.display().to_string();
     let project = parts.read(&given).map_err(from_core)?;
-    let operators = operators(options, &project.workspace)?;
+    let operators = options.operators.clone();
     let (found, live) = chosen_mutants(options, &parts, &project, &operators)?;
     let chosen = |id: &str| options.only.is_empty() || options.only.iter().any(|only| only == id);
     let built = parts
@@ -84,7 +83,7 @@ pub fn run(options: &Options) -> std::result::Result<Report, Failure> {
         operators,
         tests: tests.len(),
         rounds: built.rounds.len(),
-        threshold: f64::from(options.threshold),
+        threshold: options.threshold,
         setup,
         coverage,
         mutants,
@@ -195,22 +194,6 @@ fn report(
         measured: BTreeMap::new(),
         ext: parts::Toolchain::here(),
     }
-}
-
-/// The operators a run uses: `--operators`, else mutastic.yaml's `operators:`, else the defaults.
-fn operators(
-    options: &Options,
-    workspace: &Path,
-) -> std::result::Result<Vec<&'static str>, Failure> {
-    let configuration = Configuration::read::<Swift>(workspace).map_err(from_core)?;
-    let (entries, from) = if !options.operators.is_empty() {
-        (options.operators.clone(), "--operators".to_owned())
-    } else if !configuration.operators.is_empty() {
-        (configuration.operators, config::FILE.to_owned())
-    } else {
-        (vec!["defaults".to_owned()], String::new())
-    };
-    config::resolve::<Swift>(&entries, &from).map_err(from_core)
 }
 
 /// Each mutant the project has decided not to test, in `.mutastic/ignores.yaml`, made but skipped,
