@@ -87,6 +87,7 @@ jobs:
         with:
           tool: just@1.59.0
       - run: just justfile-check
+      - run: sh scripts/test-just.sh
       - run: just changelog-check "$BASE" "$HEAD_SHA" "$TITLE"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}

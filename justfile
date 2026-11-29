@@ -20,6 +20,11 @@ swift-sources := "helper/Package.swift helper/Sources helper/Tests samples/prici
 setup:
     git config core.hooksPath .githooks
 
+# Says what this repository is, how to try it and where things are
+[group('setup')]
+intro:
+    @cat .github/intro.txt
+
 # Runs a mutastic command, run unless named (just run explain ID), on samples/pricing unless named
 [group('run')]
 run *args:
@@ -100,7 +105,8 @@ changelog-check *args:
 merge N *body:
     sh .githooks/merge-pr "$@"
 
-# Checks the justfile's format, and that its verbs are those .github/just-verbs.txt lists
+# Checks the justfile's format, that its verbs are those .github/just-verbs.txt lists, and that
+# `just intro` names only verbs and paths that are here
 [group('ci')]
 [script('bash')]
 justfile-check:
@@ -112,3 +118,4 @@ justfile-check:
       echo "People and agents type them: keep a verb, or say it's gone in the list and the docs." >&2
       exit 1
     fi
+    sh scripts/intro-check.sh "$just"
