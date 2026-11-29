@@ -1,0 +1,50 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath RS.xcresult '-only-testing:OutcomesTests/OutcomesSwiftTests/crashes()'
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath RS.xcresult "-only-testing:OutcomesTests/OutcomesSwiftTests/crashes()"
+
+Writing result bundle at path:
+	/Users/you/work/outcomes-xcode/RS.xcresult
+
+Test Suite 'Selected tests' started at 2026-11-29 02:52:01.045.
+Test Suite 'OutcomesTests.xctest' started at 2026-11-29 02:52:01.045.
+Test Suite 'OutcomesTests.xctest' passed at 2026-11-29 02:52:01.045.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-29 02:52:01.046.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite OutcomesSwiftTests started.
+◇ Test crashes() started.
+OutcomesTests/OutcomesSwiftTests.swift:8: Fatal error: crashes on purpose
+2026-11-29 02:52:01.048672-0500 xctest[29889:17140315] OutcomesTests/OutcomesSwiftTests.swift:8: Fatal error: crashes on purpose
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-11-29 02:52:03.765.
+Test Suite 'OutcomesTests.xctest' started at 2026-11-29 02:52:03.765.
+Test Suite 'OutcomesTests.xctest' passed at 2026-11-29 02:52:03.766.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-29 02:52:03.766.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite OutcomesSwiftTests started.
+◇ Test crashes() started.
+OutcomesTests/OutcomesSwiftTests.swift:8: Fatal error: crashes on purpose
+2026-11-29 02:52:03.767604-0500 xctest[29905:17140507] OutcomesTests/OutcomesSwiftTests.swift:8: Fatal error: crashes on purpose
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-11-29 02:52:05.076.
+Test Suite 'OutcomesTests.xctest' started at 2026-11-29 02:52:05.077.
+Test Suite 'OutcomesTests.xctest' passed at 2026-11-29 02:52:05.077.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-29 02:52:05.077.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+
+Test session results, code coverage, and logs:
+	/Users/you/work/outcomes-xcode/RS.xcresult
+
+Testing started

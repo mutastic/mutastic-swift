@@ -1,0 +1,49 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64e",
+        "deviceId" : "00008112-0000000000000000",
+        "deviceName" : "My Mac",
+        "modelName" : "MacBook Air",
+        "osBuildNumber" : "25F71",
+        "osVersion" : "26.5",
+        "platform" : "macOS"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Outcomes · Built with macOS 26.5",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1795938737.531,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1795938716.302,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Crash: xctest at OutcomesSwiftTests.crashes()",
+      "targetName" : "OutcomesTests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "OutcomesSwiftTests/crashes()",
+      "testIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesSwiftTests/crashes()",
+      "testName" : "crashes()"
+    }
+  ],
+  "title" : "Test - Outcomes",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}

@@ -1,0 +1,10 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Kingfisher_macosx26.5-arm64.xctestrun -destination platform=macOS -derivedDataPath DD -enumerate-tests -test-enumeration-format json -test-enumeration-output-path enumerate.json
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun DD/Build/Products/Kingfisher_macosx26.5-arm64.xctestrun -destination platform=macOS -derivedDataPath DD -enumerate-tests -test-enumeration-format json -test-enumeration-output-path enumerate.json
+
+
+Test session results, code coverage, and logs:
+	/Users/you/work/kingfisher/DD/Logs/Test/Test-Kingfisher-2026.11.29_02-54-18--0500.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+

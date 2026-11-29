@@ -1,0 +1,26 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath A2N.xcresult -only-testing:OutcomesTests/OutcomesSwiftTests/passes
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath A2N.xcresult "-only-testing:OutcomesTests/OutcomesSwiftTests/passes"
+
+Writing result bundle at path:
+	/Users/you/work/outcomes-xcode/A2N.xcresult
+
+Test Suite 'Selected tests' started at 2026-11-29 02:52:39.454.
+Test Suite 'OutcomesTests.xctest' started at 2026-11-29 02:52:39.454.
+Test Suite 'OutcomesTests.xctest' passed at 2026-11-29 02:52:39.454.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-29 02:52:39.454.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite OutcomesSwiftTests started.
+✔ Suite OutcomesSwiftTests passed after 0.001 seconds.
+✔ Test run with 0 tests in 1 suite passed after 0.001 seconds.
+
+Test session results, code coverage, and logs:
+	/Users/you/work/outcomes-xcode/A2N.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

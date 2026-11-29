@@ -1,0 +1,35 @@
+# xcodegen 2.45.4 wrote Outcomes.xcodeproj from this: xcodegen generate
+name: Outcomes
+options:
+  bundleIdPrefix: io.mutastic.fixtures
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+targets:
+  Outcomes:
+    type: framework
+    platform: macOS
+    sources: [Sources/Outcomes]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+  OutcomesTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/OutcomesTests]
+    dependencies:
+      - target: Outcomes
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Outcomes:
+    shared: true
+    build:
+      targets:
+        Outcomes: all
+        OutcomesTests: [test]
+    test:
+      targets: [OutcomesTests]

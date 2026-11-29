@@ -38,3 +38,10 @@ XCTest's results, which never reach the event stream.
 
 The macOS form of a test's name, `-[Module.Class test]`, is in `tests/xctest.rs` as text: it was
 written from what the Mac's survey saw, and is checked against a recording on a Mac later.
+
+## xcode-runs/
+
+What `xcodebuild`, `xcresulttool`, `xccov` and `simctl` print, recorded with Xcode 26.6 on a Mac on
+29 Nov 2026: our own `outcomes-xcode` project, Kingfisher, clean-architecture-swiftui on a
+simulator, three projects' listings, and Rectangle's failed build. Its
+[README](xcode-runs/README.md) and each folder's say what made each file.
