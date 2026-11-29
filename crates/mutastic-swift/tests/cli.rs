@@ -105,16 +105,42 @@ fn the_gate_has_nothing_to_check_until_a_task_opens() {
     assert!(stderr.starts_with("mutastic"), "{stderr}");
 }
 
-/// `--at` says it isn't the Swift edition's yet, rather than run every mutant.
+/// `--at` takes the mutants on a line: pricing's three on its `total >= 100`.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
-fn at_says_it_is_not_here_yet() {
-    let (code, _, stderr) = mutastic(&["mutants", "--at=Sources/Pricing/Pricing.swift:12"]);
+fn at_takes_the_mutants_on_a_line() {
+    let (code, stdout, stderr) = mutastic(&["mutants", "--at=Sources/Pricing/Pricing.swift:12"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    let ids: Vec<&str> = stdout
+        .lines()
+        .filter_map(|line| line.split_whitespace().next())
+        .filter(|word| word.starts_with('m') && word.len() == 9)
+        .collect();
+    assert_eq!(ids, ["m8dfdbb10", "mee8738a6", "m86f9a31d"], "{stdout}");
+}
+
+/// A line with no mutant on it is refused, with the nearest lines that have one and the command
+/// that lists them, never a run of none; and a file mutastic doesn't mutate is named as such.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn at_refuses_a_line_with_no_mutant_and_names_the_nearest() {
+    let (code, _, stderr) = mutastic(&["mutants", "--at=Sources/Pricing/Pricing.swift:1"]);
     assert_eq!(code, Some(2), "{stderr}");
     assert!(
-        stderr.contains("can't run the mutants on some lines with --at yet"),
+        stderr.contains("no mutant on Pricing.swift:1; there are on 12, 13, 15, 20 and 21."),
         "{stderr}"
     );
+    assert!(
+        stderr.contains("mutastic mutants --at=Sources/Pricing/Pricing.swift:12-21 ."),
+        "{stderr}"
+    );
+    let (code, _, stderr) = mutastic(&["mutants", "--at=Package.swift:3"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("isn't in the package's sources"),
+        "{stderr}"
+    );
+    assert!(stderr.contains("in Sources/Pricing"), "{stderr}");
 }
 
 /// A run split in two shares, put back together with `--from-shards`, is the whole run: pricing's

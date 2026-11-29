@@ -9,7 +9,7 @@ use std::path::Path;
 use mutastic_core::at::{At, Lines};
 use mutastic_core::command::{Commanding, Options};
 use mutastic_core::engine::{self, Files};
-use mutastic_core::failure::{Code, Failure};
+use mutastic_core::failure::Failure;
 use mutastic_core::gate::{Names, TestCode, fingerprint};
 use mutastic_core::gate_count::Counting;
 use mutastic_core::parts::ProjectReader;
@@ -82,18 +82,21 @@ impl Commanding for Swift {
         Ok(shares.report(project, (found, results), run))
     }
 
-    /// `--at` isn't the Swift edition's yet: it says so, rather than run every mutant.
-    fn at_files(_: &[At], _: &Project<Self>, _: &Crate<Self>) -> Result<Vec<Lines>, Failure> {
-        Err(not_yet_at())
+    fn at_files(
+        asked: &[At],
+        project: &Project<Self>,
+        found: &Crate<Self>,
+    ) -> Result<Vec<Lines>, Failure> {
+        crate::at::files(asked, project, found)
     }
 
     fn at_on(
-        _: &[Lines],
-        _: &Crate<Self>,
-        _: &dyn Fn(&Mutant) -> bool,
-        _: &str,
+        asked: &[Lines],
+        found: &Crate<Self>,
+        chosen: &dyn Fn(&Mutant) -> bool,
+        dir: &str,
     ) -> Result<BTreeSet<String>, Failure> {
-        Err(not_yet_at())
+        crate::at::on(asked, found, chosen, dir)
     }
 
     /// The build takes no arguments of the person's yet, so a record is keyed by none.
@@ -150,13 +153,6 @@ impl Commanding for Swift {
     fn listed_tests(list: &str) -> Vec<&str> {
         list.split(", ").filter(|test| !test.is_empty()).collect()
     }
-}
-
-fn not_yet_at() -> Failure {
-    Code::OptionNotTaken.with(
-        "the Swift edition can't run the mutants on some lines with --at yet; --only takes them \
-         by id",
-    )
 }
 
 fn hex(bytes: &[u8]) -> String {

@@ -75,7 +75,7 @@ everything it uses.
 
 | Layer | Modules | What they are |
 |---|---|---|
-| command | `cli`, `commands`, `commanding` | The command line: what's typed, the exit status, and what the core's commands ask of the edition |
+| command | `cli`, `commands`, `commanding`, `at` | The command line: what's typed, the exit status, and what the core's commands ask of the edition |
 | output | `report` | What the core's reports take from the edition: its docs, arid rules and statements |
 | run | `run` | A run end to end, through the core's: the edition, its parts and what only it knows |
 | tests | `runner`, `xcode` | Running the tests, and reading what each library says they did; `xcode`, what needs macOS |
