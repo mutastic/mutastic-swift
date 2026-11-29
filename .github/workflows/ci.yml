@@ -2,15 +2,14 @@
 # and the tests, for the Rust engine and the Swift helper and samples. Actions are pinned to a
 # commit, and the Swift image to a digest: a tag can be moved.
 #
-# Linux first. macOS runners cost ten times Linux's minutes while the repository is private, and
-# most of the edition doesn't need one, so everything runs on Linux, in the official Swift image.
-# `changes` decides from the paths changed whether anything needs macOS: Xcode code under
-# crates/*/src/xcode/, or the helper's Darwin* sources. Only then does the macOS job run, on a pull
-# request and in the merge queue; never on a push to main, which lands what the queue just tested.
-# A job skipped by its `if` counts as passed for a required check, so `macOS` can be required and
-# the merge queue still works. The nightly (nightly.yml) runs macOS whatever changed, so a change
-# to the macOS job is run there: the next night, or now with `gh workflow run nightly.yml --ref
-# <branch>`.
+# Linux first. macOS runners are slow and scarce, and most of the edition doesn't need one, so
+# everything runs on Linux, in the official Swift image. `changes` decides from the paths changed
+# whether anything needs macOS: Xcode code under crates/*/src/xcode/, or the helper's Darwin*
+# sources. Only then does the macOS job run, on a pull request and in the merge queue; never on a
+# push to main, which lands what the queue just tested. A job skipped by its `if` counts as passed
+# for a required check, so `macOS` can be required and the merge queue still works. The nightly
+# (nightly.yml) runs macOS whatever changed, so a change to the macOS job is run there: the next
+# night, or now with `gh workflow run nightly.yml --ref <branch>`.
 #
 # On a pull request that changes nothing the build or the tests read (the changelog's entries, the
 # corpus list, the docs, the hooks, the other workflows), the Linux job is skipped too. If the
