@@ -1,6 +1,6 @@
 # Contributing to mutastic for Swift
 
-The Swift edition is private and pre-release: it's being built, and nothing here is promised yet.
+The Swift edition isn't released yet: it's being built, and nothing here is promised yet.
 This page is how the work is done, so that it reads the same as in the Rust and Java editions.
 
 ## Setting up

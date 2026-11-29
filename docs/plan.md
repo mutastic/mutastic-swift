@@ -121,10 +121,9 @@ with no shared entry edited.
 
 ## Keeping the Mac out of the critical path
 
-macOS runners are slow, scarce and, while the repository is private, billed at ten times the Linux
-rate. Most of the Swift edition doesn't need one: the spike ran the engine, site discovery, the
-SwiftSyntax helper, SwiftPM, Swift Testing, XCTest and the event stream on Linux. Only Xcode,
-Apple-only frameworks and macOS's test launcher need a Mac.
+macOS runners are slow and scarce. Most of the Swift edition doesn't need one: the spike ran the
+engine, site discovery, the SwiftSyntax helper, SwiftPM, Swift Testing, XCTest and the event stream
+on Linux. Only Xcode, Apple-only frameworks and macOS's test launcher need a Mac.
 
 1. **Design for Linux first.** The Xcode and macOS code sits behind one module with a narrow
    interface. Everything else is built and tested on Linux.

@@ -31,9 +31,8 @@ or later (6.3.3 is what CI uses), SwiftLint and [just](https://just.systems) 1.5
 
 ## Linux first
 
-macOS runners are slow, scarce and, while the repository is private, billed at ten times Linux's
-rate. Most of the Swift edition doesn't need one: the engine, the helper, SwiftPM, Swift Testing
-and XCTest all run on Linux. So:
+macOS runners are slow and scarce. Most of the Swift edition doesn't need one: the engine, the
+helper, SwiftPM, Swift Testing and XCTest all run on Linux. So:
 
 - **Xcode and macOS code lives in one place:** `crates/*/src/xcode/` in Rust, and files named
   `Darwin*` under `helper/Sources/` in Swift. CI's macOS job runs on a pull request, and in the
