@@ -1,8 +1,7 @@
 #!/bin/sh
-# `just run [command] [arguments]`: checks the toolchains, builds the site finder and the engine,
-# then runs mutastic-swift. The command is mutastic's (`run`, `mutants`, `explain`, …), `run` unless
-# the first word names one, so `just run`, `just run run samples/pricing` and `just run explain ID`
-# all work; the package is samples/pricing unless an argument names one.
+# `just run <command> [arguments]`: checks the toolchains, builds the site finder and the engine,
+# then runs mutastic-swift with the arguments as they're given, as every edition's `just run` does:
+# `just run run samples/pricing`, `just run explain <id> samples/pricing`.
 set -eu
 top=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -50,25 +49,4 @@ fi
 swift build --package-path "$top/helper" --product synsites --force-resolved-versions
 cargo build --locked --manifest-path "$top/Cargo.toml"
 
-# The command, when the first word is one of mutastic's; `run` otherwise.
-command=run
-case ${1:-} in
-  run | verify | explain | ignore | next | mutants | gate | baseline)
-    command=$1
-    shift
-    ;;
-esac
-has_package=false
-for argument in "$@"; do
-  case $argument in
-    -*) ;;
-    *) if [ -f "$argument/Package.swift" ]; then has_package=true; fi ;;
-  esac
-done
-# The sample is named as typed from the top, and last, where every command takes its directory, so
-# the commands a card offers read as the docs' do.
-if [ "$has_package" = false ]; then
-  cd "$top"
-  set -- "$@" samples/pricing
-fi
-MUTASTIC_SWIFT_SYNSITES="$top/helper/.build/debug/synsites" exec "$top/target/debug/mutastic-swift" "$command" "$@"
+MUTASTIC_SWIFT_SYNSITES="$top/helper/.build/debug/synsites" exec "$top/target/debug/mutastic-swift" "$@"
