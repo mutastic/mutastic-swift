@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use mutastic_core::edition::{Edition, Extension};
+use mutastic_core::edition::Edition;
 use mutastic_core::failure::{Code, Failure};
 use mutastic_core::parts::{self, Building, Built, Outcome, Round, Switches, Test};
 use mutastic_core::project::Project;
@@ -24,71 +24,10 @@ use mutastic_core::sites::{Change, Crate, File, Form, Function, Mutant};
 use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
+pub use crate::project::edition::{Declaration, Package, Swift, Toolchain};
 use crate::project::{copy, package};
 use crate::runner::binary::{self, Launcher, Run};
 use crate::runner::{Library, Outcome as TestOutcome, Report, TestId};
-
-/// The Swift edition, as the core names it. `Default`, as the core's `Crate` derives its own over
-/// the edition's type.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct Swift;
-
-impl Edition for Swift {
-    const NAME: &'static str = "swift";
-    const ISSUES: &'static str = "https://github.com/mutastic/mutastic-swift/issues";
-    const TOOLS: &'static [&'static str] = &["mutastic-swift ", "git ", "swift ", "xcrun "];
-    const SOURCES: &'static [&'static str] = &["*.swift"];
-}
-
-impl Extension for Swift {
-    type Function = Declaration;
-    type Project = Package;
-    type Run = Toolchain;
-}
-
-/// The Swift a run built with, as `swift --version` names it.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Toolchain {
-    /// `6.3.3`, or empty when it couldn't be read.
-    pub version: String,
-}
-
-impl Toolchain {
-    /// The `swift` on `PATH`'s version: the number after `Swift version`.
-    pub fn here() -> Self {
-        let said = Command::new("swift")
-            .arg("--version")
-            .output()
-            .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
-            .unwrap_or_default();
-        let version = said
-            .split("Swift version ")
-            .nth(1)
-            .and_then(|rest| rest.split_whitespace().next())
-            .unwrap_or_default()
-            .to_owned();
-        Toolchain { version }
-    }
-}
-
-/// What the edition knows of a declaration with mutants in it besides the core's model.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Declaration {
-    /// `function`, `initializer`, `deinitializer` or `accessor`.
-    pub kind: String,
-    /// Whether it's `@inlinable`.
-    pub inlinable: bool,
-    /// The bytes of each closure in it that holds a mutant: an error outside every arm is blamed
-    /// on the innermost one around it.
-    pub closures: Vec<Range<usize>>,
-}
-
-/// What the edition knows of the package besides the core's model: its mutated targets.
-#[derive(Debug, Clone, Default)]
-pub struct Package {
-    /// The targets whose Swift sources are mutated.
-    pub targets: Vec<package::Target>,
-}
 
 /// The parts, with what they need from outside: the site finder, and how tests are started.
 #[derive(Debug, Clone)]
@@ -504,37 +443,7 @@ fn plain(code: &str) -> String {
     code.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// The operators the site finder makes, by the ids every edition gives them where Swift has the
-/// shape (`ARCHITECTURE.md`'s "The operators").
-pub const OPERATORS: &[&str] = &[
-    "mutastic/boundary",
-    "mutastic/remove-conditional",
-    "mutastic/logical-connector",
-    "mutastic/comparison",
-    "mutastic/other-comparison",
-    "mutastic/math",
-    "mutastic/other-arithmetic",
-    "mutastic/remove-negation",
-    "mutastic/bitwise",
-    "mutastic/return-value",
-    "mutastic/unwrap-try",
-    "mutastic/remove-void-call",
-    "mutastic/remove-discarded-call",
-    "mutastic/remove-assignment",
-    "mutastic/remove-field-write",
-    "mutastic/boolean-constant",
-    "library/swap-string",
-    "library/swap-math",
-    "library/swap-ends",
-    "library/swap-index-of",
-    "stream/swap-match",
-    "stream/remove-stage",
-    "optional/no-default",
-    "optional/always-default",
-    "swift/remove-guard",
-    "swift/try-nil",
-    "swift/chain-nil",
-];
+pub use crate::project::edition::OPERATORS;
 
 fn operator_named(id: &str) -> Option<&'static str> {
     OPERATORS.iter().copied().find(|operator| *operator == id)

@@ -68,7 +68,7 @@ everything it uses.
 
 | Layer | Modules | What they are |
 |---|---|---|
-| command | `cli` | The command line: what's typed, and the exit status |
+| command | `cli`, `commands` | The command line: what's typed, and the exit status |
 | output | `report` | What the core's reports take from the edition: its docs, arid rules and statements |
 | run | `run` | A run end to end: the build settled, the baseline, and every mutant's tests |
 | tests | `runner`, `xcode` | Running the tests, and reading what each library says they did; `xcode`, what needs macOS |
