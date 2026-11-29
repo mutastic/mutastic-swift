@@ -1,0 +1,49 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64e",
+        "deviceId" : "00008112-0000000000000000",
+        "deviceName" : "My Mac",
+        "modelName" : "MacBook Air",
+        "osBuildNumber" : "25F71",
+        "osVersion" : "26.5",
+        "platform" : "macOS"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Outcomes · Built with macOS 26.5",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1795938710.855,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1795938668.423,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Test crashed with signal trap.",
+      "targetName" : "OutcomesTests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "OutcomesXCTests/testCrashes()",
+      "testIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesXCTests/testCrashes",
+      "testName" : "testCrashes()"
+    }
+  ],
+  "title" : "Test - Outcomes",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}

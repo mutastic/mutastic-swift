@@ -1,0 +1,57 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64e",
+        "deviceId" : "00008112-0000000000000000",
+        "deviceName" : "My Mac",
+        "modelName" : "MacBook Air",
+        "osBuildNumber" : "25F71",
+        "osVersion" : "26.5",
+        "platform" : "macOS"
+      },
+      "expectedFailures" : 1,
+      "failedTests" : 2,
+      "passedTests" : 2,
+      "skippedTests" : 2,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Outcomes · Built with macOS 26.5",
+  "expectedFailures" : 1,
+  "failedTests" : 2,
+  "finishTime" : 1795938643.325,
+  "passedTests" : 2,
+  "result" : "Failed",
+  "skippedTests" : 2,
+  "startTime" : 1795938607.79,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "Expectation failed: 1 == 2",
+      "targetName" : "OutcomesTests",
+      "testIdentifier" : 5,
+      "testIdentifierString" : "OutcomesSwiftTests/fails()",
+      "testIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesSwiftTests/fails()",
+      "testName" : "fails()"
+    },
+    {
+      "failureText" : "XCTAssertEqual failed: (\"1\") is not equal to (\"2\")",
+      "targetName" : "OutcomesTests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "OutcomesXCTests/testFails()",
+      "testIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesXCTests/testFails",
+      "testName" : "testFails()"
+    }
+  ],
+  "title" : "Test - Outcomes",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 7
+}

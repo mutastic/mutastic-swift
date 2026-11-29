@@ -1,0 +1,45 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath R1.xcresult -skip-testing:OutcomesTests/OutcomesXCTests/testCrashes '-skip-testing:OutcomesTests/OutcomesSwiftTests/crashes()'
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun DD/Build/Products/Outcomes_macosx26.5-arm64.xctestrun -destination platform=macOS -resultBundlePath R1.xcresult "-skip-testing:OutcomesTests/OutcomesXCTests/testCrashes" "-skip-testing:OutcomesTests/OutcomesSwiftTests/crashes()"
+
+Writing result bundle at path:
+	/Users/you/work/outcomes-xcode/R1.xcresult
+
+Test Suite 'Selected tests' started at 2026-11-29 02:50:13.469.
+Test Suite 'OutcomesTests.xctest' started at 2026-11-29 02:50:13.470.
+Test Suite 'OutcomesXCTests' started at 2026-11-29 02:50:13.470.
+Test Case '-[OutcomesTests.OutcomesXCTests testFails]' started.
+/Users/you/work/outcomes-xcode/Tests/OutcomesTests/OutcomesXCTests.swift:6: error: -[OutcomesTests.OutcomesXCTests testFails] : XCTAssertEqual failed: ("1") is not equal to ("2")
+Test Case '-[OutcomesTests.OutcomesXCTests testFails]' failed (5.266 seconds).
+Test Case '-[OutcomesTests.OutcomesXCTests testPasses]' started.
+Test Case '-[OutcomesTests.OutcomesXCTests testPasses]' passed (0.091 seconds).
+Test Case '-[OutcomesTests.OutcomesXCTests testSkipped]' started.
+/Users/you/work/outcomes-xcode/Tests/OutcomesTests/OutcomesXCTests.swift:7: -[OutcomesTests.OutcomesXCTests testSkipped] : Test skipped - not yet
+Test Case '-[OutcomesTests.OutcomesXCTests testSkipped]' skipped (0.054 seconds).
+Test Suite 'OutcomesXCTests' failed at 2026-11-29 02:50:18.922.
+	 Executed 3 tests, with 1 test skipped and 1 failure (0 unexpected) in 5.411 (5.452) seconds
+Test Suite 'OutcomesTests.xctest' failed at 2026-11-29 02:50:18.923.
+	 Executed 3 tests, with 1 test skipped and 1 failure (0 unexpected) in 5.411 (5.453) seconds
+Test Suite 'Selected tests' failed at 2026-11-29 02:50:18.923.
+	 Executed 3 tests, with 1 test skipped and 1 failure (0 unexpected) in 5.411 (5.455) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite OutcomesSwiftTests started.
+◇ Test passes() started.
+✔ Test passes() passed after 0.001 seconds.
+◇ Test fails() started.
+✘ Test fails() recorded an issue at OutcomesSwiftTests.swift:6:24: Expectation failed: 1 == 2
+✘ Test fails() failed after 0.002 seconds with 1 issue.
+​➜ Test skipped() skipped: "not yet"
+​◇ Test knownIssue() started.
+━ Test knownIssue() recorded a known issue at OutcomesSwiftTests.swift:10:57: Expectation failed: (twice(2) → 4) == 5
+↳ twice is known to be wrong here
+━ Test knownIssue() passed after 0.001 seconds with 1 known issue.
+✘ Suite OutcomesSwiftTests failed after 0.007 seconds with 2 issues (including 1 known issue).
+✘ Test run with 4 tests in 1 suite failed after 0.008 seconds with 2 issues (including 1 known issue).
+
+Test session results, code coverage, and logs:
+	/Users/you/work/outcomes-xcode/R1.xcresult
+
+Testing started

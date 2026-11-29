@@ -1,0 +1,21 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/CountriesSwiftUI_CountriesSwiftUI_iphonesimulator26.5-arm64.xctestrun -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath DD -parallel-testing-enabled NO -resultBundlePath A2N.xcresult -only-testing:UnitTests/RefreshCountriesListTests/happyPath
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun DD/Build/Products/CountriesSwiftUI_CountriesSwiftUI_iphonesimulator26.5-arm64.xctestrun -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath DD -parallel-testing-enabled NO -resultBundlePath A2N.xcresult "-only-testing:UnitTests/RefreshCountriesListTests/happyPath"
+
+Writing result bundle at path:
+	/Users/you/work/clean/A2N.xcresult
+
+2026-11-29 02:57:15.855390-0500 CountriesSwiftUI[41520:17232736] You've implemented -[<UIApplicationDelegate> application:didReceiveRemoteNotification:fetchCompletionHandler:], but you still need to add "remote-notification" to the list of your supported UIBackgroundModes in your Info.plist.
+Test Suite 'Selected tests' started at 2026-11-29 02:57:16.313.
+Test Suite 'UnitTests.xctest' started at 2026-11-29 02:57:16.313.
+Test Suite 'UnitTests.xctest' passed at 2026-11-29 02:57:16.314.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-11-29 02:57:16.314.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+
+Test session results, code coverage, and logs:
+	/Users/you/work/clean/A2N.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

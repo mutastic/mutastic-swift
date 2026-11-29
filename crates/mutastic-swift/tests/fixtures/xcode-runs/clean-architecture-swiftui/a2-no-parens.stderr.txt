@@ -1,0 +1,10 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/CountriesSwiftUI_CountriesSwiftUI_iphonesimulator26.5-arm64.xctestrun -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath DD -parallel-testing-enabled NO -resultBundlePath A2N.xcresult -only-testing:UnitTests/RefreshCountriesListTests/happyPath
+2026-11-29 02:56:40.353 xcodebuild[40963:17221474] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:56:40.374 xcodebuild[40963:17221474] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:56:41.162 xcodebuild[40963:17221474] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:56:41.291 xcodebuild[40963:17221474] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:56:43.775 xcodebuild[40963:17221474] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:56:46.211 xcodebuild[40963:17221474] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-11-29 02:57:16.604 xcodebuild[40963:17221474] [MT] IDETestOperationsObserverDebug: 35.340 elapsed -- Testing started completed.
+2026-11-29 02:57:16.604 xcodebuild[40963:17221474] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-11-29 02:57:16.604 xcodebuild[40963:17221474] [MT] IDETestOperationsObserverDebug: 35.340 sec, +35.340 sec -- end

@@ -1,0 +1,593 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64e",
+      "deviceId" : "00008112-0000000000000000",
+      "deviceName" : "My Mac",
+      "modelName" : "MacBook Air",
+      "osBuildNumber" : "25F71",
+      "osVersion" : "26.5",
+      "platform" : "macOS"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "0.0024s",
+                  "durationInSeconds" : 0.0024210214614868164,
+                  "name" : "testCachedFileDoesNotExist()",
+                  "nodeIdentifier" : "ImageCacheTests/testCachedFileDoesNotExist()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCachedFileDoesNotExist",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0012600421905517578,
+                  "name" : "testInvalidCustomCachePath()",
+                  "nodeIdentifier" : "ImageCacheTests/testInvalidCustomCachePath()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testInvalidCustomCachePath",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00093s",
+                  "durationInSeconds" : 0.0009340047836303711,
+                  "name" : "testCustomCachePathByBlock()",
+                  "nodeIdentifier" : "ImageCacheTests/testCustomCachePathByBlock()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCustomCachePathByBlock",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.032s",
+                  "durationInSeconds" : 0.03242504596710205,
+                  "name" : "testMemoryStorageCacheCost()",
+                  "nodeIdentifier" : "ImageCacheTests/testMemoryStorageCacheCost()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testMemoryStorageCacheCost",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.009s",
+                  "durationInSeconds" : 0.009030938148498535,
+                  "name" : "testCachedFileExistsAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testCachedFileExistsAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCachedFileExistsAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0012819766998291016,
+                  "name" : "testStoreToDiskWithExpiration()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreToDiskWithExpiration()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreToDiskWithExpiration",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0019s",
+                  "durationInSeconds" : 0.0019379854202270508,
+                  "name" : "testDefaultCache()",
+                  "nodeIdentifier" : "ImageCacheTests/testDefaultCache()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testDefaultCache",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0021s",
+                  "durationInSeconds" : 0.0020630359649658203,
+                  "name" : "testClearDiskCacheAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testClearDiskCacheAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testClearDiskCacheAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0015s",
+                  "durationInSeconds" : 0.0014569759368896484,
+                  "name" : "testStoreToMemoryWithExpiration()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreToMemoryWithExpiration()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreToMemoryWithExpiration",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0036s",
+                  "durationInSeconds" : 0.0036159753799438477,
+                  "name" : "testCalculateDiskStorageSizeAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testCalculateDiskStorageSizeAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCalculateDiskStorageSizeAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.0016620159149169922,
+                  "name" : "testStoreFileWithForcedExtension()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreFileWithForcedExtension()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreFileWithForcedExtension",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0027s",
+                  "durationInSeconds" : 0.0026949644088745117,
+                  "name" : "testSerializationMemoryPolicyPreservesDataReuse()",
+                  "nodeIdentifier" : "ImageCacheTests/testSerializationMemoryPolicyPreservesDataReuse()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testSerializationMemoryPolicyPreservesDataReuse",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.01s",
+                  "durationInSeconds" : 0.010247945785522461,
+                  "name" : "testSerializationMemoryDecisionIsMadeOnce()",
+                  "nodeIdentifier" : "ImageCacheTests/testSerializationMemoryDecisionIsMadeOnce()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testSerializationMemoryDecisionIsMadeOnce",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00091s",
+                  "durationInSeconds" : 0.0009069442749023438,
+                  "name" : "testNoImageFound()",
+                  "nodeIdentifier" : "ImageCacheTests/testNoImageFound()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testNoImageFound",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0019s",
+                  "durationInSeconds" : 0.0018950700759887695,
+                  "name" : "testClearMemoryCacheAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testClearMemoryCacheAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testClearMemoryCacheAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.0016829967498779297,
+                  "name" : "testClearDiskCache()",
+                  "nodeIdentifier" : "ImageCacheTests/testClearDiskCache()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testClearDiskCache",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00087s",
+                  "durationInSeconds" : 0.0008709430694580078,
+                  "name" : "testStoreImageInMemoryAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreImageInMemoryAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreImageInMemoryAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0014s",
+                  "durationInSeconds" : 0.001434922218322754,
+                  "name" : "testCannotRetrieveCacheWithProcessorIdentifier()",
+                  "nodeIdentifier" : "ImageCacheTests/testCannotRetrieveCacheWithProcessorIdentifier()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCannotRetrieveCacheWithProcessorIdentifier",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0014s",
+                  "durationInSeconds" : 0.0013840198516845703,
+                  "name" : "testRetrieveCacheWithProcessorIdentifierAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testRetrieveCacheWithProcessorIdentifierAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testRetrieveCacheWithProcessorIdentifierAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0028s",
+                  "durationInSeconds" : 0.0028460025787353516,
+                  "name" : "testStoreMultipleImagesAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreMultipleImagesAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreMultipleImagesAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.0017069578170776367,
+                  "name" : "testRetrieveDiskCacheAsynchronously()",
+                  "nodeIdentifier" : "ImageCacheTests/testRetrieveDiskCacheAsynchronously()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testRetrieveDiskCacheAsynchronously",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0015s",
+                  "durationInSeconds" : 0.0014619827270507812,
+                  "name" : "testIsImageCachedForKeyAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testIsImageCachedForKeyAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testIsImageCachedForKeyAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.002s",
+                  "durationInSeconds" : 0.002012968063354492,
+                  "name" : "testStoreGIFToDiskWithNilOriginalShouldPreserveGIFFormat()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreGIFToDiskWithNilOriginalShouldPreserveGIFFormat()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreGIFToDiskWithNilOriginalShouldPreserveGIFFormat",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00063s",
+                  "durationInSeconds" : 0.0006269216537475586,
+                  "name" : "testMaxCachePeriodInSecond()",
+                  "nodeIdentifier" : "ImageCacheTests/testMaxCachePeriodInSecond()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testMaxCachePeriodInSecond",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0011s",
+                  "durationInSeconds" : 0.0010769367218017578,
+                  "name" : "testStoreToDiskWithExpirationAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreToDiskWithExpirationAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreToDiskWithExpirationAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00087s",
+                  "durationInSeconds" : 0.0008660554885864258,
+                  "name" : "testCachedImageIsFetchedSynchronouslyFromTheMemoryCache()",
+                  "nodeIdentifier" : "ImageCacheTests/testCachedImageIsFetchedSynchronouslyFromTheMemoryCache()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCachedImageIsFetchedSynchronouslyFromTheMemoryCache",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00088s",
+                  "durationInSeconds" : 0.0008759498596191406,
+                  "name" : "testSerializationMemoryRefusalKeepsMemoryCacheAndReportsDiskFailure()",
+                  "nodeIdentifier" : "ImageCacheTests/testSerializationMemoryRefusalKeepsMemoryCacheAndReportsDiskFailure()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testSerializationMemoryRefusalKeepsMemoryCacheAndReportsDiskFailure",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00089s",
+                  "durationInSeconds" : 0.0008870363235473633,
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedGuessingFileTypeNotHit()",
+                  "nodeIdentifier" : "ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedGuessingFileTypeNotHit()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedGuessingFileTypeNotHit",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00065s",
+                  "durationInSeconds" : 0.0006539821624755859,
+                  "name" : "testMaxDiskCacheSize()",
+                  "nodeIdentifier" : "ImageCacheTests/testMaxDiskCacheSize()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testMaxDiskCacheSize",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.0016579627990722656,
+                  "name" : "testRetrieveDiskCacheSynchronously()",
+                  "nodeIdentifier" : "ImageCacheTests/testRetrieveDiskCacheSynchronously()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testRetrieveDiskCacheSynchronously",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0014s",
+                  "durationInSeconds" : 0.0014209747314453125,
+                  "name" : "testIsImageCachedForKey()",
+                  "nodeIdentifier" : "ImageCacheTests/testIsImageCachedForKey()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testIsImageCachedForKey",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00073s",
+                  "durationInSeconds" : 0.0007311105728149414,
+                  "name" : "testSerializationMemoryPolicyBoundary()",
+                  "nodeIdentifier" : "ImageCacheTests/testSerializationMemoryPolicyBoundary()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testSerializationMemoryPolicyBoundary",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00081s",
+                  "durationInSeconds" : 0.0008130073547363281,
+                  "name" : "testNoImageFoundAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testNoImageFoundAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testNoImageFoundAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0012919902801513672,
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedGuessingFileType()",
+                  "nodeIdentifier" : "ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedGuessingFileType()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedGuessingFileType",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0033s",
+                  "durationInSeconds" : 0.0033369064331054688,
+                  "name" : "testStoreMultipleImages()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreMultipleImages()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreMultipleImages",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0021s",
+                  "durationInSeconds" : 0.0021049976348876953,
+                  "name" : "testCleanExpiredDiskCacheCompletesWhenRemovingFileFails()",
+                  "nodeIdentifier" : "ImageCacheTests/testCleanExpiredDiskCacheCompletesWhenRemovingFileFails()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCleanExpiredDiskCacheCompletesWhenRemovingFileFails",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00084s",
+                  "durationInSeconds" : 0.0008389949798583984,
+                  "name" : "testCustomCachePath()",
+                  "nodeIdentifier" : "ImageCacheTests/testCustomCachePath()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCustomCachePath",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0015s",
+                  "durationInSeconds" : 0.001468062400817871,
+                  "name" : "testCachedFileWithCustomPathExtensionExists()",
+                  "nodeIdentifier" : "ImageCacheTests/testCachedFileWithCustomPathExtensionExists()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCachedFileWithCustomPathExtensionExists",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0013380050659179688,
+                  "name" : "testCachedFileWithCustomPathExtensionExistsAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testCachedFileWithCustomPathExtensionExistsAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCachedFileWithCustomPathExtensionExistsAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.001338958740234375,
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedArbitraryFileType()",
+                  "nodeIdentifier" : "ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedArbitraryFileType()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedArbitraryFileType",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0019s",
+                  "durationInSeconds" : 0.0019180774688720703,
+                  "name" : "testSerializationMemoryDropPreservesProcessedDiskEntry()",
+                  "nodeIdentifier" : "ImageCacheTests/testSerializationMemoryDropPreservesProcessedDiskEntry()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testSerializationMemoryDropPreservesProcessedDiskEntry",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0021s",
+                  "durationInSeconds" : 0.002084970474243164,
+                  "name" : "testCopyKingfisherStateShouldKeepEmbeddedGIFDataForDiskCache()",
+                  "nodeIdentifier" : "ImageCacheTests/testCopyKingfisherStateShouldKeepEmbeddedGIFDataForDiskCache()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCopyKingfisherStateShouldKeepEmbeddedGIFDataForDiskCache",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0013129711151123047,
+                  "name" : "testRetrieveCacheWithProcessorIdentifier()",
+                  "nodeIdentifier" : "ImageCacheTests/testRetrieveCacheWithProcessorIdentifier()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testRetrieveCacheWithProcessorIdentifier",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0011s",
+                  "durationInSeconds" : 0.001109004020690918,
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedWithWrongFileType()",
+                  "nodeIdentifier" : "ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedWithWrongFileType()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedWithWrongFileType",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0016s",
+                  "durationInSeconds" : 0.001629948616027832,
+                  "name" : "testDefaultCacheAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testDefaultCacheAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testDefaultCacheAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0015s",
+                  "durationInSeconds" : 0.001461029052734375,
+                  "name" : "testCannotRetrieveCacheWithProcessorIdentifierAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testCannotRetrieveCacheWithProcessorIdentifierAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCannotRetrieveCacheWithProcessorIdentifierAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0014s",
+                  "durationInSeconds" : 0.0013729333877563477,
+                  "name" : "testStoreToDiskWithWriteOptions()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreToDiskWithWriteOptions()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreToDiskWithWriteOptions",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0015s",
+                  "durationInSeconds" : 0.0014899969100952148,
+                  "name" : "testStoreToMemoryWithExpirationAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreToMemoryWithExpirationAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreToMemoryWithExpirationAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.002s",
+                  "durationInSeconds" : 0.0019500255584716797,
+                  "name" : "testCachedFileExists()",
+                  "nodeIdentifier" : "ImageCacheTests/testCachedFileExists()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCachedFileExists",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00096s",
+                  "durationInSeconds" : 0.0009639263153076172,
+                  "name" : "testCachedImageIsFetchedSynchronouslyFromTheMemoryCacheAsync()",
+                  "nodeIdentifier" : "ImageCacheTests/testCachedImageIsFetchedSynchronouslyFromTheMemoryCacheAsync()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCachedImageIsFetchedSynchronouslyFromTheMemoryCacheAsync",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0016s",
+                  "durationInSeconds" : 0.001551985740661621,
+                  "name" : "testDiskCacheCalculateSizeWhenFolderDeletedExternally()",
+                  "nodeIdentifier" : "ImageCacheTests/testDiskCacheCalculateSizeWhenFolderDeletedExternally()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testDiskCacheCalculateSizeWhenFolderDeletedExternally",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0012880563735961914,
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedWithExplicitFileType()",
+                  "nodeIdentifier" : "ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedWithExplicitFileType()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testPossibleCacheFileURLIfOnDiskCachedWithExplicitFileType",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00066s",
+                  "durationInSeconds" : 0.0006630420684814453,
+                  "name" : "testSerializationMemoryRefusalDoesNotFallbackToOriginal()",
+                  "nodeIdentifier" : "ImageCacheTests/testSerializationMemoryRefusalDoesNotFallbackToOriginal()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testSerializationMemoryRefusalDoesNotFallbackToOriginal",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.0016709566116333008,
+                  "name" : "testClearMemoryCache()",
+                  "nodeIdentifier" : "ImageCacheTests/testClearMemoryCache()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testClearMemoryCache",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00068s",
+                  "durationInSeconds" : 0.0006769895553588867,
+                  "name" : "testPossibleCacheFileURLIfOnDiskNotCached()",
+                  "nodeIdentifier" : "ImageCacheTests/testPossibleCacheFileURLIfOnDiskNotCached()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testPossibleCacheFileURLIfOnDiskNotCached",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00061s",
+                  "durationInSeconds" : 0.0006129741668701172,
+                  "name" : "testMaxMemorySize()",
+                  "nodeIdentifier" : "ImageCacheTests/testMaxMemorySize()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testMaxMemorySize",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0032s",
+                  "durationInSeconds" : 0.003226041793823242,
+                  "name" : "testCalculateDiskStorageSize()",
+                  "nodeIdentifier" : "ImageCacheTests/testCalculateDiskStorageSize()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCalculateDiskStorageSize",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00081s",
+                  "durationInSeconds" : 0.0008130073547363281,
+                  "name" : "testStoreImageInMemory()",
+                  "nodeIdentifier" : "ImageCacheTests/testStoreImageInMemory()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testStoreImageInMemory",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0017s",
+                  "durationInSeconds" : 0.001738905906677246,
+                  "name" : "testCleanDiskCacheNotification()",
+                  "nodeIdentifier" : "ImageCacheTests/testCleanDiskCacheNotification()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testCleanDiskCacheNotification",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0026s",
+                  "durationInSeconds" : 0.0026470422744750977,
+                  "name" : "testDiskCacheStillWorkWhenFolderDeletedExternally()",
+                  "nodeIdentifier" : "ImageCacheTests/testDiskCacheStillWorkWhenFolderDeletedExternally()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testDiskCacheStillWorkWhenFolderDeletedExternally",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0029s",
+                  "durationInSeconds" : 0.002874016761779785,
+                  "name" : "testSerializationMemoryPolicyDoesNotAffectPublicEncodingOrDefaults()",
+                  "nodeIdentifier" : "ImageCacheTests/testSerializationMemoryPolicyDoesNotAffectPublicEncodingOrDefaults()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests/testSerializationMemoryPolicyDoesNotAffectPublicEncodingOrDefaults",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "ImageCacheTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests/ImageCacheTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "KingfisherTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/Kingfisher/KingfisherTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+        }
+      ],
+      "name" : "Kingfisher",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

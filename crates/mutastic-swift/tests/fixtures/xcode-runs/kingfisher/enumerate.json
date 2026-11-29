@@ -1,0 +1,2319 @@
+{
+  "errors" : [
+
+  ],
+  "values" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorAsksToDisplayReloadedCurrentFrame()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorDecodesEnoughPixelsToFillTarget()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorDecodesLargerFramesWhenTargetGrows()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorDoesNotDecodeFramesUntilTargetHasArea()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorDoesNotDecodePurgedFramesWhenTargetGrows()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorDoesNotReloadFramesSetUpForNewTarget()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorDownsamplesFramesToTargetSize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorFillsInitialBufferAfterConsecutiveLayoutChanges()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorPurgeFramesCanPurgeCurrentFrame()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorPurgeFramesKeepsCurrentFrameByDefault()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorReleasesFramesOutOfBufferWhenTargetGrows()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorReloadsFramesFromCurrentFrame()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatorWithoutPrescalingDecodesOriginalFrames()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelledAnimatorStopsAnActivePreloadBatch()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelledAnimatorStopsDecodingFrames()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownsampledFramesMatchFullFrameRendering()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFrameSizingFollowsContentMode()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFrameSizingOnlyGrows()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFrameSourceDownsamplesEveryFrame()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFrameSourceDownsamplesToFitMaxSize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFrameSourceKeepsOriginalSizeWhenMaxSizeDoesNotLimit()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "AnimatedImageViewAnimatorTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatedImageViewFollowsFrameSizeWithoutRebuildingAnimator()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatedImageViewUsesWindowBackingScale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testReplacingImageCancelsPreviousAnimator()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "AnimatedImageViewLayoutTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testInvalidMaxAgeReturnsNil()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMalformedDirectivesDoNotCrash()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMaxAge()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNoHeaderReturnsNil()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNoStore()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNoStoreTakesPrecedenceOverMaxAge()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testQuotedStringCommasDoNotSplitDirectives()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testResponseAge()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "CacheControlPolicyParsingTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testCallbackDataReceivingSideEffectDirectInvocation()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCallbackDataReceivingSideEffectSkipsWhenStale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDataReceivingSideEffectBlockCanBeCalled()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDataReceivingSideEffectNotAppliedWhenStale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDefaultOptionsHandlerIsAddedToRequestHandler()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testInternalDataReceivingSideEffectStubCanBeCalled()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testKFOptionSetterOnDataReceivedFluentBuilders()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoDataReceivingCallsLiveRequest()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoDataReceivingSkipsStaleRequest()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMultipleOnDataReceivedHandlersConcatenate()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSessionDataTaskMutableDataSnapshotIsIndependentOfLaterMutations()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSessionDataTaskSharedDataIsZeroCopyAndUnaffectedByLaterAppends()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTwoRequestsSharingOneClosureWhenOneRequestBecomesStale()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "DataReceivingSideEffectTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testConfigExpiration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testConfigUsesHashedFileName()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testConfigUsesHashedFileNameWithAutoExt()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testConfigUsesHashedFileNameWithAutoExtAndAtSignInPath()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testConfigUsesHashedFileNameWithAutoExtAndProcessor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testConfigUsesHashedFileNameWithAutoExtAndQueryString()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDirectoryIsPreparedBeforeInitialCacheScan()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testEnumerationAndRemovalOnNotReadyStorageThrow()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testExtendExpirationByAccessing()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFileMetaOrder()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMissForUnknownKeyAfterInitialScanApplied()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNotExtendExpirationByAccessing()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRemove()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRemoveAll()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRemoveExpired()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRemoveSizeExceeded()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSetExpiration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreAndGet()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreAndGetWhenInitialCacheScanFinishesAfterStore()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTotalSize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testValueForDanglingSymbolicLinkUsesLinkMetadataThenFailsToLoad()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testValueForFileRemovedBehindStorageIsMiss()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testValueOnNotReadyStorageThrows()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testValueWithUnreadableDirectoryReportsMiss()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testValueWithUnreadableFileDataThrows()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testValueWithUnreadableMetadataOnExistingFileThrows()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "DiskStorageTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testImageCachedTypeAsyncAwaitReturns()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageCachedTypeAsyncDeliversOnMainQueueWhenRequested()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageCachedTypeAsyncDiskHitRunsOffMainThreadWhenCallbackUntouch()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageCachedTypeAsyncMemoryHit()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageCachedTypeAsyncNone()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageCacheAsyncCachedTypeTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInDiskCacheReturnsImageWhenCheckerStaysTrue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInDiskCacheReturnsStaleWhenCheckerTurnsFalseAfterDiskReadBeforeDeserialize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInDiskCacheReturnsStaleWithoutCallingSerializerWhenCheckerIsAlreadyFalse()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInDiskCacheSkipsBackgroundDecodeWhenCheckerTurnsFalseAfterDeserialize()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageCacheStaleDiskRetrievalTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testCachedFileDoesNotExist()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCachedFileExists()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCachedFileExistsAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCachedFileWithCustomPathExtensionExists()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCachedFileWithCustomPathExtensionExistsAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCachedImageIsFetchedSynchronouslyFromTheMemoryCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCachedImageIsFetchedSynchronouslyFromTheMemoryCacheAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCalculateDiskStorageSize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCalculateDiskStorageSizeAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCannotRetrieveCacheWithProcessorIdentifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCannotRetrieveCacheWithProcessorIdentifierAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCleanDiskCacheNotification()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCleanExpiredDiskCacheCompletesWhenRemovingFileFails()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testClearDiskCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testClearDiskCacheAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testClearMemoryCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testClearMemoryCacheAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCopyKingfisherStateShouldKeepEmbeddedGIFDataForDiskCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCustomCachePath()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCustomCachePathByBlock()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDefaultCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDefaultCacheAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDiskCacheCalculateSizeWhenFolderDeletedExternally()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDiskCacheStillWorkWhenFolderDeletedExternally()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testInvalidCustomCachePath()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testIsImageCachedForKey()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testIsImageCachedForKeyAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMaxCachePeriodInSecond()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMaxDiskCacheSize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMaxMemorySize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMemoryStorageCacheCost()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNoImageFound()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNoImageFoundAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedArbitraryFileType()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedGuessingFileType()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedGuessingFileTypeNotHit()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedWithExplicitFileType()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPossibleCacheFileURLIfOnDiskCachedWithWrongFileType()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPossibleCacheFileURLIfOnDiskNotCached()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveCacheWithProcessorIdentifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveCacheWithProcessorIdentifierAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveDiskCacheAsynchronously()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveDiskCacheSynchronously()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSerializationMemoryDecisionIsMadeOnce()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSerializationMemoryDropPreservesProcessedDiskEntry()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSerializationMemoryPolicyBoundary()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSerializationMemoryPolicyDoesNotAffectPublicEncodingOrDefaults()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSerializationMemoryPolicyPreservesDataReuse()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSerializationMemoryRefusalDoesNotFallbackToOriginal()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSerializationMemoryRefusalKeepsMemoryCacheAndReportsDiskFailure()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreFileWithForcedExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreGIFToDiskWithNilOriginalShouldPreserveGIFFormat()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreImageInMemory()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreImageInMemoryAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreMultipleImages()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreMultipleImagesAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreToDiskWithExpiration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreToDiskWithExpirationAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreToDiskWithWriteOptions()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreToMemoryWithExpiration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreToMemoryWithExpirationAsync()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageCacheTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testCancelPropagatesIntoCooperativeAsyncProvider()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelSuppressesLateSuccessFromNonCooperativeProvider()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancellingProviderTaskDeliversCancelledError()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageViewCancelDownloadTaskCancelsProvider()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testProviderDeliversWhenNotCancelled()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageDataProviderCancellationTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAVAssetImageDataProviderCacheKeyConsistForDifferentAppSandbox()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAVAssetImageDataProviderCacheKeyVariesForRemote()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testBase64ImageDataProvider()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCacheKeySelectionForPickerProviders()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLocalFileCacheKey()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLocalFileExplicitKey()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLocalFileImageDataProvider()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLocalFileImageDataProviderAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLocalFileImageDataProviderMainQueue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLocalFileImageDataProviderMainQueueAsync()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageDataProviderTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testCancelAllDownloadTasks()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelDownloadTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelDownloadTaskAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelDownloadTaskForURL()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelOneDownloadTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelThenRestartSameDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testConcurrentDownloadSameURL()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDidFinishDownloadingDelegateCalledOncePerErroredDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDidFinishDownloadingDelegateCalledOncePerFailedDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDidFinishDownloadingDelegateCalledOncePerSuccessfulDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDidFinishDownloadingDelegateConsistentWhenDataModifyingFails()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAnImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAnImageAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAnImageWithMultipleCallback()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadEmptyURL()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadMultipleImages()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadMultipleImagesAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadResultErrorAndRetry()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadTaskNilWithNilURL()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadTaskProperty()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadTaskShellCancelsLinkedTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadTaskShellReplaysCancellationWhenLinked()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadTaskShellReplaysPriorityWhenLinked()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadTaskTakePriorityOption()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadWithAsyncAnyModifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadWithAsyncAnyModifierReturningNilInterruptsDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadWithAsyncModifyingRequest()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadWithAsyncModifyingRequestCancelsImmediately()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadWithDifferentProcessors()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadWithModifyingRequest()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadWithModifyingRequestToNil()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadWithProcessor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadedDataCouldBeModified()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadedDataCouldBeModifiedWithTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloaderReceiveResponseFailure()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloaderReceiveResponsePass()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadingLivePhotoResources()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testForceCancelConcurrentWithAddCallbackIsThreadSafe()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testJoiningDownloadTaskDoesNotLowerSharedPriority()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testJoiningDownloadTaskRaisesSharedPriority()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testServerInvalidStatusCode()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSessionDataTaskConcurrentAccessIsThreadSafe()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSessionDelegate()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSharedPriorityFallsBackAfterHighPriorityTaskCancellation()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageDownloaderTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testImageAddingBorderAppliesColorAlphaOnce()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageBlurringRunsOneBoxBlurPassPerIteration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageCropping()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageFlipping()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageFlippingKeepsScale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageFlippingNonSquareTransparentImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageFlippingTwiceRestoresTheOriginalImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageFlippingWithoutDirectionReturnsSameImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageOverlayingWithZeroFractionIsSolidColor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageResizing()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageScaling()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageDrawingTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testCostForAnimatedImageWithUniqueFrames()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCostForSingleFrameGIF()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCostForStaticImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCostMatchesCacheCost()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDecodeScale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownsampling()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownsamplingWithEdgeCaseSize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownsamplingWithScale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testGIFRepresentation()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testGenerateFromNonImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testGenerateGIFImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testGenerateJPEGImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testGenerateSingleFrameGIFImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageFormat()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLoadOnlyFirstFrame()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNormalized()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPreloadAllAnimationData()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSVGImageSize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSizeConstraintByAnchor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSizeContent()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageExtensionTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAnyImageModifier()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageModifierTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAlsoPrefetchToMemory()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAsyncPrefetchCancelledInFlight()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAsyncPrefetchCancelledOnEntry()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAsyncPrefetchFailure()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAsyncPrefetchResourcesSuccess()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAsyncPrefetchSourcesWithProvider()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAsyncPrefetchURLsSuccess()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelPrefetching()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFetchWithProcessor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNotPrefetchToMemory()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchFallsBackWhenDiskCacheDisappears()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchMoreTaskThanMaxConcurrency()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchMultiTimes()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchOnlyFromCacheDoesNotFallBackWhenDiskCacheDisappears()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchOnlyFromCacheDoesNotLoadMissingSource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchReleasesSessionTaskAfterDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchSkipsDiskCachedImageWithForcedExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchSources()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchStopCancelsEverySourceWithDuplicateCacheKeys()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchStopWaitsForPendingRetryDecisions()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchStopWhileRequestModifierIsPending()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchWithForcedExtensionAndAlsoPrefetchToMemoryLoadsIntoMemory()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchWithWrongInitParameters()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetcherCouldSkipCachedImages()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetcherForceRefreshDownloadImages()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testPrefetchingImages()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImagePrefetcherTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testBorderImageProcessorIdentifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testBorderProcessorPreservesInputImageScale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCroppingAfterResizingUsesResizedSize()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCroppingNonSquareImageAfterResizingWithEdgeAnchor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownsamplingSizes()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFlippingProcessor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFlippingProcessorIdentifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageProcessorsDecodeDataWithOptions()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageProcessorsRejectInvalidData()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testParsingColorRGBA()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testProcessorConcating()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRoundCornerProcessorUsesInputSizeBeforeScaling()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageProcessorTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testActivityIndicatorViewAnimating()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCanUseImageIndicatorViewAnimating()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelImageTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelImageTaskWithAsyncRequestModifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCustomizeStructIndicatorExisting()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDiskImageCacheExtendingExpirationTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDiskImageCacheNotExtendingExpirationTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadForMultipleURLs()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageDownloadCancelAllTasksAfterRequestStarted()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageDownloadCancelForImageView()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageDownloadCancelPartialTaskBeforeRequest()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageDownloadCompletionHandlerRunningOnMainQueue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageDownloadForImageView()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageDownloadMultipleCaches()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageDownloadWithResourceForImageView()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageSettableObjectNotRetainedByInFlightDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageSettingCanCancelAlternativeSource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageSettingWithAlternativeSource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageSettingWithCustomizePlaceholder()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageSettingWithPlaceholder()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageViewNotRetainedByInFlightDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testIndicatorViewExisting()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testIssue665()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoViewNotRetainedByInFlightDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoViewWrapperSettersDoNotRequireMutableWrapper()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLoadGIFImageWithDifferentOptions()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLowDataModeSource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMe()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMemoryImageCacheExtendingExpirationTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMemoryImageCacheNotExtendingExpirationTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSetGIFImageOnlyFirstFrameThenFullFrames()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSetSameURLWithDifferentProcessors()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingImageKeepingRespectingPlaceholder()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingImageWhileKeepingCurrentOne()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingNilURL()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingNonWorkingImageWithCustomizePlaceholderAndFailureImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingNonWorkingImageWithEmptyFailureImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingNonWorkingImageWithFailureImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingNonWorkingImageWithoutFailureImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTextAttachmentAndAttributedViewNotRetainedByInFlightDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testWrapperSettersDoNotRequireMutableWrapper()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "ImageViewExtensionTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageFromCacheDoesNotUseAlternativeSourcesWhenResultIsStale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageFromOriginalCacheWithProcessorDoesNotDownloadWhenResultIsStale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageFromOriginalCacheWithProcessorProcessesNormallyWhenCurrent()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithoutCheckerKeepsExistingBehavior()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "KingfisherManagerStaleCacheTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatedImageShouldNotRecreateWithSameOptions()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAnimatedImageShouldRecreateFromCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testBackgroundDecodeIsAppliedPerRequest()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCacheCallbackCoordinatorAcceptsCacheInitiatedAfterStoreCompletion()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCacheCallbackCoordinatorStateChanging()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCacheCallbackCoordinatorTriggersOnceUnderConcurrentApplies()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCacheOriginalImagePassesDiskStoreWriteOptions()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCacheOriginalImageWithForcedExtensionIsReusedByAnotherProcessor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCacheOriginalImageWithOriginalCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCallbackClearAfterSuccess()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCanUseCustomizeDefaultCacheSerializer()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCanUseCustomizeDefaultCacheSerializerStoreEncoded()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancellingTaskBackedDownloadTaskCancelsWork()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancellingTaskBackedDownloadTaskSkipsAlternativeSources()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testConcurrentOriginalCacheHitsProcessTheOriginalOnce()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testContextAppendErrorIsThreadSafe()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testContextPopAlternativeSourceIsThreadSafe()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testContextRemovingAlternativeSource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testContextTakeLowDataModeSourceIsThreadSafe()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCouldProcessAgainWhenSerializerCachesOriginalData()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCouldProcessDoNotHappenWhenSerializerCachesTheProcessedData()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCouldProcessOnOriginalImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCouldProcessOnOriginalImageWithOriginalCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDefaultOptionCouldApply()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDelimiterBearingIdentitiesAreNotShared()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDifferingAnimatedImageCreatingOptionsAreNotShared()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndCacheLivePhotoResourcesAll()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndCacheLivePhotoWithEmptyResources()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndCacheLivePhotoWithSingleResource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndCacheLivePhotoWithSingleResourceExplicitSetExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndCacheLivePhotoWithSingleResourceGuessingHEICExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndCacheLivePhotoWithSingleResourceGuessingMOVExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndCacheLivePhotoWithSingleResourceGuessingUnsupportedExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloaderReturningTaskBackedDownloadTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownsamplingHandleScale2x()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownsamplingHandleScale3x()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testErrorCompletionHandlerRunningOnMainQueueByDefault()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFailingProcessOnDataProviderImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testFailingProcessOnOriginalImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageResultContainsDataWhenDownloaded()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageResultContainsDataWhenLoadFromDiskCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageResultContainsDataWhenLoadFromMemoryCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageShouldOnlyFromMemoryCacheOrRefreshCanBeGotFromMemory()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImageShouldOnlyFromMemoryCacheOrRefreshCanRefreshIfNotInMemory()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLoadCacheCompletionHandlerRunningOnCustomQueue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMissingResourceOfLivePhotoForceRefresh()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMissingResourceOfLivePhotoFound()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMissingResourceOfLivePhotoFoundOne()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testMissingResourceOfLivePhotoNotFound()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNotWaitForCacheOnRetrieveImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testOnlyFromCacheMissCompletionHandlerRunningOnCustomQueue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testOriginalCacheHitDeserializesWhenTheSerializerDoesNotDeclareDecodableData()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testOriginalCacheHitGivesTheProcessorTheData()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testOriginalCacheHitUsesCacheSubclassOverride()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testOriginalImageCouldBeStored()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testOriginalImageNotBeStoredWithoutOptionSet()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testProcessingIdentityIsTotalForNonFiniteScale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testProducesDecodableImageDataDefaults()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlClearedByLaterUnrestrictedResponse()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlExhaustedMaxAgeRemovesExistingEntry()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlMaxAgeCapsMemoryCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlMaxAgeCapsOriginalCacheOnItsOwnConfiguration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlMaxAgeCountsResponseAge()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlMaxAgeDoesNotExtendConfiguredExpiration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlMaxAgeGivesMemoryEntryFixedDeadline()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlMaxAgeKeepsFreshDiskCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlMaxAgeOverridesDiskExpiration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlNoStoreRemovesCachedOriginalWithForcedExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlNoStoreRemovesExistingEntry()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlNoStoreRemovesExistingEntryWithForcedExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlNoStoreSkipsDiskCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlNoStoreSkipsMemoryCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlNoStoreWithCacheOriginalImageCompletes()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlNotSetKeepsDiskCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageCancel()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageCancelAsync()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageContinuationMisuseReproduction()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageForceRefresh()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageFromDiskCacheWithForcedExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageFromOriginalCacheWithForcedExtension()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronously()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronouslyAppliesImageModifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronouslyIgnoresAnimatedImageWithOtherCreatingOptions()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronouslyIgnoresCacheSubclass()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronouslyIgnoresCacheWhenForceRefresh()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronouslyIgnoresCacheWhenSerializerUsesOriginalData()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronouslyIgnoresDiskCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronouslyUsesProcessorIdentifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageInMemoryCacheSynchronouslyUsesTargetCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageOriginalCacheClaimsCachedButReturnsNoneShouldStillCallback()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageRaceConditionSpecific()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckAcrossCacheStates()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckAndAsyncModifierCancelsImmediately()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckCancelsAsyncRequestModifierShell()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckCancelsImmediately()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckCancelsProviderBackedShell()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckHonoursOnlyFromCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckReleasesSessionTaskAfterCancellingInitiatingRequest()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckReleasesSessionTaskAfterDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckReleasesSessionTaskAfterFailedDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckReturnsCancellableShellOnMiss()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncCacheTypeCheckUsesOriginalCacheFallback()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncRequestModifierCanBeCancelled()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithAsyncRequestModifierCanBeCancelledBeforeRequestStarts()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithModifyingRequestToNil()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveImageWithProcessor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveLivePhotoFromLocal()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveLivePhotoFromNetwork()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveLivePhotoMixed()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveLivePhotoNetworkThenCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveWithImageProvider()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrieveWithImageProviderFail()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrievingAlternativeSourceCanCancelUpdatedTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrievingAlternativeSourceCancelled()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrievingAlternativeSourceTaskUpdateBlockCalled()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrievingAlternativeSourceTaskUpdateBlockCalledBeforeCompletion()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrievingErrorsWithAlternativeSource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRetrievingWithAlternativeSource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSerializerFallbackIsAppliedPerRequest()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testShouldDownloadAndCacheProcessedImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testShouldNotDownloadImageIfCacheOnlyAndNotInCache()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSuccessCompletionHandlerRunningOnCustomQueue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSuccessCompletionHandlerRunningOnMainQueueByDefault()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSynchronousOriginalCacheHitDoesNotWaitForAnotherProcessingQueue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTaskBackedDownloaderProgressSkipsReplacedImageViewTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTaskBackedDownloaderProgressWithUnknownTotalSizeIsNotReported()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTaskBackedDownloaderReportsProgress()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testWaitForCacheOnRetrieveImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testWaitForCacheOnRetrieveImageWithProcessor()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testWaitForCacheWithOriginalImageCompletesOnCallbackQueue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testWaitForCacheWithOriginalImageCompletesOnCustomCallbackQueue()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "KingfisherManagerTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAdditionalOptionModifiers()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testAsyncRequestModifierOptionSetter()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testBorderOptionSetter()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testColorControlsOptionSetter()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testEmptyOptionsShouldParseCorrectly()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testKFImageCallbackModifiersDoNotShareDelegateState()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testKFImageContextModifiersDoNotMutateOriginalImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testKFImageModifierChainPreservesEarlierSettings()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testKFImageOnFailureImageDoesNotMutateOriginalImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testKFImageOptionModifiersDoNotMutateOriginalImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testOptionCouldBeOverwritten()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRespectCacheControlOptionModifier()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSetOptionsShouldParseCorrectly()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "KingfisherOptionsInfoTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceFileExtensionByType()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceFileTypeDeterminationForExplicitFileType()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceFileTypeDeterminationForHEIC()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceFileTypeDeterminationForNonFYTP()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceFileTypeDeterminationForNotEnoughData()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceFileTypeDeterminationForQT()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceFileTypeDeterminationForUnknown()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceGuessedFileType()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceInitialization()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceInitializationWithCacheKey()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceInitializationWithFileType()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoResourceInitializationWithResource()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoSourceInitializationWithMixedResources()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoSourceInitializationWithResources()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testLivePhotoSourceInitializationWithURLs()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "LivePhotoSourceTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAutoCleanExpiredMemory()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testConfigSettingStorage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testExtendExpirationByAccessing()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRemoveAllValues()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRemoveExpired()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testRemoveValue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStorageObject()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreAndGetValue()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreValueOverwriting()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreWithConfigExpiration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreWithExpiration()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreWithExpirationExtending()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStoreWithExpirationNotExtending()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTotalCacheCost()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTotalCacheCostExcludesEvictedValues()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testTotalCacheCostIncludesExpiredValues()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "MemoryStorageTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testButtonNotRetainedByInFlightAlternateImageDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testButtonNotRetainedByInFlightImageDownload()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelAlternateImageTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelImageTask()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testCancelImageTaskCancelsDiskCacheRetrieval()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndSetAlternateImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDownloadAndSetImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingNilURL()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingNonWorkingAlternateImageWithFailureImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSettingNonWorkingImageWithFailureImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testSupersededDiskCachedAlternateImageDoesNotPromoteToMemory()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "NSButtonExtensionTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testDecodingRedrawsIndexedColorSpaceImageToDeviceRGB()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDecodingSupportsVariousPixelFormats()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDrawingExtendedSRGBImage()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDrawingSixteenBitGrayImageWithAlpha()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "PixelFormatDecodingTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testKingfisherManagerDoesNotRetryWhenDiskCacheRetrievalBecomesStale()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testKingfisherManagerStaleDiskCacheResultInvokesCompletionOnceEvenWithRetryStrategy()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "RetryStrategyStaleCacheTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testCanCreateRetryStrategy()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDelayRetryIntervalCalculating()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDelayRetryStrategyDidRetried()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDelayRetryStrategyExceededCount()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testDelayRetryStrategyNotRetryForErrorReason()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImagePrefetcherCanRetry()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testImagePrefetcherRetryStrategyStopDoesNotRetry()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testKingfisherManagerCanRetry()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNetworkObserverDoesNotNotifyAfterCancel()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNetworkObserverNotifiesOnlyOnce()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNetworkRetryStrategyCancelsPreviousObserver()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNetworkRetryStrategyRetriesImmediatelyWhenConnected()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNetworkRetryStrategyStopsForNonResponseError()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNetworkRetryStrategyStopsForTaskCancelled()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNetworkRetryStrategyWaitsForReconnection()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testNetworkRetryStrategyWithTimeout()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "RetryStrategyTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testAlreadyExpired()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testExpirationDate()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testExpirationDays()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testExpirationNever()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testExpirationSeconds()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "StorageExpirationTests"
+            },
+            {
+              "children" : [
+                {
+                  "kind" : "test",
+                  "name" : "testStringExt()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStringExtRejectsValueWithPathSeparator()"
+                },
+                {
+                  "kind" : "test",
+                  "name" : "testStringSHA256()"
+                }
+              ],
+              "kind" : "class",
+              "name" : "StringExtensionTests"
+            }
+          ],
+          "kind" : "target",
+          "name" : "KingfisherTests"
+        }
+      ],
+      "kind" : "plan",
+      "name" : "Kingfisher"
+    }
+  ]
+}

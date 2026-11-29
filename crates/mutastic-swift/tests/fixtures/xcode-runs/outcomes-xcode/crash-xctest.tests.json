@@ -1,0 +1,57 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64e",
+      "deviceId" : "00008112-0000000000000000",
+      "deviceName" : "My Mac",
+      "modelName" : "MacBook Air",
+      "osBuildNumber" : "25F71",
+      "osVersion" : "26.5",
+      "platform" : "macOS"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "Test crashed with signal trap.",
+                      "nodeType" : "Failure Message"
+                    }
+                  ],
+                  "name" : "testCrashes()",
+                  "nodeIdentifier" : "OutcomesXCTests/testCrashes()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesXCTests/testCrashes",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                }
+              ],
+              "name" : "OutcomesXCTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests/OutcomesXCTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            }
+          ],
+          "name" : "OutcomesTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/Outcomes/OutcomesTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "Outcomes",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

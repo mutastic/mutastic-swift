@@ -1,0 +1,1266 @@
+# xcodebuild build-for-testing -workspace Kingfisher.xcworkspace -scheme Kingfisher -destination platform=macOS -derivedDataPath DD CODE_SIGNING_ALLOWED=NO
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build-for-testing -workspace Kingfisher.xcworkspace -scheme Kingfisher -destination platform=macOS -derivedDataPath DD CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (2 targets)
+    Target 'KingfisherTests' in project 'Kingfisher'
+        ➜ Explicit dependency on target 'Kingfisher' in project 'Kingfisher'
+    Target 'Kingfisher' in project 'Kingfisher' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 33768539c75db13e3dcbaac774e7973c
+Build description path: /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/XCBuildData/33768539c75db13e3dcbaac774e7973c.xcbuilddata
+CreateBuildDirectory /Users/you/work/kingfisher/DD/Build/Products
+    cd /Users/you/work/kingfisher
+    builtin-create-build-directory /Users/you/work/kingfisher/DD/Build/Products
+
+CreateBuildDirectory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex
+    cd /Users/you/work/kingfisher
+    builtin-create-build-directory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -o /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache
+
+CreateBuildDirectory /Users/you/work/kingfisher/DD/Build/Products/Debug
+    cd /Users/you/work/kingfisher
+    builtin-create-build-directory /Users/you/work/kingfisher/DD/Build/Products/Debug
+
+CreateBuildDirectory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/you/work/kingfisher
+    builtin-create-build-directory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/you/work/kingfisher
+    builtin-create-build-directory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug
+    cd /Users/you/work/kingfisher
+    builtin-create-build-directory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher-a17ccb4923d030263240808f7bc3c92d-VFS/all-product-headers.yaml
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher-a17ccb4923d030263240808f7bc3c92d-VFS/all-product-headers.yaml
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests_const_extract_protocols.json (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftFileList (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftConstValuesFileList (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.LinkFileList (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.LinkFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-OutputFileMap.json (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests.hmap (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests.DependencyStaticMetadataFileList (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests.DependencyMetadataFileList (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-project-headers.hmap (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-own-target-headers.hmap (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-generated-files.hmap (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-all-target-headers.hmap (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-all-non-framework-target-headers.hmap (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/module.modulemap (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/module.modulemap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_const_extract_protocols.json (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftFileList (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftConstValuesFileList (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.LinkFileList (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.LinkFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-OutputFileMap.json (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+'-std=gnu99' -fapplication-extension -fpascal-strings -O0 -fno-common '-DDEBUG=1' -g -fprofile-instr-generate -fcoverage-mapping -iquote /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-generated-files.hmap -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-own-target-headers.hmap -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-all-target-headers.hmap -iquote /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-project-headers.hmap -I/Users/you/work/kingfisher/DD/Build/Products/Debug/include -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources-normal/arm64 -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources/arm64 -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources -F/Users/you/work/kingfisher/DD/Build/Products/Debug
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher.hmap (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher.DependencyStaticMetadataFileList (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher.DependencyMetadataFileList (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-project-headers.hmap (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-project-headers.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-own-target-headers.hmap (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-generated-files.hmap (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-generated-files.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-diagnostic-filename-map.json (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-diagnostic-filename-map.json
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-all-target-headers.hmap (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-all-non-framework-target-headers.hmap (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources/Kingfisher_vers.c (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    write-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources/Kingfisher_vers.c
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/module.modulemap /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/module.modulemap (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/module.modulemap /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/MacOS (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/MacOS
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources
+
+SymLink /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/Current A (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/ln -sfh A /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/Current
+
+SymLink /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Resources Versions/Current/Resources (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/ln -sfh Versions/Current/Resources /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Resources
+
+SymLink /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Modules Versions/Current/Modules (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/ln -sfh Versions/Current/Modules /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Modules
+
+SymLink /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Kingfisher Versions/Current/Kingfisher (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/ln -sfh Versions/Current/Kingfisher /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Kingfisher
+
+SymLink /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Headers Versions/Current/Headers (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/ln -sfh Versions/Current/Headers /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Headers
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Resources (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Resources
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Headers (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Headers
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions
+
+MkDir /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/mkdir -p /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework
+
+ProcessInfoPlistFile /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Resources/Info.plist /Users/you/work/kingfisher/Sources/Info.plist (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-infoPlistUtility /Users/you/work/kingfisher/Sources/Info.plist -producttype com.apple.product-type.framework -expandbuildsettings -platform macosx -o /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Resources/Info.plist
+
+SwiftDriver Kingfisher normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Kingfisher -Onone @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftFileList -DDEBUG -Xfrontend -warn-long-expression-type-checking\=150 -enable-upcoming-feature StrictConcurrency -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos12.0 -g -module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/you/work/kingfisher/DD/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/you/work/kingfisher/DD/Build/Products/Debug -F /Users/you/work/kingfisher/DD/Build/Products/Debug -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache -output-file-map /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -sdk-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/you/work/kingfisher/DD/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_const_extract_protocols.json -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-generated-files.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-own-target-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher-a17ccb4923d030263240808f7bc3c92d-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-project-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Products/Debug/include -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources-normal/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-Swift.h -working-directory /Users/you/work/kingfisher -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_SwiftConcurrencyShims-AEPFJW2N0D5F62FAYWDI3LHN8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ptrauth-8BJTWYK75MEXSMMSB1DADUYQP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_AvailabilityInternal-2TK9MGAGD87UI02VWT7K75DUN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ptrcheck-3AAPL40ZP2XRI9VVA3BDYKXF1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stdbool-4RZ1GYGIV6QINH3IDHQP3JT0L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/SwiftShims-ET69CTAQDC6I65R34QAE0I8RI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stddef-9HPRGVZKJXWNM2LDTY18VQB3F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_float-1Z2J4XI08C3VW59X4LABK92O5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/DeveloperToolsSupport-5LIBOEUWQLSL533Y92OYHWGET.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stdarg-C45AI75ZNW34LDXB7LAHZBQ4U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_DarwinFoundation1-7PLTFSHIB76V8G9OEKC051BCU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_DarwinFoundation2-671MGOJM56QARLLEUZ0HVUEK0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ExtensionFoundation-EQS9SPRSDC2U19YPHDKVFYXTV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_limits-AB8L87HTZDTSCAVZAS4COTTFX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stdint-8BTZ0BE8JOBDGP021LM8O60M8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/sys_types-8XYXQ0TR8WFVE4N4D6UR3C5EX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_tgmath-9NFHBEUANWDKZZDQOT07SM8HY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stdatomic-E8616RVEQSNXKITAPAROKBCX1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_intrinsics-90URA871UO0I7MEYR8FZ9TSY6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/OpenGL-4JH1NXRJXDZO6ZVMFVRK8OY0L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/libDER-5FB548TOKBSUZDCJT23K9J8OT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_DarwinFoundation3-468NOIQMDBKR75ON40K2HJ09B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_inttypes-B128SPWI9V4CGYE1WLF5FCLXJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Darwin-591MNBGAMGLWG1GNYW7E0IRF6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/simd-9YHYNUSEUQME2J3I8TYCX5AKA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/launch-1H8UEGM04G02OCQRKZV9R6VJU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/MachO-9BVFTD9UCAMFGZ8WXWEEMJC92.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CUPS-IGGRMLZHVOMSOVI3PEGILVDM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/libkern-ASJZZGC2NQ1QAQ9S841HD221B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ObjectiveC-C72OUBULUYIRTJFVN5NT2O3JP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Spatial-2WNAE0499DG9FHO2MLQE34BKQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/os_object-15BRJPL2ABR1R6Q5UVEDFUPBF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/os_workgroup-DV1MFJ8LZ9RZK3XBYMA2S1JEQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Dispatch-4ODSW70KRTY74SZSOZR5IQCB5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreFoundation-8AHR97EN21G9R9QAUFCOSBWZZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/XPC-1BM61PPB4ZOZ18NM8DHDE9LAL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/dnssd-4H7ZC15OZ0V3IWNOSGOD7CXZR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/os-E8NEIXHOZED8FZ9OHETGL9SL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CFNetwork-AS5S3085Y9ULK1S3CQPLZRTKA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ColorSync-77ZLGA0BWM7RKH5R3P2LFWHS1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreAudioTypes-CNP4Y6P427UMNV72QWL7QHMD3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/IOKit-DHFQGCKCMICT8Z13S6NBSPG2R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Security-67FZNORIP2GRVOVC3X0LNBPC1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreGraphics-94EDLR4DR2PC0Q60Z4J4RQA6Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/DiskArbitration-83RTG188L2DX320MV7WP7ZILA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreServices-D144YWK7BQXTDR4RTMDP5EMBH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ImageIO-1PKH5Z5Z92082C38U6TA7KXAN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreText-DIGA7NCTI2SNFAB87Y1VM346Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Foundation-117ESNIHZBS9FWN65B8ZIPLO4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreData-B2IKFK280NHVWKJVQVHZ0M5FN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Symbols-77PILVPYWGSPD2HNATHIB8M7J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/OSLog-26ISKFA8V77OW4O0C2PW8WXXD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/DataDetection-8YM5EG832NPCSQTIEKE6NB9EM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/UniformTypeIdentifiers-AAPBUEQXKNJ1VTM8I4NO2LDR4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Network-N6NH23D7ZYUZME0MBW28BD6Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Accessibility-3BRPEEQ1YH7HT4OKBVQ6STHBY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_LocationEssentials-1TGBU2N7OVTAIE0UW94JJ3YND.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreMIDI-2RO6PUMK8MP63IHVRIUCMAJPG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreAudio-DBH9DOY9RNYPLWLCZP4K1UFT3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreLocation-69TIL4AB4REB4WDFFXNGGRFF0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/LocalAuthentication-AJH1H1335K4ITVCDTSO75AQY0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreTransferable-8LUA1Y6LLBI40SQHIR6RR25MJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ApplicationServices-M5D539Z7T52E0RC7UCIQ8FYN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/IOSurface-6NUXX5HYYZZZCY6MIH0CED3RI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Metal-680E5TB24YACH60PHF6QVU0I2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/MediaAccessibility-3VT34OOEB68BNRO6S36GB6DOT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Carbon-C5V3TV7UPMTWLGOVJI02Z4I0E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreVideo-CWLM93TSFTY783YNH7ADHLMA0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AudioToolbox-4Z8K51P2DG72GHUKHGOSY2QOH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/QuartzCore-DH610Z5ZPLH40FL7ALTS0TYJ5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Accelerate-15V2LAR4KWO191RJTY761Q8KT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreImage-1FEZAJIT0RQAAP09CKWC19SMG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreMedia-B952W2SSG2BTDY108RW7NE2A4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/SwiftUICore-80NIXF801KLSUHF8S9CC3E3XM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AppKit-9SCO8AOD6L05YWK5UEBW1DS24.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/MediaToolbox-2NUCYGXBR36A6DMFYF3CTYIKH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AVFAudio-4E6J93EEJ5UAPWVZVQ2CEZV2S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AVFoundation-35W32KI20Y9LJEMNS8WW0MCEF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Photos-CSCOZ7M2N6W5DBFCQGAPD8PXV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Cocoa-8V08SNRRX7H390Z4NQLKU0X53.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/SwiftUI-EL9HD3MTJSUL1I1RZ9BDAV37E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/MapKit-6Z4234R6OVYTYCEIC6FTPV557.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AVKit-3XTOQ27DZ1LE3GOLMRP3TVSF7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/PhotosUI-1EDIY3963O34QSRI1J5FKGJ5L.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Kingfisher (in target 'Kingfisher' from project 'Kingfisher')
+
+EmitSwiftModule normal arm64 (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ Image.swift,\ ImageBinder.swift,\ KingfisherManager+LivePhoto.swift,\ ImageDownloaderDelegate.swift,\ HasImageComponent+Kingfisher.swift,\ KFOptionsSetter.swift,\ KF.swift,\ Kingfisher.swift,\ NetworkMonitor.swift /Users/you/work/kingfisher/Sources/Image/Image.swift /Users/you/work/kingfisher/Sources/SwiftUI/ImageBinder.swift /Users/you/work/kingfisher/Sources/General/KingfisherManager+LivePhoto.swift /Users/you/work/kingfisher/Sources/Networking/ImageDownloaderDelegate.swift /Users/you/work/kingfisher/Sources/Extensions/HasImageComponent+Kingfisher.swift /Users/you/work/kingfisher/Sources/General/KFOptionsSetter.swift /Users/you/work/kingfisher/Sources/General/KF.swift /Users/you/work/kingfisher/Sources/General/Kingfisher.swift /Users/you/work/kingfisher/Sources/Networking/NetworkMonitor.swift (in target 'Kingfisher' from project 'Kingfisher')
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/Image.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/SwiftUI/ImageBinder.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/KingfisherManager+LivePhoto.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/ImageDownloaderDelegate.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Extensions/HasImageComponent+Kingfisher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/KFOptionsSetter.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/KF.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/Kingfisher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/NetworkMonitor.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ ImageModifier.swift,\ CacheSerializer.swift,\ ImageDataProvider.swift,\ KFImageRenderer.swift,\ AnimatedImageView.swift,\ Storage.swift,\ Placeholder.swift,\ DiskStorage.swift,\ MemoryStorage.swift /Users/you/work/kingfisher/Sources/Networking/ImageModifier.swift /Users/you/work/kingfisher/Sources/Cache/CacheSerializer.swift /Users/you/work/kingfisher/Sources/General/ImageSource/ImageDataProvider.swift /Users/you/work/kingfisher/Sources/SwiftUI/KFImageRenderer.swift /Users/you/work/kingfisher/Sources/Views/AnimatedImageView.swift /Users/you/work/kingfisher/Sources/Cache/Storage.swift /Users/you/work/kingfisher/Sources/Image/Placeholder.swift /Users/you/work/kingfisher/Sources/Cache/DiskStorage.swift /Users/you/work/kingfisher/Sources/Cache/MemoryStorage.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/ImageModifier.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Cache/CacheSerializer.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/ImageSource/ImageDataProvider.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/SwiftUI/KFImageRenderer.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Views/AnimatedImageView.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Cache/Storage.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/Placeholder.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Cache/DiskStorage.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Cache/MemoryStorage.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ ImagePrefetcher.swift,\ PHPickerResultImageDataProvider.swift,\ DisplayLink.swift,\ ImageView+Kingfisher.swift,\ UIButton+Kingfisher.swift,\ ImageDownloader+LivePhoto.swift,\ GIFAnimatedImage.swift,\ CPListItem+Kingfisher.swift,\ Result.swift /Users/you/work/kingfisher/Sources/Networking/ImagePrefetcher.swift /Users/you/work/kingfisher/Sources/General/ImageSource/PHPickerResultImageDataProvider.swift /Users/you/work/kingfisher/Sources/Utility/DisplayLink.swift /Users/you/work/kingfisher/Sources/Extensions/ImageView+Kingfisher.swift /Users/you/work/kingfisher/Sources/Extensions/UIButton+Kingfisher.swift /Users/you/work/kingfisher/Sources/Networking/ImageDownloader+LivePhoto.swift /Users/you/work/kingfisher/Sources/Image/GIFAnimatedImage.swift /Users/you/work/kingfisher/Sources/Extensions/CPListItem+Kingfisher.swift /Users/you/work/kingfisher/Sources/Utility/Result.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/ImagePrefetcher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/ImageSource/PHPickerResultImageDataProvider.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/DisplayLink.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Extensions/ImageView+Kingfisher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Extensions/UIButton+Kingfisher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/ImageDownloader+LivePhoto.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/GIFAnimatedImage.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Extensions/CPListItem+Kingfisher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/Result.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ Source.swift,\ SessionDelegate.swift,\ Filter.swift,\ NSButton+Kingfisher.swift,\ Resource.swift,\ GraphicsContext.swift,\ RedirectHandler.swift,\ KFAnimatedImage.swift,\ ImageDrawing.swift /Users/you/work/kingfisher/Sources/General/ImageSource/Source.swift /Users/you/work/kingfisher/Sources/Networking/SessionDelegate.swift /Users/you/work/kingfisher/Sources/Image/Filter.swift /Users/you/work/kingfisher/Sources/Extensions/NSButton+Kingfisher.swift /Users/you/work/kingfisher/Sources/General/ImageSource/Resource.swift /Users/you/work/kingfisher/Sources/Image/GraphicsContext.swift /Users/you/work/kingfisher/Sources/Networking/RedirectHandler.swift /Users/you/work/kingfisher/Sources/SwiftUI/KFAnimatedImage.swift /Users/you/work/kingfisher/Sources/Image/ImageDrawing.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/ImageSource/Source.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/SessionDelegate.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/Filter.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Extensions/NSButton+Kingfisher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/ImageSource/Resource.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/GraphicsContext.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/RedirectHandler.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/SwiftUI/KFAnimatedImage.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/ImageDrawing.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ Indicator.swift,\ ImageDownloader.swift,\ ResponseCacheControlPolicy.swift,\ RetryStrategy.swift,\ ImageFormat.swift,\ NSTextAttachment+Kingfisher.swift,\ KFImageOptions.swift,\ ImageCache.swift,\ KFImageProtocol.swift /Users/you/work/kingfisher/Sources/Views/Indicator.swift /Users/you/work/kingfisher/Sources/Networking/ImageDownloader.swift /Users/you/work/kingfisher/Sources/Networking/ResponseCacheControlPolicy.swift /Users/you/work/kingfisher/Sources/Networking/RetryStrategy.swift /Users/you/work/kingfisher/Sources/Image/ImageFormat.swift /Users/you/work/kingfisher/Sources/Extensions/NSTextAttachment+Kingfisher.swift /Users/you/work/kingfisher/Sources/SwiftUI/KFImageOptions.swift /Users/you/work/kingfisher/Sources/Cache/ImageCache.swift /Users/you/work/kingfisher/Sources/SwiftUI/KFImageProtocol.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Views/Indicator.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/ImageDownloader.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/ResponseCacheControlPolicy.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/RetryStrategy.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/ImageFormat.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Extensions/NSTextAttachment+Kingfisher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/SwiftUI/KFImageOptions.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Cache/ImageCache.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/SwiftUI/KFImageProtocol.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ SessionDataTask.swift,\ KingfisherError.swift,\ Box.swift,\ AuthenticationChallengeResponsable.swift,\ String+SHA256.swift,\ PHLivePhotoView+Kingfisher.swift,\ KingfisherOptionsInfo.swift,\ CancellationToken.swift /Users/you/work/kingfisher/Sources/Networking/SessionDataTask.swift /Users/you/work/kingfisher/Sources/General/KingfisherError.swift /Users/you/work/kingfisher/Sources/Utility/Box.swift /Users/you/work/kingfisher/Sources/Networking/AuthenticationChallengeResponsable.swift /Users/you/work/kingfisher/Sources/Utility/String+SHA256.swift /Users/you/work/kingfisher/Sources/Extensions/PHLivePhotoView+Kingfisher.swift /Users/you/work/kingfisher/Sources/General/KingfisherOptionsInfo.swift /Users/you/work/kingfisher/Sources/Utility/CancellationToken.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/SessionDataTask.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/KingfisherError.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/Box.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/AuthenticationChallengeResponsable.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/String+SHA256.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Extensions/PHLivePhotoView+Kingfisher.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/KingfisherOptionsInfo.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/CancellationToken.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ ImageContext.swift,\ AVAssetImageDataProvider.swift,\ Delegate.swift,\ ImageTransition.swift,\ LivePhotoSource.swift,\ ExtensionHelpers.swift,\ ImageProgressive.swift,\ PhotosPickerItemImageDataProvider.swift,\ ImageProcessor.swift /Users/you/work/kingfisher/Sources/SwiftUI/ImageContext.swift /Users/you/work/kingfisher/Sources/General/ImageSource/AVAssetImageDataProvider.swift /Users/you/work/kingfisher/Sources/Utility/Delegate.swift /Users/you/work/kingfisher/Sources/Image/ImageTransition.swift /Users/you/work/kingfisher/Sources/General/ImageSource/LivePhotoSource.swift /Users/you/work/kingfisher/Sources/Utility/ExtensionHelpers.swift /Users/you/work/kingfisher/Sources/Image/ImageProgressive.swift /Users/you/work/kingfisher/Sources/General/ImageSource/PhotosPickerItemImageDataProvider.swift /Users/you/work/kingfisher/Sources/Image/ImageProcessor.swift (in target 'Kingfisher' from project 'Kingfisher')
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/SwiftUI/ImageContext.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/ImageSource/AVAssetImageDataProvider.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/Delegate.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/ImageTransition.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/ImageSource/LivePhotoSource.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/ExtensionHelpers.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/ImageProgressive.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/ImageSource/PhotosPickerItemImageDataProvider.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Image/ImageProcessor.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ KFImage.swift,\ NetworkMetrics.swift,\ CallbackQueue.swift,\ FormatIndicatedCacheSerializer.swift,\ SizeExtensions.swift,\ KingfisherManager.swift,\ Runtime.swift,\ RequestModifier.swift,\ ImageDataProcessor.swift /Users/you/work/kingfisher/Sources/SwiftUI/KFImage.swift /Users/you/work/kingfisher/Sources/Networking/NetworkMetrics.swift /Users/you/work/kingfisher/Sources/Utility/CallbackQueue.swift /Users/you/work/kingfisher/Sources/Cache/FormatIndicatedCacheSerializer.swift /Users/you/work/kingfisher/Sources/Utility/SizeExtensions.swift /Users/you/work/kingfisher/Sources/General/KingfisherManager.swift /Users/you/work/kingfisher/Sources/Utility/Runtime.swift /Users/you/work/kingfisher/Sources/Networking/RequestModifier.swift /Users/you/work/kingfisher/Sources/Networking/ImageDataProcessor.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/SwiftUI/KFImage.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/NetworkMetrics.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/CallbackQueue.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Cache/FormatIndicatedCacheSerializer.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/SizeExtensions.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/General/KingfisherManager.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Utility/Runtime.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/RequestModifier.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Sources/Networking/ImageDataProcessor.swift (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Kingfisher (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftDriver\ Compilation\ Requirements Kingfisher normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Kingfisher -Onone @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftFileList -DDEBUG -Xfrontend -warn-long-expression-type-checking\=150 -enable-upcoming-feature StrictConcurrency -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos12.0 -g -module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/you/work/kingfisher/DD/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/you/work/kingfisher/DD/Build/Products/Debug -F /Users/you/work/kingfisher/DD/Build/Products/Debug -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache -output-file-map /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -sdk-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/you/work/kingfisher/DD/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_const_extract_protocols.json -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-generated-files.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-own-target-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher-a17ccb4923d030263240808f7bc3c92d-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-project-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Products/Debug/include -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources-normal/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-Swift.h -working-directory /Users/you/work/kingfisher -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Indicator.swift, ImageDownloader.swift, ResponseCacheControlPolicy.swift, RetryStrategy.swift, ImageFormat.swift, NSTextAttachment+Kingfisher.swift, KFImageOptions.swift, ImageCache.swift, KFImageProtocol.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling KFImage.swift, NetworkMetrics.swift, CallbackQueue.swift, FormatIndicatedCacheSerializer.swift, SizeExtensions.swift, KingfisherManager.swift, Runtime.swift, RequestModifier.swift, ImageDataProcessor.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftMergeGeneratedHeaders /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Headers/Kingfisher-Swift.h /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-Swift.h (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-swiftHeaderTool -arch arm64 /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-Swift.h -o /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Headers/Kingfisher-Swift.h
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/Kingfisher.swiftmodule/arm64-apple-macos.swiftmodule /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftmodule (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftmodule /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/Kingfisher.swiftmodule/arm64-apple-macos.swiftmodule
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/Kingfisher.swiftmodule/arm64-apple-macos.swiftdoc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftdoc (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftdoc /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/Kingfisher.swiftmodule/arm64-apple-macos.swiftdoc
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/Kingfisher.swiftmodule/arm64-apple-macos.abi.json /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.abi.json (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.abi.json /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/Kingfisher.swiftmodule/arm64-apple-macos.abi.json
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/Kingfisher.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftsourceinfo (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftsourceinfo /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Modules/Kingfisher.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+VerifyModule /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/modules-verifier /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework --clang /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang --diagnostic-filename-map /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-diagnostic-filename-map.json --sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk --intermediates-directory /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/VerifyModule --target arm64-apple-macos12.0 --language objective-c --standard gnu99 --standard gnu++11
+
+CompileC /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_vers.o /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources/Kingfisher_vers.c normal arm64 c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+    Using response file: /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp
+    
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache -target arm64-apple-macos12.0 -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -Wno-trigraphs -Werror\=incompatible-pointer-types -Werror\=implicit-function-declaration -Wmissing-field-initializers -Wmissing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code-aggressive -Wquoted-include-in-framework-header -Werror\=deprecated-objc-isa-usage -Werror\=objc-root-class -Wmissing-braces -Wparentheses -Wswitch -Wunused-function -Wunused-label -Wunused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wunknown-pragmas -Wno-shadow -Wfour-char-constants -Wconversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wfloat-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wassign-enum -Wsign-compare -Wshorten-64-to-32 -Wpointer-sign -Wnewline-eof -Wno-implicit-fallthrough -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fstrict-aliasing -Wdeprecated-declarations -Wsign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -index-store-path /Users/you/work/kingfisher/DD/Index.noindex/DataStore @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/7187679823f38a2a940e0043cdf9d637-common-args.resp -MMD -MT dependencies -MF /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_vers.d --serialize-diagnostics /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_vers.dia -c /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources/Kingfisher_vers.c -o /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_vers.o -index-unit-output-path /Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_vers.o
+
+SwiftDriverJobDiscovery normal arm64 Compiling ImageModifier.swift, CacheSerializer.swift, ImageDataProvider.swift, KFImageRenderer.swift, AnimatedImageView.swift, Storage.swift, Placeholder.swift, DiskStorage.swift, MemoryStorage.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/xcbaselines /Users/you/work/kingfisher/Kingfisher.xcodeproj/xcshareddata/xcbaselines/D1ED2D3E1AD2D09F00CFC3EB.xcbaseline (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/Kingfisher.xcodeproj/xcshareddata/xcbaselines/D1ED2D3E1AD2D09F00CFC3EB.xcbaseline /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/xcbaselines
+
+SwiftDriver KingfisherTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KingfisherTests -Onone @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftFileList -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/you/work/kingfisher/DD/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/you/work/kingfisher/DD/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/you/work/kingfisher/DD/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache -output-file-map /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -sdk-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/you/work/kingfisher/DD/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-generated-files.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-own-target-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher-a17ccb4923d030263240808f7bc3c92d-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-project-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Products/Debug/include -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources -Xcc -DDEBUG\=1 -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-Swift.h -working-directory /Users/you/work/kingfisher -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Source.swift, SessionDelegate.swift, Filter.swift, NSButton+Kingfisher.swift, Resource.swift, GraphicsContext.swift, RedirectHandler.swift, KFAnimatedImage.swift, ImageDrawing.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling SessionDataTask.swift, KingfisherError.swift, Box.swift, AuthenticationChallengeResponsable.swift, String+SHA256.swift, PHLivePhotoView+Kingfisher.swift, KingfisherOptionsInfo.swift, CancellationToken.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ImagePrefetcher.swift, PHPickerResultImageDataProvider.swift, DisplayLink.swift, ImageView+Kingfisher.swift, UIButton+Kingfisher.swift, ImageDownloader+LivePhoto.swift, GIFAnimatedImage.swift, CPListItem+Kingfisher.swift, Result.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Image.swift, ImageBinder.swift, KingfisherManager+LivePhoto.swift, ImageDownloaderDelegate.swift, HasImageComponent+Kingfisher.swift, KFOptionsSetter.swift, KF.swift, Kingfisher.swift, NetworkMonitor.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ImageContext.swift, AVAssetImageDataProvider.swift, Delegate.swift, ImageTransition.swift, LivePhotoSource.swift, ExtensionHelpers.swift, ImageProgressive.swift, PhotosPickerItemImageDataProvider.swift, ImageProcessor.swift (in target 'Kingfisher' from project 'Kingfisher')
+
+SwiftDriver\ Compilation Kingfisher normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Kingfisher -Onone @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftFileList -DDEBUG -Xfrontend -warn-long-expression-type-checking\=150 -enable-upcoming-feature StrictConcurrency -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos12.0 -g -module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -Xfrontend -serialize-debugging-options -application-extension -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/you/work/kingfisher/DD/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/you/work/kingfisher/DD/Build/Products/Debug -F /Users/you/work/kingfisher/DD/Build/Products/Debug -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache -output-file-map /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -sdk-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/you/work/kingfisher/DD/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_const_extract_protocols.json -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-generated-files.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-own-target-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher-a17ccb4923d030263240808f7bc3c92d-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher-project-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Products/Debug/include -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources-normal/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-Swift.h -working-directory /Users/you/work/kingfisher -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Kingfisher normal (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos12.0 -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -O0 -L/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -L/Users/you/work/kingfisher/DD/Build/Products/Debug -F/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -F/Users/you/work/kingfisher/DD/Build/Products/Debug -filelist /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.LinkFileList -install_name @rpath/Kingfisher.framework/Versions/A/Kingfisher -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_dependency_info.dat -fapplication-extension -fprofile-instr-generate -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.swiftmodule @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher-linker-args.resp -compatibility_version 1 -current_version 3578 -o /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Kingfisher
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/SwiftShims-6WB6KLSGEW03B1VDJR4T1CYRG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stddef-47UVK980EE703DRSFJWREYDAT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ptrcheck-5F3X5DAL80O4CQAA707YCJ3BQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_SwiftConcurrencyShims-2ONVVQ8GXUND7G0YPR7RW8YV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_float-7NQZ5D4EPH37BZXPPK57EQO8U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/DeveloperToolsSupport-71XVU3XAVB1HNC92OQJPICSH5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ptrauth-EFNUMQ3F9ZSZURAVZH6WRL9JC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stdarg-497XPVYNCX0IDUJPG4R6HFGTS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stdbool-9VD75M6HC94Q7Z59N7L6LMU1Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_AvailabilityInternal-67O8NIMQ6IBXNLC4ERY7FO79E.pcm
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Resources/PrivacyInfo.xcprivacy /Users/you/work/kingfisher/Sources/PrivacyInfo.xcprivacy (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -remove-static-executable /Users/you/work/kingfisher/Sources/PrivacyInfo.xcprivacy /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Resources
+
+ExtractAppIntentsMetadata (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.P4QHqA/Metal.xctoolchain --module-name Kingfisher --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk --xcode-version 17F113 --platform-family macOS --deployment-target 12.0 --bundle-identifier com.onevcat.Kingfisher --output /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Resources --target-triple arm64-apple-macos12.0 --binary-file /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Kingfisher --dependency-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher_dependency_info.dat --stringsdata-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftFileList --metadata-file-list /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher.DependencyMetadataFileList --static-metadata-file-list /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Kingfisher.DependencyStaticMetadataFileList --swift-const-vals-list /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher.build/Objects-normal/arm64/Kingfisher.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-29 02:53:59.752 appintentsmetadataprocessor[32028:17172013] Starting appintentsmetadataprocessor export
+2026-11-29 02:53:59.757 appintentsmetadataprocessor[32028:17172013] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+GenerateTAPI /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug/Kingfisher.framework/Versions/A/Kingfisher.tbd (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/tapi stubify -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -F/Users/you/work/kingfisher/DD/Build/Products/Debug -L/Users/you/work/kingfisher/DD/Build/Products/Debug /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework/Versions/A/Kingfisher -o /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug/Kingfisher.framework/Versions/A/Kingfisher.tbd
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_DarwinFoundation1-CLHKTB7SMPHDR882M2WYEO2CD.pcm
+
+RegisterExecutionPolicyException /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-RegisterExecutionPolicyException /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_limits-3VHL98NQDIROXTPUDAD4X74KS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_DarwinFoundation2-2UVQEPHUNLB43Q4NBMR3TKFXE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ExtensionFoundation-9KJ7JS0ELXLJ0AOE62JZ4JA0A.pcm
+
+SymLink /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug/Kingfisher.framework/Kingfisher.tbd /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug/Kingfisher.framework/Versions/A/Kingfisher.tbd (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /bin/ln -sfh /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug/Kingfisher.framework/Versions/A/Kingfisher.tbd /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug/Kingfisher.framework/Kingfisher.tbd
+
+Touch /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework (in target 'Kingfisher' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /usr/bin/touch -c /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/sys_types-DMPZG892MRHBKRL8HKBBF6RYY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_tgmath-C533RWF5B9VXS1J9HN1VREAAZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stdint-C98JB0WE7CJ5HIX09P6DXRXIZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_intrinsics-5QVQPLMUGIKQKQ9NNZKRS7I8A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_stdatomic-BQGO814CXD35IVRRUJM89XEL1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/libDER-AHI3CZNZVB2II1UPSSWTW8Q5Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/OpenGL-D03SOLFRSOEWGZG7AW1ZHQDLV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_DarwinFoundation3-ENXYRFXCQEYLARNBTZYZECZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_Builtin_inttypes-84UYAOBML27Q9LZ3HULFLMCCV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Darwin-63MKRAENHACEPZUUBJDHHSCNM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/simd-7RHJE2RKL2TF6SJU9BRXCXKSS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/launch-CNGPWCTKJCSI9ZFJOP7IPNN35.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CUPS-4082WV13MZ9K6Q00URF72C4RF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/MachO-5F350WKDS0FXUKZFIEYIJJBF5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/libkern-WGNWOXA3CT3KY155V75FV2PA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ObjectiveC-EJVQ3VQDUIH1CZ73R0IFGP7SF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Spatial-9ISSOWGREZWYIOE09S9BI4DL8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/os_object-9QIHQNG0I27D38QOL7SVZ2HZ9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/os_workgroup-E3RCQT3TZCBKF2FX37RPT3OBH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Dispatch-SS8448K45XNLGXJAMGOW88J8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/dnssd-CTAT02620NRUA2VTTBZHU9RE9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreFoundation-C52A16GQ4I1O60Z5SQQDSS3AP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/XPC-BIX6FSCH89C1YKPAAY6NBAM1R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/os-NCFIYKNBYHKB2ISBIIE2CB51.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CFNetwork-8DEH0ID9Q72W6AFTPARJF0E95.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Security-634NQHEW6G0T53UXKSXM0T7D9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/IOKit-761X60K70SMSZG1XS2MWS2S4C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreAudioTypes-D9DMEIH5IQ3RRHYOX66SIVKBC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ColorSync-AT5MRHQJPK571C5DCYNBALU31.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/DiskArbitration-34E5HKROULC68Q0GECZMZPS2X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreGraphics-J2L2CFSTHSGJG4TPAR1XAONN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreServices-2P7XXR9PW3CR35ZNHU4NHHZQB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreText-BGCFOTIRISSKBZK0MLQM9YY3U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ImageIO-3Y3XDYIR85OJ2QD90GWGFSC2W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Foundation-AV7U0W8K4JX2NYTNI1YO0AG1G.pcm
+
+CpResource /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-10b-srgb-opaque.heic /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-10b-srgb-opaque.heic (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-10b-srgb-opaque.heic /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources
+
+ProcessInfoPlistFile /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Info.plist /Users/you/work/kingfisher/Tests/KingfisherTests/Info.plist (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-infoPlistUtility /Users/you/work/kingfisher/Tests/KingfisherTests/Info.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -platform macosx -o /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Info.plist
+
+CpResource /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/single-frame.gif /Users/you/work/kingfisher/Tests/KingfisherTests/single-frame.gif (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/you/work/kingfisher/Tests/KingfisherTests/single-frame.gif /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources
+
+CpResource /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-10b-srgb-alpha.heic /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-10b-srgb-alpha.heic (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-10b-srgb-alpha.heic /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources
+
+CpResource /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-10b-displayp3-alpha.heic /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-10b-displayp3-alpha.heic (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-10b-displayp3-alpha.heic /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources
+
+CopyPNGFile /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-srgb-opaque.png /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-srgb-opaque.png (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-srgb-opaque.png /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-srgb-opaque.png
+
+CpResource /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/dancing-banana.gif /Users/you/work/kingfisher/Tests/KingfisherTests/dancing-banana.gif (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/you/work/kingfisher/Tests/KingfisherTests/dancing-banana.gif /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources
+
+CopyPNGFile /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-srgb-alpha.png /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-srgb-alpha.png (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-srgb-alpha.png /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-srgb-alpha.png
+
+CopyPNGFile /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-indexed.png /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-indexed.png (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-indexed.png /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-indexed.png
+
+CopyPNGFile /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-gray.png /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-gray.png (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-gray.png /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-gray.png
+
+CopyPNGFile /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-displayp3-alpha.png /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-displayp3-alpha.png (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-8b-displayp3-alpha.png /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-8b-displayp3-alpha.png
+
+CopyPNGFile /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-16b-srgb-alpha.png /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-16b-srgb-alpha.png (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-16b-srgb-alpha.png /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-16b-srgb-alpha.png
+
+CopyPNGFile /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-16b-gray.png /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-16b-gray.png (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/usr/bin/copypng /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormats/gradient-16b-gray.png /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources/gradient-16b-gray.png
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreAudio-90OIEGTPLXTVVRVK6JBAT65DQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/UniformTypeIdentifiers-9855ASZVTCGJ28IBP9FZ5DQU0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/OSLog-ERJL3VTWQLHCPBMA7RJX1WL7V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreMIDI-45KTA1XEZZNCS7E9Y7SV49TM4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/_LocationEssentials-DED8FIEYJH9R6OS6N29AXAU2Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/DataDetection-B8F36NDC31AR9BOPULY6G73H2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Symbols-AHL5IISSSG4013FCJEACMULUU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Network-3WEY6PASG0CD2JVAX4UX6J7LR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Accessibility-8N8FEEQCKWKA5CAZ34DOGP9XW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/LocalAuthentication-6N31JG58ELDE32V7P12B1T15S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreData-56HHRJ1DOX3ZDI1YCBKDTB7X6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/IOSurface-D3KHHMVHF3ZIJ1I4GDJWVZJL5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreLocation-CJKLDGCRWE7EIEA75QAFJ7547.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/ApplicationServices-74HZ6LC8ZRUQ58J1CS2XHEKS9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreTransferable-3Z4X1IFW3SYZ10EVBZ1ACE9XW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/MediaAccessibility-A517Z05EHNRN87VID5HS0SU6V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Metal-9OIUZEY2C09SUOCK6F8I9MJ17.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Carbon-B29NXJD44HV359SL6LJXEKL5H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreVideo-MUFQGI6NWD2W00S0YHD4B673.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AudioToolbox-9EYMM3IMSGM3XXMFKBIJ9GSWB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreMedia-91F7L9YH6KQ3P5XRPYP1RWC9M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Accelerate-68HY0LXXU34G5ORQEA9LI4W84.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/CoreImage-OPN3Y3MESNS1XD53DFZQOPK8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/QuartzCore-CU7IC9GOVGR33NNW19MQHWN8U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/SwiftUICore-DMWMSIXMFCEZXJDODBPNNGX8L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AppKit-DSM6YJETYVU1AP42SLVFH2MZ1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/MediaToolbox-BU3811EH4UI4UBTPHPPIUEUOA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AVFAudio-E0Z3G4DB6MR1G0UIJL9ES6N7E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AVFoundation-4EF9729F0XMSJ1C2NIJ7V5BX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Photos-1W2KTI8BVDER0HMTA4JGGALXZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-1HN4PA7DXLNB2GXDVZ0ANX1UX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/SwiftUI-C5Y1PXBP8B9DATNQBUBRK2QX6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/Cocoa-2IZZJJA7MNJKMQGMR2I20YRO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/MapKit-3T513ZYOHQ2032Q382BN2JTLL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/AVKit-B6IKO9PL5FGD0S7SUBWDECFZY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-B1KYRYQIEFXB7IGFGBT15RNS.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-2816G73GETEHZ.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/you/work/kingfisher/DD/ModuleCache.noindex/PhotosUI-7QTQRN2U2Y6ZD6Y9NKBN3JO5.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-3KC958AW5U88A.swiftmodule
+
+SwiftCompile normal arm64 Compiling\ ImageDataProviderCancellationTests.swift,\ DiskStorageTests.swift,\ ImageDataProviderTests.swift,\ StubHelpers.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageDataProviderCancellationTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/DiskStorageTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageDataProviderTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/Utils/StubHelpers.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageDataProviderCancellationTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/DiskStorageTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageDataProviderTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/Utils/StubHelpers.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ KingfisherTests (in target 'KingfisherTests' from project 'Kingfisher')
+
+EmitSwiftModule normal arm64 (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ RetryStrategyTests.swift,\ ImageBinderTests.swift,\ StringExtensionTests.swift,\ ImageProcessorTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/RetryStrategyTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageBinderTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/StringExtensionTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageProcessorTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/RetryStrategyTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageBinderTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/StringExtensionTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageProcessorTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ ImageExtensionTests.swift,\ NSButtonExtensionTests.swift,\ ImageModifierTests.swift,\ KFImageRendererTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageExtensionTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/NSButtonExtensionTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageModifierTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/KFImageRendererTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageExtensionTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/NSButtonExtensionTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageModifierTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/KFImageRendererTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ KingfisherOptionsInfoTests.swift,\ ImagePrefetcherTests.swift,\ KingfisherManagerTests.swift,\ ImageDownloaderTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/KingfisherOptionsInfoTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImagePrefetcherTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/KingfisherManagerTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageDownloaderTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/KingfisherOptionsInfoTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImagePrefetcherTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/KingfisherManagerTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageDownloaderTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ StaleCacheTests.swift,\ NetworkStub.swift,\ KingfisherTestObserver.swift /Users/you/work/kingfisher/Tests/KingfisherTests/StaleCacheTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/Utils/NetworkStub.swift /Users/you/work/kingfisher/Tests/KingfisherTests/Utils/KingfisherTestObserver.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/StaleCacheTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/Utils/NetworkStub.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/Utils/KingfisherTestObserver.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ LivePhotoSourceTests.swift,\ ImageViewExtensionTests.swift,\ ImageDrawingTests.swift,\ PixelFormatDecodingTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/LivePhotoSourceTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageViewExtensionTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageDrawingTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormatDecodingTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/LivePhotoSourceTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageViewExtensionTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageDrawingTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/PixelFormatDecodingTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ ImageCacheTests.swift,\ DataReceivingSideEffectTests.swift,\ StaleCacheTestHelpers.swift /Users/you/work/kingfisher/Tests/KingfisherTests/ImageCacheTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/DataReceivingSideEffectTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/Utils/StaleCacheTestHelpers.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/ImageCacheTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/DataReceivingSideEffectTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/Utils/StaleCacheTestHelpers.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 Compiling\ KingfisherTestHelper.swift,\ UIButtonExtensionTests.swift,\ StorageExpirationTests.swift,\ MemoryStorageTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/KingfisherTestHelper.swift /Users/you/work/kingfisher/Tests/KingfisherTests/UIButtonExtensionTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/StorageExpirationTests.swift /Users/you/work/kingfisher/Tests/KingfisherTests/MemoryStorageTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/KingfisherTestHelper.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/UIButtonExtensionTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/StorageExpirationTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftCompile normal arm64 /Users/you/work/kingfisher/Tests/KingfisherTests/MemoryStorageTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for KingfisherTests (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftDriver\ Compilation\ Requirements KingfisherTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KingfisherTests -Onone @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftFileList -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/you/work/kingfisher/DD/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/you/work/kingfisher/DD/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/you/work/kingfisher/DD/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache -output-file-map /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -sdk-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/you/work/kingfisher/DD/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-generated-files.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-own-target-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher-a17ccb4923d030263240808f7bc3c92d-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-project-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Products/Debug/include -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources -Xcc -DDEBUG\=1 -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-Swift.h -working-directory /Users/you/work/kingfisher -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling KingfisherTestHelper.swift, UIButtonExtensionTests.swift, StorageExpirationTests.swift, MemoryStorageTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling StaleCacheTests.swift, NetworkStub.swift, KingfisherTestObserver.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ImageCacheTests.swift, DataReceivingSideEffectTests.swift, StaleCacheTestHelpers.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling RetryStrategyTests.swift, ImageBinderTests.swift, StringExtensionTests.swift, ImageProcessorTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ImageExtensionTests.swift, NSButtonExtensionTests.swift, ImageModifierTests.swift, KFImageRendererTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ImageDataProviderCancellationTests.swift, DiskStorageTests.swift, ImageDataProviderTests.swift, StubHelpers.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftMergeGeneratedHeaders /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources/KingfisherTests-Swift.h /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-Swift.h (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-swiftHeaderTool -arch arm64 /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-Swift.h -o /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources/KingfisherTests-Swift.h
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.swiftmodule/arm64-apple-macos.abi.json /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.abi.json (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.abi.json /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.swiftmodule/arm64-apple-macos.abi.json
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.swiftmodule/arm64-apple-macos.swiftmodule /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftmodule (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftmodule /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.swiftmodule/arm64-apple-macos.swiftmodule
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.swiftmodule/arm64-apple-macos.swiftdoc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftdoc (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftdoc /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.swiftmodule/arm64-apple-macos.swiftdoc
+
+Copy /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftsourceinfo (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftsourceinfo /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling LivePhotoSourceTests.swift, ImageViewExtensionTests.swift, ImageDrawingTests.swift, PixelFormatDecodingTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftDriverJobDiscovery normal arm64 Compiling KingfisherOptionsInfoTests.swift, ImagePrefetcherTests.swift, KingfisherManagerTests.swift, ImageDownloaderTests.swift (in target 'KingfisherTests' from project 'Kingfisher')
+
+SwiftDriver\ Compilation KingfisherTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KingfisherTests -Onone @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftFileList -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/you/work/kingfisher/DD/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/you/work/kingfisher/DD/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/you/work/kingfisher/DD/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/you/work/kingfisher/DD/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fe082c4a02f00227109f4ed75e425c832.sdkstatcache -output-file-map /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -sdk-module-cache-path /Users/you/work/kingfisher/DD/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/you/work/kingfisher/DD/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-generated-files.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-own-target-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/Kingfisher-a17ccb4923d030263240808f7bc3c92d-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests-project-headers.hmap -Xcc -I/Users/you/work/kingfisher/DD/Build/Products/Debug/include -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources/arm64 -Xcc -I/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/DerivedSources -Xcc -DDEBUG\=1 -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-Swift.h -working-directory /Users/you/work/kingfisher -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/MacOS/KingfisherTests normal (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -O0 -L/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -L/Users/you/work/kingfisher/DD/Build/Products/Debug -L/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -F/Users/you/work/kingfisher/DD/Build/Products/Debug -iframework /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -filelist /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/../Frameworks -Xlinker -rpath -Xlinker @executable_path/../Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests_dependency_info.dat -fobjc-link-runtime -fprofile-instr-generate -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.swiftmodule @/Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -framework Kingfisher -o /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/MacOS/KingfisherTests
+
+CopySwiftLibs /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/MacOS/KingfisherTests --scan-folder /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Frameworks --scan-folder /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/PlugIns --scan-folder /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Library/SystemExtensions --scan-folder /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Extensions --scan-folder /Users/you/work/kingfisher/DD/Build/Products/Debug/Kingfisher.framework --platform macosx --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.P4QHqA/Metal.xctoolchain --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.P4QHqA/Metal.xctoolchain --module-name KingfisherTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk --xcode-version 17F113 --platform-family macOS --deployment-target 14.0 --bundle-identifier com.onevcat.KingfisherTests --output /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/Resources --target-triple arm64-apple-macos14.0 --binary-file /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest/Contents/MacOS/KingfisherTests --dependency-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests_dependency_info.dat --stringsdata-file /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftFileList --metadata-file-list /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests.DependencyMetadataFileList --static-metadata-file-list /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/KingfisherTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/you/work/kingfisher/DD/Build/Intermediates.noindex/Kingfisher.build/Debug/KingfisherTests.build/Objects-normal/arm64/KingfisherTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-29 02:54:09.358 appintentsmetadataprocessor[32343:17173540] Starting appintentsmetadataprocessor export
+2026-11-29 02:54:09.360 appintentsmetadataprocessor[32343:17173540] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+RegisterExecutionPolicyException /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    builtin-RegisterExecutionPolicyException /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest
+
+Touch /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest (in target 'KingfisherTests' from project 'Kingfisher')
+    cd /Users/you/work/kingfisher
+    /usr/bin/touch -c /Users/you/work/kingfisher/DD/Build/Products/Debug/KingfisherTests.xctest
+
+** TEST BUILD SUCCEEDED **
+

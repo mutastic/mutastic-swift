@@ -1,0 +1,6 @@
+# xcodebuild build-for-testing -workspace Kingfisher.xcworkspace -scheme Kingfisher -destination platform=macOS -derivedDataPath DD CODE_SIGNING_ALLOWED=NO
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00008112-0000000000000000, name:My Mac }

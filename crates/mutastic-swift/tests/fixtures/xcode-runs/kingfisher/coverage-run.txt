@@ -1,0 +1,145 @@
+# xcodebuild test-without-building -xctestrun DD/Build/Products/Kingfisher_macosx26.5-arm64.xctestrun -destination platform=macOS -derivedDataPath DD -resultBundlePath COV.xcresult -enableCodeCoverage YES -only-testing:KingfisherTests/ImageCacheTests
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun DD/Build/Products/Kingfisher_macosx26.5-arm64.xctestrun -destination platform=macOS -derivedDataPath DD -resultBundlePath COV.xcresult -enableCodeCoverage YES "-only-testing:KingfisherTests/ImageCacheTests"
+
+Writing result bundle at path:
+	/Users/you/work/kingfisher/COV.xcresult
+
+Test Suite 'Selected tests' started at 2026-11-29 02:54:32.963.
+Test Suite 'KingfisherTests.xctest' started at 2026-11-29 02:54:32.963.
+Test Suite 'ImageCacheTests' started at 2026-11-29 02:54:32.963.
+Test Case '-[KingfisherTests.ImageCacheTests testCachedImageIsFetchedSynchronouslyFromTheMemoryCacheAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCachedImageIsFetchedSynchronouslyFromTheMemoryCacheAsync]' passed (0.027 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testRetrieveDiskCacheSynchronously]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testRetrieveDiskCacheSynchronously]' passed (0.010 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryPolicyDoesNotAffectPublicEncodingOrDefaults]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryPolicyDoesNotAffectPublicEncodingOrDefaults]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testDefaultCacheAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testDefaultCacheAsync]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCachedImageIsFetchedSynchronouslyFromTheMemoryCache]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCachedImageIsFetchedSynchronouslyFromTheMemoryCache]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCannotRetrieveCacheWithProcessorIdentifier]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCannotRetrieveCacheWithProcessorIdentifier]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testClearMemoryCache]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testClearMemoryCache]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreMultipleImages]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreMultipleImages]' passed (0.006 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreGIFToDiskWithNilOriginalShouldPreserveGIFFormat]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreGIFToDiskWithNilOriginalShouldPreserveGIFFormat]' passed (0.005 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedGuessingFileType]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedGuessingFileType]' passed (0.006 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCleanDiskCacheNotification]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCleanDiskCacheNotification]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testDefaultCache]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testDefaultCache]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCleanExpiredDiskCacheCompletesWhenRemovingFileFails]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCleanExpiredDiskCacheCompletesWhenRemovingFileFails]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileExists]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileExists]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testNoImageFound]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testNoImageFound]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testIsImageCachedForKeyAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testIsImageCachedForKeyAsync]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileExistsAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileExistsAsync]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryDecisionIsMadeOnce]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryDecisionIsMadeOnce]' passed (0.004 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedWithExplicitFileType]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedWithExplicitFileType]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCopyKingfisherStateShouldKeepEmbeddedGIFDataForDiskCache]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCopyKingfisherStateShouldKeepEmbeddedGIFDataForDiskCache]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryPolicyBoundary]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryPolicyBoundary]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testMemoryStorageCacheCost]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testMemoryStorageCacheCost]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryRefusalDoesNotFallbackToOriginal]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryRefusalDoesNotFallbackToOriginal]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testRetrieveDiskCacheAsynchronously]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testRetrieveDiskCacheAsynchronously]' passed (0.004 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testMaxCachePeriodInSecond]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testMaxCachePeriodInSecond]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testClearMemoryCacheAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testClearMemoryCacheAsync]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testNoImageFoundAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testNoImageFoundAsync]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToDiskWithWriteOptions]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToDiskWithWriteOptions]' passed (0.006 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCustomCachePath]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCustomCachePath]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedArbitraryFileType]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedArbitraryFileType]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testMaxMemorySize]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testMaxMemorySize]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testDiskCacheStillWorkWhenFolderDeletedExternally]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testDiskCacheStillWorkWhenFolderDeletedExternally]' passed (0.014 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCannotRetrieveCacheWithProcessorIdentifierAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCannotRetrieveCacheWithProcessorIdentifierAsync]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testRetrieveCacheWithProcessorIdentifierAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testRetrieveCacheWithProcessorIdentifierAsync]' passed (0.006 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreImageInMemoryAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreImageInMemoryAsync]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileWithCustomPathExtensionExistsAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileWithCustomPathExtensionExistsAsync]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileWithCustomPathExtensionExists]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileWithCustomPathExtensionExists]' passed (0.005 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreImageInMemory]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreImageInMemory]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testIsImageCachedForKey]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testIsImageCachedForKey]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToMemoryWithExpiration]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToMemoryWithExpiration]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedWithWrongFileType]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedWithWrongFileType]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testMaxDiskCacheSize]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testMaxDiskCacheSize]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testRetrieveCacheWithProcessorIdentifier]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testRetrieveCacheWithProcessorIdentifier]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedGuessingFileTypeNotHit]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskCachedGuessingFileTypeNotHit]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreMultipleImagesAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreMultipleImagesAsync]' passed (0.006 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryRefusalKeepsMemoryCacheAndReportsDiskFailure]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryRefusalKeepsMemoryCacheAndReportsDiskFailure]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileDoesNotExist]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCachedFileDoesNotExist]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testClearDiskCache]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testClearDiskCache]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCalculateDiskStorageSizeAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCalculateDiskStorageSizeAsync]' passed (0.007 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testDiskCacheCalculateSizeWhenFolderDeletedExternally]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testDiskCacheCalculateSizeWhenFolderDeletedExternally]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryDropPreservesProcessedDiskEntry]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryDropPreservesProcessedDiskEntry]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskNotCached]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testPossibleCacheFileURLIfOnDiskNotCached]' passed (0.002 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToDiskWithExpirationAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToDiskWithExpirationAsync]' passed (0.005 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testInvalidCustomCachePath]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testInvalidCustomCachePath]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testClearDiskCacheAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testClearDiskCacheAsync]' passed (0.003 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryPolicyPreservesDataReuse]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testSerializationMemoryPolicyPreservesDataReuse]' passed (0.027 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCalculateDiskStorageSize]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCalculateDiskStorageSize]' passed (0.011 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToMemoryWithExpirationAsync]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToMemoryWithExpirationAsync]' passed (0.004 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToDiskWithExpiration]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreToDiskWithExpiration]' passed (0.006 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testCustomCachePathByBlock]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testCustomCachePathByBlock]' passed (0.001 seconds).
+Test Case '-[KingfisherTests.ImageCacheTests testStoreFileWithForcedExtension]' started.
+Test Case '-[KingfisherTests.ImageCacheTests testStoreFileWithForcedExtension]' passed (0.004 seconds).
+Test Suite 'ImageCacheTests' passed at 2026-11-29 02:54:33.227.
+	 Executed 61 tests, with 0 failures (0 unexpected) in 0.247 (0.264) seconds
+Test Suite 'KingfisherTests.xctest' passed at 2026-11-29 02:54:33.227.
+	 Executed 61 tests, with 0 failures (0 unexpected) in 0.247 (0.264) seconds
+Test Suite 'Selected tests' passed at 2026-11-29 02:54:33.227.
+	 Executed 61 tests, with 0 failures (0 unexpected) in 0.247 (0.265) seconds
+
+Test session results, code coverage, and logs:
+	/Users/you/work/kingfisher/COV.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
