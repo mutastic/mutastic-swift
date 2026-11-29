@@ -19,8 +19,6 @@ use crate::run::edition::{DEFAULTS, Swift};
 
 /// The status mutastic exits with when it couldn't run, as every edition uses.
 const COULDNT_RUN: u8 = 2;
-/// The status when the tests fail without any mutant, as the Rust edition exits.
-const TESTS_FAIL: u8 = 3;
 
 /// Whether a run runs here: on Linux, and on macOS with Xcode.
 const RUNS_HERE: bool = cfg!(any(target_os = "linux", target_os = "macos"));
@@ -105,11 +103,7 @@ pub fn main() -> ExitCode {
             ExitCode::from(failure.exit_status())
         }
         Err(Said::Core(failure)) => {
-            let status = if failure.code == Code::RedBaseline {
-                TESTS_FAIL
-            } else {
-                COULDNT_RUN
-            };
+            let status = failure.code.exit();
             let said = failure.corrected(&arguments);
             eprintln!("mutastic: {}", args::with_ending(&said.to_string()));
             ExitCode::from(status)

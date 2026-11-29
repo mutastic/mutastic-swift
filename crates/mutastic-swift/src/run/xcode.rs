@@ -98,15 +98,14 @@ pub enum Refusal {
 }
 
 impl Refusal {
-    /// The core's code for it. The core is gaining the contract's own codes; until then each is
-    /// the nearest the core has, here alone.
+    /// The contract's code for it.
     pub fn code(self) -> Code {
         match self {
-            Self::SchemeAmbiguous => Code::NoProject,
-            Self::XcodeTooOld => Code::BuildFailed,
-            Self::RunnerFailed => Code::Other,
+            Self::SchemeAmbiguous => Code::SchemeAmbiguous,
+            Self::XcodeTooOld => Code::XcodeTooOld,
+            Self::RunnerFailed => Code::RunnerFailed,
             Self::BothBuilds => Code::BothEditions,
-            Self::AppleOnly => Code::BuildFailed,
+            Self::AppleOnly => Code::AppleOnlyOnLinux,
         }
     }
 
@@ -229,11 +228,22 @@ fn unchosen_failure(dir: &str, read: &Xcode, unchosen: &Unchosen) -> Failure {
 mod tests {
     use super::*;
 
+    /// Each refusal is the contract's own code, and the Xcode ones are among the codes the core
+    /// lists as Xcode's.
     #[test]
-    fn each_refusal_has_one_code_until_the_core_has_its_own() {
-        assert_eq!(Refusal::SchemeAmbiguous.code(), Code::NoProject);
-        assert_eq!(Refusal::XcodeTooOld.code(), Code::BuildFailed);
-        assert_eq!(Refusal::RunnerFailed.code(), Code::Other);
+    fn each_refusal_has_the_contracts_code() {
+        assert_eq!(Refusal::SchemeAmbiguous.code(), Code::SchemeAmbiguous);
+        assert_eq!(Refusal::XcodeTooOld.code(), Code::XcodeTooOld);
+        assert_eq!(Refusal::RunnerFailed.code(), Code::RunnerFailed);
         assert_eq!(Refusal::BothBuilds.code(), Code::BothEditions);
+        assert_eq!(Refusal::AppleOnly.code(), Code::AppleOnlyOnLinux);
+        for xcode in [
+            Refusal::SchemeAmbiguous,
+            Refusal::XcodeTooOld,
+            Refusal::RunnerFailed,
+            Refusal::AppleOnly,
+        ] {
+            assert!(Code::XCODE.contains(&xcode.code()), "{xcode:?}");
+        }
     }
 }
