@@ -61,6 +61,14 @@ impl Xcode {
         usr.join("libexec/swift/pm/swiftpm-testing-helper")
     }
 
+    /// `swiftpm-xctest-helper`, beside the testing helper: given a bundle and a file, it writes the
+    /// bundle's XCTest tests there as JSON.
+    pub fn xctest_helper(&self) -> Command {
+        let mut command = Command::new(self.helper().with_file_name("swiftpm-xctest-helper"));
+        command.envs(self.environment());
+        command
+    }
+
     /// The variables the helper needs to load a test bundle: the platform's frameworks, public and
     /// private, and its libraries.
     pub fn environment(&self) -> Vec<(OsString, OsString)> {

@@ -153,6 +153,31 @@ fn entity_text(name: &str) -> Option<String> {
 
 /// What XCTest printed: each test it started, how it ended, and whether the run reached the end of
 /// its outermost suite.
+/// Each test a dump of XCTest's tests names, as `Module.Class/testName`: the JSON of nested
+/// suites `--dump-tests-json` and `swiftpm-xctest-helper` write, whose leaves are the tests and
+/// whose leaves' parents are their classes.
+pub fn listed(json: &str) -> Vec<String> {
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(json) else {
+        return Vec::new();
+    };
+    let mut tests = Vec::new();
+    leaves(&value, "", &mut tests);
+    tests
+}
+
+fn leaves(node: &serde_json::Value, parent: &str, tests: &mut Vec<String>) {
+    let name = node["name"].as_str().unwrap_or_default();
+    match node["tests"].as_array() {
+        Some(children) => {
+            for child in children {
+                leaves(child, name, tests);
+            }
+        }
+        None if !parent.is_empty() && !name.is_empty() => tests.push(format!("{parent}/{name}")),
+        None => {}
+    }
+}
+
 pub fn read_stdout(output: &str) -> Report {
     let mut reading = StdoutReading::default();
     for line in output.lines() {
@@ -293,4 +318,24 @@ fn issue_of(line: &str, running: &str) -> Option<String> {
     after
         .contains(test)
         .then(|| message.trim_end().trim_end_matches(" -").to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dump_of_xctests_tests_names_each_by_its_class() {
+        let json = r#"{"name": "All tests", "tests": [{"name": "debug.xctest", "tests": [
+            {"name": "OutcomesTests.XCTestOutcomes", "tests": [{"name": "testFails"}, {"name": "testPasses"}]},
+            {"name": "OutcomesTests.Empty", "tests": []}]}]}"#;
+        assert_eq!(
+            listed(json),
+            [
+                "OutcomesTests.XCTestOutcomes/testFails",
+                "OutcomesTests.XCTestOutcomes/testPasses"
+            ]
+        );
+        assert!(listed("not json").is_empty());
+    }
 }
