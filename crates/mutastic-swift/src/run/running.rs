@@ -62,12 +62,12 @@ impl Terminal for Tty {
 }
 
 impl Progressing for Swift {
-    /// SwiftPM's words; its build has one step, given twice for the core's two.
+    /// SwiftPM's words; its build has one step.
     const BUILDER: Builder = Builder {
         project: "the SwiftPM package",
         command: "swift",
         unit: "module",
-        steps: ["build", "build"],
+        steps: &["build"],
     };
     const COMPILER: &'static str = "swift";
     type Started = ();
