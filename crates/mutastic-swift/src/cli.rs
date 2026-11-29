@@ -1,5 +1,5 @@
-//! The command line: `run`, on Linux, for now. Every other command, and `run` elsewhere, says the
-//! Swift edition isn't ready, as an error a person and a script can both read.
+//! The command line: `run`, on Linux and macOS, for now. Every other command, and `run` elsewhere,
+//! says the Swift edition isn't ready, as an error a person and a script can both read.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -10,6 +10,9 @@ use crate::run::{self, Options};
 /// The exit status of a run whose score reached the threshold, and one whose didn't.
 const PASSED: u8 = 0;
 const BELOW_THRESHOLD: u8 = 1;
+
+/// Whether `run` runs here: on Linux, and on macOS with Xcode.
+const RUNS_HERE: bool = cfg!(any(target_os = "linux", target_os = "macos"));
 
 /// Runs the command.
 pub fn main() -> ExitCode {
@@ -25,7 +28,7 @@ pub fn main() -> ExitCode {
 
 fn command(arguments: &[String]) -> Result<u8, Failure> {
     match arguments.split_first() {
-        Some((verb, rest)) if verb == "run" && cfg!(target_os = "linux") => run_command(rest),
+        Some((verb, rest)) if verb == "run" && RUNS_HERE => run_command(rest),
         _ => Err(not_yet()),
     }
 }

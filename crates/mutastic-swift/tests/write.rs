@@ -162,6 +162,7 @@ fn the_switch_picks_the_live_mutant_and_none_without_one() {
             tests: Vec::new(),
             environment: vec![("MUTASTIC_ACTIVE".into(), live.into())],
             limit: Some(std::time::Duration::from_secs(120)),
+            launcher: binary::Launcher::Direct,
         };
         binary::run(&bundle, &run, &scratch).unwrap_or_else(|error| panic!("{error}"))
     };

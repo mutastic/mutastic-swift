@@ -1,5 +1,10 @@
-//! A SwiftPM test bundle run directly on macOS: Xcode's `swiftpm-testing-helper` loads the bundle
-//! and runs one test library in it, as `swift test` does, without SwiftPM's start-up.
+//! A SwiftPM test bundle run directly on macOS, without SwiftPM's start-up. Swift Testing's tests
+//! run through Xcode's `swiftpm-testing-helper`, as `swift test` runs them: given the binary inside
+//! the bundle, twice, as `--test-bundle-path` and as its first argument (the bundle's directory
+//! fails to load, and the helper traps). XCTest's run through `xcrun xctest`, given the bundle's
+//! directory: the helper, asked for XCTest, exits 0 having run nothing, which would read as every
+//! mutant missed. `xcrun xctest` prints everything on stderr, in Objective-C's `-[Module.Class
+//! test]`, and exits 1 when a test fails.
 //!
 //! The bundle links XCTest's frameworks, so the helper finds them only with the platform's
 //! frameworks on `DYLD_FRAMEWORK_PATH`, and from Xcode 26 `XCTestCore.framework` is in the
@@ -8,7 +13,7 @@
 //! runs. The variables go on the helper's own environment: SIP drops `DYLD_*` from a protected
 //! binary (`/usr/bin/python3`, `/bin/sh`) that would pass them on.
 //!
-//! Written from what the Mac's survey found; checked against a recording on a Mac later.
+//! Checked on a Mac, Xcode 26 and Swift 6.3.3 on arm64, by running each command.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -27,6 +32,25 @@ pub struct Xcode {
 }
 
 impl Xcode {
+    /// The Xcode `xcode-select -p` names: its default toolchain's `swift`, and its macOS platform.
+    /// Not `xcrun --find`, which can name another toolchain's. The Command Line Tools alone have
+    /// no XCTest, so they're refused.
+    pub fn locate() -> std::io::Result<Self> {
+        let developer = PathBuf::from(selected_developer_directory()?);
+        let platform = developer.join("Platforms/MacOSX.platform");
+        if !platform.is_dir() {
+            return Err(std::io::Error::other(format!(
+                "{} is no Xcode: mutastic runs XCTest with Xcode's own `xctest` (xcode-select -s \
+                 /Applications/Xcode.app)",
+                developer.display()
+            )));
+        }
+        Ok(Xcode {
+            swift: developer.join("Toolchains/XcodeDefault.xctoolchain/usr/bin/swift"),
+            platform,
+        })
+    }
+
     /// `swiftpm-testing-helper`, beside the toolchain's `swift`: `usr/libexec/swift/pm/`.
     pub fn helper(&self) -> PathBuf {
         let usr = self
@@ -58,18 +82,37 @@ impl Xcode {
     /// The command that runs `library`'s tests in the bundle at `bundle`
     /// (`.build/debug/PkgPackageTests.xctest`), with the variables it needs set on it.
     pub fn command(&self, bundle: &Path, library: Library) -> Command {
-        let mut command = Command::new(self.helper());
-        command
-            .arg("--test-bundle-path")
-            .arg(executable(bundle))
-            .arg("--testing-library")
-            .arg(match library {
-                Library::SwiftTesting => "swift-testing",
-                Library::XCTest => "xctest",
-            })
-            .envs(self.environment());
-        command
+        match library {
+            Library::SwiftTesting => {
+                let binary = executable(bundle);
+                let mut command = Command::new(self.helper());
+                command
+                    .arg("--test-bundle-path")
+                    .arg(&binary)
+                    .arg(&binary)
+                    .args(["--testing-library", "swift-testing"])
+                    .envs(self.environment());
+                command
+            }
+            Library::XCTest => {
+                let mut command = Command::new("xcrun");
+                command.arg("xctest");
+                command
+            }
+        }
     }
+}
+
+/// The developer directory `xcode-select -p` prints.
+fn selected_developer_directory() -> std::io::Result<String> {
+    let output = Command::new("xcode-select").arg("-p").output()?;
+    if !output.status.success() {
+        return Err(std::io::Error::other(format!(
+            "xcode-select -p failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        )));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
 /// The executable in a bundle: `Pkg.xctest/Contents/MacOS/Pkg` for `Pkg.xctest`.
@@ -119,7 +162,7 @@ mod tests {
     }
 
     #[test]
-    fn the_command_runs_the_bundles_executable_with_one_library() {
+    fn swift_testing_runs_through_the_helper_given_the_bundles_binary_twice() {
         let command = xcode().command(
             Path::new("/p/.build/debug/PkgPackageTests.xctest"),
             Library::SwiftTesting,
@@ -130,6 +173,7 @@ mod tests {
             [
                 "--test-bundle-path",
                 "/p/.build/debug/PkgPackageTests.xctest/Contents/MacOS/PkgPackageTests",
+                "/p/.build/debug/PkgPackageTests.xctest/Contents/MacOS/PkgPackageTests",
                 "--testing-library",
                 "swift-testing",
             ]
@@ -139,5 +183,16 @@ mod tests {
                 .get_envs()
                 .any(|(name, value)| name == "DYLD_FRAMEWORK_PATH" && value.is_some())
         );
+    }
+
+    #[test]
+    fn xctest_runs_through_xcrun_xctest_not_the_helper() {
+        let command = xcode().command(
+            Path::new("/p/.build/debug/PkgPackageTests.xctest"),
+            Library::XCTest,
+        );
+        assert_eq!(command.get_program(), "xcrun");
+        let arguments: Vec<_> = command.get_args().map(|a| a.to_string_lossy()).collect();
+        assert_eq!(arguments, ["xctest"]);
     }
 }

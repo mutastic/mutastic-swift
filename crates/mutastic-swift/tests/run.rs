@@ -1,7 +1,7 @@
-//! `mutastic-swift run` end to end, on Linux, on a copy of the pricing sample: the site finder
-//! built from `helper/` (CI keeps its build), every mutant written and settled, the baseline run,
-//! then each mutant's tests. The sample's tests miss two of its mutants, at the edges.
-#![cfg(target_os = "linux")]
+//! `mutastic-swift run` end to end, on Linux and macOS, on a copy of the pricing sample: the site
+//! finder built from `helper/` (CI keeps its build), every mutant written and settled, the baseline
+//! run, then each mutant's tests. The sample's tests miss two of its mutants, at the edges.
+#![cfg(any(target_os = "linux", target_os = "macos"))]
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

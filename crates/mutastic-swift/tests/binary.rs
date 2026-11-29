@@ -1,10 +1,7 @@
-//! The test binary run directly, on the `outcomes` fixture package built with the Swift toolchain
-//! on `PATH`: Linux, as CI runs it in swift:6.3.3-noble. Without Swift this fails, as a skip would
+//! The test binary run without SwiftPM, on the `outcomes` fixture package built with the Swift
+//! toolchain on `PATH`, as this machine's launcher starts it: directly on Linux, as CI runs it in
+//! swift:6.3.3-noble, and through Xcode's tools on macOS. Without Swift this fails, as a skip would
 //! have checked nothing.
-//!
-//! Linux's alone: on macOS the `.xctest` is a bundle `swiftpm-testing-helper` loads, not an
-//! executable, and `xcode::testing_helper` runs it there.
-#![cfg(target_os = "linux")]
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -70,6 +67,7 @@ fn run_within(tests: &[(Library, &str)], limit: Option<Duration>) -> Report {
             .collect(),
         environment: Vec::new(),
         limit,
+        launcher: binary::Launcher::here().unwrap_or_else(|error| panic!("{error}")),
     };
     binary::run(bundle, &run, &scratch).expect("a run")
 }
@@ -204,5 +202,26 @@ fn a_run_past_its_limit_is_killed_and_its_running_tests_timed_out() {
         );
         assert!(report.timed_out && !report.crashed(), "{report:?}");
         assert_eq!(outcome(&report, hanging.1), &Outcome::TimedOut);
+    }
+}
+
+/// Each library runs the tests it's given: a launcher that starts a library and runs none of its
+/// tests (as Xcode's helper does when asked for XCTest) would read as every mutant missed.
+#[test]
+fn each_library_runs_at_least_the_test_it_is_given() {
+    let report = run(&[
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.Outcomes/passes()/SwiftTestingOutcomes.swift:5:4",
+        ),
+        (Library::XCTest, "OutcomesTests.XCTestOutcomes/testPasses"),
+    ]);
+    for library in [Library::SwiftTesting, Library::XCTest] {
+        let passed = report
+            .results
+            .iter()
+            .filter(|result| result.test.library == library && result.outcome == Outcome::Passed)
+            .count();
+        assert_eq!(passed, 1, "{library:?} in {report:?}");
     }
 }

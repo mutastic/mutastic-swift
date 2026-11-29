@@ -17,6 +17,7 @@ use std::{fs, io};
 #[cfg(doc)]
 use super::Outcome;
 use super::{Library, Report, swift_testing, xctest};
+use crate::xcode::testing_helper::Xcode;
 
 /// The test binary SwiftPM built for a package, in its build directory (`.build/debug`): the one
 /// `*PackageTests.xctest` there, if there is one.
@@ -35,6 +36,42 @@ pub fn bundle_in(build_directory: &Path) -> io::Result<Option<PathBuf>> {
     Ok(found)
 }
 
+/// How the test binary is started: on Linux it's an executable, run directly; on macOS it's a
+/// bundle, which Xcode's `swiftpm-testing-helper` loads, with Xcode's frameworks on its paths.
+#[derive(Debug, Clone, Default)]
+pub enum Launcher {
+    /// The bundle is the executable.
+    #[default]
+    Direct,
+    /// `swiftpm-testing-helper` runs it, from this Xcode.
+    Helper(Xcode),
+}
+
+impl Launcher {
+    /// The launcher for the machine this runs on: Xcode's helper on macOS, found with `xcrun`.
+    pub fn here() -> io::Result<Self> {
+        if cfg!(target_os = "macos") {
+            Xcode::locate().map(Launcher::Helper)
+        } else {
+            Ok(Launcher::Direct)
+        }
+    }
+
+    /// The command that starts `library`'s tests in `bundle`, its library named.
+    fn command(&self, bundle: &Path, library: Library) -> Command {
+        match self {
+            Launcher::Helper(xcode) => xcode.command(bundle, library),
+            Launcher::Direct => {
+                let mut command = Command::new(bundle);
+                if library == Library::SwiftTesting {
+                    command.args(["--testing-library", "swift-testing"]);
+                }
+                command
+            }
+        }
+    }
+}
+
 /// What to run, and how: the tests by their IDs (all of a library's, for none), and the variables
 /// the run needs, the live mutant's among them.
 #[derive(Debug, Clone, Default)]
@@ -46,6 +83,8 @@ pub struct Run {
     /// How long each library's run may take before it's killed: none, no limit. A run killed for
     /// it is [`Report::timed_out`], and the tests it was in are [`Outcome::TimedOut`].
     pub limit: Option<Duration>,
+    /// How the binary is started.
+    pub launcher: Launcher,
 }
 
 impl Run {
@@ -60,10 +99,14 @@ impl Run {
 
 /// The command that runs Swift Testing's tests in `bundle`, writing its event stream to `stream`:
 /// a test is selected by its whole ID, each a `--filter` of its own.
-pub fn swift_testing_command(bundle: &Path, stream: &Path, tests: &[&str]) -> Command {
-    let mut command = Command::new(bundle);
+pub fn swift_testing_command(
+    launcher: &Launcher,
+    bundle: &Path,
+    stream: &Path,
+    tests: &[&str],
+) -> Command {
+    let mut command = launcher.command(bundle, Library::SwiftTesting);
     command
-        .args(["--testing-library", "swift-testing"])
         .arg("--event-stream-output-path")
         .arg(stream)
         .args(["--event-stream-version", "0"]);
@@ -74,11 +117,22 @@ pub fn swift_testing_command(bundle: &Path, stream: &Path, tests: &[&str]) -> Co
 }
 
 /// The command that runs XCTest's tests in `bundle`: by default, all of them, and otherwise each
-/// as `Module.Class/testName`, which XCTest takes as one argument, comma-separated.
-pub fn xctest_command(bundle: &Path, tests: &[&str]) -> Command {
-    let mut command = Command::new(bundle);
-    if !tests.is_empty() {
-        command.arg(tests.join(","));
+/// as `Module.Class/testName`, which XCTest takes as one argument, comma-separated. On Linux the
+/// bundle takes them; `xcrun xctest` takes them after `-XCTest`, and the bundle last.
+pub fn xctest_command(launcher: &Launcher, bundle: &Path, tests: &[&str]) -> Command {
+    let mut command = launcher.command(bundle, Library::XCTest);
+    match launcher {
+        Launcher::Direct => {
+            if !tests.is_empty() {
+                command.arg(tests.join(","));
+            }
+        }
+        Launcher::Helper(_) => {
+            if !tests.is_empty() {
+                command.arg("-XCTest").arg(tests.join(","));
+            }
+            command.arg(bundle);
+        }
     }
     command
 }
@@ -97,12 +151,12 @@ pub fn run(bundle: &Path, run: &Run, scratch: &Path) -> io::Result<Report> {
     };
     if whole || !swift_testing_ids.is_empty() {
         let stream = scratch.join("events.jsonl");
-        let mut command = swift_testing_command(bundle, &stream, &swift_testing_ids);
+        let mut command = swift_testing_command(&run.launcher, bundle, &stream, &swift_testing_ids);
         command.envs(run.environment.iter().cloned());
         report.join(swift_testing_run(command, &stream, run.limit)?);
     }
     if whole || !xctest_ids.is_empty() {
-        let mut command = xctest_command(bundle, &xctest_ids);
+        let mut command = xctest_command(&run.launcher, bundle, &xctest_ids);
         command.envs(run.environment.iter().cloned());
         report.join(xctest_run(command, &xctest_ids, run.limit)?);
     }
@@ -142,12 +196,13 @@ fn xctest_run(
     selected: &[&str],
     limit: Option<Duration>,
 ) -> io::Result<Report> {
+    // Linux's XCTest prints on stdout, and `xcrun xctest` on stderr: both are read.
     let child = command
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()?;
-    let (timed_out, stdout) = finish(child, limit)?;
-    let mut report = xctest::read_stdout(&String::from_utf8_lossy(&stdout));
+    let (timed_out, printed) = finish(child, limit)?;
+    let mut report = xctest::read_stdout(&String::from_utf8_lossy(&printed));
     named_as_selected(&mut report, selected);
     if timed_out {
         report.mark_timed_out();
@@ -156,15 +211,11 @@ fn xctest_run(
 }
 
 /// Waits for `child`, killing it once `limit` has passed: whether it was killed, and what it
-/// printed. Its stdout is read as it goes, on a thread, so a full pipe never holds it up.
+/// printed, stdout and then stderr. Each is read as it goes, on a thread, so a full pipe never
+/// holds it up.
 fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<(bool, Vec<u8>)> {
-    let reader = child.stdout.take().map(|mut stdout| {
-        std::thread::spawn(move || {
-            let mut printed = Vec::new();
-            let _ = stdout.read_to_end(&mut printed);
-            printed
-        })
-    });
+    let stdout = child.stdout.take().map(read_all);
+    let stderr = child.stderr.take().map(read_all);
     let deadline = limit.map(|limit| Instant::now() + limit);
     let timed_out = loop {
         if child.try_wait()?.is_some() {
@@ -177,10 +228,20 @@ fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<(bool, Vec<u8
         }
         std::thread::sleep(POLL);
     };
-    let printed = reader
-        .map(|reader| reader.join().unwrap_or_default())
-        .unwrap_or_default();
+    let mut printed = Vec::new();
+    for reader in [stdout, stderr].into_iter().flatten() {
+        printed.extend(reader.join().unwrap_or_default());
+    }
     Ok((timed_out, printed))
+}
+
+/// Everything `pipe` gives, read on a thread of its own.
+fn read_all(mut pipe: impl Read + Send + 'static) -> std::thread::JoinHandle<Vec<u8>> {
+    std::thread::spawn(move || {
+        let mut printed = Vec::new();
+        let _ = pipe.read_to_end(&mut printed);
+        printed
+    })
 }
 
 /// How often a run is checked for having ended or run out of time.
@@ -226,8 +287,76 @@ mod tests {
 
     #[test]
     fn xctest_takes_its_tests_as_one_argument() {
-        let command = xctest_command(Path::new("b.xctest"), &["M.C/testA", "M.C/testB"]);
+        let command = xctest_command(
+            &Launcher::Direct,
+            Path::new("b.xctest"),
+            &["M.C/testA", "M.C/testB"],
+        );
         let arguments: Vec<_> = command.get_args().collect();
         assert_eq!(arguments, ["M.C/testA,M.C/testB"]);
+    }
+
+    #[test]
+    fn on_macos_swift_testing_runs_through_xcodes_helper_with_the_same_arguments() {
+        let xcode = Xcode {
+            swift: PathBuf::from(
+                "/X.app/Contents/Developer/Toolchains/T.xctoolchain/usr/bin/swift",
+            ),
+            platform: PathBuf::from("/X.app/Contents/Developer/Platforms/MacOSX.platform"),
+        };
+        let command = swift_testing_command(
+            &Launcher::Helper(xcode),
+            Path::new("/p/.build/debug/PPackageTests.xctest"),
+            Path::new("/s/events.jsonl"),
+            &["M.S/t()/F.swift:1:2"],
+        );
+        assert!(
+            command
+                .get_program()
+                .to_string_lossy()
+                .ends_with("swiftpm-testing-helper")
+        );
+        let arguments: Vec<_> = command.get_args().map(|a| a.to_string_lossy()).collect();
+        assert_eq!(
+            arguments,
+            [
+                "--test-bundle-path",
+                "/p/.build/debug/PPackageTests.xctest/Contents/MacOS/PPackageTests",
+                "/p/.build/debug/PPackageTests.xctest/Contents/MacOS/PPackageTests",
+                "--testing-library",
+                "swift-testing",
+                "--event-stream-output-path",
+                "/s/events.jsonl",
+                "--event-stream-version",
+                "0",
+                "--filter",
+                "^M\\.S/t\\(\\)/F\\.swift:1:2$",
+            ]
+        );
+    }
+
+    #[test]
+    fn on_macos_xctest_takes_its_tests_after_dash_xctest_and_the_bundle_last() {
+        let xcode = Xcode {
+            swift: PathBuf::from(
+                "/X.app/Contents/Developer/Toolchains/T.xctoolchain/usr/bin/swift",
+            ),
+            platform: PathBuf::from("/X.app/Contents/Developer/Platforms/MacOSX.platform"),
+        };
+        let command = xctest_command(
+            &Launcher::Helper(xcode),
+            Path::new("/p/.build/debug/PPackageTests.xctest"),
+            &["M.C/testA", "M.C/testB"],
+        );
+        let arguments: Vec<_> = command.get_args().map(|a| a.to_string_lossy()).collect();
+        assert_eq!(
+            arguments,
+            [
+                "xctest",
+                "-XCTest",
+                "M.C/testA,M.C/testB",
+                "/p/.build/debug/PPackageTests.xctest"
+            ]
+        );
     }
 }
