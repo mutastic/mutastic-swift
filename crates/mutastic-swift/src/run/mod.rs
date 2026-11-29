@@ -9,11 +9,13 @@
 
 pub mod parts;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use mutastic_core::config::{self, Configuration};
+use mutastic_core::ignores;
 use mutastic_core::parts::{Build, Built, ProjectReader, SiteFinder, Switches, Test, TestRunner};
 use mutastic_core::project::Project;
 use mutastic_core::run::MutantResult;
@@ -33,6 +35,11 @@ pub struct Options {
     pub synsites: PathBuf,
     /// The score, from 0 to 100, the run must reach.
     pub threshold: u8,
+    /// `--operators`: the sets, namespaces and operators to run, as `operators:` takes them; none
+    /// for mutastic.yaml's, or the defaults.
+    pub operators: Vec<String>,
+    /// `--only`: the mutants to run, by id; none for every one. Each one's fate is the verdict.
+    pub only: Vec<String>,
 }
 
 /// What a run of every mutant made, in the core's model, which the core's reports print.
@@ -54,17 +61,9 @@ pub fn run(options: &Options) -> std::result::Result<Report, Failure> {
     };
     let given = options.package.display().to_string();
     let project = parts.read(&given).map_err(from_core)?;
-    let found = parts.find(&project, parts::OPERATORS);
-    if found.files.is_empty() && !project.roots.is_empty() {
-        return Err(no_site_finder(&options.synsites));
-    }
-    let live = found
-        .mutants
-        .iter()
-        .enumerate()
-        .filter(|(_, mutant)| mutant.skipped.is_none())
-        .map(|(index, _)| index)
-        .collect();
+    let operators = operators(options, &project.workspace)?;
+    let (found, live) = chosen_mutants(options, &parts, &project, &operators)?;
+    let chosen = |id: &str| options.only.is_empty() || options.only.iter().any(|only| only == id);
     let built = parts
         .build(&project, &found, &live, &|_| {})
         .map_err(from_core)?;
@@ -72,12 +71,17 @@ pub fn run(options: &Options) -> std::result::Result<Report, Failure> {
         .list(&built.artifacts, &project.workspace)
         .map_err(from_core)?;
     let setup = began.elapsed();
-    let suite = Suite::of(&parts, &project, &built, &tests);
+    let suite = Suite::of(&parts, &project, &built, &tests, &live);
     let limit = suite.baseline()?;
     let coverage = began.elapsed() - setup;
-    let results = run_each(&found, &built, &suite, limit, &tests);
+    let results = run_each(&found, &built, &suite, limit, &tests)
+        .into_iter()
+        .filter(|result| chosen(&found.mutants[result.mutant].id))
+        .collect();
     let mutants = began.elapsed() - setup - coverage;
     let ran = Ran {
+        only: !options.only.is_empty(),
+        operators,
         tests: tests.len(),
         rounds: built.rounds.len(),
         threshold: f64::from(options.threshold),
@@ -90,8 +94,48 @@ pub fn run(options: &Options) -> std::result::Result<Report, Failure> {
     Ok(report(project, found, results, &ran))
 }
 
+/// The package's mutants under `operators`, its ignores skipped, and the ones to run: every one
+/// not skipped, or with `--only` those it names, each of which must be one of them.
+fn chosen_mutants(
+    options: &Options,
+    parts: &Parts,
+    project: &Project<Swift>,
+    operators: &[&'static str],
+) -> std::result::Result<(Crate<Swift>, BTreeSet<usize>), Failure> {
+    let mut found = parts.find(project, operators);
+    if found.files.is_empty() && !project.roots.is_empty() {
+        return Err(no_site_finder(&options.synsites));
+    }
+    ignore(&mut found, &project.workspace)?;
+    let unknown: Vec<&str> = options
+        .only
+        .iter()
+        .filter(|id| !found.mutants.iter().any(|mutant| &mutant.id == *id))
+        .map(String::as_str)
+        .collect();
+    if !unknown.is_empty() {
+        return Err(Failure {
+            code: "unknown-id",
+            headline: format!("no mutant has the id {}.", unknown.join(", ")),
+            notes: vec!["To list the package's mutants with their ids, run it:".to_owned()],
+            commands: vec!["mutastic run <package directory>".to_owned()],
+        });
+    }
+    let chosen = |id: &str| options.only.is_empty() || options.only.iter().any(|only| only == id);
+    let live = found
+        .mutants
+        .iter()
+        .enumerate()
+        .filter(|(_, mutant)| mutant.skipped.is_none() && chosen(&mutant.id))
+        .map(|(index, _)| index)
+        .collect();
+    Ok((found, live))
+}
+
 /// What a run took and counted, besides each mutant's result.
 struct Ran {
+    only: bool,
+    operators: Vec<&'static str>,
     tests: usize,
     rounds: usize,
     threshold: f64,
@@ -140,17 +184,45 @@ fn report(
         likely_flaky: Vec::new(),
         watched: Vec::new(),
         share: None,
-        operators: parts::OPERATORS.to_vec(),
+        operators: ran.operators.clone(),
         comparison: None,
         fail_on_new: None,
         built: true,
-        only: false,
+        only: ran.only,
         at: Vec::new(),
         audited: Vec::new(),
         left_out: Vec::new(),
         measured: BTreeMap::new(),
         ext: parts::Toolchain::here(),
     }
+}
+
+/// The operators a run uses: `--operators`, else mutastic.yaml's `operators:`, else the defaults.
+fn operators(
+    options: &Options,
+    workspace: &Path,
+) -> std::result::Result<Vec<&'static str>, Failure> {
+    let configuration = Configuration::read::<Swift>(workspace).map_err(from_core)?;
+    let (entries, from) = if !options.operators.is_empty() {
+        (options.operators.clone(), "--operators".to_owned())
+    } else if !configuration.operators.is_empty() {
+        (configuration.operators, config::FILE.to_owned())
+    } else {
+        (vec!["defaults".to_owned()], String::new())
+    };
+    config::resolve::<Swift>(&entries, &from).map_err(from_core)
+}
+
+/// Each mutant the project has decided not to test, in `.mutastic/ignores.yaml`, made but skipped,
+/// with the reason the decision gives: out of the score, needing no test.
+fn ignore(found: &mut Crate<Swift>, workspace: &Path) -> std::result::Result<(), Failure> {
+    let entries = ignores::read(workspace).map_err(from_core)?;
+    for mutant in &mut found.mutants {
+        if let Some(entry) = entries.iter().find(|entry| entry.id == mutant.id) {
+            mutant.skipped = Some(entry.skip_reason());
+        }
+    }
+    Ok(())
 }
 
 fn no_site_finder(synsites: &Path) -> Failure {
@@ -169,6 +241,8 @@ fn no_site_finder(synsites: &Path) -> Failure {
 struct Suite<'a> {
     parts: &'a Parts,
     project: &'a Project<Swift>,
+    /// The mutants built in, by index: only these run.
+    live: &'a BTreeSet<usize>,
     runs: Vec<(&'a Artifact, Vec<&'a str>)>,
 }
 
@@ -178,6 +252,7 @@ impl<'a> Suite<'a> {
         project: &'a Project<Swift>,
         built: &'a Built<Artifact>,
         tests: &'a [Test],
+        live: &'a BTreeSet<usize>,
     ) -> Self {
         let runs = built
             .artifacts
@@ -196,6 +271,7 @@ impl<'a> Suite<'a> {
         Suite {
             parts,
             project,
+            live,
             runs,
         }
     }
@@ -283,6 +359,12 @@ fn run_each(
                 .or_else(|| built.unviable.get(&index).cloned());
             match skipped {
                 Some(reason) => result(index, Status::Ignored, Some(reason), Vec::new()),
+                None if !suite.live.contains(&index) => result(
+                    index,
+                    Status::Ignored,
+                    Some("not chosen".to_owned()),
+                    Vec::new(),
+                ),
                 None => {
                     let began = std::time::Instant::now();
                     let outcomes = suite.run(Switches::Live(mutant.ordinal), limit);

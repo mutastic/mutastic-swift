@@ -34,8 +34,71 @@ pub fn main() -> ExitCode {
 fn command(arguments: &[String]) -> Result<u8, Failure> {
     match arguments.split_first() {
         Some((verb, rest)) if verb == "run" && RUNS_HERE => run_command(rest),
+        Some((verb, rest)) if verb == "verify" && RUNS_HERE => verify_command(rest),
+        Some((verb, _)) if RUNS_HERE && NOT_YET.contains(&verb.as_str()) => {
+            Err(not_yet_command(verb))
+        }
         _ => Err(not_yet()),
     }
+}
+
+/// The commands every edition has that the Swift edition doesn't yet: each says so, by name,
+/// rather than run as something else. Their bodies are the editions' own, coming to the core.
+const NOT_YET: &[&str] = &["explain", "ignore", "next", "mutants", "gate", "baseline"];
+
+fn not_yet_command(verb: &str) -> Failure {
+    Failure {
+        code: "not-yet",
+        headline: format!("the Swift edition has no `{verb}` yet: it's still being built."),
+        notes: vec!["A run, and a run of some mutants by id, work now:".to_owned()],
+        commands: vec![
+            "mutastic run <package directory>".to_owned(),
+            "mutastic verify <id> <package directory>".to_owned(),
+        ],
+    }
+}
+
+/// `verify ID[,ID…] [DIR]`: runs only those mutants, and says of each whether a test catches it
+/// now, as every edition's `verify` says it. Passes when every one is caught.
+fn verify_command(arguments: &[String]) -> Result<u8, Failure> {
+    let (ids, rest): (Vec<&String>, Vec<&String>) = arguments
+        .iter()
+        .partition(|argument| argument.split(',').all(is_mutant_id));
+    let only: Vec<String> = ids
+        .iter()
+        .flat_map(|ids| ids.split(','))
+        .map(str::to_owned)
+        .collect();
+    if only.is_empty() {
+        return Err(usage(
+            "verify needs the id of a mutant, `m` and 8 hex digits.",
+        ));
+    }
+    let package = match rest.as_slice() {
+        [] => PathBuf::from("."),
+        [package] => PathBuf::from(package.as_str()),
+        [_, extra, ..] => return Err(usage(&format!("verify takes one directory, not {extra}."))),
+    };
+    let options = Options {
+        package,
+        synsites: synsites(),
+        threshold: 0,
+        operators: vec!["all".to_owned()],
+        only,
+    };
+    let report = run::run(&options)?;
+    let (said, settled) = mutastic_core::verify::verified(&report, &options.only);
+    print!("{said}");
+    Ok(if settled { PASSED } else { BELOW_THRESHOLD })
+}
+
+/// `m` and 8 hex digits, as every edition writes a mutant's id.
+fn is_mutant_id(word: &str) -> bool {
+    word.len() == 9
+        && word.starts_with('m')
+        && word[1..]
+            .chars()
+            .all(|character| character.is_ascii_hexdigit())
 }
 
 /// `run [DIR] [--threshold=N] [--format=FORMAT] [--report=KIND[,KIND]]`.
@@ -44,6 +107,8 @@ fn run_command(arguments: &[String]) -> Result<u8, Failure> {
     let mut threshold = 80;
     let mut format = None;
     let mut kinds = Kinds::Default;
+    let mut operators = Vec::new();
+    let mut only = Vec::new();
     for argument in arguments {
         if let Some(value) = argument.strip_prefix("--threshold=") {
             threshold = value
@@ -63,6 +128,10 @@ fn run_command(arguments: &[String]) -> Result<u8, Failure> {
                     "--report takes json, html, sarif or none, not {value}."
                 ))
             })?;
+        } else if let Some(value) = argument.strip_prefix("--operators=") {
+            operators.extend(value.split(',').map(str::to_owned));
+        } else if let Some(value) = argument.strip_prefix("--only=") {
+            only.extend(value.split(',').map(str::to_owned));
         } else if argument.starts_with("--") {
             return Err(usage(&format!("run has no option {argument}.")));
         } else {
@@ -73,6 +142,8 @@ fn run_command(arguments: &[String]) -> Result<u8, Failure> {
         package,
         synsites: synsites(),
         threshold,
+        operators,
+        only,
     };
     let mut report = run::run(&options)?;
     write_reports(&mut report, &kinds)?;
