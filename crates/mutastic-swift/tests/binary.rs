@@ -68,6 +68,7 @@ fn run_within(tests: &[(Library, &str)], limit: Option<Duration>) -> Report {
         environment: Vec::new(),
         limit,
         launcher: binary::Launcher::here().unwrap_or_else(|error| panic!("{error}")),
+        serial: false,
     };
     binary::run(bundle, &run, &scratch).expect("a run")
 }

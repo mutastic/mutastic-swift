@@ -3,16 +3,48 @@
 //! ([`Configuring`]).
 
 use std::ops::Range;
+use std::path::PathBuf;
 use std::process::Command;
 
 use mutastic_core::config::Configuring;
 use mutastic_core::edition::{Edition, Extension};
 
 use crate::project::package;
+use crate::runner::binary::Launcher;
 
 /// The Swift edition, as the core names it.
-#[derive(Debug, Clone, Copy)]
-pub struct Swift;
+///
+/// It holds what its parts need from outside: the site finder, and how tests are started here.
+#[derive(Debug, Clone)]
+pub struct Swift {
+    /// The site finder, `synsites`.
+    pub synsites: PathBuf,
+    /// How the test binary is started here.
+    pub launcher: Launcher,
+}
+
+impl Default for Swift {
+    /// The site finder `MUTASTIC_SWIFT_SYNSITES` names, or `synsites` beside this binary; and this
+    /// machine's launcher, or the direct one where Xcode's can't be found, whose run then fails
+    /// to start, saying so.
+    fn default() -> Self {
+        Swift {
+            synsites: synsites(),
+            launcher: Launcher::here().unwrap_or_default(),
+        }
+    }
+}
+
+/// The site finder: `MUTASTIC_SWIFT_SYNSITES`, or `synsites` beside this binary.
+pub fn synsites() -> PathBuf {
+    if let Some(named) = std::env::var_os("MUTASTIC_SWIFT_SYNSITES") {
+        return PathBuf::from(named);
+    }
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|directory| directory.join("synsites")))
+        .unwrap_or_else(|| PathBuf::from("synsites"))
+}
 
 impl Edition for Swift {
     const NAME: &'static str = "swift";

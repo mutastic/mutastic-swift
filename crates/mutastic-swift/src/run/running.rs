@@ -1,0 +1,276 @@
+//! What the core's run of the mutants asks of the Swift edition ([`Running`]) and its progress
+//! ([`Progressing`]): the run itself, coverage, the guard, records and the rest, is every edition's,
+//! in the core. The edition gives it its parts, settle in the build among them, and what only it
+//! knows: how a catch and a crash read, which test was running, and the toolchain.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+use std::time::Duration;
+
+use mutastic_core::engine::{Caught, Running};
+use mutastic_core::failure::{Code, Failure};
+use mutastic_core::gate::Names;
+use mutastic_core::parts::{Building, Built, Outcome, SiteFinder, Test, TestRunner};
+use mutastic_core::progress::{Builder, Progressing, Terminal};
+use mutastic_core::project::Project;
+use mutastic_core::run::{Flaky, MutantResult};
+use mutastic_core::sites::{Crate, Function, Mutant};
+use mutastic_core::status::Status;
+use serde_json::{Map, Value};
+
+use super::edition::{OPERATORS, Swift, Toolchain};
+use super::parts::{Artifact, ONE_AT_A_TIME, UNCAPTURED};
+use crate::runner::Library;
+
+/// A terminal read without the platform's calls, which this crate leaves to the Rust edition's
+/// own: no keys, no signals, no tab progress, its width from `COLUMNS`.
+#[derive(Debug)]
+pub struct Plain;
+
+impl Terminal for Plain {
+    type Guard = ();
+    type Keys = ();
+    const TAB_CLEARED: &'static str = "";
+
+    fn guard() {}
+    fn keys() {}
+    fn listening((): &()) -> bool {
+        false
+    }
+    fn tab_progress(_: impl Fn(&str) -> Option<String>) -> bool {
+        false
+    }
+    fn tab_shown(_: bool) {}
+    fn listen_for_signals() {}
+    fn stopping() -> bool {
+        false
+    }
+    fn asked() -> bool {
+        false
+    }
+    fn width() -> Option<usize> {
+        std::env::var("COLUMNS").ok()?.parse().ok()
+    }
+}
+
+impl Progressing for Swift {
+    /// SwiftPM's words; its build has one step, given twice for the core's two.
+    const BUILDER: Builder = Builder {
+        project: "the SwiftPM package",
+        command: "swift",
+        unit: "module",
+        steps: ["build", "build"],
+    };
+    const COMPILER: &'static str = "swift";
+    type Started = ();
+    type Terminal = Plain;
+
+    fn started(_: &Value, (): &()) -> Map<String, Value> {
+        Map::new()
+    }
+}
+
+/// The build's settings, as `run-started` gives them: none of the edition's own yet.
+static NO_SETTINGS: Value = Value::Null;
+
+impl Running for Swift {
+    type BuildExt = ();
+    type Own = ();
+    type Rank = u8;
+    const ONE_AT_A_TIME: &'static str = ONE_AT_A_TIME;
+    const UNCAPTURED: &'static str = UNCAPTURED;
+
+    fn find(&self, project: &Project<Self>, operators: &[&str], (): &()) -> Crate<Self> {
+        SiteFinder::find(self, project, operators)
+    }
+
+    fn find_all(&self, project: &Project<Self>) -> Crate<Self> {
+        SiteFinder::find(self, project, OPERATORS)
+    }
+
+    fn build(
+        &self,
+        project: &Project<Self>,
+        found: &Crate<Self>,
+        live: &BTreeSet<usize>,
+        _recorders: &BTreeSet<usize>,
+        progress: &(dyn Fn(Building) + Sync),
+    ) -> Result<Built<Artifact>, Failure> {
+        mutastic_core::parts::Build::build(self, project, found, live, progress)
+    }
+
+    /// A rule names a declaration as the site finder does: `Pricing.discount`.
+    fn rule_paths(&self, _: &Project<Self>, path: &str) -> Vec<String> {
+        vec![path.to_owned()]
+    }
+
+    fn profile((): &()) -> &Value {
+        &NO_SETTINGS
+    }
+
+    fn names(&self, artifacts: &[Artifact], cwd: &Path) -> Result<Names, Failure> {
+        let run = self
+            .list(artifacts, cwd)?
+            .into_iter()
+            .map(|test| test.display)
+            .collect();
+        Ok(Names {
+            run,
+            ignored: BTreeSet::new(),
+        })
+    }
+
+    fn no_tests_ran(&self, project: &Project<Self>, ignored: usize) -> Failure {
+        Code::NoTests.with(format!(
+            "no test ran in {}, so there's nothing to judge a mutant by: {ignored} {} skipped. \
+             Write a test with Swift Testing or XCTest that calls this code",
+            project.given,
+            if ignored == 1 { "is" } else { "are" }
+        ))
+    }
+
+    fn nothing_covered(&self, project: &Project<Self>, tests: usize, functions: usize) -> Failure {
+        Code::NothingCovered.with(format!(
+            "{tests} {} ran and passed in {}, but reached none of the {functions} {} with mutants, \
+             so a score would measure nothing. Write a test that calls this code",
+            if tests == 1 { "test" } else { "tests" },
+            project.given,
+            if functions == 1 {
+                "declaration"
+            } else {
+                "declarations"
+            }
+        ))
+    }
+
+    fn tests_fail(
+        &self,
+        project: &Project<Self>,
+        failing: &[(&Artifact, &Test, &Outcome)],
+        log: &Path,
+    ) -> Failure {
+        let names: Vec<&str> = failing
+            .iter()
+            .map(|(_, test, _)| test.display.as_str())
+            .collect();
+        Code::RedBaseline.with(format!(
+            "the tests don't pass in {} with no mutant in: {}. A mutant is caught only by a test \
+             that passes without it; their output is in {}",
+            project.given,
+            names.join(", "),
+            log.display()
+        ))
+    }
+
+    fn flaky(
+        &self,
+        _: &Project<Self>,
+        _: &Crate<Self>,
+        _: &Artifact,
+        test: &Test,
+        _: &BTreeSet<usize>,
+    ) -> Flaky {
+        Flaky {
+            test: test.display.clone(),
+            fails_alone: false,
+            reaches: Vec::new(),
+            reaches_in_test: Vec::new(),
+        }
+    }
+
+    fn toolchain(&self) -> String {
+        Toolchain::here().version
+    }
+
+    /// Swift Testing runs a process's tests side by side, as many as the machine has cores.
+    fn test_threads(&self) -> usize {
+        std::thread::available_parallelism().map_or(1, std::num::NonZero::get)
+    }
+
+    /// Swift Testing's tests first, then XCTest's.
+    fn rank(&self, artifact: &Artifact) -> u8 {
+        match artifact.library {
+            Library::SwiftTesting => 0,
+            Library::XCTest => 1,
+        }
+    }
+
+    /// The XCTest case that started and didn't finish: the last `Test Case '…' started` with no
+    /// line after it saying how it went.
+    fn running(&self, stdout: &str) -> Option<String> {
+        let mut running = None;
+        for line in stdout.lines() {
+            let Some(rest) = line.strip_prefix("Test Case '") else {
+                continue;
+            };
+            let Some((name, said)) = rest.split_once("' ") else {
+                continue;
+            };
+            running = said.starts_with("started").then(|| name.to_owned());
+        }
+        running
+    }
+
+    /// A process that died with no test failing: a trap the mutant set off, caught by the crash,
+    /// not by a test's check, so no test is named.
+    fn crashed(
+        &self,
+        result: &mut MutantResult,
+        _: Option<&str>,
+        first: &Outcome,
+        again: &Outcome,
+    ) {
+        let signal = first.signal.or(again.signal).map_or_else(
+            || "an abnormal exit".to_owned(),
+            |signal| format!("signal {signal}"),
+        );
+        result.status = Status::Killed;
+        result.killed_with = Some(format!("crash: {signal}"));
+    }
+
+    /// How a test failed: an issue Swift Testing recorded, or an XCTest assertion, both a check
+    /// of the test's own.
+    fn caught(
+        &self,
+        _: &Artifact,
+        _: &Path,
+        _: &Mutant,
+        _: Option<&str>,
+        _: &str,
+        _: bool,
+        _: Duration,
+    ) -> Caught {
+        Caught {
+            with: "assertion".to_owned(),
+            by_assertion: true,
+            input: None,
+            origin: None,
+        }
+    }
+
+    fn listed(&self, _: &Function<Self>, _: &mut [String]) {}
+
+    fn run_ext(&self, toolchain: String, _: Option<&()>, (): &()) -> Toolchain {
+        Toolchain { version: toolchain }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_running_test_is_the_one_that_started_and_never_ended() {
+        let stdout = "Test Case 'A.testOne' started at 1\n\
+                      Test Case 'A.testOne' passed (0.001 seconds)\n\
+                      Test Case 'A.testTwo' started at 2\n";
+        assert_eq!(
+            Swift::default().running(stdout).as_deref(),
+            Some("A.testTwo")
+        );
+        assert_eq!(
+            Swift::default().running("Test Case 'A.t' passed (0.1 seconds)\n"),
+            None
+        );
+    }
+}

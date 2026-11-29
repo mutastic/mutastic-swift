@@ -85,6 +85,8 @@ pub struct Run {
     pub limit: Option<Duration>,
     /// How the binary is started.
     pub launcher: Launcher,
+    /// Whether the tests run one at a time: Swift Testing's run side by side unless told.
+    pub serial: bool,
 }
 
 impl Run {
@@ -208,6 +210,9 @@ pub fn run(bundle: &Path, run: &Run, scratch: &Path) -> io::Result<Report> {
     if whole || !swift_testing_ids.is_empty() {
         let stream = scratch.join("events.jsonl");
         let mut command = swift_testing_command(&run.launcher, bundle, &stream, &swift_testing_ids);
+        if run.serial {
+            command.arg("--no-parallel");
+        }
         command.envs(run.environment.iter().cloned());
         report.join(swift_testing_run(command, &stream, run.limit)?);
     }

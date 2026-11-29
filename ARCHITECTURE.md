@@ -33,6 +33,13 @@ crate's own: `ProjectReader` reads the package with `swift package describe`, `S
 site finder, `Build` writes and settles the copy, and `TestRunner` lists and runs the bundle's
 tests, one artifact for each library.
 
+The run itself is the core's (`engine::run`), as the Rust edition's is: the build, the coverage
+pass, each mutant against the tests that reach it on as many workers as `--workers` says, the
+baseline's guard, the records and the report. `run::running` gives it what only Swift knows
+(`Running`): how a catch and a crash read, which XCTest case was running, and the toolchain. Its
+coverage is the runtime's: with `MUTASTIC_RECORD` naming a file, `__mutastic.on(n)` writes `h n`
+there the first time mutant `n` is reached, which the core reads as the test's reach.
+
 The core's mutant replaces its site with its replacement; a Swift mutant is written in an arm. So
 a mutant's site is its arm's bytes, its replacement the arm with only its change, and its form the
 arm's shape (a statement or a local's value is `Statement`, a condition `Expression`, an insert
@@ -70,7 +77,7 @@ everything it uses.
 |---|---|---|
 | command | `cli`, `commands` | The command line: what's typed, and the exit status |
 | output | `report` | What the core's reports take from the edition: its docs, arid rules and statements |
-| run | `run` | A run end to end: the build settled, the baseline, and every mutant's tests |
+| run | `run` | A run end to end, through the core's: the edition, its parts and what only it knows |
 | tests | `runner`, `xcode` | Running the tests, and reading what each library says they did; `xcode`, what needs macOS |
 | build | `build` | The one build: the site finder's output read, and every mutant written into the copy |
 | project | `project` | The package: the copy its mutants are built in |
@@ -108,7 +115,8 @@ Every run may be given a time limit, past which it's killed and its running test
 `Outcome::TimedOut`. The baseline, `runner::baseline`, runs every test against the unmutated build
 first: a red one stops the run, naming its failing, hanging and crashed tests, and a green one sets
 each mutant's limit from what its tests took. A run that started no test judged nothing: never a
-catch, and never a survivor.
+catch, and never a survivor. (The core's run now does the baseline and limits; these readers are
+what its `TestRunner` stands on.)
 
 ## Tests
 

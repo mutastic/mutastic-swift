@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use mutastic_core::edition::Edition;
@@ -24,19 +25,13 @@ use mutastic_core::sites::{Change, Crate, File, Form, Function, Mutant};
 use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
-pub use crate::project::edition::{Declaration, Package, Swift, Toolchain};
 use crate::project::{copy, package};
-use crate::runner::binary::{self, Launcher, Run};
+pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
+use crate::runner::binary::{self, Run};
 use crate::runner::{Library, Outcome as TestOutcome, Report, TestId};
 
-/// The parts, with what they need from outside: the site finder, and how tests are started.
-#[derive(Debug, Clone)]
-pub struct Parts {
-    /// The site finder, `synsites`.
-    pub synsites: PathBuf,
-    /// How the test binary is started here.
-    pub launcher: Launcher,
-}
+/// The parts are the edition's own: it holds what they need from outside.
+pub type Parts = Swift;
 
 /// What a test runs from: the package's test bundle, and the one library a run of it starts.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -443,7 +438,7 @@ fn plain(code: &str) -> String {
     code.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-pub use crate::project::edition::OPERATORS;
+pub use crate::run::edition::OPERATORS;
 
 fn operator_named(id: &str) -> Option<&'static str> {
     OPERATORS.iter().copied().find(|operator| *operator == id)
@@ -464,8 +459,11 @@ impl parts::Build<Swift> for Parts {
         copy::copy_package(&project.workspace, &copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         for target in &project.ext.targets {
-            std::fs::write(copy.join(&target.path).join(runtime::FILE), runtime::SOURCE)
-                .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
+            std::fs::write(
+                copy.join(&target.path).join(runtime::FILE),
+                runtime::source(found.mutants.len()),
+            )
+            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         }
         let files = mutated(found, live, &copy);
         let started = Instant::now();
@@ -648,24 +646,44 @@ impl parts::TestRunner for Parts {
             Switches::Live(number) => number,
             Switches::Off | Switches::Recording(_) => 0,
         };
+        let mut environment = crate::run::environment(live);
+        if let Switches::Recording(file) = switches {
+            environment.push(("MUTASTIC_RECORD".into(), file.as_os_str().to_owned()));
+        }
+        // The core's words for how to run, not tests' names: a test's name never starts `--`.
+        let serial = tests.contains(&ONE_AT_A_TIME);
         let run = Run {
             tests: tests
                 .iter()
+                .filter(|test| !test.starts_with("--"))
                 .map(|test| TestId {
                     library: artifact.library,
                     id: (*test).to_owned(),
                 })
                 .collect(),
-            environment: crate::run::environment(live),
+            environment,
             limit: Some(timeout),
             launcher: self.launcher.clone(),
+            serial,
         };
+        // A directory each run, as workers run the tests side by side, each with its own stream.
+        static RUNS: AtomicUsize = AtomicUsize::new(0);
+        let scratch = artifact
+            .scratch
+            .join(RUNS.fetch_add(1, Ordering::Relaxed).to_string());
         let started = Instant::now();
-        let _ = std::fs::create_dir_all(&artifact.scratch);
-        let report = binary::run(&artifact.bundle, &run, &artifact.scratch);
+        let _ = std::fs::create_dir_all(&scratch);
+        let report = binary::run(&artifact.bundle, &run, &scratch);
+        let _ = std::fs::remove_dir_all(&scratch);
         outcome(report, started.elapsed())
     }
 }
+
+/// What the core gives a run, in place of a test's name, for its tests to run one at a time.
+pub const ONE_AT_A_TIME: &str = "--one-at-a-time";
+
+/// What the core gives a run, in place of a test's name, for its output to be shown as it comes.
+pub const UNCAPTURED: &str = "--uncaptured";
 
 /// A test as the run shows it: Swift Testing's whole ID without where it's declared,
 /// `PricingTests.bigOrders()` for `PricingTests.bigOrders()/PricingTests.swift:17:2`; XCTest's

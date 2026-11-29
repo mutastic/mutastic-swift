@@ -13,7 +13,7 @@ use mutastic_core::failure::{Code, Failure as CoreFailure};
 use mutastic_core::report::files;
 
 use crate::failure::Failure;
-use crate::project::edition::{DEFAULTS, Swift};
+use crate::run::edition::{DEFAULTS, Swift};
 use crate::run::{self, Options};
 
 /// The exit status of a run that passed, and one that didn't.
@@ -136,10 +136,11 @@ fn dispatch(arguments: &[String]) -> Result<u8, Said> {
 fn options(parsed: &Parsed<()>, package: Option<&String>, only: Vec<String>) -> Options {
     Options {
         package: PathBuf::from(package.map_or(".", String::as_str)),
-        synsites: synsites(),
+        synsites: crate::run::edition::synsites(),
         threshold: parsed.threshold,
         operators: parsed.operators.clone(),
         only,
+        workers: parsed.workers,
     }
 }
 
@@ -198,17 +199,6 @@ fn not_yet_command(verb: &str) -> Failure {
             "mutastic verify <id> <package directory>".to_owned(),
         ],
     }
-}
-
-/// The site finder: `MUTASTIC_SWIFT_SYNSITES`, or `synsites` beside this binary.
-fn synsites() -> PathBuf {
-    if let Some(named) = std::env::var_os("MUTASTIC_SWIFT_SYNSITES") {
-        return PathBuf::from(named);
-    }
-    std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|directory| directory.join("synsites")))
-        .unwrap_or_else(|| PathBuf::from("synsites"))
 }
 
 /// The Swift edition can't test anything on this platform yet, and what can be tested instead.
