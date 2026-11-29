@@ -149,12 +149,17 @@ impl Configuring for Swift {
         match reason {
             "arid: only writes output" => Some("mutastic:output"),
             "arid: only a failed check's message" => Some("mutastic:check-message"),
+            "arid: only checks a C call's result" => Some("mutastic:c-result"),
             _ => None,
         }
     }
 
     fn arid_ids() -> Vec<&'static str> {
-        vec!["mutastic:output", "mutastic:check-message"]
+        vec![
+            "mutastic:output",
+            "mutastic:check-message",
+            "mutastic:c-result",
+        ]
     }
 
     /// `defaults`, `stronger` (the defaults and more), or `extended` and `all`: every operator,

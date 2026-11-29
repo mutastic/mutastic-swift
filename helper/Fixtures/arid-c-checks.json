@@ -1,0 +1,1939 @@
+{
+  "file" : "arid-c-checks.swift",
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 469,
+        "shape" : "statement",
+        "start" : 402
+      },
+      "caret" : {
+        "end" : 414,
+        "start" : 402
+      },
+      "column" : 5,
+      "end" : 469,
+      "line" : 12,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "precondition(err == 0, \"pthread_mutexattr_init failed with \\(err)\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 402
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 469,
+        "shape" : "statement",
+        "start" : 402
+      },
+      "caret" : {
+        "end" : 423,
+        "start" : 415
+      },
+      "column" : 18,
+      "end" : 423,
+      "line" : 12,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "err == 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 415
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 469,
+        "shape" : "statement",
+        "start" : 402
+      },
+      "caret" : {
+        "end" : 423,
+        "start" : 415
+      },
+      "column" : 18,
+      "end" : 423,
+      "line" : 12,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "err == 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 415
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 469,
+        "shape" : "statement",
+        "start" : 402
+      },
+      "caret" : {
+        "end" : 421,
+        "start" : 419
+      },
+      "column" : 22,
+      "end" : 421,
+      "line" : 12,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 419
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 469,
+        "shape" : "statement",
+        "start" : 402
+      },
+      "caret" : {
+        "end" : 421,
+        "start" : 419
+      },
+      "column" : 22,
+      "end" : 421,
+      "line" : 12,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 419
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 469,
+        "shape" : "statement",
+        "start" : 402
+      },
+      "caret" : {
+        "end" : 421,
+        "start" : 419
+      },
+      "column" : 22,
+      "end" : 421,
+      "line" : 12,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 419
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 469,
+        "shape" : "statement",
+        "start" : 402
+      },
+      "caret" : {
+        "end" : 421,
+        "start" : 419
+      },
+      "column" : 22,
+      "end" : 421,
+      "line" : 12,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 419
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 469,
+        "shape" : "statement",
+        "start" : 402
+      },
+      "caret" : {
+        "end" : 421,
+        "start" : 419
+      },
+      "column" : 22,
+      "end" : 421,
+      "line" : 12,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 419
+    },
+    {
+      "arm" : {
+        "end" : 565,
+        "shape" : "statement",
+        "start" : 524
+      },
+      "caret" : {
+        "end" : 530,
+        "start" : 524
+      },
+      "column" : 5,
+      "end" : 565,
+      "line" : 14,
+      "operator" : "mutastic/remove-assignment",
+      "original" : "status = pthread_mutex_init(mutex, &attr)",
+      "replacement" : "_ = pthread_mutex_init(mutex, &attr)",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 524
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 624,
+        "shape" : "statement",
+        "start" : 570
+      },
+      "caret" : {
+        "end" : 582,
+        "start" : 570
+      },
+      "column" : 5,
+      "end" : 624,
+      "line" : 15,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "precondition(status == 0, \"pthread_mutex_init failed\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 570
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 624,
+        "shape" : "statement",
+        "start" : 570
+      },
+      "caret" : {
+        "end" : 594,
+        "start" : 583
+      },
+      "column" : 18,
+      "end" : 594,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "status == 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 583
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 624,
+        "shape" : "statement",
+        "start" : 570
+      },
+      "caret" : {
+        "end" : 594,
+        "start" : 583
+      },
+      "column" : 18,
+      "end" : 594,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "status == 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 583
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 624,
+        "shape" : "statement",
+        "start" : 570
+      },
+      "caret" : {
+        "end" : 592,
+        "start" : 590
+      },
+      "column" : 25,
+      "end" : 592,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 590
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 624,
+        "shape" : "statement",
+        "start" : 570
+      },
+      "caret" : {
+        "end" : 592,
+        "start" : 590
+      },
+      "column" : 25,
+      "end" : 592,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 590
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 624,
+        "shape" : "statement",
+        "start" : 570
+      },
+      "caret" : {
+        "end" : 592,
+        "start" : 590
+      },
+      "column" : 25,
+      "end" : 592,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 590
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 624,
+        "shape" : "statement",
+        "start" : 570
+      },
+      "caret" : {
+        "end" : 592,
+        "start" : 590
+      },
+      "column" : 25,
+      "end" : 592,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 590
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 624,
+        "shape" : "statement",
+        "start" : 570
+      },
+      "caret" : {
+        "end" : 592,
+        "start" : 590
+      },
+      "column" : 25,
+      "end" : 592,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 590
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 674,
+        "shape" : "statement",
+        "start" : 629
+      },
+      "caret" : {
+        "end" : 635,
+        "start" : 629
+      },
+      "column" : 5,
+      "end" : 674,
+      "line" : 16,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "assert(pthread_mutexattr_destroy(&attr) == 0)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 629
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 674,
+        "shape" : "statement",
+        "start" : 629
+      },
+      "caret" : {
+        "end" : 673,
+        "start" : 636
+      },
+      "column" : 12,
+      "end" : 673,
+      "line" : 16,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "pthread_mutexattr_destroy(&attr) == 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 636
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 674,
+        "shape" : "statement",
+        "start" : 629
+      },
+      "caret" : {
+        "end" : 673,
+        "start" : 636
+      },
+      "column" : 12,
+      "end" : 673,
+      "line" : 16,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "pthread_mutexattr_destroy(&attr) == 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 636
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 674,
+        "shape" : "statement",
+        "start" : 629
+      },
+      "caret" : {
+        "end" : 671,
+        "start" : 669
+      },
+      "column" : 45,
+      "end" : 671,
+      "line" : 16,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 669
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 674,
+        "shape" : "statement",
+        "start" : 629
+      },
+      "caret" : {
+        "end" : 671,
+        "start" : 669
+      },
+      "column" : 45,
+      "end" : 671,
+      "line" : 16,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 669
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 674,
+        "shape" : "statement",
+        "start" : 629
+      },
+      "caret" : {
+        "end" : 671,
+        "start" : 669
+      },
+      "column" : 45,
+      "end" : 671,
+      "line" : 16,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 669
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 674,
+        "shape" : "statement",
+        "start" : 629
+      },
+      "caret" : {
+        "end" : 671,
+        "start" : 669
+      },
+      "column" : 45,
+      "end" : 671,
+      "line" : 16,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 669
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 674,
+        "shape" : "statement",
+        "start" : 629
+      },
+      "caret" : {
+        "end" : 671,
+        "start" : 669
+      },
+      "column" : 45,
+      "end" : 671,
+      "line" : 16,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 669
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 736,
+        "shape" : "statement",
+        "start" : 679
+      },
+      "caret" : {
+        "end" : 684,
+        "start" : 679
+      },
+      "column" : 5,
+      "end" : 736,
+      "line" : 17,
+      "operator" : "swift/remove-guard",
+      "original" : "guard close(-1) != -1 else { fatalError(\"close failed\") }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 679
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 700,
+        "shape" : "condition",
+        "start" : 685
+      },
+      "caret" : {
+        "end" : 700,
+        "start" : 685
+      },
+      "column" : 11,
+      "end" : 700,
+      "line" : 17,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "close(-1) != -1",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 685
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 700,
+        "shape" : "condition",
+        "start" : 685
+      },
+      "caret" : {
+        "end" : 697,
+        "start" : 695
+      },
+      "column" : 21,
+      "end" : 697,
+      "line" : 17,
+      "operator" : "mutastic/comparison",
+      "original" : "!=",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 695
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 700,
+        "shape" : "condition",
+        "start" : 685
+      },
+      "caret" : {
+        "end" : 697,
+        "start" : 695
+      },
+      "column" : 21,
+      "end" : 697,
+      "line" : 17,
+      "operator" : "mutastic/comparison",
+      "original" : "!=",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 695
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 700,
+        "shape" : "condition",
+        "start" : 685
+      },
+      "caret" : {
+        "end" : 697,
+        "start" : 695
+      },
+      "column" : 21,
+      "end" : 697,
+      "line" : 17,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!=",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 695
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 700,
+        "shape" : "condition",
+        "start" : 685
+      },
+      "caret" : {
+        "end" : 697,
+        "start" : 695
+      },
+      "column" : 21,
+      "end" : 697,
+      "line" : 17,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!=",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 695
+    },
+    {
+      "arid" : "arid: only checks a C call's result",
+      "arm" : {
+        "end" : 700,
+        "shape" : "condition",
+        "start" : 685
+      },
+      "caret" : {
+        "end" : 697,
+        "start" : 695
+      },
+      "column" : 21,
+      "end" : 697,
+      "line" : 17,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!=",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 740,
+        "inlinable" : false,
+        "kind" : "initializer",
+        "name" : "Lock.init()",
+        "start" : 308
+      },
+      "start" : 695
+    },
+    {
+      "arm" : {
+        "end" : 901,
+        "shape" : "statement",
+        "start" : 861
+      },
+      "caret" : {
+        "end" : 873,
+        "start" : 861
+      },
+      "column" : 5,
+      "end" : 901,
+      "line" : 22,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "precondition(count == 0, \"still locked\")",
+      "replacement" : "",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 861
+    },
+    {
+      "arm" : {
+        "end" : 901,
+        "shape" : "statement",
+        "start" : 861
+      },
+      "caret" : {
+        "end" : 884,
+        "start" : 874
+      },
+      "column" : 18,
+      "end" : 884,
+      "line" : 22,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "count == 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 874
+    },
+    {
+      "arm" : {
+        "end" : 901,
+        "shape" : "statement",
+        "start" : 861
+      },
+      "caret" : {
+        "end" : 884,
+        "start" : 874
+      },
+      "column" : 18,
+      "end" : 884,
+      "line" : 22,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "count == 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 874
+    },
+    {
+      "arm" : {
+        "end" : 901,
+        "shape" : "statement",
+        "start" : 861
+      },
+      "caret" : {
+        "end" : 882,
+        "start" : 880
+      },
+      "column" : 24,
+      "end" : 882,
+      "line" : 22,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 880
+    },
+    {
+      "arm" : {
+        "end" : 901,
+        "shape" : "statement",
+        "start" : 861
+      },
+      "caret" : {
+        "end" : 882,
+        "start" : 880
+      },
+      "column" : 24,
+      "end" : 882,
+      "line" : 22,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 880
+    },
+    {
+      "arm" : {
+        "end" : 901,
+        "shape" : "statement",
+        "start" : 861
+      },
+      "caret" : {
+        "end" : 882,
+        "start" : 880
+      },
+      "column" : 24,
+      "end" : 882,
+      "line" : 22,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 880
+    },
+    {
+      "arm" : {
+        "end" : 901,
+        "shape" : "statement",
+        "start" : 861
+      },
+      "caret" : {
+        "end" : 882,
+        "start" : 880
+      },
+      "column" : 24,
+      "end" : 882,
+      "line" : 22,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 880
+    },
+    {
+      "arm" : {
+        "end" : 901,
+        "shape" : "statement",
+        "start" : 861
+      },
+      "caret" : {
+        "end" : 882,
+        "start" : 880
+      },
+      "column" : 24,
+      "end" : 882,
+      "line" : 22,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 880
+    },
+    {
+      "arm" : {
+        "end" : 958,
+        "shape" : "statement",
+        "start" : 935
+      },
+      "caret" : {
+        "end" : 947,
+        "start" : 935
+      },
+      "column" : 5,
+      "end" : 958,
+      "line" : 24,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "precondition(size == 0)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 935
+    },
+    {
+      "arm" : {
+        "end" : 958,
+        "shape" : "statement",
+        "start" : 935
+      },
+      "caret" : {
+        "end" : 957,
+        "start" : 948
+      },
+      "column" : 18,
+      "end" : 957,
+      "line" : 24,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "size == 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 948
+    },
+    {
+      "arm" : {
+        "end" : 958,
+        "shape" : "statement",
+        "start" : 935
+      },
+      "caret" : {
+        "end" : 957,
+        "start" : 948
+      },
+      "column" : 18,
+      "end" : 957,
+      "line" : 24,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "size == 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 948
+    },
+    {
+      "arm" : {
+        "end" : 958,
+        "shape" : "statement",
+        "start" : 935
+      },
+      "caret" : {
+        "end" : 955,
+        "start" : 953
+      },
+      "column" : 23,
+      "end" : 955,
+      "line" : 24,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 953
+    },
+    {
+      "arm" : {
+        "end" : 958,
+        "shape" : "statement",
+        "start" : 935
+      },
+      "caret" : {
+        "end" : 955,
+        "start" : 953
+      },
+      "column" : 23,
+      "end" : 955,
+      "line" : 24,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 953
+    },
+    {
+      "arm" : {
+        "end" : 958,
+        "shape" : "statement",
+        "start" : 935
+      },
+      "caret" : {
+        "end" : 955,
+        "start" : 953
+      },
+      "column" : 23,
+      "end" : 955,
+      "line" : 24,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 953
+    },
+    {
+      "arm" : {
+        "end" : 958,
+        "shape" : "statement",
+        "start" : 935
+      },
+      "caret" : {
+        "end" : 955,
+        "start" : 953
+      },
+      "column" : 23,
+      "end" : 955,
+      "line" : 24,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 953
+    },
+    {
+      "arm" : {
+        "end" : 958,
+        "shape" : "statement",
+        "start" : 935
+      },
+      "caret" : {
+        "end" : 955,
+        "start" : 953
+      },
+      "column" : 23,
+      "end" : 955,
+      "line" : 24,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 953
+    },
+    {
+      "arm" : {
+        "end" : 1009,
+        "shape" : "statement",
+        "start" : 963
+      },
+      "caret" : {
+        "end" : 975,
+        "start" : 963
+      },
+      "column" : 5,
+      "end" : 1009,
+      "line" : 25,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "precondition(mutex.pointee.isEmpty() == false)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 963
+    },
+    {
+      "arm" : {
+        "end" : 1009,
+        "shape" : "statement",
+        "start" : 963
+      },
+      "caret" : {
+        "end" : 1008,
+        "start" : 976
+      },
+      "column" : 18,
+      "end" : 1008,
+      "line" : 25,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "mutex.pointee.isEmpty() == false",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 976
+    },
+    {
+      "arm" : {
+        "end" : 1009,
+        "shape" : "statement",
+        "start" : 963
+      },
+      "caret" : {
+        "end" : 1008,
+        "start" : 976
+      },
+      "column" : 18,
+      "end" : 1008,
+      "line" : 25,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "mutex.pointee.isEmpty() == false",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 976
+    },
+    {
+      "arm" : {
+        "end" : 1009,
+        "shape" : "statement",
+        "start" : 963
+      },
+      "caret" : {
+        "end" : 1002,
+        "start" : 1000
+      },
+      "column" : 42,
+      "end" : 1002,
+      "line" : 25,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1000
+    },
+    {
+      "arm" : {
+        "end" : 1009,
+        "shape" : "statement",
+        "start" : 963
+      },
+      "caret" : {
+        "end" : 1002,
+        "start" : 1000
+      },
+      "column" : 42,
+      "end" : 1002,
+      "line" : 25,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1000
+    },
+    {
+      "arm" : {
+        "end" : 1009,
+        "shape" : "statement",
+        "start" : 963
+      },
+      "caret" : {
+        "end" : 1002,
+        "start" : 1000
+      },
+      "column" : 42,
+      "end" : 1002,
+      "line" : 25,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1000
+    },
+    {
+      "arm" : {
+        "end" : 1009,
+        "shape" : "statement",
+        "start" : 963
+      },
+      "caret" : {
+        "end" : 1002,
+        "start" : 1000
+      },
+      "column" : 42,
+      "end" : 1002,
+      "line" : 25,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1000
+    },
+    {
+      "arm" : {
+        "end" : 1009,
+        "shape" : "statement",
+        "start" : 963
+      },
+      "caret" : {
+        "end" : 1002,
+        "start" : 1000
+      },
+      "column" : 42,
+      "end" : 1002,
+      "line" : 25,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1000
+    },
+    {
+      "arm" : {
+        "end" : 1080,
+        "shape" : "statement",
+        "start" : 1032
+      },
+      "caret" : {
+        "end" : 1044,
+        "start" : 1032
+      },
+      "column" : 5,
+      "end" : 1080,
+      "line" : 27,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "precondition(pthread_mutex_lock(mutex) == limit)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1032
+    },
+    {
+      "arm" : {
+        "end" : 1080,
+        "shape" : "statement",
+        "start" : 1032
+      },
+      "caret" : {
+        "end" : 1079,
+        "start" : 1045
+      },
+      "column" : 18,
+      "end" : 1079,
+      "line" : 27,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "pthread_mutex_lock(mutex) == limit",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1045
+    },
+    {
+      "arm" : {
+        "end" : 1080,
+        "shape" : "statement",
+        "start" : 1032
+      },
+      "caret" : {
+        "end" : 1079,
+        "start" : 1045
+      },
+      "column" : 18,
+      "end" : 1079,
+      "line" : 27,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "pthread_mutex_lock(mutex) == limit",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1045
+    },
+    {
+      "arm" : {
+        "end" : 1080,
+        "shape" : "statement",
+        "start" : 1032
+      },
+      "caret" : {
+        "end" : 1073,
+        "start" : 1071
+      },
+      "column" : 44,
+      "end" : 1073,
+      "line" : 27,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1071
+    },
+    {
+      "arm" : {
+        "end" : 1080,
+        "shape" : "statement",
+        "start" : 1032
+      },
+      "caret" : {
+        "end" : 1073,
+        "start" : 1071
+      },
+      "column" : 44,
+      "end" : 1073,
+      "line" : 27,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1071
+    },
+    {
+      "arm" : {
+        "end" : 1080,
+        "shape" : "statement",
+        "start" : 1032
+      },
+      "caret" : {
+        "end" : 1073,
+        "start" : 1071
+      },
+      "column" : 44,
+      "end" : 1073,
+      "line" : 27,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1071
+    },
+    {
+      "arm" : {
+        "end" : 1080,
+        "shape" : "statement",
+        "start" : 1032
+      },
+      "caret" : {
+        "end" : 1073,
+        "start" : 1071
+      },
+      "column" : 44,
+      "end" : 1073,
+      "line" : 27,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1071
+    },
+    {
+      "arm" : {
+        "end" : 1080,
+        "shape" : "statement",
+        "start" : 1032
+      },
+      "caret" : {
+        "end" : 1073,
+        "start" : 1071
+      },
+      "column" : 44,
+      "end" : 1073,
+      "line" : 27,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1071
+    },
+    {
+      "arm" : {
+        "end" : 1116,
+        "shape" : "statement",
+        "start" : 1085
+      },
+      "caret" : {
+        "end" : 1090,
+        "start" : 1085
+      },
+      "column" : 5,
+      "end" : 1116,
+      "line" : 28,
+      "operator" : "swift/remove-guard",
+      "original" : "guard count > 0 else { return }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1085
+    },
+    {
+      "arm" : {
+        "end" : 1100,
+        "shape" : "condition",
+        "start" : 1091
+      },
+      "caret" : {
+        "end" : 1100,
+        "start" : 1091
+      },
+      "column" : 11,
+      "end" : 1100,
+      "line" : 28,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "count > 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1091
+    },
+    {
+      "arm" : {
+        "end" : 1100,
+        "shape" : "condition",
+        "start" : 1091
+      },
+      "caret" : {
+        "end" : 1098,
+        "start" : 1097
+      },
+      "column" : 17,
+      "end" : 1098,
+      "line" : 28,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1097
+    },
+    {
+      "arm" : {
+        "end" : 1100,
+        "shape" : "condition",
+        "start" : 1091
+      },
+      "caret" : {
+        "end" : 1098,
+        "start" : 1097
+      },
+      "column" : 17,
+      "end" : 1098,
+      "line" : 28,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1097
+    },
+    {
+      "arm" : {
+        "end" : 1100,
+        "shape" : "condition",
+        "start" : 1091
+      },
+      "caret" : {
+        "end" : 1098,
+        "start" : 1097
+      },
+      "column" : 17,
+      "end" : 1098,
+      "line" : 28,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1097
+    },
+    {
+      "arm" : {
+        "end" : 1100,
+        "shape" : "condition",
+        "start" : 1091
+      },
+      "caret" : {
+        "end" : 1098,
+        "start" : 1097
+      },
+      "column" : 17,
+      "end" : 1098,
+      "line" : 28,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1097
+    },
+    {
+      "arm" : {
+        "end" : 1100,
+        "shape" : "condition",
+        "start" : 1091
+      },
+      "caret" : {
+        "end" : 1098,
+        "start" : 1097
+      },
+      "column" : 17,
+      "end" : 1098,
+      "line" : 28,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1097
+    },
+    {
+      "arm" : {
+        "end" : 1131,
+        "shape" : "statement",
+        "start" : 1121
+      },
+      "caret" : {
+        "end" : 1129,
+        "start" : 1127
+      },
+      "column" : 11,
+      "end" : 1129,
+      "line" : 29,
+      "operator" : "mutastic/math",
+      "original" : "-=",
+      "replacement" : "+=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1127
+    },
+    {
+      "arm" : {
+        "end" : 1131,
+        "shape" : "statement",
+        "start" : 1121
+      },
+      "caret" : {
+        "end" : 1129,
+        "start" : 1127
+      },
+      "column" : 11,
+      "end" : 1129,
+      "line" : 29,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "-=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1127
+    },
+    {
+      "arm" : {
+        "end" : 1131,
+        "shape" : "statement",
+        "start" : 1121
+      },
+      "caret" : {
+        "end" : 1129,
+        "start" : 1127
+      },
+      "column" : 11,
+      "end" : 1129,
+      "line" : 29,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "-=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1127
+    },
+    {
+      "arm" : {
+        "end" : 1131,
+        "shape" : "statement",
+        "start" : 1121
+      },
+      "caret" : {
+        "end" : 1129,
+        "start" : 1127
+      },
+      "column" : 11,
+      "end" : 1129,
+      "line" : 29,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "-=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 1135,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.unlocked()",
+        "start" : 744
+      },
+      "start" : 1127
+    },
+    {
+      "arm" : {
+        "end" : 1179,
+        "shape" : "statement",
+        "start" : 1174
+      },
+      "caret" : {
+        "end" : 1179,
+        "start" : 1174
+      },
+      "column" : 38,
+      "end" : 1179,
+      "line" : 32,
+      "operator" : "mutastic/return-value",
+      "original" : "value",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 1181,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Lock.sizeOf(_:)",
+        "start" : 1139
+      },
+      "start" : 1174
+    }
+  ],
+  "unparsed" : 0
+}

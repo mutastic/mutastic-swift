@@ -7,6 +7,7 @@ import SwiftSyntax
 enum Arid {
   static let writesOutput = "arid: only writes output"
   static let checkMessage = "arid: only a failed check's message"
+  static let checksCResult = "arid: only checks a C call's result"
 
   /// Why `node`'s mutant is arid, or `nil` when it isn't.
   static func reason(for node: Syntax) -> String? {
@@ -16,6 +17,10 @@ enum Arid {
       if let call = here.as(FunctionCallExprSyntax.self) {
         if writesOutput(call) { return writesOutput }
         if isMessage(node, of: call) { return checkMessage }
+        if CChecks.isCheck(of: node, in: call) { return checksCResult }
+      }
+      if let check = here.as(GuardStmtSyntax.self), CChecks.isCheck(of: node, in: check) {
+        return checksCResult
       }
       current = here.parent
     }
@@ -64,8 +69,8 @@ enum Arid {
 
   /// Checks whose arguments after the first, or all of them, are only the message a failure
   /// prints.
-  private static let checks: Set<String> = ["assert", "precondition"]
-  private static let failures: Set<String> = [
+  static let checks: Set<String> = ["assert", "precondition"]
+  static let failures: Set<String> = [
     "assertionFailure", "preconditionFailure", "fatalError",
   ]
 
