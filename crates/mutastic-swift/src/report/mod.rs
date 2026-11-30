@@ -102,6 +102,37 @@ const DECIDING: &[&str] = &[
     "swift/remove-guard",
 ];
 
+/// The docs page an operator is on, by the Rust edition's pages, `operators/<page>/`, where
+/// Swift has the operator; Swift's own are on the page of the shape they change: a `guard` is a
+/// condition, `try?` made `nil` a return, and an optional chain made `nil` an optional.
+fn operator_page(operator: &str) -> Option<&'static str> {
+    Some(match operator {
+        "mutastic/boundary"
+        | "mutastic/comparison"
+        | "mutastic/other-comparison"
+        | "mutastic/remove-conditional"
+        | "mutastic/logical-connector"
+        | "swift/remove-guard" => "conditions",
+        "mutastic/math"
+        | "mutastic/other-arithmetic"
+        | "mutastic/remove-negation"
+        | "mutastic/bitwise" => "arithmetic",
+        "mutastic/return-value" | "mutastic/unwrap-try" | "swift/try-nil" => "returns",
+        "mutastic/remove-void-call"
+        | "mutastic/remove-discarded-call"
+        | "mutastic/remove-assignment"
+        | "mutastic/remove-field-write" => "calls",
+        "mutastic/boolean-constant" => "arguments",
+        "library/swap-string"
+        | "library/swap-math"
+        | "library/swap-ends"
+        | "library/swap-index-of" => "library",
+        "stream/swap-match" | "stream/remove-stage" => "iterators",
+        "optional/no-default" | "optional/always-default" | "swift/chain-nil" => "options",
+        _ => return None,
+    })
+}
+
 impl Reporting for Swift {
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
     const DOCS: &'static str = "https://docs.mutastic.io/swift/";
@@ -111,9 +142,12 @@ impl Reporting for Swift {
     type Idioms = SwiftIdioms;
     type Arid = Arid;
 
+    /// `https://docs.mutastic.io/swift/operators/conditions/#boundary`: the page each operator is
+    /// on, as the other editions' docs have them; `None` for one the Swift edition doesn't have.
     fn operator_url(operator: &str) -> Option<String> {
-        let (family, name) = operator.split_once('/')?;
-        Some(format!("{}operators/{family}#{name}", Self::DOCS))
+        let page = operator_page(operator)?;
+        let (_, name) = operator.split_once('/')?;
+        Some(format!("{}operators/{page}/#{name}", Self::DOCS))
     }
 
     fn explanation(_: &str) -> Option<String> {
@@ -230,5 +264,24 @@ mod tests {
         let capacity = Swift::arid_rule("arid: only sizes a collection's first allocation");
         assert_eq!(capacity.map(AridRule::id), Some("capacity"));
         assert!(Swift::arid_rule("equivalent: same").is_none());
+    }
+
+    /// Every operator's card links to its page, `operators/<page>/#<name>`, as the Rust edition's
+    /// do; a rules file's gets none.
+    #[test]
+    fn each_operator_links_to_its_page() {
+        for operator in crate::run::edition::OPERATORS {
+            let url = Swift::operator_url(operator);
+            assert!(url.is_some(), "{operator} has no page");
+        }
+        assert_eq!(
+            Swift::operator_url("mutastic/boundary").as_deref(),
+            Some("https://docs.mutastic.io/swift/operators/conditions/#boundary")
+        );
+        assert_eq!(
+            Swift::operator_url("swift/chain-nil").as_deref(),
+            Some("https://docs.mutastic.io/swift/operators/options/#chain-nil")
+        );
+        assert_eq!(Swift::operator_url("rules/log-call"), None);
     }
 }

@@ -59,6 +59,8 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     assert!(sample.join(".build/mutastic/mutation.json").is_file());
 }
 
+/// Below the threshold, the run fails; the agent format's entry for the mutant missed names its
+/// operator, as every edition's does (the contract's decision 38).
 #[test]
 fn a_threshold_above_the_score_fails_the_run() {
     let sample_scratch = Scratch::new("run-high").unwrap_or_else(|error| panic!("{error}"));
@@ -67,16 +69,21 @@ fn a_threshold_above_the_score_fails_the_run() {
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
     let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
-        .args(["run", "--threshold=95"])
+        .args(["run", "--threshold=95", "--format=agent"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
     assert_eq!(
         output.status.code(),
         Some(1),
-        "{}",
+        "{said}{}",
         String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        said.contains("\n   operator: mutastic/boundary\n"),
+        "{said}"
     );
 }
 
