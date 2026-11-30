@@ -16,6 +16,7 @@ use crate::build::args;
 
 use crate::failure::Failure;
 use crate::run::edition::{DEFAULTS, Swift};
+use crate::run::red;
 
 /// The status mutastic exits with when it couldn't run, as every edition uses.
 const COULDNT_RUN: u8 = 2;
@@ -290,6 +291,9 @@ pub fn main() -> ExitCode {
             let status = failure.code.exit();
             let mut said = failure.corrected(&arguments);
             said.message = args::with_ending(&said.to_string());
+            if said.code == Code::RedBaseline {
+                said.message = red::way_past(&said.message, cli::agent_format(&arguments));
+            }
             eprintln!("mutastic: {}", said.message);
             run_failed(&arguments, &said, status);
             ExitCode::from(status)

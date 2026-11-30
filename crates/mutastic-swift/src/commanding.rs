@@ -148,19 +148,13 @@ impl Commanding for Swift {
         hex(&hasher.finalize())
     }
 
-    /// The tests a red baseline's failure names, after `: `, and what it says after them.
+    /// The tests a red baseline's failure names, and the same in the one line the gate quotes.
     fn failing_tests(message: &str) -> Option<(Vec<String>, String)> {
-        let (_, rest) = message.split_once("with no mutant in: ")?;
-        let (list, after) = rest.split_once(". ")?;
-        let tests = Self::listed_tests(list)
-            .into_iter()
-            .map(str::to_owned)
-            .collect();
-        Some((tests, after.to_owned()))
+        crate::run::red::failing_tests(message)
     }
 
     fn listed_tests(list: &str) -> Vec<&str> {
-        list.split(", ").filter(|test| !test.is_empty()).collect()
+        crate::run::red::listed(list)
     }
 }
 
@@ -272,14 +266,5 @@ mod tests {
         assert!(Swift::took_out_a_check("    #expect(total == 90)"));
         assert!(Swift::took_out_a_check("XCTAssertEqual(a, b)"));
         assert!(!Swift::took_out_a_check("// #expect(old)"));
-    }
-
-    #[test]
-    fn a_red_baselines_tests_are_read_from_its_failure() {
-        let said = "the tests don't pass in . with no mutant in: A.t(), B/testB. A mutant is \
-                    caught only by a test that passes without it";
-        let (tests, rest) = Swift::failing_tests(said).unwrap_or_default();
-        assert_eq!(tests, ["A.t()", "B/testB"]);
-        assert!(rest.starts_with("A mutant is caught"));
     }
 }

@@ -21,6 +21,7 @@ use serde_json::{Map, Value};
 
 use super::edition::{OPERATORS, Swift, Toolchain};
 use super::parts::{Artifact, ONE_AT_A_TIME, UNCAPTURED};
+use super::red;
 use crate::runner::Library;
 
 /// The terminal, as `mutastic-terminal` reads it: the family's one crate with unsafe code, which
@@ -183,17 +184,25 @@ impl Running for Swift {
         failing: &[(&Artifact, &Test, &Outcome)],
         log: &Path,
     ) -> Failure {
-        let names: Vec<&str> = failing
+        let tests: Vec<(&Test, &Outcome)> = failing
             .iter()
-            .map(|(_, test, _)| test.display.as_str())
+            .map(|&(_, test, outcome)| (test, outcome))
             .collect();
-        Code::RedBaseline.with(format!(
-            "the tests don't pass in {} with no mutant in: {}. A mutant is caught only by a test \
-             that passes without it; their output is in {}",
-            project.given,
-            names.join(", "),
-            log.display()
-        ))
+        let given = project.given.as_str();
+        let xcode = project.ext.xcode.as_ref().zip(
+            failing
+                .first()
+                .and_then(|(artifact, _, _)| artifact.xcode.as_ref()),
+        );
+        let runner = match xcode {
+            Some((xcode, artifact)) => red::Runner::Xcode {
+                given,
+                xcode,
+                destination: &artifact.destination,
+            },
+            None => red::Runner::Package { given },
+        };
+        Code::RedBaseline.with(red::message(&tests, &runner, log))
     }
 
     fn flaky(

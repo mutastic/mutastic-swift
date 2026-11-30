@@ -46,7 +46,11 @@ mutastic run samples/pricing
 
 <!-- output: test-first/red -->
 ```text
-mutastic: the tests don't pass in samples/pricing with no mutant in: PricingTests.loyalCustomersGetFiveOff(). A mutant is caught only by a test that passes without it; their output is in samples/pricing/.build/mutastic/tests.log
+mutastic: PricingTests.loyalCustomersGetFiveOff() fails without any mutant, so mutastic can't judge one.
+It failed: Expectation failed: (Pricing().loyaltyCredit(total: 50) → 0) == 5
+To run without it until it's fixed, list it under exclude-tests: in mutastic.yaml with a reason, or for this run add --exclude-tests='PricingTests.loyalCustomersGetFiveOff()'
+Its output is in samples/pricing/.build/mutastic/tests.log. To run it alone:
+  swift test --package-path samples/pricing --filter 'PricingTests\.loyalCustomersGetFiveOff\(\)'
 ```
 
 ## Make it pass with the least code

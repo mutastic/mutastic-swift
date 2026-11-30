@@ -35,7 +35,11 @@ mutastic run samples/pricing
 
 <!-- output: test-first-refactor/red-100 -->
 ```text
-mutastic: the tests don't pass in samples/pricing with no mutant in: PricingTests.loyalCustomersGetTenOffFrom100(). A mutant is caught only by a test that passes without it; their output is in samples/pricing/.build/mutastic/tests.log
+mutastic: PricingTests.loyalCustomersGetTenOffFrom100() fails without any mutant, so mutastic can't judge one.
+It failed: Expectation failed: (Pricing().loyaltyCredit(total: 150) → 5) == 10
+To run without it until it's fixed, list it under exclude-tests: in mutastic.yaml with a reason, or for this run add --exclude-tests='PricingTests.loyalCustomersGetTenOffFrom100()'
+Its output is in samples/pricing/.build/mutastic/tests.log. To run it alone:
+  swift test --package-path samples/pricing --filter 'PricingTests\.loyalCustomersGetTenOffFrom100\(\)'
 ```
 
 The least code that passes is a second `if`, above the first, as the higher tier wins. In place of
@@ -152,7 +156,11 @@ mutastic run samples/pricing
 
 <!-- output: test-first-refactor/red-250 -->
 ```text
-mutastic: the tests don't pass in samples/pricing with no mutant in: PricingTests.loyalCustomersGetTwentyOffFrom250(). A mutant is caught only by a test that passes without it; their output is in samples/pricing/.build/mutastic/tests.log
+mutastic: PricingTests.loyalCustomersGetTwentyOffFrom250() fails without any mutant, so mutastic can't judge one.
+It failed: Expectation failed: (Pricing().loyaltyCredit(total: 300) → 10) == 20
+To run without it until it's fixed, list it under exclude-tests: in mutastic.yaml with a reason, or for this run add --exclude-tests='PricingTests.loyalCustomersGetTwentyOffFrom250()'
+Its output is in samples/pricing/.build/mutastic/tests.log. To run it alone:
+  swift test --package-path samples/pricing --filter 'PricingTests\.loyalCustomersGetTwentyOffFrom250\(\)'
 ```
 
 A third `if`, above the others:
