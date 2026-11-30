@@ -1,0 +1,2 @@
+mutastic: m86f9a31e isn't a mutant of pricing. There's one called m86f9a31d.
+  mutastic verify m86f9a31d samples/pricing

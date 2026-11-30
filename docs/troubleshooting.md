@@ -25,13 +25,13 @@ Name the package's directory, the one with its `Package.swift`, or `cd` into it.
 A word that's nearly a command gets the command it was close to:
 
 ```sh
-mutastic verfiy samples/pricing
+mutastic verfiy m86f9a31d samples/pricing
 ```
 
 <!-- output: troubleshooting/mistyped -->
 ```text
 mutastic: mutastic has no command verfiy. There's one called verify.
-  mutastic verify samples/pricing
+  mutastic verify m86f9a31d samples/pricing
 ```
 
 ## The tests fail without any mutant
