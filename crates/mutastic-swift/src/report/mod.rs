@@ -2,6 +2,7 @@
 //! where a card's statement starts and ends, and what it knows of its operators. The words are
 //! every edition's, the core's; Swift has no idioms of its own yet, and suggests no test yet.
 
+pub mod call;
 mod places;
 
 use std::collections::BTreeMap;
@@ -247,17 +248,34 @@ impl Reporting for Swift {
         None
     }
 
-    fn starting_point(_: &Function<Self>, _: &Suggestion) -> Option<String> {
-        None
+    /// `#expect(Pricing().discount(total: 100) == 10)`: a call that today gives the suggestion's
+    /// result, for a function no test reaches.
+    fn starting_point(function: &Function<Self>, suggestion: &Suggestion) -> Option<String> {
+        let call = Self::starting_call(function, suggestion)?;
+        Some(call::expectation(&call, &suggestion.today))
     }
 
-    fn starting_call(_: &Function<Self>, _: &Suggestion) -> Option<String> {
-        None
+    fn starting_call(function: &Function<Self>, suggestion: &Suggestion) -> Option<String> {
+        Some(called(function)?.with(&suggestion.values))
     }
 
-    fn call_shape(_: &Function<Self>) -> Option<CallShape> {
-        None
+    fn call_shape(function: &Function<Self>) -> Option<CallShape> {
+        let call = called(function)?;
+        let (receiver, parameters) = call.names();
+        let receiver = match &call.on {
+            call::On::Value { type_name, .. } => Some((type_name.clone(), receiver)),
+            _ => None,
+        };
+        Some(CallShape {
+            parameters,
+            receiver,
+        })
     }
+}
+
+/// How a test calls `function`, from its signature, when it can.
+fn called(function: &Function<Swift>) -> Option<call::Call> {
+    call::Call::of(function.ext.signature.as_ref()?)
 }
 
 #[cfg(test)]
