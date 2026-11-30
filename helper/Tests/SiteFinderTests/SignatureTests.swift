@@ -73,3 +73,31 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(half.owner?.kind == "extension")
   #expect(half.owner?.name == "Plain")
 }
+
+@Test func aBodyOfOneExpressionSaysWhereItsResultStarts() throws {
+  let text = """
+    func credit(total: Int) -> Int {
+      total > 30 ? 5 : 0
+    }
+    func tier(total: Int) -> Int {
+      if total > 1 { 2 } else { 3 }
+    }
+    func plain(total: Int) -> Int {
+      if total > 1 { return 2 }
+      return 0
+    }
+    func log(total: Int) {
+      print(total > 1)
+    }
+    """
+  let found = signatures(text)
+  let bytes = Array(text.utf8)
+  let start = { (name: String) -> String? in
+    guard let offset = found[name]?.returnsAt else { return nil }
+    return String(bytes: bytes[offset..<(offset + 8)], encoding: .utf8)
+  }
+  #expect(start("credit(total:)") == "total > ")
+  #expect(start("tier(total:)") == "if total")
+  #expect(found["plain(total:)"]?.returnsAt == nil)
+  #expect(found["log(total:)"]?.returnsAt == nil)
+}

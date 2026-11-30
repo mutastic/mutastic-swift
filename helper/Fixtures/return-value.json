@@ -140,7 +140,8 @@
       "parameters" : [
 
       ],
-      "returns" : "String"
+      "returns" : "String",
+      "returnsAt" : 509
     },
     {
       "base" : "comment",
@@ -174,7 +175,8 @@
       "parameters" : [
 
       ],
-      "returns" : "String?"
+      "returns" : "String?",
+      "returnsAt" : 571
     },
     {
       "base" : "doubled",
@@ -208,7 +210,8 @@
       "parameters" : [
 
       ],
-      "returns" : "[Int]"
+      "returns" : "[Int]",
+      "returnsAt" : 613
     },
     {
       "base" : "byName",

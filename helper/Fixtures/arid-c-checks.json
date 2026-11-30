@@ -48,7 +48,8 @@
           "type" : "Int"
         }
       ],
-      "returns" : "Int"
+      "returns" : "Int",
+      "returnsAt" : 1174
     }
   ],
   "inactive" : 0,

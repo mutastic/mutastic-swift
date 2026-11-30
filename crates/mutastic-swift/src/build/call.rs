@@ -296,6 +296,7 @@ mod tests {
             effects: Vec::new(),
             owner,
             body_open: 0,
+            returns_at: None,
         }
     }
 

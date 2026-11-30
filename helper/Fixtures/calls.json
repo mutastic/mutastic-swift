@@ -99,7 +99,8 @@
           "type" : "Int"
         }
       ],
-      "returns" : "String"
+      "returns" : "String",
+      "returnsAt" : 941
     },
     {
       "base" : "name",
@@ -134,7 +135,8 @@
           "type" : "Int"
         }
       ],
-      "returns" : "String"
+      "returns" : "String",
+      "returnsAt" : 1073
     },
     {
       "base" : "check",
