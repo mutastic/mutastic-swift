@@ -26,16 +26,20 @@ pub struct Arid {
     description: &'static str,
 }
 
-/// The site finder's arid rules (`ARCHITECTURE.md`'s "What gets no sites").
+/// The page with a section for each arid rule, shared by every edition.
+const ARID_PAGE: &str = "https://docs.mutastic.io/reference/arid/";
+
+/// The site finder's arid rules (`ARCHITECTURE.md`'s "What gets no sites"), by the parity
+/// contract's ids, which `mutastic.yaml`'s `arid:` lists name.
 static ARID: [Arid; 6] = [
     Arid {
-        id: "only-writes-output",
+        id: "mutastic:output",
         reason: "arid: only writes output",
         description: "A call that only writes output, and the code in its arguments: `print`, \
                       `dump`, `NSLog`, `os_log`, or a logger's log method.",
     },
     Arid {
-        id: "only-writes-output",
+        id: "mutastic:output",
         reason: "arid: only calls a function that only writes output",
         description: "A call of the project's own function whose body only writes output, \
                       `logSaved(id)` where `logSaved` only prints: it gives back nothing, can't \
@@ -43,26 +47,26 @@ static ARID: [Arid; 6] = [
                       that, with values that have no side effect.",
     },
     Arid {
-        id: "only-writes-output",
+        id: "mutastic:output",
         reason: "arid: only feeds a function that only writes output",
         description: "The code in the arguments of a call of the project's own function that \
                       only writes output.",
     },
     Arid {
-        id: "failed-check-message",
+        id: "mutastic:messages",
         reason: "arid: only a failed check's message",
         description: "The message of `assert`, `precondition`, `assertionFailure`, \
                       `preconditionFailure` or `fatalError`, which only a failed check reads.",
     },
     Arid {
-        id: "checks-c-results",
+        id: "mutastic:c-results",
         reason: "arid: only checks a C call's result",
         description: "A `precondition`, an `assert` or a `guard` that fails, of a C call's \
                       result against a constant (`err == 0` after `pthread_mutex_init`), and \
                       the check itself: no test can make the C library fail.",
     },
     Arid {
-        id: "capacity",
+        id: "mutastic:capacity",
         reason: "arid: only sizes a collection's first allocation",
         description: "The room a collection or a buffer starts with or makes, and the arithmetic \
                       that works it out: `reserveCapacity(_:)`'s argument, a `minimumCapacity:` \
@@ -79,13 +83,18 @@ impl AridRule for Arid {
         self.description
     }
 
+    /// `https://docs.mutastic.io/reference/arid/#output`: the section of the page every edition
+    /// shares, by the id after its namespace, as the other editions link to it.
     fn url(&self) -> String {
-        format!("{}arid#{}", Swift::DOCS, self.id)
+        let anchor = self.id.split_once(':').map_or(self.id, |(_, name)| name);
+        format!("{ARID_PAGE}#{anchor}")
     }
 
+    /// The `mutastic.yaml` text that runs this rule's mutants in the function at `path`, as
+    /// every edition writes it and its config reads it: a `mutate:` rule naming the rule.
     fn bring_back(&self, path: &str) -> String {
         format!(
-            "arid:\n  keep:\n    - rule: {}\n      in: {path}\n",
+            "rules:\n  - mutate: {path}\n    arid: [{}]\n    reason: <why a test should check it>\n",
             self.id
         )
     }
@@ -390,22 +399,18 @@ mod tests {
     #[test]
     fn each_arid_reason_names_its_rule() {
         let rule = Swift::arid_rule("arid: only writes output");
-        assert_eq!(rule.map(AridRule::id), Some("only-writes-output"));
+        assert_eq!(rule.map(AridRule::id), Some("mutastic:output"));
         let c_result = Swift::arid_rule("arid: only checks a C call's result");
-        assert_eq!(c_result.map(AridRule::id), Some("checks-c-results"));
+        assert_eq!(c_result.map(AridRule::id), Some("mutastic:c-results"));
         for reason in [
             "arid: only calls a function that only writes output",
             "arid: only feeds a function that only writes output",
         ] {
             let rule = Swift::arid_rule(reason);
-            assert_eq!(
-                rule.map(AridRule::id),
-                Some("only-writes-output"),
-                "{reason}"
-            );
+            assert_eq!(rule.map(AridRule::id), Some("mutastic:output"), "{reason}");
         }
         let capacity = Swift::arid_rule("arid: only sizes a collection's first allocation");
-        assert_eq!(capacity.map(AridRule::id), Some("capacity"));
+        assert_eq!(capacity.map(AridRule::id), Some("mutastic:capacity"));
         assert!(Swift::arid_rule("equivalent: same").is_none());
     }
 

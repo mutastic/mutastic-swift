@@ -50,6 +50,8 @@ mutastic 1.5.0, and what needs that release says "from 1.5.0".
   [environment and exit codes](reference/commands.md#environment).
 - [Errors](reference/errors.md): what a mistake on the command line says, and the command it
   offers instead.
+- [Arid rules](arid.md): the code mutastic skips on its own, why, and the setting that brings
+  each rule back.
 
 ## Help
 

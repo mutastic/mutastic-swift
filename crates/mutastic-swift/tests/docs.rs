@@ -405,6 +405,33 @@ fn the_docs_show_what_the_commands_print() {
     check(&shown);
 }
 
+/// The arid page's mutants, one for each rule: an arid skip of `samples/arid`, by its id.
+const ARID: &[(&str, &str)] = &[
+    ("output", "me02145d8"),
+    ("messages", "mf2d21a62"),
+    ("capacity", "m705900ae"),
+    ("c-results", "m9019ac5e"),
+];
+
+/// The arid page: what `explain` says of a mutant each rule skips, its rule and the setting that
+/// brings it back.
+#[test]
+fn the_docs_show_what_each_arid_rule_skips() {
+    let work = work("arid", &["arid"]);
+    let mut shown = BTreeMap::new();
+    for (rule, id) in ARID {
+        let explained = mutastic(work.path(), &["explain", id, "samples/arid"]);
+        assert_eq!(explained.code, Some(0), "{}", explained.stderr);
+        assert!(
+            plain(&explained.stdout).contains(&format!("arid: [mutastic:{rule}]")),
+            "{id} is skipped by mutastic:{rule}:\n{}",
+            explained.stdout
+        );
+        shown.insert(format!("arid/{rule}"), explained.stdout);
+    }
+    check(&shown);
+}
+
 /// The error mutastic stopped with, from its `mutastic: ` line on, without the progress before.
 fn stopped_with(stderr: &str) -> String {
     let at = stderr
@@ -750,7 +777,8 @@ fn the_commands_reference_is_the_parsers_declarations() {
 }
 
 /// The only Swift a page shows is code it adds to the pricing sample or changes in it, which a
-/// section here builds and runs: a test, or the test-first pages' code.
+/// section here builds and runs: a test, or the test-first pages' code; or a part of the arid
+/// sample, word for word, which the arid section runs.
 #[test]
 fn every_swift_block_is_run() {
     for page in pages() {
@@ -760,10 +788,16 @@ fn every_swift_block_is_run() {
                 (kind == "added to" || kind == "changed in")
                     && (path == PRICING_TESTS || path == PRICING_SOURCE)
             });
+            let quoted = block.marker.as_ref().is_some_and(|(kind, path)| {
+                kind == "from"
+                    && path.starts_with("samples/arid/")
+                    && read(&root().join(path)).contains(&text[block.text.clone()])
+            });
             assert!(
-                block.language != "swift" || runs,
+                block.language != "swift" || runs || quoted,
                 "{}: a Swift block needs <!-- added to: … --> or <!-- changed in: … --> naming the \
-                 pricing sample's tests or source, where a section runs it",
+                 pricing sample's tests or source, where a section runs it, or <!-- from: … --> \
+                 naming the arid sample's file it's part of, word for word",
                 page.display()
             );
         }
