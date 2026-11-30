@@ -1,0 +1,2 @@
+mutastic: m365d3cc7 is caught by PricingTests.loyaltyCreditJustBelowTheTotalEdge()
+mutastic: m8a0288b4 is caught by PricingTests.loyaltyCreditAtTheTotalEdge()
