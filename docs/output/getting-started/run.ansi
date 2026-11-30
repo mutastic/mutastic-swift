@@ -14,7 +14,7 @@
     [2m=[0m mutant  [1;31m- [0mif total >= 100 {
               [32m+ [0mif total > 100 {
     [2m=[0m operator  mutastic/boundary · https://docs.mutastic.io/swift/operators/conditions/#boundary
-    [2m=[0m [1;34m[1mnote[0m[0m: covered by PricingTests.smallOrdersPayFullPrice(), PricingTests.bigOrdersGetTenPercentOff() (all 2 covering tests still pass)
+    [2m=[0m [1;34m[1mnote[0m[0m: covered by PricingTests.bigOrdersGetTenPercentOff(), PricingTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)
     [2m=[0m [32m[1mhelp[0m[0m: test [1mdiscount()[0m with [1mtotal = 100[0m and assert the result
 
     [2mdone when [0m mutastic verify m86f9a31d samples/pricing [2mpasses[0m
@@ -28,8 +28,8 @@
  [2m Worst at[0m  Pricing.discount() 1 ✗
  [2m    Build[0m  one build of every mutant, 1 round (build)
  [2mTest runs[0m  14[2m (33 without coverage selection)[0m
- [2m Start at[0m  01:32:05
- [2m Duration[0m  9.6s [2m(setup 899ms, build 8.2s, coverage 51ms, mutants 243ms, checking 87ms, reports 2ms)[0m
+ [2m Start at[0m  09:37:31
+ [2m Duration[0m  7.8s [2m(setup 371ms, build 7.1s, coverage 30ms, mutants 133ms, checking 26ms, reports 2ms)[0m
  [2m    Tests[0m  3 on swift 6.3.3 · 4 workers
  [2m  Reports[0m  samples/pricing/.build/mutastic/mutation.json[2m · [0msamples/pricing/.build/mutastic/mutation.html
  [2m    Score[0m  [32m[1m90.9%[0m[0m  [42;30;1m PASS [0m [32m1 missed, above the threshold of 80.[0m

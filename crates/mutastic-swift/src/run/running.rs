@@ -281,7 +281,10 @@ impl Running for Swift {
         }
     }
 
-    fn listed(&self, _: &Function<Self>, _: &mut [String]) {}
+    /// The mutant's own tests first, then by name: [`super::edition::listed`].
+    fn listed(&self, function: &Function<Self>, tests: &mut [String]) {
+        super::edition::listed(&function.path, &function.module, tests);
+    }
 
     fn run_ext(&self, toolchain: String, _: Option<&()>, (): &()) -> Toolchain {
         Toolchain { version: toolchain }

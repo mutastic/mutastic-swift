@@ -100,6 +100,26 @@ impl Toolchain {
     }
 }
 
+/// The covering tests in the order a card lists them, the same in every run, as the Rust and Java
+/// editions list them: the mutant's own tests first, those of a suite or test target named for
+/// its type or module and `Tests` or `Test` (`PricingTests.…` for `Pricing.discount`), then by
+/// name. Swift Testing lists and runs its tests in an order of its own each time.
+pub fn listed(path: &str, module: &str, tests: &mut [String]) {
+    let mut named: Vec<&str> = path.split('.').collect();
+    named.pop();
+    named.push(module);
+    let own: Vec<String> = named
+        .iter()
+        .filter(|name| !name.is_empty())
+        .flat_map(|name| [format!("{name}Tests"), format!("{name}Test")])
+        .collect();
+    let is_own = |test: &str| {
+        test.split(['.', '/'])
+            .any(|part| own.iter().any(|name| name == part))
+    };
+    tests.sort_by(|a, b| (!is_own(a), a.as_str()).cmp(&(!is_own(b), b.as_str())));
+}
+
 /// What the edition knows of a declaration with mutants in it besides the core's model.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Declaration {
@@ -237,6 +257,28 @@ impl Configuring for Swift {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn covering_tests_are_listed_own_first_then_by_name() {
+        let mut tests: Vec<String> = [
+            "ShippingTests.free()",
+            "PricingTests.smallOrders()",
+            "AcceptanceTests/testCheckout",
+            "PricingTests.bigOrders()",
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        listed("Pricing.discount", "Pricing", &mut tests);
+        assert_eq!(
+            tests,
+            [
+                "PricingTests.bigOrders()",
+                "PricingTests.smallOrders()",
+                "AcceptanceTests/testCheckout",
+                "ShippingTests.free()",
+            ]
+        );
+    }
 
     #[test]
     fn every_set_is_made_of_the_site_finders_operators() {

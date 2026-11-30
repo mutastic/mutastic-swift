@@ -10,7 +10,7 @@
     [2m=[0m mutant  [1;31m- [0mif total >= 100 {
               [32m+ [0mif total > 100 {
     [2m=[0m operator  mutastic/boundary · https://docs.mutastic.io/swift/operators/conditions/#boundary
-    [2m=[0m [1;34m[1mnote[0m[0m: covered by PricingTests.smallOrdersPayFullPrice(), PricingTests.bigOrdersGetTenPercentOff() (all 2 covering tests still pass)
+    [2m=[0m [1;34m[1mnote[0m[0m: covered by PricingTests.bigOrdersGetTenPercentOff(), PricingTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)
     [2m=[0m [32m[1mhelp[0m[0m: test [1mdiscount()[0m with [1mtotal = 100[0m and assert the result
 
     [2mdone when [0m mutastic verify m86f9a31d samples/pricing [2mpasses[0m
