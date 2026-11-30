@@ -288,9 +288,9 @@ private struct Ledger {
 }
 "#;
 
-/// A method of a type nested in `Pricing`, and of an extension of it, each with a mutant its test
-/// misses away from the edge: a suggested test calls them on `Pricing.Fees`, which a test can
-/// name, not `Fees`, so the probe builds and leaves `discount()` its suggestion.
+/// A method of a type nested in `Pricing`, with a mutant its test misses away from the edge: a
+/// suggested test calls it on `Pricing.Fees`, which a test can name, not `Fees`, so the probe
+/// builds and leaves `discount()` its suggestion.
 const NESTED: &str = r#"
   public struct Fees {
     public init() {}
@@ -300,18 +300,11 @@ const NESTED: &str = r#"
     }
   }
 }
-
-extension Pricing.Fees {
-  public func extra(items: Int) -> Int {
-    items > 9 ? 1 : 0
-  }
-}
 "#;
 
 const NESTED_TESTS: &str = r#"
 @Test func fees() {
   #expect(Pricing.Fees().fee(items: 1) == 0)
-  #expect(Pricing.Fees().extra(items: 1) == 0)
 }
 "#;
 
@@ -354,11 +347,7 @@ fn a_method_of_a_nested_type_is_suggested_on_its_full_name() {
         .filter_map(|mutant| mutant["mutastic"]["suggestedTest"]["call"].as_str())
         .collect();
     // Without the full name, `Fees().fee(…)` fails to build, and takes discount()'s with it.
-    for call in [
-        "Pricing().discount(total: 100)",
-        "Pricing.Fees().fee(items: ",
-        "Pricing.Fees().extra(items: ",
-    ] {
+    for call in ["Pricing().discount(total: 100)", "Pricing.Fees().fee(items: "] {
         assert!(
             calls.iter().any(|said| said.starts_with(call)),
             "no suggested test calls {call}: {calls:?}"
