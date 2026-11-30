@@ -1,5 +1,31 @@
 {
   "file" : "library.swift",
+  "functions" : [
+    {
+      "base" : "describe",
+      "bodyOpen" : 230,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "describe(_:scores:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "names",
+          "type" : "[String]"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "scores",
+          "name" : "scores",
+          "type" : "[Int]"
+        }
+      ],
+      "returns" : "String"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

@@ -1,5 +1,61 @@
 {
   "file" : "unwrap-try.swift",
+  "functions" : [
+    {
+      "base" : "number",
+      "bodyOpen" : 146,
+      "effects" : [
+        "throws"
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Parser.number(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Parser"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "text",
+          "type" : "String"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "sum",
+      "bodyOpen" : 283,
+      "effects" : [
+        "throws"
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Parser.sum(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Parser"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "texts",
+          "type" : "[String]"
+        }
+      ],
+      "returns" : "Int"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

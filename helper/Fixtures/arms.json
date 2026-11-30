@@ -1,5 +1,90 @@
 {
   "file" : "arms.swift",
+  "functions" : [
+    {
+      "base" : "work",
+      "bodyOpen" : 1217,
+      "effects" : [
+        "async"
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Logger.work(values:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "storage",
+              "name" : "storage",
+              "type" : "Storage"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Logger"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "values",
+          "name" : "values",
+          "type" : "[Int]"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "half",
+      "bodyOpen" : 1344,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Logger.work(values:).half(_:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "value",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "compute",
+      "bodyOpen" : 1629,
+      "effects" : [
+        "async"
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Logger.compute(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "storage",
+              "name" : "storage",
+              "type" : "Storage"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Logger"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "value",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

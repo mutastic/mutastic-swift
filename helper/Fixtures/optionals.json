@@ -1,5 +1,156 @@
 {
   "file" : "optionals.swift",
+  "functions" : [
+    {
+      "base" : "display",
+      "bodyOpen" : 283,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Profile.display(fallback:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "nickname",
+              "name" : "nickname",
+              "type" : "String?"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "address",
+              "name" : "address",
+              "type" : "Address?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Profile"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "fallback",
+          "name" : "fallback",
+          "type" : "String"
+        }
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "city",
+      "bodyOpen" : 340,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Profile.city()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "nickname",
+              "name" : "nickname",
+              "type" : "String?"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "address",
+              "name" : "address",
+              "type" : "Address?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Profile"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "String?"
+    },
+    {
+      "base" : "load",
+      "bodyOpen" : 428,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Profile.load(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "nickname",
+              "name" : "nickname",
+              "type" : "String?"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "address",
+              "name" : "address",
+              "type" : "Address?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Profile"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "text",
+          "type" : "String"
+        }
+      ],
+      "returns" : "Int?"
+    },
+    {
+      "base" : "isHome",
+      "bodyOpen" : 535,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Profile.isHome(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "nickname",
+              "name" : "nickname",
+              "type" : "String?"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "address",
+              "name" : "address",
+              "type" : "Address?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Profile"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "other",
+          "type" : "Address?"
+        }
+      ],
+      "returns" : "Bool"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

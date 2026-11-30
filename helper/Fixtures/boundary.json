@@ -1,5 +1,51 @@
 {
   "file" : "boundary.swift",
+  "functions" : [
+    {
+      "base" : "isAdult",
+      "bodyOpen" : 86,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "isAdult(age:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "age",
+          "name" : "age",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Bool"
+    },
+    {
+      "base" : "fits",
+      "bodyOpen" : 145,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "fits(width:limit:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "width",
+          "name" : "width",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "limit",
+          "name" : "limit",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Bool"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

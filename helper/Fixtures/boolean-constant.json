@@ -1,5 +1,45 @@
 {
   "file" : "boolean-constant.swift",
+  "functions" : [
+    {
+      "base" : "render",
+      "bodyOpen" : 134,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "render(_:bold:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "text",
+          "type" : "String"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "bold",
+          "name" : "bold",
+          "type" : "Bool"
+        }
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "title",
+      "bodyOpen" : 192,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "title()",
+      "parameters" : [
+
+      ],
+      "returns" : "String"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

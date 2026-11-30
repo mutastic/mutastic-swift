@@ -1,5 +1,39 @@
 {
   "file" : "inactive.swift",
+  "functions" : [
+    {
+      "base" : "platformName",
+      "bodyOpen" : 184,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "platformName()",
+      "parameters" : [
+
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "suffix",
+      "bodyOpen" : 328,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "suffix(_:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "count",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "String"
+    }
+  ],
   "inactive" : 13,
   "schema" : 1,
   "sites" : [

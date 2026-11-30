@@ -95,6 +95,77 @@ pub struct FileSites {
     pub inactive: u64,
     /// Mutants not made because their declaration doesn't parse.
     pub unparsed: u64,
+    /// The signature of each function that holds a site.
+    pub functions: Vec<Signature>,
+}
+
+/// A parameter as a call writes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Parameter {
+    /// The argument label; none for `_`.
+    pub label: Option<String>,
+    /// Its name inside the body.
+    pub name: String,
+    /// Its type as written.
+    pub type_name: String,
+    pub has_default: bool,
+}
+
+/// The type a method is on, and how a test makes one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Owner {
+    /// `struct`, `class`, `enum`, `actor` or `extension`.
+    pub kind: String,
+    pub name: String,
+    /// Each initializer, by its parameters: a struct's memberwise one when it declares none.
+    pub initializers: Vec<Vec<Parameter>>,
+}
+
+/// A function that holds a site: what a test needs to call it, and where its body opens.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Signature {
+    /// The scope's name, `Pricing.discount(total:)`.
+    pub name: String,
+    /// Its own name, `discount`.
+    pub base: String,
+    pub parameters: Vec<Parameter>,
+    /// What it gives back, as written; none for `Void`.
+    pub returns: Option<String>,
+    pub is_static: bool,
+    pub is_public: bool,
+    /// `throws`, `async`.
+    pub effects: Vec<String>,
+    pub owner: Option<Owner>,
+    /// The byte after its body's `{`.
+    pub body_open: usize,
+}
+
+impl Signature {
+    /// Its whole-number parameters, by name and type: the ones a recorder writes.
+    pub fn numbers(&self) -> Vec<(String, String)> {
+        self.parameters
+            .iter()
+            .filter(|parameter| is_whole_number(&parameter.type_name))
+            .map(|parameter| (parameter.name.clone(), parameter.type_name.clone()))
+            .collect()
+    }
+}
+
+/// Whether `type_name` is one of Swift's integer types.
+pub fn is_whole_number(type_name: &str) -> bool {
+    matches!(
+        type_name,
+        "Int"
+            | "Int8"
+            | "Int16"
+            | "Int32"
+            | "Int64"
+            | "UInt"
+            | "UInt8"
+            | "UInt16"
+            | "UInt32"
+            | "UInt64"
+    )
 }
 
 /// Why a line of the finder's isn't read.
@@ -161,7 +232,64 @@ pub fn read_file(line: &str) -> Result<FileSites, Unreadable> {
         skipped,
         inactive: value["inactive"].as_u64().unwrap_or(0),
         unparsed: value["unparsed"].as_u64().unwrap_or(0),
+        functions: match value.get("functions") {
+            Some(Value::Array(functions)) => {
+                functions.iter().map(signature).collect::<Result<_, _>>()?
+            }
+            _ => Vec::new(),
+        },
     })
+}
+
+fn signature(value: &Value) -> Result<Signature, Unreadable> {
+    let owner = match value.get("owner") {
+        Some(owner) if !owner.is_null() => Some(Owner {
+            kind: text(owner, "kind")?,
+            name: text(owner, "name")?,
+            initializers: owner["initializers"]
+                .as_array()
+                .map(|all| all.iter().map(parameters).collect::<Result<Vec<_>, _>>())
+                .transpose()?
+                .unwrap_or_default(),
+        }),
+        _ => None,
+    };
+    Ok(Signature {
+        name: text(value, "name")?,
+        base: text(value, "base")?,
+        parameters: parameters(&value["parameters"])?,
+        returns: value["returns"].as_str().map(str::to_owned),
+        is_static: value["isStatic"].as_bool().unwrap_or(false),
+        is_public: value["isPublic"].as_bool().unwrap_or(false),
+        effects: value["effects"]
+            .as_array()
+            .map(|effects| {
+                effects
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default(),
+        owner,
+        body_open: number(value, "bodyOpen")?,
+    })
+}
+
+fn parameters(value: &Value) -> Result<Vec<Parameter>, Unreadable> {
+    let Some(all) = value.as_array() else {
+        return Err(Unreadable::Field("parameters"));
+    };
+    all.iter()
+        .map(|parameter| {
+            Ok(Parameter {
+                label: parameter["label"].as_str().map(str::to_owned),
+                name: text(parameter, "name")?,
+                type_name: text(parameter, "type")?,
+                has_default: parameter["hasDefault"].as_bool().unwrap_or(false),
+            })
+        })
+        .collect()
 }
 
 fn site(value: &Value) -> Result<Site, Unreadable> {

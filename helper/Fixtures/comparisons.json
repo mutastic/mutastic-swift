@@ -1,5 +1,69 @@
 {
   "file" : "comparisons.swift",
+  "functions" : [
+    {
+      "base" : "same",
+      "bodyOpen" : 249,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "same(a:b:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "a",
+          "name" : "a",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "b",
+          "name" : "b",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Bool"
+    },
+    {
+      "base" : "missing",
+      "bodyOpen" : 326,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "missing(name:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "name",
+          "name" : "name",
+          "type" : "String?"
+        }
+      ],
+      "returns" : "Bool"
+    },
+    {
+      "base" : "isFlag",
+      "bodyOpen" : 412,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "isFlag(_:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "kind",
+          "type" : "Kind"
+        }
+      ],
+      "returns" : "Bool"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

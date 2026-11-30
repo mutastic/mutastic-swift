@@ -1,5 +1,57 @@
 {
   "file" : "unparsed.swift",
+  "functions" : [
+    {
+      "base" : "combine",
+      "bodyOpen" : 263,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "combine(a:b:c:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "a",
+          "name" : "a",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "b",
+          "name" : "b",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "c",
+          "name" : "c",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "fine",
+      "bodyOpen" : 353,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "fine(a:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "a",
+          "name" : "a",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

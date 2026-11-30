@@ -124,14 +124,17 @@ public struct FileSites: Codable, Equatable, Sendable {
   /// Mutants not made because the declaration they're in doesn't parse, or because an operator
   /// in their expression isn't known, so its precedence, and the expression's shape, isn't.
   public let unparsed: Int
+  /// The signature of each function that holds a site, for a test that calls it.
+  public let functions: [Signature]
 
-  init(file: String, sites: [Site], inactive: Int, unparsed: Int) {
+  init(file: String, sites: [Site], inactive: Int, unparsed: Int, functions: [Signature] = []) {
     self.schema = schemaVersion
     self.file = file
     self.sites = sites
     self.skipped = nil
     self.inactive = inactive
     self.unparsed = unparsed
+    self.functions = functions
   }
 
   /// A file that couldn't be read at all.
@@ -146,5 +149,6 @@ public struct FileSites: Codable, Equatable, Sendable {
     self.skipped = skipped
     self.inactive = 0
     self.unparsed = 0
+    self.functions = []
   }
 }

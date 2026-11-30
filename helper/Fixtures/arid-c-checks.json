@@ -1,5 +1,56 @@
 {
   "file" : "arid-c-checks.swift",
+  "functions" : [
+    {
+      "base" : "unlocked",
+      "bodyOpen" : 761,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Lock.unlocked()",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "class",
+        "name" : "Lock"
+      },
+      "parameters" : [
+
+      ]
+    },
+    {
+      "base" : "sizeOf",
+      "bodyOpen" : 1173,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Lock.sizeOf(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "class",
+        "name" : "Lock"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "value",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

@@ -1,5 +1,40 @@
 {
   "file" : "arid.swift",
+  "functions" : [
+    {
+      "base" : "ship",
+      "bodyOpen" : 349,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Shipper.ship(count:weight:)",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Shipper"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "count",
+          "name" : "count",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "weight",
+          "name" : "weight",
+          "type" : "Int"
+        }
+      ]
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

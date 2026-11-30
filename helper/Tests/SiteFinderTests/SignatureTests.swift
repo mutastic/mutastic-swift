@@ -1,0 +1,75 @@
+// The signature of each function that holds a site: what a test needs to call it, and where a
+// recorder of its parameters goes.
+
+import SiteFinder
+import Testing
+
+private func signatures(_ text: String) -> [String: Signature] {
+  var byName: [String: Signature] = [:]
+  for signature in sites(in: text, file: "F.swift").functions {
+    byName[signature.name] = signature
+  }
+  return byName
+}
+
+@Test func aFunctionsParametersAreAsACallWritesThem() throws {
+  let text = """
+    func fee(_ days: Int, rate: Int = 2, for name: String) -> Int {
+      if days > 30 { return days * rate }
+      return 0
+    }
+    func noSite() {}
+    """
+  let found = signatures(text)
+  #expect(Array(found.keys) == ["fee(_:rate:for:)"])
+  let fee = try #require(found["fee(_:rate:for:)"])
+  #expect(fee.base == "fee")
+  #expect(fee.owner == nil)
+  #expect(!fee.isPublic)
+  #expect(fee.returns == "Int")
+  #expect(
+    fee.parameters.map { "\($0.label ?? "_") \($0.name): \($0.type)\($0.hasDefault ? " =" : "")" }
+      == ["_ days: Int", "rate rate: Int =", "for name: String"])
+  let open = text.utf8.index(text.utf8.startIndex, offsetBy: fee.bodyOpen)
+  let before = try #require(String(text.utf8[..<open]))
+  #expect(before.hasSuffix("-> Int {"))
+}
+
+@Test func aMethodNamesItsTypeAndHowItsMade() throws {
+  let text = """
+    struct Plain {
+      var free: Int
+      let fixed = 3
+      var rate: Int = 2
+      func cost(total: Int) -> Int { total > free ? 0 : rate }
+    }
+    final class Shop {
+      init(fee: Int) {}
+      init?(name: String) {}
+      static func make(n: Int) throws -> Shop { if n < 0 { throw E() }; return Shop(fee: n) }
+      func pay(total: Int) async { if total > 0 { print(total) } }
+    }
+    extension Plain {
+      func half(n: Int) -> Int { n / 2 }
+    }
+    struct E: Error {}
+    """
+  let found = signatures(text)
+  let cost = try #require(found["Plain.cost(total:)"])
+  #expect(cost.owner?.kind == "struct")
+  #expect(
+    cost.owner?.initializers.map { $0.map { "\($0.name)\($0.hasDefault ? "=" : "")" } } == [
+      ["free", "rate="]
+    ])
+  let make = try #require(found["Shop.make(n:)"])
+  #expect(make.isStatic)
+  #expect(make.effects == ["throws"])
+  #expect(make.owner?.kind == "class")
+  #expect(make.owner?.initializers.map { $0.map(\.name) } == [["fee"]])
+  let pay = try #require(found["Shop.pay(total:)"])
+  #expect(pay.returns == nil)
+  #expect(pay.effects == ["async"])
+  let half = try #require(found["Plain.half(n:)"])
+  #expect(half.owner?.kind == "extension")
+  #expect(half.owner?.name == "Plain")
+}

@@ -1,5 +1,35 @@
 {
   "file" : "arid-capacity.swift",
+  "functions" : [
+    {
+      "base" : "colors",
+      "bodyOpen" : 312,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Palette.colors(size:)",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Palette"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "size",
+          "name" : "size",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "[Int]"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

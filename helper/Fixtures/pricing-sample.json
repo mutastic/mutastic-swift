@@ -1,5 +1,73 @@
 {
   "file" : "samples/pricing/Sources/Pricing/Pricing.swift",
+  "functions" : [
+    {
+      "base" : "discount",
+      "bodyOpen" : 401,
+      "effects" : [
+
+      ],
+      "isPublic" : true,
+      "isStatic" : false,
+      "name" : "Pricing.discount(total:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : true,
+              "label" : "freeShippingFrom",
+              "name" : "freeShippingFrom",
+              "type" : "Int"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Pricing"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "total",
+          "name" : "total",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "shipping",
+      "bodyOpen" : 549,
+      "effects" : [
+
+      ],
+      "isPublic" : true,
+      "isStatic" : false,
+      "name" : "Pricing.shipping(total:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : true,
+              "label" : "freeShippingFrom",
+              "name" : "freeShippingFrom",
+              "type" : "Int"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Pricing"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "total",
+          "name" : "total",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

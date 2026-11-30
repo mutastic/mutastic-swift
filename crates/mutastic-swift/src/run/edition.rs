@@ -147,6 +147,9 @@ pub struct Declaration {
     /// The bytes of each closure in it that holds a mutant: an error outside every arm is blamed
     /// on the innermost one around it.
     pub closures: Vec<Range<usize>>,
+    /// A function's signature, from the site finder: what a test needs to call it. None for an
+    /// initializer, an accessor or a deinitializer.
+    pub signature: Option<crate::build::sites::Signature>,
 }
 
 /// What the edition knows of the package besides the core's model: its mutated targets, and for
