@@ -1,8 +1,8 @@
 //! The Swift edition keeps the editions' contract, `mutastic.contract/v1`, which lives in the Java
 //! repository (`docs/public/contract/v1.json` in mutastic/mutastic): its command line, its help's
 //! layout, the error code and exit code of each error case, the human summary's rows, the agent
-//! format's lines, the events' key paths and order, mutation.json's key paths, twins, and the arid
-//! rules this edition has, by id. Each is found by running the built binary on a copy of
+//! format's lines, the events' key paths and order, the events and mutation.json against their
+//! schemas, mutation.json's key paths, twins, and the arid rules this edition has, by id. Each is found by running the built binary on a copy of
 //! `samples/pricing`, as a person does, and compared with the contract. A difference the contract
 //! doesn't record fails, naming the item and what to do; so does a recorded one that has gone, so
 //! the list only shrinks for real. These are mutastic-rs's checks (its `tests/contract.rs`), run on
@@ -28,6 +28,7 @@ use mutastic_core::config::Configuring;
 use mutastic_swift::run::edition::Swift;
 use regex::Regex;
 use serde_json::Value;
+use sha2::Digest;
 
 const EDITION: &str = "swift";
 
@@ -578,6 +579,48 @@ fn site_finder_reasons() -> Vec<String> {
 /// The arid rules this edition has are the contract's for it: each id, in the contract's order,
 /// each reason the site finder gives under the rule the binding puts it in, and no reason or rule
 /// the binding doesn't give.
+/// `mutastic.events/v1`, as `tests/schema` keeps it: the copy mutastic-rs checks its events
+/// against, whose hash the contract gives ([`the_schemas_are_the_contracts`]).
+fn events_schema() -> &'static jsonschema::Validator {
+    static SCHEMA: OnceLock<jsonschema::Validator> = OnceLock::new();
+    SCHEMA.get_or_init(|| {
+        let schema: Value = serde_json::from_str(include_str!("schema/events-v1.json")).unwrap();
+        jsonschema::validator_for(&schema).unwrap()
+    })
+}
+
+/// What the events schema says is wrong with `event`: nothing when it describes it.
+fn schema_errors(event: &Value) -> Vec<String> {
+    events_schema()
+        .iter_errors(event)
+        .map(|error| error.to_string())
+        .collect()
+}
+
+#[test]
+fn the_schemas_are_the_contracts() {
+    let schema = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/schema");
+    let mut found = Vec::new();
+    for (name, copy) in [
+        ("events", schema.join("events-v1.json")),
+        (
+            "report",
+            schema.join("report/mutation-testing-report-schema.json"),
+        ),
+        ("sarif", schema.join("sarif-2.1.0.json")),
+    ] {
+        let hash = sha2::Sha256::digest(std::fs::read(&copy).unwrap());
+        let hash: String = hash.iter().map(|byte| format!("{byte:02x}")).collect();
+        if hash != text(&contract()["schemas"][name], "sha256") {
+            found.push(self::found(
+                format!("schema:{name}"),
+                format!("tests/schema's copy has sha256 {hash}"),
+            ));
+        }
+    }
+    assert_kept(&found, &["schema"]);
+}
+
 #[test]
 fn the_arid_rules_are_the_contracts() {
     let bound = binding()["arid"].as_object().unwrap();
@@ -997,6 +1040,15 @@ fn error_message(found: &mut Vec<Found>, item: &str, message: &str, run: &Run, d
 }
 
 fn error_code(found: &mut Vec<Found>, item: &str, code: &str, run: &Run) {
+    for event in events(&run.out) {
+        let errors = schema_errors(&event);
+        if !errors.is_empty() {
+            found.push(self::found(
+                format!("{item}:schema"),
+                format!("an event the events schema doesn't describe: {errors:?}"),
+            ));
+        }
+    }
     let said = events(&run.out)
         .into_iter()
         .rfind(|event| event["reason"] == "run-failed")
@@ -1307,6 +1359,10 @@ fn the_events_have_the_contracts_key_paths() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
+    for event in &events {
+        let errors = schema_errors(event);
+        assert!(errors.is_empty(), "{event} {errors:?}");
+    }
     let mut by_type: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for event in &events {
         paths(
@@ -1392,6 +1448,16 @@ fn the_report_has_the_contracts_key_paths() {
         .map(|found| place().here.join(&found["json"]))
         .unwrap_or_else(|| panic!("no Reports row in\n{}", run.out));
     let report: Value = serde_json::from_str(&std::fs::read_to_string(json).unwrap()).unwrap();
+    let schema: Value = serde_json::from_str(include_str!(
+        "schema/report/mutation-testing-report-schema.json"
+    ))
+    .unwrap();
+    let errors: Vec<String> = jsonschema::validator_for(&schema)
+        .unwrap()
+        .iter_errors(&report)
+        .map(|error| error.to_string())
+        .collect();
+    assert!(errors.is_empty(), "{errors:?}");
     let mut mine = Vec::new();
     paths(&report, "", &mut mine);
     let mut found = Vec::new();
