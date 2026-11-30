@@ -17,6 +17,8 @@ pub struct Target {
     pub path: PathBuf,
     /// Its Swift files, from the package's top.
     pub sources: Vec<PathBuf>,
+    /// The package's targets it depends on, by name: a test target's are the modules it tests.
+    pub depends_on: Vec<String>,
 }
 
 /// The temporary directory the Swift tools mutastic starts in the package at `package` are given:
@@ -126,6 +128,16 @@ fn swift_targets(described: &Value, wanted: impl Fn(&str) -> bool) -> Vec<Target
                 name: target["name"].as_str()?.to_owned(),
                 path,
                 sources,
+                depends_on: target["target_dependencies"]
+                    .as_array()
+                    .map(|names| {
+                        names
+                            .iter()
+                            .filter_map(Value::as_str)
+                            .map(str::to_owned)
+                            .collect()
+                    })
+                    .unwrap_or_default(),
             })
         })
         .collect()
@@ -154,6 +166,7 @@ mod tests {
                 name: "Pricing".to_owned(),
                 path: PathBuf::from("Sources/Pricing"),
                 sources: vec![PathBuf::from("Sources/Pricing/Pricing.swift")],
+                depends_on: Vec::new(),
             }]
         );
     }

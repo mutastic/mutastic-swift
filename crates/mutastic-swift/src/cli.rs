@@ -279,6 +279,7 @@ pub fn main() -> ExitCode {
             let code = Code::ALL
                 .iter()
                 .chain(Code::XCODE)
+                .chain(Code::SHARED)
                 .copied()
                 .find(|code| code.name() == failure.code)
                 .unwrap_or(Code::Other);

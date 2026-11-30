@@ -7,6 +7,7 @@
 pub mod edition;
 pub mod parts;
 pub mod running;
+pub mod suggest;
 pub mod xcode;
 pub mod xcode_parts;
 

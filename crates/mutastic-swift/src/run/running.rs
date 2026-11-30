@@ -292,6 +292,20 @@ impl Running for Swift {
         super::edition::listed(&function.path, &function.module, tests);
     }
 
+    /// The probes' suggester, for a SwiftPM package whose build has probes
+    /// ([`crate::run::suggest`]).
+    fn suggester<'a>(
+        &'a self,
+        project: &Project<Self>,
+        found: &'a Crate<Self>,
+        built: &'a Built<Artifact>,
+        options: &mutastic_core::engine::Options<Self::Own>,
+    ) -> Option<mutastic_core::engine::Suggester<'a>> {
+        let suggestions =
+            crate::run::suggest::Suggestions::new(self, project, found, built, options)?;
+        Some(Box::new(move |result| suggestions.suggest(result)))
+    }
+
     fn run_ext(&self, toolchain: String, _: Option<&()>, (): &()) -> Toolchain {
         Toolchain { version: toolchain }
     }
