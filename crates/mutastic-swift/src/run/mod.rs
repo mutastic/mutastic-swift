@@ -5,7 +5,6 @@
 //! does.
 
 pub mod edition;
-pub mod order;
 pub mod parts;
 pub mod running;
 pub mod xcode;

@@ -1,0 +1,7 @@
+m744350a0 Sources/Operators/Returns.swift:9:10 mutastic/return-value returns 0 instead in quantity
+m9f1b2d06 Sources/Operators/Returns.swift:14:14 mutastic/unwrap-try try becomes try! in doubled
+mec14e21a Sources/Operators/Returns.swift:15:10 mutastic/return-value returns 0 instead in doubled
+m7af31f52 Sources/Operators/Returns.swift:20:15 swift/try-nil try? quantity(text) becomes nil in maybeQuantity
+m19078168 Sources/Operators/Returns.swift:21:10 mutastic/return-value returns nil instead in maybeQuantity
+no estimate: no run is recorded here yet; run once to get estimates, or add --estimate
+5 mutants

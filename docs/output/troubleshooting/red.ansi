@@ -1,0 +1,1 @@
+mutastic: the tests don't pass in samples/pricing with no mutant in: PricingTests.shippingIsFreeAtFortyNine(). A mutant is caught only by a test that passes without it; their output is in samples/pricing/.build/mutastic/tests.log

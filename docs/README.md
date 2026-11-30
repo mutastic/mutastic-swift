@@ -1,0 +1,57 @@
+# mutastic for Swift: the docs
+
+mutastic changes your code in small ways, such as `>=` to `>`, and runs your tests against each
+change. A change no test notices is a gap: code your tests run but don't check. For each one,
+mutastic shows the line, the change and the tests that ran it, says what a test would need to
+check, and gives the command that proves the gap is closed.
+
+These pages are the Swift edition's. They're written to move into the Swift section of
+[docs.mutastic.io](https://docs.mutastic.io) when the site publishes it, so each page stands alone
+and links to the others by relative path. The Swift edition isn't released yet: it's planned for
+mutastic 1.5.0, and what needs that release says "from 1.5.0".
+
+## Getting started
+
+- [Getting started](getting-started.md): install it, run it on a package, read the first card,
+  write the test, and prove it.
+- [Installing mutastic](install.md): what you need, building and installing it from source, and
+  how `mutastic` finds it.
+- [Running on your project](running.md): SwiftPM packages and Xcode projects, Swift Testing and
+  XCTest, macOS and Linux, build arguments, and where its files go.
+
+## Concepts
+
+- [How the tests are run](concepts/test-runs.md): one build for every mutant, mutants that don't
+  compile, crashes, time limits, and tests that depend on their order.
+- [Xcode projects](concepts/xcode.md): which scheme and platform a run uses, and what mutastic
+  changes about the build.
+
+## Operators
+
+- [Operators](operators.md): every operator the Swift edition has, its set and its page.
+- A page for each family, each operator with the mutants it makes on a sample:
+  [conditions](operators/conditions.md), [arithmetic](operators/arithmetic.md),
+  [returns and errors](operators/returns.md), [calls and writes](operators/calls.md),
+  [arguments](operators/arguments.md), [library methods](operators/library.md),
+  [iterators](operators/iterators.md) and [optionals](operators/options.md).
+
+## Reference
+
+- [Commands](reference/commands.md): each with every option it takes, and
+  [environment and exit codes](reference/commands.md#environment).
+
+## Help
+
+- [Troubleshooting](troubleshooting.md): a run that stops, tests that fail without any mutant,
+  and the refusals that name what's missing.
+- [Differences from the Java edition](differences-from-java.md): only where you'd do something
+  different.
+
+## How these pages stay true
+
+Every block of output on these pages is what mutastic printed on one of the repository's samples,
+kept in [`output/`](output/). `cargo test --test docs` runs each command again and fails while
+mutastic prints anything else, or while a page's copy of a block differs from what's kept;
+`MUTASTIC_DOCS_WRITE=1 cargo test --test docs` writes both again after a change to what it prints.
+The test the getting-started page adds is added to a copy of the sample and run. Every link
+between pages, every operator's link to its section and the commands reference are checked too.
