@@ -1,0 +1,691 @@
+//! The docs are kept true. Every output block in `docs/` is what mutastic prints on one of the
+//! samples: it's kept in `docs/output/`, in colour as a terminal shows it, and this fails while a
+//! fresh run prints anything else, or while a page's copy of a block, without colour for GitHub,
+//! differs from what's kept. The test a page adds is added to a copy of the sample and run. Every
+//! link between pages resolves, every operator's link from a card lands on its section, and the
+//! commands reference is the parser's declarations.
+//!
+//! To write the docs' copies again, after a change to what mutastic prints:
+//! `MUTASTIC_DOCS_WRITE=1 cargo test --test docs`, run twice (the pages' copies are written from
+//! the captures the first run writes), then read the diff.
+#![cfg(any(target_os = "linux", target_os = "macos"))]
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use mutastic_core::report::Reporting;
+use mutastic_swift::run::parts::Swift;
+use mutastic_swift::scratch::Scratch;
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn docs() -> PathBuf {
+    root().join("docs")
+}
+
+fn writing() -> bool {
+    std::env::var_os("MUTASTIC_DOCS_WRITE").is_some()
+}
+
+fn read(path: &Path) -> String {
+    std::fs::read_to_string(path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+}
+
+fn write(path: &Path, text: &str) {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).unwrap_or_else(|error| panic!("{error}"));
+    }
+    std::fs::write(path, text).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+}
+
+/// The site finder, built as the helper's tests build it.
+fn synsites() -> PathBuf {
+    let helper = root().join("helper");
+    let built = Command::new("swift")
+        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
+        .args([
+            "build",
+            "--product",
+            "synsites",
+            "--force-resolved-versions",
+        ])
+        .arg("--package-path")
+        .arg(&helper)
+        .status()
+        .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
+    assert!(built.success(), "the site finder builds");
+    helper.join(".build/debug/synsites")
+}
+
+/// A directory holding fresh copies of the samples named, at `samples/<name>`, so the commands run
+/// there print what a person types at the repository's root.
+fn work(section: &str, samples: &[&str]) -> Scratch {
+    let work = Scratch::new(&format!("docs-{section}")).unwrap_or_else(|error| panic!("{error}"));
+    for name in samples {
+        let to = work.path().join("samples").join(name);
+        mutastic_swift::project::copy::copy_package(&root().join("samples").join(name), &to)
+            .unwrap_or_else(|error| panic!("{error}"));
+    }
+    work
+}
+
+struct Ran {
+    code: Option<i32>,
+    stdout: String,
+    stderr: String,
+}
+
+/// `mutastic` in `work`, as a person at a terminal runs it there: cards, unless `--format` says
+/// otherwise, in colour.
+fn mutastic(work: &Path, args: &[&str]) -> Ran {
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(args)
+        .current_dir(work)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_FORMAT", "full")
+        .env("FORCE_COLOR", "1")
+        .env_remove("NO_COLOR")
+        .env_remove("MUTASTIC_AGENT")
+        .env_remove("CLAUDECODE")
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    Ran {
+        code: output.status.code(),
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+    }
+}
+
+/// Output without colour: every escape that sets one taken out.
+fn plain(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find('\x1b') {
+        out.push_str(&rest[..at]);
+        let after = &rest[at..];
+        let end = after.find('m').map_or(after.len(), |m| m + 1);
+        rest = &after[end..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The summary's rows that follow the clock and the machine, by their label.
+const TIMED_ROWS: &[&str] = &["Start at", "Duration", "Test runs"];
+
+/// What changes from run to run or machine to machine, masked: the rows above, timings, times of
+/// day, Swift's version and the number of workers; and the order a card names its covering tests
+/// in, which follows the order Swift Testing ran them side by side.
+fn steady(text: &str) -> String {
+    text.lines()
+        .map(|line| {
+            let bare = plain(line);
+            let label = bare.trim_start();
+            match TIMED_ROWS.iter().find(|row| label.starts_with(*row)) {
+                Some(row) => format!("{row} …"),
+                None => in_order(&masked(line)),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// A `covered by` line with the tests it names sorted.
+fn in_order(line: &str) -> String {
+    let Some((before, after)) = line.split_once("covered by ") else {
+        return line.to_owned();
+    };
+    let (named, rest) = after.split_once(" (").unwrap_or((after, ""));
+    let mut tests: Vec<&str> = named.split(", ").collect();
+    tests.sort_unstable();
+    format!("{before}covered by {} ({rest}", tests.join(", "))
+}
+
+/// A line with each timing, time of day, Swift version and count of workers as `…`, each part
+/// between colour escapes read on its own.
+fn masked(line: &str) -> String {
+    let mut out = String::new();
+    let mut rest = line;
+    while let Some(at) = rest.find('\x1b') {
+        out.push_str(&masked_words(&rest[..at]));
+        let after = &rest[at..];
+        let end = after.find('m').map_or(after.len(), |m| m + 1);
+        out.push_str(&after[..end]);
+        rest = &after[end..];
+    }
+    out.push_str(&masked_words(rest));
+    out
+}
+
+fn masked_words(text: &str) -> String {
+    let mut out = String::new();
+    let chars: Vec<char> = text.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        let starts = chars[i].is_ascii_digit()
+            && (i == 0 || !(chars[i - 1].is_alphanumeric() || chars[i - 1] == '.'));
+        if !starts {
+            out.push(chars[i]);
+            i += 1;
+            continue;
+        }
+        let end = number_end(&chars, i);
+        let (masks, after) = timed(&chars, end);
+        if masks || version_after_swift(&out) || workers_after(&chars, end) {
+            out.push('…');
+            i = if masks { after } else { end };
+        } else {
+            out.extend(&chars[i..end]);
+            i = end;
+        }
+    }
+    out
+}
+
+/// Where a number starting at `from` ends: digits, dots between them, and colons of a time.
+fn number_end(chars: &[char], from: usize) -> usize {
+    let mut end = from;
+    while end < chars.len()
+        && (chars[end].is_ascii_digit()
+            || (matches!(chars[end], '.' | ':')
+                && chars.get(end + 1).is_some_and(char::is_ascii_digit)))
+    {
+        end += 1;
+    }
+    end
+}
+
+/// Whether the number ending at `end` is a timing or a time of day, and where its unit ends.
+fn timed(chars: &[char], end: usize) -> (bool, usize) {
+    let word_ends = |at: usize| chars.get(at).is_none_or(|c| !c.is_alphanumeric());
+    if chars[..end]
+        .iter()
+        .rev()
+        .take_while(|c| **c != ' ')
+        .any(|c| *c == ':')
+    {
+        return (true, end);
+    }
+    let unit: String = chars[end..]
+        .iter()
+        .take_while(|c| c.is_alphanumeric())
+        .collect();
+    let minutes = unit.len() == 4
+        && unit.starts_with('m')
+        && unit.ends_with('s')
+        && unit[1..3].chars().all(|c| c.is_ascii_digit());
+    if unit == "ms" || unit == "s" || minutes {
+        return (word_ends(end + unit.len()), end + unit.len());
+    }
+    (false, end)
+}
+
+fn version_after_swift(before: &str) -> bool {
+    before.ends_with("swift ")
+}
+
+fn workers_after(chars: &[char], end: usize) -> bool {
+    let after: String = chars[end..].iter().take(7).collect();
+    after.starts_with(" worker")
+}
+
+/// Keeps each capture, or fails naming the ones mutastic now prints otherwise.
+fn check(shown: &BTreeMap<String, String>) {
+    let mut stale = Vec::new();
+    for (name, text) in shown {
+        let file = docs().join("output").join(format!("{name}.ansi"));
+        let kept = std::fs::read_to_string(&file).unwrap_or_default();
+        if steady(&kept) == steady(text) {
+            continue;
+        }
+        if writing() {
+            write(&file, text);
+        } else {
+            let differs = steady(&kept)
+                .lines()
+                .zip(steady(text).lines())
+                .find(|(a, b)| a != b)
+                .map_or("(one is longer)".to_owned(), |(a, b)| {
+                    format!("kept: {a}\n  now:  {b}")
+                });
+            stale.push(format!("docs/output/{name}.ansi\n  {differs}"));
+        }
+    }
+    assert!(
+        stale.is_empty(),
+        "mutastic prints something else now: MUTASTIC_DOCS_WRITE=1 cargo test --test docs\n{}",
+        stale.join("\n")
+    );
+}
+
+/// A block a page marks for checking, by the comment before it: `<!-- output: name -->` or
+/// `<!-- added to: path -->`.
+struct Block {
+    marker: Marker,
+    language: String,
+    /// The byte range of its text, between its fences.
+    text: std::ops::Range<usize>,
+}
+
+/// A block's marker: its kind (`output`, `added to`) and what it names.
+type Marker = Option<(String, String)>;
+
+fn blocks(text: &str) -> Vec<Block> {
+    let mut found = Vec::new();
+    let mut marker = None;
+    let mut open: Option<(String, usize, Marker)> = None;
+    let mut offset = 0;
+    for line in text.split_inclusive('\n') {
+        let trimmed = line.trim();
+        match open.take() {
+            None if trimmed.starts_with("```") => {
+                let language = trimmed.trim_start_matches('`').to_owned();
+                open = Some((language, offset + line.len(), marker.take()));
+            }
+            None => {
+                marker = trimmed
+                    .strip_prefix("<!-- ")
+                    .and_then(|rest| rest.strip_suffix(" -->"))
+                    .and_then(|comment| comment.split_once(": "))
+                    .map(|(kind, value)| (kind.to_owned(), value.to_owned()));
+            }
+            Some((language, start, block_marker)) if trimmed == "```" => {
+                found.push(Block {
+                    marker: block_marker,
+                    language,
+                    text: start..offset,
+                });
+            }
+            still => open = still,
+        }
+        offset += line.len();
+    }
+    found
+}
+
+/// Every page of the docs, as paths.
+fn pages() -> Vec<PathBuf> {
+    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap_or_else(|error| panic!("{error}")) {
+            let path = entry.unwrap_or_else(|error| panic!("{error}")).path();
+            if path.is_dir() {
+                walk(&path, out);
+            } else if path.extension().is_some_and(|e| e == "md") {
+                out.push(path);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(&docs(), &mut out);
+    out.sort();
+    out
+}
+
+/// The block a page adds to a sample, by the file it's added to.
+fn added(page: &str, to: &str) -> String {
+    let text = read(&docs().join(page));
+    blocks(&text)
+        .into_iter()
+        .find(|block| {
+            block
+                .marker
+                .as_ref()
+                .is_some_and(|(kind, path)| kind == "added to" && path == to)
+        })
+        .map(|block| text[block.text].to_owned())
+        .unwrap_or_else(|| panic!("{page} adds nothing to {to}"))
+}
+
+/// Appends `code` to a sample's file in `work`, as a person pastes a test at its end.
+fn append(work: &Path, file: &str, code: &str) {
+    let path = work.join(file);
+    let source = read(&path);
+    write(&path, &format!("{}\n\n{code}", source.trim_end()));
+}
+
+const PRICING_TESTS: &str = "samples/pricing/Tests/PricingTests/PricingTests.swift";
+
+/// The mutant the getting-started card is about: `>=` to `>` in `discount`.
+const DISCOUNT_EDGE: &str = "m86f9a31d";
+
+/// The getting-started tour: a run that misses one mutant, the test the page adds, `verify`
+/// passing, and the run after it.
+fn getting_started(work: &Path, shown: &mut BTreeMap<String, String>) {
+    let run = mutastic(work, &["run", "samples/pricing"]);
+    assert_eq!(run.code, Some(0), "{}{}", run.stdout, run.stderr);
+    assert!(
+        plain(&run.stdout).contains(&format!("verify {DISCOUNT_EDGE}")),
+        "{}",
+        run.stdout
+    );
+    shown.insert("getting-started/run".into(), run.stdout.clone());
+    shown.insert("commands/run".into(), run.stdout);
+    append(
+        work,
+        PRICING_TESTS,
+        &added("getting-started.md", PRICING_TESTS),
+    );
+    let verify = mutastic(work, &["verify", DISCOUNT_EDGE, "samples/pricing"]);
+    assert_eq!(verify.code, Some(0), "{}{}", verify.stdout, verify.stderr);
+    shown.insert("getting-started/verify".into(), verify.stdout.clone());
+    shown.insert("commands/verify".into(), verify.stdout);
+    let again = mutastic(work, &["run", "samples/pricing"]);
+    assert_eq!(again.code, Some(0), "{}{}", again.stdout, again.stderr);
+    shown.insert("getting-started/run-again".into(), again.stdout);
+}
+
+#[test]
+fn the_docs_show_what_getting_started_prints() {
+    let work = work("getting-started", &["pricing"]);
+    let mut shown = BTreeMap::new();
+    getting_started(work.path(), &mut shown);
+    check(&shown);
+}
+
+/// The commands' pages: what `mutants` lists and what `explain` says, on a fresh copy.
+#[test]
+fn the_docs_show_what_the_commands_print() {
+    let work = work("commands", &["pricing"]);
+    let mut shown = BTreeMap::new();
+    let listed = mutastic(work.path(), &["mutants", "samples/pricing"]);
+    assert_eq!(listed.code, Some(0), "{}", listed.stderr);
+    shown.insert("commands/mutants".into(), listed.stdout);
+    let explained = mutastic(work.path(), &["explain", DISCOUNT_EDGE, "samples/pricing"]);
+    assert_eq!(explained.code, Some(0), "{}", explained.stderr);
+    shown.insert("commands/explain".into(), explained.stdout);
+    let version = mutastic(work.path(), &["--version"]);
+    assert_eq!(version.code, Some(0), "{}", version.stderr);
+    shown.insert("install/version".into(), version.stdout);
+    check(&shown);
+}
+
+/// The error mutastic stopped with, from its `mutastic: ` line on, without the progress before.
+fn stopped_with(stderr: &str) -> String {
+    let at = stderr
+        .lines()
+        .position(|line| plain(line).starts_with("mutastic: "))
+        .unwrap_or_else(|| panic!("no error: {stderr}"));
+    stderr
+        .lines()
+        .skip(at)
+        .map(|line| format!("{line}\n"))
+        .collect()
+}
+
+/// The troubleshooting page: no project, a mistyped command, and tests that fail with no mutant.
+#[test]
+fn the_docs_show_what_troubleshooting_prints() {
+    let work = work("troubleshooting", &["pricing"]);
+    let mut shown = BTreeMap::new();
+    let nowhere = mutastic(work.path(), &["run", "nowhere"]);
+    assert_eq!(nowhere.code, Some(2), "{}", nowhere.stderr);
+    shown.insert("troubleshooting/no-project".into(), nowhere.stderr);
+    let mistyped = mutastic(work.path(), &["verfiy", "samples/pricing"]);
+    assert_eq!(mistyped.code, Some(2), "{}", mistyped.stderr);
+    shown.insert("troubleshooting/mistyped".into(), mistyped.stderr);
+    append(
+        work.path(),
+        PRICING_TESTS,
+        &added("troubleshooting.md", PRICING_TESTS),
+    );
+    let red = mutastic(work.path(), &["run", "samples/pricing"]);
+    assert_eq!(red.code, Some(3), "{}{}", red.stdout, red.stderr);
+    shown.insert("troubleshooting/red".into(), stopped_with(&red.stderr));
+    check(&shown);
+}
+
+/// The operator families, each a page under `docs/operators/`, by its page's name.
+const FAMILIES: &[&str] = &[
+    "conditions",
+    "arithmetic",
+    "returns",
+    "calls",
+    "arguments",
+    "library",
+    "iterators",
+    "options",
+];
+
+/// The `mutastic mutants` line an operator page shows, as its words after `mutastic`.
+fn listing_of(family: &str) -> Vec<String> {
+    let text = read(&docs().join(format!("operators/{family}.md")));
+    let line = text
+        .lines()
+        .find(|line| line.starts_with("mutastic mutants samples/operators "))
+        .unwrap_or_else(|| panic!("operators/{family}.md shows no mutants line"));
+    line.split_whitespace().skip(1).map(str::to_owned).collect()
+}
+
+/// Each operator page's list of mutants: the command it shows, run on the operators sample.
+#[test]
+fn the_docs_show_what_the_operators_make() {
+    let work = work("operators", &["operators"]);
+    let mut shown = BTreeMap::new();
+    for family in FAMILIES {
+        let words = listing_of(family);
+        let args: Vec<&str> = words.iter().map(String::as_str).collect();
+        let listed = mutastic(work.path(), &args);
+        assert_eq!(listed.code, Some(0), "{family}: {}", listed.stderr);
+        shown.insert(format!("operators/{family}"), listed.stdout);
+    }
+    check(&shown);
+}
+
+/// Every operator a family's page lists is in its listing, and every operator the edition has is
+/// on one page.
+#[test]
+fn every_operator_has_its_family_on_its_page() {
+    let mut listed = BTreeSet::new();
+    for family in FAMILIES {
+        let words = listing_of(family);
+        let operators = words
+            .iter()
+            .find_map(|word| word.strip_prefix("--operators="))
+            .unwrap_or_else(|| panic!("operators/{family}.md names no operators"));
+        listed.extend(operators.split(',').map(str::to_owned));
+    }
+    let every: BTreeSet<String> = mutastic_swift::run::edition::OPERATORS
+        .iter()
+        .map(|op| (*op).to_owned())
+        .collect();
+    assert_eq!(listed, every);
+}
+
+/// Each output block on a page is its capture without colour, and each capture is shown.
+#[test]
+fn every_page_shows_its_capture() {
+    let mut wrong = Vec::new();
+    let mut used = BTreeSet::new();
+    for page in pages() {
+        let mut text = read(&page);
+        let mut changed = false;
+        for block in blocks(&text).into_iter().rev() {
+            let Some((kind, name)) = &block.marker else {
+                continue;
+            };
+            if kind != "output" {
+                continue;
+            }
+            used.insert(name.clone());
+            let file = docs().join("output").join(format!("{name}.ansi"));
+            let Ok(kept) = std::fs::read_to_string(&file) else {
+                wrong.push(format!("{}: no docs/output/{name}.ansi", page.display()));
+                continue;
+            };
+            let want = plain(&kept);
+            if steady(&text[block.text.clone()]) == steady(&want) {
+                continue;
+            }
+            if writing() {
+                text.replace_range(block.text, &want);
+                changed = true;
+            } else {
+                wrong.push(format!(
+                    "{}: its copy of {name} isn't what's kept",
+                    page.display()
+                ));
+            }
+        }
+        if changed {
+            write(&page, &text);
+        }
+    }
+    // The commands' captures are shown on the site's command pages, not here.
+    let kept = captures(&docs().join("output"), "");
+    for name in kept
+        .difference(&used)
+        .filter(|name| !name.starts_with("commands/"))
+    {
+        wrong.push(format!("docs/output/{name}.ansi is on no page"));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Every capture's name under `dir`: `operators/conditions`.
+fn captures(dir: &Path, under: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    for entry in std::fs::read_dir(dir.join(under)).unwrap_or_else(|error| panic!("{error}")) {
+        let entry = entry.unwrap_or_else(|error| panic!("{error}"));
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let path = if under.is_empty() {
+            name.clone()
+        } else {
+            format!("{under}/{name}")
+        };
+        if entry.path().is_dir() {
+            found.extend(captures(dir, &path));
+        } else if let Some(stem) = path.strip_suffix(".ansi") {
+            found.insert(stem.to_owned());
+        }
+    }
+    found
+}
+
+/// A heading's anchor, as GitHub and the docs site make it.
+fn anchor(heading: &str) -> String {
+    heading
+        .trim()
+        .to_lowercase()
+        .chars()
+        .filter_map(|c| match c {
+            ' ' => Some('-'),
+            c if c.is_alphanumeric() || c == '-' || c == '_' => Some(c),
+            _ => None,
+        })
+        .collect()
+}
+
+fn anchors(text: &str) -> BTreeSet<String> {
+    let mut fenced = false;
+    let mut found = BTreeSet::new();
+    for line in text.lines() {
+        if line.trim_start().starts_with("```") {
+            fenced = !fenced;
+        } else if !fenced && line.starts_with('#') {
+            found.insert(anchor(line.trim_start_matches('#')));
+        }
+    }
+    found
+}
+
+/// Every link a card gives to an operator's docs lands on its section.
+#[test]
+fn every_operator_links_to_its_section() {
+    let base = format!("{}operators/", <Swift as Reporting>::DOCS);
+    let mut broken = Vec::new();
+    for operator in mutastic_swift::run::edition::OPERATORS {
+        let Some(url) = <Swift as Reporting>::operator_url(operator) else {
+            broken.push(format!("{operator}: no link"));
+            continue;
+        };
+        let Some((page, fragment)) = url
+            .strip_prefix(&base)
+            .and_then(|rest| rest.split_once("/#"))
+        else {
+            broken.push(format!("{operator}: {url} isn't under {base}"));
+            continue;
+        };
+        let file = docs().join(format!("operators/{page}.md"));
+        if !file.is_file() || !anchors(&read(&file)).contains(fragment) {
+            broken.push(format!("{operator}: {url} (no such section)"));
+        }
+    }
+    assert!(broken.is_empty(), "{}", broken.join("\n"));
+}
+
+#[test]
+fn every_link_between_pages_resolves() {
+    let mut broken = Vec::new();
+    for page in pages() {
+        let text = read(&page);
+        let mut rest = text.as_str();
+        while let Some(at) = rest.find("](") {
+            rest = &rest[at + 2..];
+            let target = &rest[..rest.find(')').unwrap_or(rest.len())];
+            if target.starts_with("http") || target.starts_with("mailto:") {
+                continue;
+            }
+            let (path, fragment) = target.split_once('#').unwrap_or((target, ""));
+            let file = match (path.is_empty(), page.parent()) {
+                (true, _) | (false, None) => page.clone(),
+                (false, Some(dir)) => dir.join(path),
+            };
+            if !file.exists() {
+                broken.push(format!("{}: {target}", page.display()));
+            } else if !fragment.is_empty()
+                && file.extension().is_some_and(|e| e == "md")
+                && !anchors(&read(&file)).contains(fragment)
+            {
+                broken.push(format!("{}: {target} (no such heading)", page.display()));
+            }
+        }
+    }
+    assert!(broken.is_empty(), "{}", broken.join("\n"));
+}
+
+/// `docs/commands.json`, which the docs site writes a page for each command from, and
+/// `docs/reference/commands.md`, the same for GitHub, are the parser's declarations.
+#[test]
+fn the_commands_reference_is_the_parsers_declarations() {
+    let wanted = [
+        ("commands.json", mutastic_core::commands::json::<Swift>()),
+        (
+            "reference/commands.md",
+            mutastic_core::commands::markdown::<Swift>(),
+        ),
+    ];
+    for (name, text) in wanted {
+        let file = docs().join(name);
+        let kept = std::fs::read_to_string(&file).unwrap_or_default();
+        if kept == text {
+            continue;
+        }
+        assert!(
+            writing(),
+            "docs/{name} isn't the declarations: MUTASTIC_DOCS_WRITE=1 cargo test --test docs"
+        );
+        write(&file, &text);
+    }
+}
+
+/// The only Swift a page shows is a test it adds to a sample, which a section here runs.
+#[test]
+fn every_swift_block_is_run() {
+    for page in pages() {
+        let text = read(&page);
+        for block in blocks(&text) {
+            let adds = block
+                .marker
+                .as_ref()
+                .is_some_and(|(kind, path)| kind == "added to" && path == PRICING_TESTS);
+            assert!(
+                block.language != "swift" || adds,
+                "{}: a Swift block needs <!-- added to: {PRICING_TESTS} -->, where a section runs it",
+                page.display()
+            );
+        }
+    }
+}

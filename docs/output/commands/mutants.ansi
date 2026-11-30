@@ -1,0 +1,12 @@
+m8dfdbb10 Sources/Pricing/Pricing.swift:12:8 mutastic/remove-conditional total >= 100 is always false in Pricing.discount
+mee8738a6 Sources/Pricing/Pricing.swift:12:8 mutastic/remove-conditional total >= 100 is always true in Pricing.discount
+m86f9a31d Sources/Pricing/Pricing.swift:12:14 mutastic/boundary >= becomes > in Pricing.discount
+mea2a2766 Sources/Pricing/Pricing.swift:13:14 mutastic/return-value returns 0 instead in Pricing.discount
+ma2a96a24 Sources/Pricing/Pricing.swift:13:20 mutastic/math / becomes * in Pricing.discount
+m1ac0cff7 Sources/Pricing/Pricing.swift:15:12 mutastic/return-value returns 1 instead in Pricing.discount
+m369e6410 Sources/Pricing/Pricing.swift:20:8 mutastic/remove-conditional total < freeShippingFrom is always false in Pricing.shipping
+m93c640fa Sources/Pricing/Pricing.swift:20:8 mutastic/remove-conditional total < freeShippingFrom is always true in Pricing.shipping
+md3d5fe4b Sources/Pricing/Pricing.swift:20:14 mutastic/boundary < becomes <= in Pricing.shipping
+m687f3e5e Sources/Pricing/Pricing.swift:21:14 mutastic/return-value returns 0 instead in Pricing.shipping
+m72279fbc Sources/Pricing/Pricing.swift:23:12 mutastic/return-value returns 1 instead in Pricing.shipping
+11 mutants
