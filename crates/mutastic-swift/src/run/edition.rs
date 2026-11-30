@@ -160,7 +160,9 @@ pub struct Declaration {
 pub struct Package {
     /// The targets whose Swift sources are mutated.
     pub targets: Vec<package::Target>,
-    /// Its test targets, whose files the report finds each test in. None for an Xcode project.
+    /// Its test targets, whose files the report finds each test in, and where its probes and
+    /// suggested tests go. An Xcode project's are its scheme's, each depending on the target it
+    /// tests.
     pub tests: Vec<package::Target>,
     /// An Xcode project's or workspace's: what's opened, its scheme and platform. None for a
     /// SwiftPM package.

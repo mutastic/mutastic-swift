@@ -122,6 +122,18 @@ pub struct XcodeRun {
     pub scheme: String,
     /// The platform its tests run on: macOS or the iOS Simulator.
     pub platform: Platform,
+    /// The module each mutated target is, by the target's name: what a probe imports.
+    pub modules: Vec<(String, String)>,
+}
+
+impl XcodeRun {
+    /// The module the target `name` is, as `import` names it.
+    pub fn module(&self, name: &str) -> String {
+        self.modules
+            .iter()
+            .find(|(target, _)| target == name)
+            .map_or_else(|| name.to_owned(), |(_, module)| module.clone())
+    }
 }
 
 /// The Xcode project or workspace in `dir`, `workspace`, if there's one. Its workspace is kept by
@@ -139,26 +151,17 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
     let chosen = read
         .choose(asked())
         .map_err(|unchosen| unchosen_failure(dir, &read, &unchosen))?;
-    let targets: Vec<package::Target> = read
-        .tested(&chosen)
+    let tested = read.tested(&chosen);
+    let modules = tested
+        .iter()
+        .map(|(_, target)| (target.name.clone(), target.module.clone()))
+        .collect();
+    let targets: Vec<package::Target> = tested
         .into_iter()
-        .map(|(project, target)| {
-            let directory = project.parent().unwrap_or(Path::new(""));
-            let from_top = directory.strip_prefix(workspace).unwrap_or(directory);
-            package::Target {
-                name: target.name.clone(),
-                path: from_top.to_path_buf(),
-                sources: target
-                    .sources
-                    .files(directory)
-                    .into_iter()
-                    .map(|file| from_top.join(file))
-                    .collect(),
-                depends_on: Vec::new(),
-            }
-        })
+        .map(|(project, target)| as_target(workspace, project, target, Vec::new()))
         .filter(|target| !target.sources.is_empty())
         .collect();
+    let tests = test_targets(workspace, &read, &chosen);
     let roots = targets
         .iter()
         .flat_map(|target| target.sources.clone())
@@ -176,7 +179,7 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
         roots,
         ext: Package {
             targets,
-            tests: Vec::new(),
+            tests,
             xcode: Some(XcodeRun {
                 opened: opened
                     .strip_prefix(workspace)
@@ -184,9 +187,61 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
                     .to_path_buf(),
                 scheme: chosen.found.scheme.name.clone(),
                 platform: chosen.platform,
+                modules,
             }),
         },
     })
+}
+
+/// The project's `target`, in `project`, as the edition's: its Swift files from the workspace's
+/// top, `workspace`.
+fn as_target(
+    workspace: &Path,
+    project: &Path,
+    target: &xcode::pbxproj::Target,
+    depends_on: Vec<String>,
+) -> package::Target {
+    let directory = project.parent().unwrap_or(Path::new(""));
+    let from_top = directory.strip_prefix(workspace).unwrap_or(directory);
+    package::Target {
+        name: target.name.clone(),
+        path: from_top.to_path_buf(),
+        sources: target
+            .sources
+            .files(directory)
+            .into_iter()
+            .map(|file| from_top.join(file))
+            .collect(),
+        depends_on,
+    }
+}
+
+/// The test targets `chosen` runs that a project here holds, each depending on the target it
+/// tests, by name: where a probe and a suggested test go.
+fn test_targets(
+    workspace: &Path,
+    read: &Xcode,
+    chosen: &xcode::Chosen<'_>,
+) -> Vec<package::Target> {
+    read.tests(chosen.found, None)
+        .into_iter()
+        .filter_map(|tests| match tests.holder {
+            xcode::Holder::Project { project, target } => {
+                let tested = read
+                    .projects
+                    .get(project)?
+                    .target(target.tests.as_deref()?)?;
+                Some(as_target(
+                    workspace,
+                    project,
+                    target,
+                    vec![tested.name.clone()],
+                ))
+            }
+            xcode::Holder::Package { .. } => None,
+        })
+        .filter(|target| !target.sources.is_empty())
+        .collect()
 }
 
 /// Why no scheme was chosen, with the commands that choose one.

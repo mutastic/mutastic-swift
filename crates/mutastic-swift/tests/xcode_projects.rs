@@ -339,3 +339,50 @@ fn an_app_hosted_projects_paths_are_whole_from_a_relative_directory() {
         project.roots
     );
 }
+
+/// The module each target builds, as a probe imports it: Alamofire's `Alamofire macOS` builds
+/// `Alamofire`, its `PRODUCT_NAME`.
+#[test]
+fn a_target_builds_the_module_its_product_names() {
+    let module = |xcode: &Xcode, name: &str| -> String {
+        xcode
+            .projects
+            .values()
+            .flat_map(|project| &project.targets)
+            .find(|target| target.name == name)
+            .map(|target| target.module.clone())
+            .unwrap_or_else(|| panic!("no target {name}"))
+    };
+    assert_eq!(module(&read("kingfisher"), "Kingfisher"), "Kingfisher");
+    assert_eq!(module(&read("alamofire"), "Alamofire macOS"), "Alamofire");
+    assert_eq!(
+        module(&read("clean-architecture-swiftui"), "CountriesSwiftUI"),
+        "CountriesSwiftUI"
+    );
+}
+
+/// An Xcode project's test targets are the run's, each depending on the target it tests, so its
+/// probes and suggested tests have a place.
+#[test]
+fn an_xcode_projects_test_targets_test_what_their_scheme_mutates() {
+    let workspace = fixture("kingfisher");
+    let project = mutastic_swift::run::xcode::read("kingfisher", &workspace)
+        .unwrap_or_else(|| panic!("no project"))
+        .unwrap_or_else(|failure| panic!("{failure:?}"));
+    let tests: Vec<(&str, &[String])> = project
+        .ext
+        .tests
+        .iter()
+        .map(|target| (target.name.as_str(), target.depends_on.as_slice()))
+        .collect();
+    assert_eq!(tests, [("KingfisherTests", &["Kingfisher".to_owned()][..])]);
+    assert!(
+        project.ext.tests[0].sources.contains(&PathBuf::from(
+            "Tests/KingfisherTests/ImageCacheTests.swift"
+        )),
+        "{:?}",
+        project.ext.tests[0].sources
+    );
+    let xcode = project.ext.xcode.unwrap_or_else(|| panic!("not Xcode's"));
+    assert_eq!(xcode.module("Kingfisher"), "Kingfisher");
+}

@@ -295,6 +295,7 @@ mod tests {
             opened: "Pricing.xcodeproj".into(),
             scheme: "Pricing".into(),
             platform: Platform::MacOs,
+            modules: Vec::new(),
         };
         let said = message(
             &[(&red, &outcome)],
