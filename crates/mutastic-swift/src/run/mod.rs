@@ -6,6 +6,7 @@
 
 pub mod edition;
 pub mod parts;
+pub mod red;
 pub mod running;
 pub mod suggest;
 pub mod xcode;

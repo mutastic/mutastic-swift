@@ -57,7 +57,11 @@ mutastic run samples/pricing
 
 <!-- output: troubleshooting/red -->
 ```text
-mutastic: the tests don't pass in samples/pricing with no mutant in: PricingTests.shippingIsFreeAtFortyNine(). A mutant is caught only by a test that passes without it; their output is in samples/pricing/.build/mutastic/tests.log
+mutastic: PricingTests.shippingIsFreeAtFortyNine() fails without any mutant, so mutastic can't judge one.
+It failed: Expectation failed: (Pricing().shipping(total: 49) → 5) == 0
+To run without it until it's fixed, list it under exclude-tests: in mutastic.yaml with a reason, or for this run add --exclude-tests='PricingTests.shippingIsFreeAtFortyNine()'
+Its output is in samples/pricing/.build/mutastic/tests.log. To run it alone:
+  swift test --package-path samples/pricing --filter 'PricingTests\.shippingIsFreeAtFortyNine\(\)'
 ```
 
 The run exits with 3. Fix the test, or the code, until `swift test` passes; the tests' own output
