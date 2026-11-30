@@ -51,8 +51,8 @@ private final class DeclarationFinder: SyntaxVisitor {
   }
 
   override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
-    let at = source.place(node.name.positionAfterSkippingLeadingTrivia.utf8Offset)
-    found.append(Declaration(name: Scopes.name(of: node), line: at.line, column: at.column))
+    let place = source.place(node.name.positionAfterSkippingLeadingTrivia.utf8Offset)
+    found.append(Declaration(name: Scopes.name(of: node), line: place.line, column: place.column))
     return .visitChildren
   }
 }
