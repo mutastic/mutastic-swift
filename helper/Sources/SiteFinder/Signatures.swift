@@ -18,6 +18,8 @@ public struct Parameter: Codable, Equatable, Sendable {
 public struct Owner: Codable, Equatable, Sendable {
   /// `struct`, `class`, `enum`, `actor` or `extension`.
   public let kind: String
+  /// Its name as code outside it writes it: `Outer.Inner` for a type nested in another, or in an
+  /// extension of one.
   public let name: String
   /// Each initializer the type declares in this file, by its parameters. For a struct that
   /// declares none, its memberwise initializer, from its stored properties.
@@ -197,19 +199,23 @@ private final class FunctionFinder: SyntaxVisitor {
     else { return nil }
     if let type = declaration.as(StructDeclSyntax.self) {
       return Owner(
-        kind: "struct", name: type.name.text,
+        kind: "struct", name: qualified(type.name.text, declaration),
         initializers: initializers(type.memberBlock, memberwise: true))
     }
     if let type = declaration.as(ClassDeclSyntax.self) {
       return Owner(
-        kind: "class", name: type.name.text, initializers: initializers(type.memberBlock))
+        kind: "class", name: qualified(type.name.text, declaration),
+        initializers: initializers(type.memberBlock))
     }
     if let type = declaration.as(EnumDeclSyntax.self) {
-      return Owner(kind: "enum", name: type.name.text, initializers: initializers(type.memberBlock))
+      return Owner(
+        kind: "enum", name: qualified(type.name.text, declaration),
+        initializers: initializers(type.memberBlock))
     }
     if let type = declaration.as(ActorDeclSyntax.self) {
       return Owner(
-        kind: "actor", name: type.name.text, initializers: initializers(type.memberBlock))
+        kind: "actor", name: qualified(type.name.text, declaration),
+        initializers: initializers(type.memberBlock))
     }
     if let type = declaration.as(ExtensionDeclSyntax.self) {
       return Owner(
@@ -217,6 +223,22 @@ private final class FunctionFinder: SyntaxVisitor {
         initializers: initializers(type.memberBlock))
     }
     return nil
+  }
+
+  /// `name`, of `declaration`, after the types and extensions it's in: `Outer.Inner`.
+  private func qualified(_ name: String, _ declaration: Syntax) -> String {
+    var names = [name]
+    var ancestor = declaration.parent
+    while let around = ancestor {
+      let group = around.isProtocol(DeclGroupSyntax.self)
+      if let type = around.as(ExtensionDeclSyntax.self) {
+        names.insert(type.extendedType.trimmedDescription, at: 0)
+      } else if group, let type = around.asProtocol(NamedDeclSyntax.self) {
+        names.insert(type.name.text, at: 0)
+      }
+      ancestor = around.parent
+    }
+    return names.joined(separator: ".")
   }
 
   /// The initializers `block` declares; a struct's memberwise one when it declares none.
