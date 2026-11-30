@@ -3,7 +3,7 @@
 //! ([`Configuring`]).
 
 use std::ops::Range;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use mutastic_core::config::Configuring;
@@ -35,15 +35,23 @@ impl Default for Swift {
     }
 }
 
-/// The site finder: `MUTASTIC_SWIFT_SYNSITES`, or `synsites` beside this binary.
+/// The site finder: `MUTASTIC_SWIFT_SYNSITES`, or `synsites` beside this binary, as a release and
+/// `just install` lay them out (`scripts/package.sh`).
 pub fn synsites() -> PathBuf {
     if let Some(named) = std::env::var_os("MUTASTIC_SWIFT_SYNSITES") {
         return PathBuf::from(named);
     }
     std::env::current_exe()
         .ok()
-        .and_then(|exe| exe.parent().map(|directory| directory.join("synsites")))
+        .and_then(|exe| beside(&exe))
         .unwrap_or_else(|| PathBuf::from("synsites"))
+}
+
+/// `synsites` in the directory the binary `exe` is really in: a link to it from elsewhere, such
+/// as one on the `PATH`, is followed first, since macOS names the binary by the link.
+fn beside(exe: &Path) -> Option<PathBuf> {
+    let real = std::fs::canonicalize(exe).unwrap_or_else(|_| exe.to_path_buf());
+    Some(real.parent()?.join("synsites"))
 }
 
 impl Edition for Swift {
@@ -235,5 +243,21 @@ mod tests {
         }
         assert!(Swift::set("defaults").len() < Swift::set("stronger").len());
         assert!(Swift::set("stronger").len() < Swift::set("all").len());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_site_finder_is_beside_the_binary_a_link_names() {
+        let work = std::env::temp_dir().join(format!("mutastic-beside-{}", std::process::id()));
+        let installed = work.join("swift-1.5.0");
+        std::fs::create_dir_all(&installed).unwrap();
+        std::fs::create_dir_all(work.join("bin")).unwrap();
+        std::fs::write(installed.join("mutastic-swift"), "").unwrap();
+        let link = work.join("bin/mutastic-swift");
+        std::os::unix::fs::symlink(installed.join("mutastic-swift"), &link).unwrap();
+        let found = beside(&link);
+        let real = std::fs::canonicalize(&installed).unwrap();
+        std::fs::remove_dir_all(&work).unwrap();
+        assert_eq!(found, Some(real.join("synsites")));
     }
 }
