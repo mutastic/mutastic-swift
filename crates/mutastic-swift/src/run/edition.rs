@@ -276,11 +276,50 @@ impl Configuring for Swift {
     fn operators() -> Vec<&'static str> {
         OPERATORS.to_vec()
     }
+
+    /// Every name that leaves out `test`, whose names are split by `.` or `/`:
+    /// `Target/Suite/test()` under Xcode, `Module.Suite/testX` for XCTest, `Module.test()` for a
+    /// Swift Testing function. A name is a run of them from the first (`Target`, `Target/Suite`,
+    /// the test), or, when the test is in a suite, from the suite (`Suite`, `Suite/test()`), as the
+    /// Java edition takes a class's name with its package or without it.
+    fn test_names(test: &str) -> Vec<String> {
+        let ends: Vec<usize> = test
+            .char_indices()
+            .filter(|&(_, c)| c == '.' || c == '/')
+            .map(|(at, _)| at)
+            .chain([test.len()])
+            .collect();
+        let mut names: Vec<String> = ends.iter().map(|&end| test[..end].to_string()).collect();
+        if ends.len() >= 3 {
+            let suite = ends[0] + 1;
+            names.extend(ends[1..].iter().map(|&end| test[suite..end].to_string()));
+        }
+        names
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_suite_leaves_out_its_tests_with_its_target_or_without() {
+        assert_eq!(
+            Swift::test_names("App/Suite/test()"),
+            [
+                "App",
+                "App/Suite",
+                "App/Suite/test()",
+                "Suite",
+                "Suite/test()"
+            ]
+        );
+        assert_eq!(
+            Swift::test_names("PricingTests.bigOrders()"),
+            ["PricingTests", "PricingTests.bigOrders()"]
+        );
+        assert_eq!(Swift::test_names("Suite/testX"), ["Suite", "Suite/testX"]);
+    }
 
     #[test]
     fn covering_tests_are_listed_own_first_then_by_name() {
