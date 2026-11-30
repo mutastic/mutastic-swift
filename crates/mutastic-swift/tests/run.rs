@@ -347,7 +347,10 @@ fn a_method_of_a_nested_type_is_suggested_on_its_full_name() {
         .filter_map(|mutant| mutant["mutastic"]["suggestedTest"]["call"].as_str())
         .collect();
     // Without the full name, `Fees().fee(…)` fails to build, and takes discount()'s with it.
-    for call in ["Pricing().discount(total: 100)", "Pricing.Fees().fee(items: "] {
+    for call in [
+        "Pricing().discount(total: 100)",
+        "Pricing.Fees().fee(items: ",
+    ] {
         assert!(
             calls.iter().any(|said| said.starts_with(call)),
             "no suggested test calls {call}: {calls:?}"
