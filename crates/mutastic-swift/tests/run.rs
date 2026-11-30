@@ -345,37 +345,23 @@ fn a_method_of_a_nested_type_is_suggested_on_its_full_name() {
         .unwrap_or_else(|error| panic!("{error}"));
     let report: serde_json::Value =
         serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
-    let mutants: Vec<&serde_json::Value> = report["files"]
+    let calls: Vec<&str> = report["files"]
         .as_object()
         .into_iter()
         .flat_map(|files| files.values())
         .filter_map(|file| file["mutants"].as_array())
         .flatten()
+        .filter_map(|mutant| mutant["mutastic"]["suggestedTest"]["call"].as_str())
         .collect();
-    let calls: Vec<&serde_json::Value> = mutants
-        .iter()
-        .map(|mutant| &mutant["mutastic"]["suggestedTest"]["call"])
-        .filter(|call| !call.is_null())
-        .collect();
-    for (call, why) in [
-        (
-            "Pricing().discount(total: 100)",
-            "discount() lost its suggested test",
-        ),
-        (
-            "Pricing.Fees().fee(items: ",
-            "fee() isn't suggested on Pricing.Fees",
-        ),
-        (
-            "Pricing.Fees().extra(items: ",
-            "extra() isn't suggested on Pricing.Fees",
-        ),
+    // Without the full name, `Fees().fee(…)` fails to build, and takes discount()'s with it.
+    for call in [
+        "Pricing().discount(total: 100)",
+        "Pricing.Fees().fee(items: ",
+        "Pricing.Fees().extra(items: ",
     ] {
         assert!(
-            calls
-                .iter()
-                .any(|said| said.as_str().is_some_and(|said| said.starts_with(call))),
-            "{why}: {calls:?}"
+            calls.iter().any(|said| said.starts_with(call)),
+            "no suggested test calls {call}: {calls:?}"
         );
     }
 }
