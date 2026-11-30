@@ -23,12 +23,26 @@ pub struct Arid {
 }
 
 /// The site finder's arid rules (`ARCHITECTURE.md`'s "What gets no sites").
-static ARID: [Arid; 4] = [
+static ARID: [Arid; 6] = [
     Arid {
         id: "only-writes-output",
         reason: "arid: only writes output",
         description: "A call that only writes output, and the code in its arguments: `print`, \
                       `dump`, `NSLog`, `os_log`, or a logger's log method.",
+    },
+    Arid {
+        id: "only-writes-output",
+        reason: "arid: only calls a function that only writes output",
+        description: "A call of the project's own function whose body only writes output, \
+                      `logSaved(id)` where `logSaved` only prints: it gives back nothing, can't \
+                      throw, wait or be overridden, and every function by its name does only \
+                      that, with values that have no side effect.",
+    },
+    Arid {
+        id: "only-writes-output",
+        reason: "arid: only feeds a function that only writes output",
+        description: "The code in the arguments of a call of the project's own function that \
+                      only writes output.",
     },
     Arid {
         id: "failed-check-message",
@@ -261,6 +275,17 @@ mod tests {
         assert_eq!(rule.map(AridRule::id), Some("only-writes-output"));
         let c_result = Swift::arid_rule("arid: only checks a C call's result");
         assert_eq!(c_result.map(AridRule::id), Some("checks-c-results"));
+        for reason in [
+            "arid: only calls a function that only writes output",
+            "arid: only feeds a function that only writes output",
+        ] {
+            let rule = Swift::arid_rule(reason);
+            assert_eq!(
+                rule.map(AridRule::id),
+                Some("only-writes-output"),
+                "{reason}"
+            );
+        }
         let capacity = Swift::arid_rule("arid: only sizes a collection's first allocation");
         assert_eq!(capacity.map(AridRule::id), Some("capacity"));
         assert!(Swift::arid_rule("equivalent: same").is_none());

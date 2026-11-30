@@ -33,10 +33,17 @@ final class Collector {
   /// Changes another operator makes in the same words, so they're made once.
   private var suppressed: Set<String> = []
 
-  init(source: Source, regions: ConfiguredRegions, unfolded: [Span]) {
+  /// The project's functions that only write output, whose calls are arid.
+  private let output: OutputFunctions
+
+  init(
+    source: Source, regions: ConfiguredRegions, unfolded: [Span],
+    output: OutputFunctions = .none
+  ) {
     self.source = source
     self.regions = regions
     self.unfolded = unfolded
+    self.output = output
   }
 
   /// The declaration `node` is in, if it's in a body.
@@ -72,7 +79,7 @@ final class Collector {
         caret: caret, arm: arm, scope: enclosing.scope,
         closure: closure(around: candidate.node, below: enclosing.node),
         subject: candidate.subject,
-        arid: Arid.reason(for: candidate.node)
+        arid: Arid.reason(for: candidate.node, output: output)
       )
     )
   }

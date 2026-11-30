@@ -9,15 +9,19 @@ enum Arid {
   static let checkMessage = "arid: only a failed check's message"
   static let checksCResult = "arid: only checks a C call's result"
   static let onlySizes = "arid: only sizes a collection's first allocation"
+  static let callsOutput = "arid: only calls a function that only writes output"
+  static let feedsOutput = "arid: only feeds a function that only writes output"
 
-  /// Why `node`'s mutant is arid, or `nil` when it isn't.
-  static func reason(for node: Syntax) -> String? {
+  /// Why `node`'s mutant is arid, or `nil` when it isn't. `output` names the project's functions
+  /// that only write output.
+  static func reason(for node: Syntax, output: OutputFunctions = .none) -> String? {
     if Capacity.onlySizes(node) { return onlySizes }
     var current: Syntax? = node
     while let here = current {
       if isBoundary(here) { return nil }
       if let call = here.as(FunctionCallExprSyntax.self) {
         if writesOutput(call) { return writesOutput }
+        if output.isCalled(by: call) { return call.id == node.id ? callsOutput : feedsOutput }
         if isMessage(node, of: call) { return checkMessage }
         if CChecks.isCheck(of: node, in: call) { return checksCResult }
       }
