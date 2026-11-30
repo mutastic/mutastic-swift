@@ -1,5 +1,6 @@
 # The nightly: what pull requests leave out to keep macOS minutes down. The macOS job runs whatever
-# changed, and later the Xcode projects and iOS simulators; the corpus job runs mutastic on the
+# changed, and later the Xcode projects and iOS simulators; both it and the Linux job install the
+# edition as it's released (scripts/installed-check.sh); the corpus job runs mutastic on the
 # pinned public projects in corpus/corpus.yaml, each to the `expect:` it has there. Both are stubs
 # until the engine exists, so this runs only when started by hand, not yet on a schedule:
 #
@@ -58,11 +59,39 @@ jobs:
           tool: just@1.59.0
       - run: just clippy
       - run: just test
+      - name: Installed as released
+        run: sh scripts/installed-check.sh
       # Still to come: the corpus's Xcode projects, macOS and iOS-simulator destinations.
       - if: always()
         run: |
           minutes=$((($(date +%s) - STARTED + 59) / 60))
           echo "macOS job: $minutes min, billed at ten times Linux's rate while private" >> "$GITHUB_STEP_SUMMARY"
+
+  # The edition as it's released, on Linux: built for release, installed, and run with nothing
+  # but the install, in the official Swift image as CI's Linux job.
+  installed-linux:
+    name: Installed, Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    env:
+      # The image has clang, not gcc: Rust links with it.
+      CC: clang
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates zstd > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@68a389c788b2cd04016ce8c80ee23b80d2ab3d68 # v2.88.1
+        with:
+          tool: just@1.59.0
+      - run: sh scripts/installed-check.sh
 
   # A stub: lists the projects the corpus run will take, until the engine can run them. The
   # Linux-buildable ones run here, in the Swift image; the Xcode ones in the macOS job.

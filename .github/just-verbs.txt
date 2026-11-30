@@ -6,6 +6,7 @@ check
 ci
 clippy
 fmt
+install
 justfile-check
 lint
 lock

@@ -36,6 +36,11 @@ build:
     cargo build --locked
     swift build --package-path {{ helper }} --force-resolved-versions
 
+# Installs the Swift edition built from here, with the site finder beside it, where mutastic looks
+[group('build')]
+install:
+    sh scripts/package.sh --install
+
 # Writes Cargo.lock and the packages' Package.resolved again, after changing a version
 [group('build')]
 lock:
