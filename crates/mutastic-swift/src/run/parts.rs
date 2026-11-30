@@ -26,6 +26,7 @@ use mutastic_core::twins;
 use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
+use crate::build::write;
 use crate::project::{copy, package};
 use crate::run::edition::{DEFAULTS, STRONGER};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
@@ -505,8 +506,34 @@ impl parts::Build<Swift> for Parts {
         live: &BTreeSet<usize>,
         progress: &(dyn Fn(Building) + Sync),
     ) -> Result<Built<Artifact>, Failure> {
+        let none = BTreeSet::new();
+        let writes = Writes {
+            live,
+            recorders: &none,
+        };
+        self.build_recording(project, found, writes, progress)
+    }
+}
+
+/// What a build writes into the code: the `live` mutants, and a recorder of the whole-number
+/// inputs of each function in `recorders`, as the core's coverage pass asks.
+#[derive(Clone, Copy)]
+pub struct Writes<'a> {
+    pub live: &'a BTreeSet<usize>,
+    pub recorders: &'a BTreeSet<usize>,
+}
+
+impl Parts {
+    /// The build of what `writes` says: its live mutants, and its recorders.
+    pub(crate) fn build_recording(
+        &self,
+        project: &Project<Swift>,
+        found: &Crate<Swift>,
+        writes: Writes<'_>,
+        progress: &(dyn Fn(Building) + Sync),
+    ) -> Result<Built<Artifact>, Failure> {
         if let Some(xcode) = &project.ext.xcode {
-            return crate::run::xcode_parts::build(project, found, live, progress, xcode);
+            return crate::run::xcode_parts::build(project, found, writes, progress, xcode);
         }
         let copy = project.copy_dir();
         copy::copy_package(&project.workspace, &copy)
@@ -518,7 +545,7 @@ impl parts::Build<Swift> for Parts {
             )
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         }
-        let files = mutated(found, live, &copy);
+        let files = mutated(found, writes, &copy);
         let started = Instant::now();
         let mut round = 0;
         let settled = settle::settle(&files, || {
@@ -681,7 +708,8 @@ fn artifacts(bundle: &Path, runs: &Path) -> Vec<Artifact> {
 
 /// Each file with mutants, its live ones as the writer takes them: the core's mutant back to the
 /// site the writer writes, numbered by its ordinal.
-pub(crate) fn mutated(found: &Crate<Swift>, live: &BTreeSet<usize>, copy: &Path) -> Vec<Mutated> {
+pub(crate) fn mutated(found: &Crate<Swift>, writes: Writes<'_>, copy: &Path) -> Vec<Mutated> {
+    let Writes { live, recorders } = writes;
     found
         .files
         .iter()
@@ -695,8 +723,42 @@ pub(crate) fn mutated(found: &Crate<Swift>, live: &BTreeSet<usize>, copy: &Path)
                 .filter(|(index, mutant)| live.contains(index) && mutant.file == file.path)
                 .map(|(_, mutant)| (mutant.ordinal, as_site(found, mutant)))
                 .collect(),
+            recorders: recorders
+                .iter()
+                .filter_map(|&index| found.functions.get(index))
+                .filter(|function| function.file == file.path)
+                .filter_map(recorder)
+                .collect(),
         })
         .collect()
+}
+
+/// What records `function`'s whole-number arguments at its body's start, `__mutastic.seen(3,
+/// [("total", String(describing: total))]); `, adding no line break; none for a function that
+/// takes none. `String(describing:)` writes any integer type as its digits, which the core reads.
+fn recorder(function: &Function<Swift>) -> Option<write::Recorder> {
+    if function.numbers.is_empty() {
+        return None;
+    }
+    let values: Vec<String> = function
+        .numbers
+        .iter()
+        .map(|(name, _)| {
+            // A name written in backticks, `default`, is recorded without them.
+            format!(
+                "(\"{}\", String(describing: {name}))",
+                name.trim_matches('`')
+            )
+        })
+        .collect();
+    Some(write::Recorder {
+        at: function.body_open,
+        text: format!(
+            "__mutastic.seen({}, [{}]); ",
+            function.ordinal,
+            values.join(", ")
+        ),
+    })
 }
 
 /// The writer's site for a core mutant: its arm is the mutant's site, its change the whole arm.
@@ -911,7 +973,7 @@ pub(crate) fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcom
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::build::write::{self, Numbered};
+    use crate::build::write::Numbered;
 
     /// The pricing sample's sites, as the site finder recorded them, and its source.
     fn pricing() -> (Project<Swift>, sites::FileSites) {

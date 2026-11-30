@@ -132,18 +132,46 @@ impl Written {
     }
 }
 
-/// An insert's text, at its place, and the arm whose original copy it goes in.
+/// An insert's text, at its place, and the arm whose original copy it goes in: a mutant's, behind
+/// its number, or a recorder's, which is no mutant's.
 struct Insert {
     at: usize,
     text: String,
-    number: u32,
+    number: Option<u32>,
     owner: Option<usize>,
+}
+
+/// Code written at a place that isn't a mutant: a recorder of a function's inputs, at its body's
+/// start. It goes in the original copy of the innermost arm around it, the code that runs while
+/// recording, when no mutant is live.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Recorder {
+    /// The byte it goes before.
+    pub at: usize,
+    pub text: String,
 }
 
 /// `source` with every mutant written into it.
 pub fn write(source: &str, mutants: &[Numbered<'_>]) -> Result<Written, Unwritable> {
+    write_recording(source, mutants, &[])
+}
+
+/// `source` with every mutant written into it, and `recorders` at their places.
+pub fn write_recording(
+    source: &str,
+    mutants: &[Numbered<'_>],
+    recorders: &[Recorder],
+) -> Result<Written, Unwritable> {
     let arms = arms(mutants)?;
-    let inserts = inserts(mutants, &arms);
+    let mut inserts = inserts(mutants, &arms);
+    // A recorder first at its place, so a function's inputs are written before anything it does.
+    let recorded = recorders.iter().map(|recorder| Insert {
+        at: recorder.at,
+        text: recorder.text.clone(),
+        number: None,
+        owner: innermost(&arms, recorder.at),
+    });
+    inserts.splice(0..0, recorded);
     let whole = Span {
         start: 0,
         end: source.len(),
@@ -198,20 +226,23 @@ fn inserts(mutants: &[Numbered<'_>], arms: &[Arm<'_>]) -> Vec<Insert> {
         .filter(|mutant| mutant.site.shape == Shape::Insert)
         .map(|mutant| {
             let at = mutant.site.change.start;
-            let owner = arms
-                .iter()
-                .rposition(|arm| arm.span.start < at && at < arm.span.end);
             Insert {
                 at,
                 text: mutant
                     .site
                     .replacement
                     .replace("{n}", &mutant.number.to_string()),
-                number: mutant.number,
-                owner,
+                number: Some(mutant.number),
+                owner: innermost(arms, at),
             }
         })
         .collect()
+}
+
+/// The innermost arm strictly around byte `at`.
+fn innermost(arms: &[Arm<'_>], at: usize) -> Option<usize> {
+    arms.iter()
+        .rposition(|arm| arm.span.start < at && at < arm.span.end)
 }
 
 struct Writing<'s, 'a> {
@@ -280,7 +311,10 @@ impl Writing<'_, '_> {
         here.sort_by_key(|insert| insert.at);
         for insert in here {
             written.push(self.bytes(cursor, insert.at)?);
-            written.push_copy(&insert.text, insert.number);
+            match insert.number {
+                Some(number) => written.push_copy(&insert.text, number),
+                None => written.push(&insert.text),
+            }
             cursor = insert.at;
         }
         written.push(self.bytes(cursor, to)?);
@@ -422,6 +456,41 @@ mod tests {
             written(source, &sites).text,
             "if (__mutastic.on(1) ? (x < 0) : (x > 0)), let y = f(), !__mutastic.on(2) { g(y) }"
         );
+    }
+
+    #[test]
+    fn a_recorder_goes_at_its_place_in_the_original_and_is_no_mutants() {
+        //            0         1         2         3
+        //            0123456789012345678901234567890123456
+        let source = "func f(n: Int) { if n > 1 { g() } }";
+        let sites = [site(Shape::Statement, (17, 33), (22, 23), ">=")];
+        let numbered = [Numbered {
+            number: 1,
+            site: &sites[0],
+        }];
+        let recorder = Recorder {
+            at: 16,
+            text: " R;".to_owned(),
+        };
+        let written = write_recording(source, &numbered, std::slice::from_ref(&recorder))
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(
+            written.text,
+            "func f(n: Int) { R; if __mutastic.on(1) { if n >= 1 { g() } } else { if n > 1 { g() } } }"
+        );
+        let at = written.text.find(" R;").unwrap_or_default();
+        assert_eq!(written.mutant_at(at + 1), None);
+        assert_eq!(written.arm_at(at + 1), None);
+        // Inside an arm, it goes in the original only: the code that runs while recording.
+        let inside = Recorder {
+            at: 27,
+            text: " R;".to_owned(),
+        };
+        let text = write_recording(source, &numbered, std::slice::from_ref(&inside))
+            .unwrap_or_else(|error| panic!("{error}"))
+            .text;
+        assert_eq!(text.matches(" R;").count(), 1);
+        assert!(text.contains("else { if n > 1 { R; g() } }"), "{text}");
     }
 
     #[test]

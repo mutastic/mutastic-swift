@@ -32,6 +32,7 @@ fn the_mutants_that_cant_compile_are_withdrawn_and_the_build_settles() {
                 .zip(1..)
                 .map(|(site, n)| (n, site))
                 .collect(),
+            recorders: Vec::new(),
         })
         .collect();
     std::fs::write(

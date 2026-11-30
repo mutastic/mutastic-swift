@@ -31,6 +31,8 @@ pub struct Mutated {
     pub source: String,
     /// Its mutants, each with its number.
     pub sites: Vec<(u32, Site)>,
+    /// What records its functions' inputs, while the coverage pass asks.
+    pub recorders: Vec<write::Recorder>,
 }
 
 /// An error the compiler printed: `path:line:column: error: message`.
@@ -303,7 +305,7 @@ fn write_live(
                 site,
             })
             .collect();
-        let written = write::write(&file.source, &live)
+        let written = write::write_recording(&file.source, &live, &file.recorders)
             .map_err(|why| Stalled::Unwritable(file.path.clone(), why))?;
         if std::fs::read_to_string(&file.path).ok().as_deref() != Some(written.text.as_str()) {
             std::fs::write(&file.path, &written.text)?;
@@ -532,6 +534,7 @@ mod tests {
                 ),
             ],
             source,
+            recorders: Vec::new(),
         }
     }
 

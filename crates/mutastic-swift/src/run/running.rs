@@ -116,10 +116,11 @@ impl Running for Swift {
         project: &Project<Self>,
         found: &Crate<Self>,
         live: &BTreeSet<usize>,
-        _recorders: &BTreeSet<usize>,
+        recorders: &BTreeSet<usize>,
         progress: &(dyn Fn(Building) + Sync),
     ) -> Result<Built<Artifact>, Failure> {
-        mutastic_core::parts::Build::build(self, project, found, live, progress)
+        let writes = crate::run::parts::Writes { live, recorders };
+        self.build_recording(project, found, writes, progress)
     }
 
     /// A rule names a declaration as the site finder does: `Pricing.discount`.

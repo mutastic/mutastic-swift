@@ -38,14 +38,14 @@ pub const RUNTIME_MARK: &str =
 pub fn build(
     project: &Project<Swift>,
     found: &Crate<Swift>,
-    live: &BTreeSet<usize>,
+    writes: crate::run::parts::Writes<'_>,
     progress: &(dyn Fn(Building) + Sync),
     xcode: &XcodeRun,
 ) -> Result<Built<Artifact>, Failure> {
     let copy = project.copy_dir();
     copy::copy_package(&project.workspace, &copy)
         .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
-    let mut files = mutated(found, live, &copy);
+    let mut files = mutated(found, writes, &copy);
     with_runtime(project, found, &copy, &mut files)?;
     let destination = destination(xcode.platform)?;
     let build = xcodebuild::Build {
@@ -124,6 +124,7 @@ fn with_runtime(
             path,
             source: text + &block,
             sites: Vec::new(),
+            recorders: Vec::new(),
         });
     }
     Ok(())
