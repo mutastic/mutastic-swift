@@ -1,5 +1,39 @@
 {
   "file" : "assignments.swift",
+  "functions" : [
+    {
+      "base" : "bump",
+      "bodyOpen" : 351,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Counter.bump(by:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "start",
+              "name" : "start",
+              "type" : "Int"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Counter"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "by",
+          "name" : "step",
+          "type" : "Int"
+        }
+      ]
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

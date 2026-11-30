@@ -1,5 +1,176 @@
 {
   "file" : "calls.swift",
+  "functions" : [
+    {
+      "base" : "add",
+      "bodyOpen" : 655,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Cart.add(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[String]"
+            }
+          ],
+          [
+
+          ]
+        ],
+        "kind" : "class",
+        "name" : "Cart"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "item",
+          "type" : "String"
+        }
+      ]
+    },
+    {
+      "base" : "save",
+      "bodyOpen" : 804,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Cart.save()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[String]"
+            }
+          ],
+          [
+
+          ]
+        ],
+        "kind" : "class",
+        "name" : "Cart"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "kind",
+      "bodyOpen" : 936,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Cart.kind(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[String]"
+            }
+          ],
+          [
+
+          ]
+        ],
+        "kind" : "class",
+        "name" : "Cart"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "code",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "name",
+      "bodyOpen" : 1068,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Cart.name(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[String]"
+            }
+          ],
+          [
+
+          ]
+        ],
+        "kind" : "class",
+        "name" : "Cart"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "code",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "check",
+      "bodyOpen" : 1193,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Cart.check(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[String]"
+            }
+          ],
+          [
+
+          ]
+        ],
+        "kind" : "class",
+        "name" : "Cart"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "code",
+          "type" : "Int"
+        }
+      ]
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

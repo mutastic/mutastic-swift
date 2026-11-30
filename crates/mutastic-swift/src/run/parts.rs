@@ -151,7 +151,11 @@ fn add_file(
         if !operators.contains(&operator) {
             continue;
         }
-        let function = function_for(found, project, &path, site);
+        let signature = file
+            .functions
+            .iter()
+            .find(|signature| signature.name == site.scope.name);
+        let function = function_for(found, project, &path, site, signature);
         let occurrence = seen
             .entry((
                 site.scope.name.clone(),
@@ -179,12 +183,14 @@ fn add_file(
 }
 
 /// The index of the declaration `site` is in, added the first time one of its sites is seen, with
-/// the site's closure among its own.
+/// the site's closure among its own. A function's `signature` says where its body opens, its
+/// whole-number parameters, and whether code outside its module can call it.
 fn function_for(
     found: &mut Crate<Swift>,
     project: &Project<Swift>,
     path: &Path,
     site: &Site,
+    signature: Option<&sites::Signature>,
 ) -> usize {
     let range = site.scope.span.start..site.scope.span.end;
     let index = match found
@@ -209,13 +215,14 @@ fn function_for(
                 module: module_of(project, path),
                 file: path.to_path_buf(),
                 range: range.clone(),
-                body_open: range.start,
-                numbers: Vec::new(),
-                public: false,
+                body_open: signature.map_or(range.start, |signature| signature.body_open),
+                numbers: signature.map(sites::Signature::numbers).unwrap_or_default(),
+                public: signature.is_some_and(|signature| signature.is_public),
                 ext: Declaration {
                     kind: site.scope.kind.clone(),
                     inlinable: site.scope.inlinable,
                     closures: Vec::new(),
+                    signature: signature.cloned(),
                 },
             });
             found.functions.len() - 1
@@ -963,6 +970,42 @@ mod tests {
                 .text
         };
         assert_eq!(written(&numbered), written(&direct));
+    }
+
+    #[test]
+    fn a_functions_signature_gives_its_body_its_numbers_and_its_reach() {
+        let (project, file) = pricing();
+        let mut found = Crate::default();
+        add_file(&mut found, &project, &file, OPERATORS);
+        let text = std::fs::read_to_string(project.workspace.join(&file.file))
+            .unwrap_or_else(|error| panic!("{error}"));
+        let discount = found
+            .functions
+            .iter()
+            .find(|function| function.path == "Pricing.discount")
+            .unwrap_or_else(|| panic!("no discount in {:?}", found.functions));
+        assert!(text[..discount.body_open].ends_with("-> Int {"));
+        assert_eq!(discount.numbers, [("total".to_owned(), "Int".to_owned())]);
+        assert!(discount.public);
+        let signature = discount
+            .ext
+            .signature
+            .as_ref()
+            .unwrap_or_else(|| panic!("no signature"));
+        let owner = signature
+            .owner
+            .as_ref()
+            .unwrap_or_else(|| panic!("no owner"));
+        assert_eq!(
+            (owner.kind.as_str(), owner.name.as_str()),
+            ("struct", "Pricing")
+        );
+        assert_eq!(owner.initializers.len(), 1);
+        assert_eq!(
+            owner.initializers[0][0].label.as_deref(),
+            Some("freeShippingFrom")
+        );
+        assert!(owner.initializers[0][0].has_default);
     }
 
     #[test]

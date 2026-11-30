@@ -1,5 +1,68 @@
 {
   "file" : "logical-connector.swift",
+  "functions" : [
+    {
+      "base" : "ships",
+      "bodyOpen" : 184,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "ships(paid:inStock:preorder:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "paid",
+          "name" : "paid",
+          "type" : "Bool"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "inStock",
+          "name" : "inStock",
+          "type" : "Bool"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "preorder",
+          "name" : "preorder",
+          "type" : "Bool"
+        }
+      ],
+      "returns" : "Bool"
+    },
+    {
+      "base" : "check",
+      "bodyOpen" : 257,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "check(a:b:c:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "a",
+          "name" : "a",
+          "type" : "Bool"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "b",
+          "name" : "b",
+          "type" : "Bool"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "c",
+          "name" : "c",
+          "type" : "Bool"
+        }
+      ]
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

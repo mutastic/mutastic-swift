@@ -1,5 +1,284 @@
 {
   "file" : "return-value.swift",
+  "functions" : [
+    {
+      "base" : "total",
+      "bodyOpen" : 288,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Order.total()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[Int]"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "note",
+              "name" : "note",
+              "type" : "String?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Order"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "isPaid",
+      "bodyOpen" : 398,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Order.isPaid(balance:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[Int]"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "note",
+              "name" : "note",
+              "type" : "String?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Order"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "balance",
+          "name" : "balance",
+          "type" : "Double"
+        }
+      ],
+      "returns" : "Bool"
+    },
+    {
+      "base" : "isLarge",
+      "bodyOpen" : 454,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Order.isLarge()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[Int]"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "note",
+              "name" : "note",
+              "type" : "String?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Order"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "Bool"
+    },
+    {
+      "base" : "summary",
+      "bodyOpen" : 504,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Order.summary()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[Int]"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "note",
+              "name" : "note",
+              "type" : "String?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Order"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "comment",
+      "bodyOpen" : 566,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Order.comment()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[Int]"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "note",
+              "name" : "note",
+              "type" : "String?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Order"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "String?"
+    },
+    {
+      "base" : "doubled",
+      "bodyOpen" : 608,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Order.doubled()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[Int]"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "note",
+              "name" : "note",
+              "type" : "String?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Order"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "[Int]"
+    },
+    {
+      "base" : "byName",
+      "bodyOpen" : 700,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Order.byName()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[Int]"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "note",
+              "name" : "note",
+              "type" : "String?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Order"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "[String: Int]"
+    },
+    {
+      "base" : "average",
+      "bodyOpen" : 766,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Order.average()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "items",
+              "name" : "items",
+              "type" : "[Int]"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "note",
+              "name" : "note",
+              "type" : "String?"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Order"
+      },
+      "parameters" : [
+
+      ],
+      "returns" : "Double"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

@@ -1,5 +1,76 @@
 {
   "file" : "arithmetic.swift",
+  "functions" : [
+    {
+      "base" : "total",
+      "bodyOpen" : 200,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "total(price:tax:count:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "price",
+          "name" : "price",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "tax",
+          "name" : "tax",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "count",
+          "name" : "count",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "label",
+      "bodyOpen" : 305,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "label(name:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "name",
+          "name" : "name",
+          "type" : "String"
+        }
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "temperature",
+      "bodyOpen" : 412,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "temperature(celsius:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "celsius",
+          "name" : "celsius",
+          "type" : "Double"
+        }
+      ],
+      "returns" : "Double"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

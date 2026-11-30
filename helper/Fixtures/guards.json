@@ -1,5 +1,50 @@
 {
   "file" : "guards.swift",
+  "functions" : [
+    {
+      "base" : "ship",
+      "bodyOpen" : 321,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "ship(weight:address:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "weight",
+          "name" : "weight",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "address",
+          "name" : "address",
+          "type" : "String?"
+        }
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "positives",
+      "bodyOpen" : 738,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "positives(_:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "values",
+          "type" : "[Int]"
+        }
+      ],
+      "returns" : "[Int]"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

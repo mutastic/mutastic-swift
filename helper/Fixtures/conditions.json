@@ -1,5 +1,118 @@
 {
   "file" : "conditions.swift",
+  "functions" : [
+    {
+      "base" : "greeting",
+      "bodyOpen" : 272,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Door.greeting(member:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "isOpen",
+              "name" : "isOpen",
+              "type" : "Bool"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "isLocked",
+              "name" : "isLocked",
+              "type" : "Bool"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Door"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "member",
+          "name" : "member",
+          "type" : "Bool"
+        }
+      ],
+      "returns" : "String"
+    },
+    {
+      "base" : "close",
+      "bodyOpen" : 374,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Door.close()",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "isOpen",
+              "name" : "isOpen",
+              "type" : "Bool"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "isLocked",
+              "name" : "isLocked",
+              "type" : "Bool"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Door"
+      },
+      "parameters" : [
+
+      ]
+    },
+    {
+      "base" : "name",
+      "bodyOpen" : 537,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Door.name(of:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : false,
+              "label" : "isOpen",
+              "name" : "isOpen",
+              "type" : "Bool"
+            },
+            {
+              "hasDefault" : false,
+              "label" : "isLocked",
+              "name" : "isLocked",
+              "type" : "Bool"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Door"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "of",
+          "name" : "user",
+          "type" : "String?"
+        }
+      ],
+      "returns" : "String"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

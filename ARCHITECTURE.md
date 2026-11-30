@@ -200,6 +200,33 @@ Every offset is a byte of the file as it is on disk, from 0, with `end` the byte
 | `subject` | Only for an `insert`: the code it's about, `let user = session.user`, for the card |
 | `arid` | Only for a mutant made but not run, the reason in the contract's words: `arid: only writes output`, `arid: only a failed check's message`, `arid: only checks a C call's result` |
 
+### A function
+
+A file's line has `functions` too: the signature of each function that holds a site, for the
+recorder of its inputs and the test a card suggests (`build/sites.rs`'s `Signature`).
+
+```json
+{"name": "Pricing.discount(total:)", "base": "discount", "returns": "Int", "isStatic": false,
+ "isPublic": true, "effects": [], "bodyOpen": 401,
+ "parameters": [{"label": "total", "name": "total", "type": "Int", "hasDefault": false}],
+ "owner": {"kind": "struct", "name": "Pricing",
+           "initializers": [[{"label": "freeShippingFrom", "name": "freeShippingFrom",
+                              "type": "Int", "hasDefault": true}]]}}
+```
+
+| Field | What it is |
+|---|---|
+| `name` | The scope's name, as each of its sites' `scope` gives it |
+| `base` | Its own name, as a call writes it |
+| `parameters` | Each as a call writes it: `label` (none for `_`), its `name` in the body, its `type` as written, `hasDefault` |
+| `returns` | Its result type as written; none for `Void` |
+| `isStatic`, `isPublic` | `static` or `class`; `public` or `open`, so code outside its module can call it with any input |
+| `effects` | `async`, `throws`: a call needs `await` or `try` |
+| `owner` | The type it's declared in directly, `kind` and `name`, with each `initializers`' parameters: a struct's memberwise initializer when it declares none (a `let` with a value isn't a parameter, a `var` with one has a default). None for a function at the top level |
+| `bodyOpen` | The byte after its body's `{` |
+
+The field is new within schema 1: it adds, and changes no field's meaning.
+
 ### Declarations
 
 `synsites --declarations` prints each file's functions instead, for the report, which shows each

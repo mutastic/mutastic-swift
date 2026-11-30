@@ -1,5 +1,32 @@
 {
   "file" : "bitwise.swift",
+  "functions" : [
+    {
+      "base" : "flags",
+      "bodyOpen" : 132,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "flags(read:write:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "read",
+          "name" : "read",
+          "type" : "UInt8"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "write",
+          "name" : "write",
+          "type" : "UInt8"
+        }
+      ],
+      "returns" : "UInt8"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

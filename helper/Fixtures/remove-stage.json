@@ -1,5 +1,25 @@
 {
   "file" : "remove-stage.swift",
+  "functions" : [
+    {
+      "base" : "report",
+      "bodyOpen" : 233,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "report(_:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "scores",
+          "type" : "[Int]"
+        }
+      ],
+      "returns" : "Int"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

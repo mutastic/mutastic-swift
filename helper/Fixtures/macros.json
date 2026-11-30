@@ -1,5 +1,32 @@
 {
   "file" : "macros.swift",
+  "functions" : [
+    {
+      "base" : "check",
+      "bodyOpen" : 148,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "check(a:b:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "a",
+          "name" : "a",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : false,
+          "label" : "b",
+          "name" : "b",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    }
+  ],
   "inactive" : 0,
   "schema" : 1,
   "sites" : [

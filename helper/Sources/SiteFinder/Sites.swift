@@ -38,9 +38,11 @@ public func sites(
     output: output
   )
   SiteVisitor(collector: collector).walk(folded)
+  let functions = Set(collector.ordered.filter { $0.scope.kind == "function" }.map(\.scope.name))
   return FileSites(
     file: file, sites: collector.ordered, inactive: collector.inactive,
-    unparsed: collector.unparsed)
+    unparsed: collector.unparsed,
+    functions: Signatures.of(parsed, names: functions, source: source))
 }
 
 /// The sites in `text`: for tests and fixtures.
