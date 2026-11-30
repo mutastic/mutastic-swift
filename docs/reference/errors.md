@@ -49,6 +49,19 @@ mutastic: m86f9a31e isn't a mutant of pricing. There's one called m86f9a31d.
 `mutastic mutants` lists every mutant's id; a card, `next` and `explain` name the one they're
 about.
 
+## A directory that isn't there
+
+A directory named that doesn't exist, mistyped say, is said as you typed it:
+
+```sh
+mutastic run samples/pricing/nosuch
+```
+
+<!-- output: errors/no-directory -->
+```text
+mutastic: there's no directory samples/pricing/nosuch
+```
+
 ## A command it doesn't have
 
 See [a mistyped command](../troubleshooting.md#a-mistyped-command).

@@ -497,13 +497,14 @@ fn the_docs_show_what_each_format_prints() {
 fn the_docs_show_what_the_errors_print() {
     let work = work("errors", &["pricing"]);
     let mut shown = BTreeMap::new();
-    let cases: [(&str, &[&str]); 3] = [
+    let cases: [(&str, &[&str]); 4] = [
         (
             "unknown-option",
             &["run", "samples/pricing", "--formt=agent"],
         ),
         ("option-value", &["run", "samples/pricing", "--format=agnt"]),
         ("unknown-id", &["verify", "m86f9a31e", "samples/pricing"]),
+        ("no-directory", &["run", "samples/pricing/nosuch"]),
     ];
     for (name, args) in cases {
         let ran = mutastic(work.path(), args);
