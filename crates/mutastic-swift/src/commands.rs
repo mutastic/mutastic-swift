@@ -721,8 +721,11 @@ const ENVIRONMENT: &[Entry] = &[
         name: "MUTASTIC_SWIFT_ENGINE",
         meaning: "A Swift edition's mutastic to run in a Swift project, such as one built from \
                   its source",
-        detail: "The Swift edition isn't released yet: without this, a Swift package or Xcode \
-                 project is refused.",
+        detail: "Unless set, the Swift edition installed in `~/.mutastic/swift-<version>/`, by \
+                 `just install` in its checkout or fetched from its releases: the newest of this \
+                 mutastic's minor version, or else the newest. With none installed, the release \
+                 for this machine is fetched the first time; with none published, a Swift \
+                 package or Xcode project is refused.",
     },
     Entry {
         name: "MUTASTIC_JAVA_HOME",
