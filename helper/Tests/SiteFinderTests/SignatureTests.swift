@@ -101,3 +101,36 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(found["plain(total:)"]?.returnsAt == nil)
   #expect(found["log(total:)"]?.returnsAt == nil)
 }
+
+@Test func aFunctionATestCantReachIsHidden() throws {
+  let text = """
+    struct Open {
+      func shown(n: Int) -> Int { n > 1 ? n : 0 }
+      private func closed(n: Int) -> Int { n > 1 ? n : 0 }
+      fileprivate func filed(n: Int) -> Int { n > 1 ? n : 0 }
+      private(set) var count = 0
+    }
+    private struct Shut {
+      func inside(n: Int) -> Int { n > 1 ? n : 0 }
+    }
+    extension Shut {
+      func extended(n: Int) -> Int { n > 1 ? n : 0 }
+    }
+    private extension Open {
+      func privately(n: Int) -> Int { n > 1 ? n : 0 }
+    }
+    func outer(n: Int) -> Int {
+      func local(m: Int) -> Int { m > 1 ? m : 0 }
+      return local(m: n) > 2 ? 1 : 0
+    }
+    """
+  let found = signatures(text)
+  let hidden = found.values.filter(\.isHidden).map(\.name).sorted()
+  #expect(
+    hidden == [
+      "Open.closed(n:)", "Open.filed(n:)", "Open.privately(n:)", "Shut.extended(n:)",
+      "Shut.inside(n:)", "outer(n:).local(m:)",
+    ])
+  #expect(try #require(found["Open.shown(n:)"]).isHidden == false)
+  #expect(try #require(found["outer(n:)"]).isHidden == false)
+}

@@ -2,11 +2,12 @@
 //! from the signature the site finder gave ([`crate::build::sites::Signature`]). A suggested test,
 //! and the starting point for a function no test reaches, are a call like this and its result.
 //!
-//! A function is called only when a test can make every value it needs from whole numbers, as
-//! every edition suggests: its own parameters are all integer types, and it's at the top level,
-//! `static`, or on a type with an initializer whose parameters without a default are all integers
-//! too. The values of a call, a suggestion's, are those initializer parameters' first, then the
-//! function's own, in order.
+//! A function is called only when a test can reach it with `@testable import`: it isn't
+//! `private` or `fileprivate`, nor in a type that is, nor inside another function. And only when
+//! a test can make every value it needs from whole numbers, as every edition suggests: its own
+//! parameters are all integer types, and it's at the top level, `static`, or on a type with an
+//! initializer whose parameters without a default are all integers too. The values of a call, a
+//! suggestion's, are those initializer parameters' first, then the function's own, in order.
 
 use crate::build::sites::{Parameter, Signature, is_whole_number};
 
@@ -42,12 +43,15 @@ pub enum On {
 }
 
 impl Call {
-    /// The call `signature` is made by, when a test can make all it needs from whole numbers.
+    /// The call `signature` is made by, when a test can reach it and make all it needs from
+    /// whole numbers. A probe of one it can't reach fails to build, and takes its target's others
+    /// with it.
     pub fn of(signature: &Signature) -> Option<Call> {
-        if !signature
-            .parameters
-            .iter()
-            .all(|parameter| is_whole_number(&parameter.type_name))
+        if signature.is_hidden
+            || !signature
+                .parameters
+                .iter()
+                .all(|parameter| is_whole_number(&parameter.type_name))
         {
             return None;
         }
@@ -293,6 +297,7 @@ mod tests {
             returns: Some("Int".to_owned()),
             is_static: false,
             is_public: true,
+            is_hidden: false,
             effects: Vec::new(),
             owner,
             body_open: 0,
@@ -340,6 +345,15 @@ mod tests {
         fee.effects.clear();
         let top = Call::of(&fee).unwrap_or_else(|| panic!("no call"));
         assert_eq!(top.with(&[7]), "shipping(7)");
+    }
+
+    #[test]
+    fn a_function_a_test_cant_reach_has_no_call() {
+        let total = parameter(Some("total"), "total", "Int", false);
+        let mut hidden = signature(vec![total], pricing(vec![Vec::new()]));
+        assert!(Call::of(&hidden).is_some());
+        hidden.is_hidden = true;
+        assert_eq!(Call::of(&hidden), None);
     }
 
     #[test]

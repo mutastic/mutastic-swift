@@ -111,6 +111,7 @@ mod tests {
             returns: Some("Int".to_owned()),
             is_static: false,
             is_public: true,
+            is_hidden: false,
             effects: vec!["throws".to_owned()],
             owner: Some(Owner {
                 kind: "struct".to_owned(),

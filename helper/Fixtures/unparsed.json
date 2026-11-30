@@ -7,6 +7,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "combine(a:b:c:)",
@@ -39,6 +40,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "fine(a:)",

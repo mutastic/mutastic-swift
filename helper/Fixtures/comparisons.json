@@ -7,6 +7,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "same(a:b:)",
@@ -32,6 +33,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "missing(name:)",
@@ -52,6 +54,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "isFlag(_:)",
