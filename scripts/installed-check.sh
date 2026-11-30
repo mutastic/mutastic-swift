@@ -1,19 +1,49 @@
 #!/bin/sh
-# Checks the edition as it's installed: `just install` into a home of its own, then mutastic-swift
-# run from there, and through a link to it as a PATH directory would hold, lists samples/pricing's
-# mutants with no MUTASTIC_SWIFT_SYNSITES, finding synsites beside it. The nightly runs it on macOS
-# and Linux; it builds for release, so it takes minutes.
+# Checks the edition as it's installed: `just install` into a home of its own, or a release archive
+# unpacked there as the front door's first-use fetch unpacks it, then mutastic-swift run from there,
+# and through a link to it as a PATH directory would hold, lists samples/pricing's mutants with no
+# MUTASTIC_SWIFT_SYNSITES, finding synsites beside it. The nightly runs it on macOS and Linux, and
+# the release on each archive it publishes; built here, it builds for release, so it takes minutes.
 #
-#   sh scripts/installed-check.sh
+#   sh scripts/installed-check.sh [mutastic-swift-<version>-<target>.tar.gz]
 set -eu
+archive=
+case $# in
+  0) ;;
+  1) archive=$(cd "$(dirname "$1")" && pwd)/$(basename "$1") ;;
+  *)
+    sed -n '8s/^# */usage: /p' "$0" >&2
+    exit 2
+    ;;
+esac
 top=$(cd "$(dirname "$0")/.." && pwd)
 cd "$top"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-MUTASTIC_HOME="$work/home" just install
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
 installed="$work/home/swift-$version"
+if [ -n "$archive" ]; then
+  # The archive holds one directory, mutastic-swift-<version>-<target>/, and nothing beside it.
+  name=$(basename "$archive" .tar.gz)
+  case $name in
+    "mutastic-swift-$version-"*) ;;
+    *)
+      echo "installed-check: $archive isn't named mutastic-swift-$version-<target>.tar.gz" >&2
+      exit 1
+      ;;
+  esac
+  tops=$(tar -tzf "$archive" | sed 's|/.*||' | sort -u)
+  [ "$tops" = "$name" ] || {
+    echo "installed-check: $archive should hold only $name/, but holds: $tops" >&2
+    exit 1
+  }
+  mkdir -p "$work/unpacked" "$installed"
+  tar -xzf "$archive" -C "$work/unpacked"
+  cp "$work/unpacked/$name/"* "$installed/"
+else
+  MUTASTIC_HOME="$work/home" just install
+fi
 for file in mutastic-swift synsites LICENSE NOTICE README.md; do
   [ -f "$installed/$file" ] || {
     echo "installed-check: $installed has no $file" >&2
