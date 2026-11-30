@@ -230,11 +230,10 @@ private final class FunctionFinder: SyntaxVisitor {
     var names = [name]
     var ancestor = declaration.parent
     while let around = ancestor {
+      let group = around.isProtocol(DeclGroupSyntax.self)
       if let type = around.as(ExtensionDeclSyntax.self) {
         names.insert(type.extendedType.trimmedDescription, at: 0)
-      } else if around.isProtocol(DeclGroupSyntax.self),
-        let type = around.asProtocol(NamedDeclSyntax.self)
-      {
+      } else if group, let type = around.asProtocol(NamedDeclSyntax.self) {
         names.insert(type.name.text, at: 0)
       }
       ancestor = around.parent
