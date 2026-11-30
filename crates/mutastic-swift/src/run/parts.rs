@@ -21,11 +21,13 @@ use mutastic_core::failure::{Code, Failure};
 use mutastic_core::parts::{self, Building, Built, Outcome, Round, Switches, Test};
 use mutastic_core::project::Project;
 use mutastic_core::sites::{Change, Crate, File, Form, Function, Mutant};
+use mutastic_core::twins;
 
 use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
 use crate::project::{copy, package};
+use crate::run::edition::{DEFAULTS, STRONGER};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
 use crate::run::xcode::BuildSystem;
 use crate::runner::binary::{self, Run};
@@ -114,6 +116,7 @@ impl parts::SiteFinder<Swift> for Parts {
         for file in files {
             add_file(&mut found, project, &file, operators);
         }
+        twins::mark(&mut found.mutants, DEFAULTS, STRONGER);
         found
     }
 }
@@ -278,7 +281,7 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
             },
         ),
     };
-    Mutant {
+    let mut mutant = Mutant {
         ordinal: u32::try_from(place.index + 1).unwrap_or(u32::MAX),
         id,
         fingerprint,
@@ -300,7 +303,11 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
         claimed: None,
         skipped: site.arid.clone(),
         twin_keys: Vec::new(),
-    }
+    };
+    // Two operators that make the same arm are twins: a returned comparison made `true` by
+    // mutastic/return-value and by mutastic/remove-conditional.
+    mutant.twin_keys = vec![twins::code_key(&mutant)];
+    mutant
 }
 
 /// The arm's bytes with only the site's change in them.

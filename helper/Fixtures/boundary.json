@@ -60,6 +60,56 @@
         "start" : 89
       },
       "caret" : {
+        "end" : 98,
+        "start" : 89
+      },
+      "column" : 3,
+      "end" : 98,
+      "line" : 3,
+      "operator" : "mutastic/return-value",
+      "original" : "age >= 18",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 89
+    },
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
+        "end" : 98,
+        "start" : 89
+      },
+      "column" : 3,
+      "end" : 98,
+      "line" : 3,
+      "operator" : "mutastic/return-value",
+      "original" : "age >= 18",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 100,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isAdult(age:)",
+        "start" : 54
+      },
+      "start" : 89
+    },
+    {
+      "arm" : {
+        "end" : 98,
+        "shape" : "statement",
+        "start" : 89
+      },
+      "caret" : {
         "end" : 95,
         "start" : 93
       },
