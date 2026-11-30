@@ -20,8 +20,6 @@ on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   workflow_dispatch:
-  # TRIAL ONLY, removed before merge: the untried targets, tried on this pull request.
-  pull_request:
 
 permissions:
   contents: read
