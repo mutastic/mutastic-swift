@@ -51,7 +51,9 @@ about.
 
 ## A directory that isn't there
 
-A directory named that doesn't exist, mistyped say, is said as you typed it:
+A directory named that doesn't exist, mistyped say, is said as you typed it, with where it was
+looked for. Then what to test instead, and the command on it: a directory beside it a slip away
+from its name, else the package it would be in:
 
 ```sh
 mutastic run samples/pricing/nosuch
@@ -59,7 +61,9 @@ mutastic run samples/pricing/nosuch
 
 <!-- output: errors/no-directory -->
 ```text
-mutastic: there's no directory samples/pricing/nosuch
+mutastic: there's no directory samples/pricing/nosuch in /home/you/project.
+The package there is pricing, in samples/pricing. To test it:
+  mutastic run samples/pricing
 ```
 
 ## A command it doesn't have

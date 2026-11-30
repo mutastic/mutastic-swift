@@ -1,1 +1,3 @@
-mutastic: there's no directory samples/pricing/nosuch
+mutastic: there's no directory samples/pricing/nosuch in /home/you/project.
+The package there is pricing, in samples/pricing. To test it:
+  mutastic run samples/pricing

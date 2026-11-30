@@ -449,6 +449,17 @@ fn stopped_with(stderr: &str) -> String {
         .collect()
 }
 
+/// `text` with the work directory, where a refusal says it looked, as a reader's project
+/// directory, `/home/you/project`: the same on every machine.
+fn at_home(text: &str, work: &Path) -> String {
+    let real = std::fs::canonicalize(work).unwrap_or_else(|_| work.to_path_buf());
+    text.replace(&real.display().to_string(), HOME)
+        .replace(&work.display().to_string(), HOME)
+}
+
+/// Where the docs show the reader's project.
+const HOME: &str = "/home/you/project";
+
 /// The troubleshooting page: no project, a mistyped command, and tests that fail with no mutant.
 #[test]
 fn the_docs_show_what_troubleshooting_prints() {
@@ -458,7 +469,10 @@ fn the_docs_show_what_troubleshooting_prints() {
     std::fs::create_dir_all(work.path().join("nowhere")).unwrap();
     let nowhere = mutastic(work.path(), &["run", "nowhere"]);
     assert_eq!(nowhere.code, Some(2), "{}", nowhere.stderr);
-    shown.insert("troubleshooting/no-project".into(), nowhere.stderr);
+    shown.insert(
+        "troubleshooting/no-project".into(),
+        at_home(&nowhere.stderr, work.path()),
+    );
     let mistyped = mutastic(work.path(), &["verfiy", DISCOUNT_EDGE, "samples/pricing"]);
     assert_eq!(mistyped.code, Some(2), "{}", mistyped.stderr);
     shown.insert("troubleshooting/mistyped".into(), mistyped.stderr);
@@ -509,7 +523,10 @@ fn the_docs_show_what_the_errors_print() {
     for (name, args) in cases {
         let ran = mutastic(work.path(), args);
         assert_eq!(ran.code, Some(2), "{name}: {}", ran.stderr);
-        shown.insert(format!("errors/{name}"), stopped_with(&ran.stderr));
+        shown.insert(
+            format!("errors/{name}"),
+            at_home(&stopped_with(&ran.stderr), work.path()),
+        );
     }
     check(&shown);
 }
