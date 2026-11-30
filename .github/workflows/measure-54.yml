@@ -71,7 +71,7 @@ jobs:
           - {name: swift-service-lifecycle, git: https://github.com/swift-server/swift-service-lifecycle, commit: 41bfb86163f6f159a1865ec14b34c66016713fdb}
           - {name: swift-subprocess, git: https://github.com/swiftlang/swift-subprocess, commit: d0419667c977904ba2b16889bfed1e317b818b22}
           - {name: swift-case-paths, git: https://github.com/pointfreeco/swift-case-paths, commit: 57160303c3954432637a536d503d4c50f42bcaf6}
-          - {name: swift-dependencies, git: https://github.com/pointfreeco/swift-dependencies, commit: 2f83b70a6fbf45795dd40ccaa907bad3c8d93fe1}
+          - {name: swift-dependencies, git: https://github.com/pointfreeco/swift-dependencies, commit: 2f83b70a6fbf45795dd40ccaa907bad3c8d93fe1, args: --build-system=swiftpm}
           - {name: swift-protobuf, git: https://github.com/apple/swift-protobuf, commit: fed2f76413026cb0ae90999a8c9116949dfe6aa6}
           - {name: swift-openapi-generator, git: https://github.com/apple/swift-openapi-generator, commit: a800057676919e8ec551922d92dcbb4d386df4c5}
           - {name: swift-nio, git: https://github.com/apple/swift-nio, commit: 039d70fe60720e8db699b3c7367977ca3167bec2}
@@ -116,7 +116,7 @@ jobs:
           "$PWD/bin/$side/synsites" "\$@" | tee "$PWD/out/synsites-$side/\$\$-\$RANDOM.jsonl"
           EOF
             chmod +x "bin/$side/synsites-logged"
-            MUTASTIC_SWIFT_SYNSITES="$PWD/bin/$side/synsites-logged" bin/$side/mutastic-swift mutants project \
+            MUTASTIC_SWIFT_SYNSITES="$PWD/bin/$side/synsites-logged" bin/$side/mutastic-swift mutants project ${{ matrix.args }} \
               > "out/mutants-$side.txt" 2> "out/mutants-$side.err"
             echo "$side: exit $?"
             tail -n 4 "out/mutants-$side.txt"
@@ -140,7 +140,7 @@ jobs:
             exit 0
           fi
           ids=$(paste -sd, out/newly-arid.txt)
-          MUTASTIC_SWIFT_SYNSITES="$PWD/bin/before/synsites" bin/before/mutastic-swift run project \
+          MUTASTIC_SWIFT_SYNSITES="$PWD/bin/before/synsites" bin/before/mutastic-swift run project ${{ matrix.args }} \
             --only="$ids" --kill-matrix --format=jsonl --progress=counter \
             > out/run-before.jsonl 2> out/run-before.err
           echo "exit $?" | tee out/run-before.exit
