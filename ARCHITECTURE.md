@@ -118,6 +118,12 @@ each mutant's limit from what its tests took. A run that started no test judged 
 catch, and never a survivor. (The core's run now does the baseline and limits; these readers are
 what its `TestRunner` stands on.)
 
+A time limit kills with `SIGKILL`, never `SIGTERM`, and a script that wraps Swift tests in a time
+limit of its own (the corpus's, a measurement's, a CI step's) must do the same: `timeout -s KILL
+120 swift test`, not `timeout 120 swift test`. A package's tests may treat `SIGTERM` as a graceful
+shutdown, as swift-service-lifecycle's do, so it may not end a test that hangs, and the wrapper's
+limit doesn't hold.
+
 ## Tests
 
 | Where | What it holds |
