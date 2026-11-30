@@ -261,23 +261,28 @@ impl Running for Swift {
         result.killed_with = Some(format!("crash: {signal}"));
     }
 
-    /// How a test failed: an issue Swift Testing recorded, or an XCTest assertion, both a check
-    /// of the test's own.
+    /// How a test failed, from what the run said of its first issue: a failed check (`#expect`,
+    /// `XCTAssert…`), caught by assertion, or a thrown error, caught by the error, not by an
+    /// assertion. Its origin is `assertion` or `unknown` ([`crate::runner::origin`]).
     fn caught(
         &self,
         _: &Artifact,
         _: &Path,
         _: &Mutant,
-        _: Option<&str>,
-        _: &str,
+        name: Option<&str>,
+        output: &str,
         _: bool,
         _: Duration,
     ) -> Caught {
+        let origin = name.map_or("unknown", |name| crate::runner::origin::of(output, name));
         Caught {
-            with: "assertion".to_owned(),
-            by_assertion: true,
+            with: name.map_or_else(
+                || "failed".to_owned(),
+                |name| crate::runner::origin::caught_with(output, name),
+            ),
+            by_assertion: origin == "assertion",
             input: None,
-            origin: None,
+            origin: Some(origin.to_owned()),
         }
     }
 

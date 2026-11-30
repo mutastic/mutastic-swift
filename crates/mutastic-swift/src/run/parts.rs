@@ -882,6 +882,7 @@ pub(crate) fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcom
         .map(|result| result.test.id.clone())
         .collect();
     let crashed = report.crashed() && started > 0;
+    let stdout = crate::runner::origin::said(&report);
     let failure = if crashed {
         Some("crash".to_owned())
     } else {
@@ -895,6 +896,7 @@ pub(crate) fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcom
         took,
         started,
         signal: report.signal,
+        stdout,
         ..Outcome::default()
     }
 }
