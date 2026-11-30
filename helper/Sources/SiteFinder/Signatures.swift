@@ -144,16 +144,50 @@ private final class FunctionFinder: SyntaxVisitor {
   }
 
   /// The one expression `body` holds and returns without a `return`, if it's that: an `if` or a
-  /// `switch` that is the body's value counts, as Swift returns it too.
+  /// `switch` that is the body's value counts, as Swift returns it too. One whose branches
+  /// `return` is statements, not a value: a `return` before it wouldn't build.
   private func implicitlyReturned(_ body: CodeBlockSyntax) -> Syntax? {
-    guard body.statements.count == 1, let item = body.statements.first else { return nil }
+    guard body.statements.count == 1, let item = body.statements.first,
+      let expression = Self.expression(item), Self.yields(expression)
+    else { return nil }
+    return Syntax(expression)
+  }
+
+  /// The expression `item` is, written as a statement or not.
+  private static func expression(_ item: CodeBlockItemSyntax) -> ExprSyntax? {
     switch item.item {
-    case .expr(let expression): return Syntax(expression)
-    case .stmt(let statement):
-      guard let expression = statement.as(ExpressionStmtSyntax.self) else { return nil }
-      return Syntax(expression)
+    case .expr(let expression): return expression
+    case .stmt(let statement): return statement.as(ExpressionStmtSyntax.self)?.expression
     default: return nil
     }
+  }
+
+  /// Whether `expression` gives a value as Swift's `if` and `switch` expressions do: an `if` has
+  /// an `else`, and each branch is one expression that gives a value too, or a `throw`. A
+  /// `return`, `break` or `continue` in a branch makes it statements.
+  private static func yields(_ expression: ExprSyntax) -> Bool {
+    if let choice = expression.as(IfExprSyntax.self) {
+      guard branch(choice.body.statements), let otherwise = choice.elseBody else { return false }
+      switch otherwise {
+      case .ifExpr(let next): return yields(ExprSyntax(next))
+      case .codeBlock(let block): return branch(block.statements)
+      }
+    }
+    if let choice = expression.as(SwitchExprSyntax.self) {
+      return choice.cases.allSatisfy { element in
+        guard case .switchCase(let arm) = element else { return false }
+        return branch(arm.statements)
+      }
+    }
+    return true
+  }
+
+  /// Whether `statements`, a branch of an `if` or a `switch`, give it a value.
+  private static func branch(_ statements: CodeBlockItemListSyntax) -> Bool {
+    guard statements.count == 1, let item = statements.first else { return false }
+    if case .stmt(let statement) = item.item, statement.is(ThrowStmtSyntax.self) { return true }
+    guard let expression = expression(item) else { return false }
+    return yields(expression)
   }
 
   /// The type `node` is declared in, directly: not one a closure or another function holds it in.
