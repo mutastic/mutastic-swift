@@ -102,6 +102,35 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(found["log(total:)"]?.returnsAt == nil)
 }
 
+@Test func aBodyWhoseBranchesReturnIsStatements() throws {
+  let text = """
+    struct E: Error {}
+    func reason(status: Int) -> String {
+      switch status {
+      case 200: return "OK"
+      default: return "Unknown"
+      }
+    }
+    func sign(total: Int) -> Int {
+      if total > 1 { return 2 } else { return 3 }
+    }
+    func nested(total: Int) -> Int {
+      if total > 1 { if total > 5 { return 9 } else { 2 } } else { 3 }
+    }
+    func strict(total: Int) throws -> Int {
+      switch total {
+      case 0: throw E()
+      default: total > 1 ? 2 : 3
+      }
+    }
+    """
+  let found = signatures(text)
+  #expect(found["reason(status:)"]?.returnsAt == nil)
+  #expect(found["sign(total:)"]?.returnsAt == nil)
+  #expect(found["nested(total:)"]?.returnsAt == nil)
+  #expect(found["strict(total:)"]?.returnsAt != nil)
+}
+
 @Test func aFunctionATestCantReachIsHidden() throws {
   let text = """
     struct Open {

@@ -142,7 +142,9 @@ fn a_run_leaves_nothing_in_the_temporary_directory() {
 /// Functions whose body is one expression, which Swift returns without a `return`: a ternary, an
 /// `if` expression and a `switch` expression. The recorder of each one's inputs goes before its
 /// expression, ending in `return`, so the expression stays the result: the build passes, the
-/// tests pass as they did, and each function's inputs are recorded.
+/// tests pass as they did, and each function's inputs are recorded. A `switch` or an `if` whose
+/// branches `return` is statements, and a `return` before it wouldn't build: its recorder goes
+/// first in the body. A `throw` in a branch keeps a `switch` an expression.
 const ONE_EXPRESSION: &str = r#"
   public func tier(total: Int) -> String { total >= 100 ? "gold" : "plain" }
 
@@ -157,7 +159,29 @@ const ONE_EXPRESSION: &str = r#"
     default: 4
     }
   }
+
+  public func reason(status: Int) -> Int {
+    switch status {
+    case 200: return 0
+    case 404: return 1
+    default: return status / 100
+    }
+  }
+
+  public func sign(total: Int) -> Int {
+    if total > 0 { return 1 } else { return 0 }
+  }
+
+  public func checked(items: Int) throws -> Int {
+    switch items {
+    case ..<0: throw Refused()
+    case 0: 0
+    default: items > 5 ? 2 : 1
+    }
+  }
 }
+
+public struct Refused: Error {}
 "#;
 
 /// A test of each that misses a mutant, away from an edge or checking too little, so the mutant
@@ -173,6 +197,18 @@ const ONE_EXPRESSION_TESTS: &str = r#"
 
 @Test func handlings() {
   #expect(Pricing().handling(items: 2) > 0)
+}
+
+@Test func reasons() {
+  #expect(Pricing().reason(status: 500) >= 0)
+}
+
+@Test func signs() {
+  #expect(Pricing().sign(total: 3) == 1)
+}
+
+@Test func checks() throws {
+  #expect(try Pricing().checked(items: 3) > 0)
 }
 "#;
 
@@ -218,6 +254,9 @@ fn a_one_expression_body_keeps_its_result_with_its_inputs_recorded() {
         ("tier", "total", 150),
         ("band", "total", 80),
         ("handling", "items", 2),
+        ("reason", "status", 500),
+        ("sign", "total", 3),
+        ("checked", "items", 3),
     ] {
         let theirs: Vec<&&serde_json::Value> = mutants
             .iter()
