@@ -22,6 +22,8 @@ pub struct Call {
     pub parameters: Vec<Parameter>,
     /// `try `, `await `, or both: what a call needs before it, as Swift writes them.
     pub prefix: &'static str,
+    /// The type it gives back, as written; none for `Void`.
+    pub returns: Option<String>,
 }
 
 /// What a call is made on.
@@ -71,7 +73,27 @@ impl Call {
             name: signature.base.clone(),
             parameters: signature.parameters.clone(),
             prefix,
+            returns: signature.returns.clone(),
         })
+    }
+
+    /// Whether a probe can call it and write its result back as Swift: it isn't `async`, and it
+    /// gives back a whole number or a `Bool`, which a test compares with a literal.
+    pub fn probed(&self) -> bool {
+        !self.prefix.contains("await")
+            && self
+                .returns
+                .as_deref()
+                .is_some_and(|returns| returns == "Bool" || is_whole_number(returns))
+    }
+
+    /// Every parameter the call passes, the receiver's first, each with its type.
+    pub fn passed(&self) -> Vec<&Parameter> {
+        let receiver = match &self.on {
+            On::Value { parameters, .. } => parameters.iter().collect(),
+            _ => Vec::new(),
+        };
+        receiver.into_iter().chain(&self.parameters).collect()
     }
 
     /// The names of the values a call takes, in order: the receiver's, then the function's own.
@@ -86,6 +108,12 @@ impl Call {
     /// The call with `values`, the receiver's first: `Pricing(freeShippingFrom: 40).shipping(total:
     /// 39)`, its prefix before it.
     pub fn with(&self, values: &[i128]) -> String {
+        let written: Vec<String> = values.iter().map(i128::to_string).collect();
+        self.with_written(&written)
+    }
+
+    /// The call with each value written as given, `Int(values[0])!`: the receiver's first.
+    pub fn with_written(&self, values: &[String]) -> String {
         let (receiver, own) = match &self.on {
             On::Value { parameters, .. } => values.split_at(parameters.len().min(values.len())),
             _ => (&[][..], values),
@@ -131,7 +159,7 @@ fn named(parameters: &[Parameter]) -> Vec<String> {
 }
 
 /// `total: 100, 7`: each value after its parameter's label, if it has one.
-fn arguments(parameters: &[Parameter], values: &[i128]) -> String {
+fn arguments(parameters: &[Parameter], values: &[String]) -> String {
     parameters
         .iter()
         .zip(values)
@@ -151,6 +179,96 @@ pub fn expectation(call: &str, today: &str) -> String {
         "false" => format!("#expect(!({call}))"),
         today => format!("#expect({call} == {today})"),
     }
+}
+
+/// The suggested test's name, as the Java and Rust editions name one, in Swift's case: by where
+/// a call of one argument sits, `discountAtTheTotalEdge`, `discountWhenTotalIsZero`; else by its
+/// values, `shippingWithTotal39ForFreeShippingFrom40`.
+pub fn test_name(
+    call: &Call,
+    values: &[i128],
+    edge: Option<&mutastic_core::suggest::Edge>,
+) -> String {
+    where_it_sits(call, values, edge).unwrap_or_else(|| by_values(call, values))
+}
+
+fn where_it_sits(
+    call: &Call,
+    values: &[i128],
+    edge: Option<&mutastic_core::suggest::Edge>,
+) -> Option<String> {
+    let (receiver, own) = call.names();
+    let ([value], [parameter]) = (&values[receiver.len().min(values.len())..], &own[..]) else {
+        return None;
+    };
+    if !receiver.is_empty() {
+        return None;
+    }
+    let name = &call.name;
+    let parameter = capitalized(parameter);
+    if *value <= 0 {
+        let class = if *value == 0 { "Zero" } else { "Negative" };
+        return Some(format!("{name}When{parameter}Is{class}"));
+    }
+    let edge = edge.filter(|edge| capitalized(&edge.parameter) == parameter)?;
+    let side = match *value - edge.value {
+        0 => "At",
+        -1 => "JustBelow",
+        1 => "JustAbove",
+        _ => return None,
+    };
+    Some(format!("{name}{side}The{parameter}Edge"))
+}
+
+fn by_values(call: &Call, values: &[i128]) -> String {
+    let (receiver, own) = call.names();
+    let (made, passed) = values.split_at(receiver.len().min(values.len()));
+    let each = |names: &[String], values: &[i128]| -> String {
+        names
+            .iter()
+            .zip(values)
+            .map(|(name, value)| format!("{}{}", capitalized(name), number(*value)))
+            .collect::<Vec<_>>()
+            .join("And")
+    };
+    let mut name = call.name.clone();
+    if passed.is_empty() {
+        name.push_str("Result");
+    } else {
+        name.push_str(&format!("With{}", each(&own, passed)));
+    }
+    if !made.is_empty() {
+        name.push_str(&format!("For{}", each(&receiver, made)));
+    }
+    name
+}
+
+fn capitalized(name: &str) -> String {
+    let mut chars = name.chars();
+    chars
+        .next()
+        .map(|first| first.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
+}
+
+fn number(value: i128) -> String {
+    if value < 0 {
+        format!("Minus{}", value.unsigned_abs())
+    } else {
+        value.to_string()
+    }
+}
+
+/// `name`, or `name2`, `name3`… if `existing`, a test file, already has a function called that.
+pub fn free_name(name: &str, existing: &str) -> String {
+    let taken = |candidate: &str| existing.contains(&format!("func {candidate}("));
+    let mut free = name.to_owned();
+    let mut count = 2;
+    while taken(&free) {
+        free = format!("{name}{count}");
+        count += 1;
+    }
+    free
 }
 
 #[cfg(test)]
@@ -235,5 +353,38 @@ mod tests {
         assert_eq!(expectation("f(1)", "true"), "#expect(f(1))");
         assert_eq!(expectation("f(1)", "false"), "#expect(!(f(1)))");
         assert_eq!(expectation("f(1)", "10"), "#expect(f(1) == 10)");
+    }
+
+    #[test]
+    fn a_test_is_named_by_where_its_value_sits_or_by_its_values() {
+        let total = parameter(Some("total"), "total", "Int", false);
+        let free = parameter(Some("freeShippingFrom"), "freeShippingFrom", "Int", true);
+        let call = Call::of(&signature(vec![total.clone()], pricing(vec![vec![free]])))
+            .unwrap_or_else(|| panic!("no call"));
+        let edge = mutastic_core::suggest::Edge {
+            parameter: "total".to_owned(),
+            value: 100,
+        };
+        assert_eq!(
+            test_name(&call, &[100], Some(&edge)),
+            "shippingAtTheTotalEdge"
+        );
+        assert_eq!(
+            test_name(&call, &[99], Some(&edge)),
+            "shippingJustBelowTheTotalEdge"
+        );
+        assert_eq!(test_name(&call, &[0], None), "shippingWhenTotalIsZero");
+        assert_eq!(test_name(&call, &[7], None), "shippingWithTotal7");
+        let needed = parameter(Some("freeShippingFrom"), "freeShippingFrom", "Int", false);
+        let made = Call::of(&signature(vec![total], pricing(vec![vec![needed]])))
+            .unwrap_or_else(|| panic!("no call"));
+        assert_eq!(
+            test_name(&made, &[40, 39], None),
+            "shippingWithTotal39ForFreeShippingFrom40"
+        );
+        assert_eq!(
+            free_name("shippingWithTotal7", "@Test func shippingWithTotal7() {}"),
+            "shippingWithTotal72"
+        );
     }
 }

@@ -150,6 +150,8 @@ pub struct Declaration {
     /// A function's signature, from the site finder: what a test needs to call it. None for an
     /// initializer, an accessor or a deinitializer.
     pub signature: Option<crate::build::sites::Signature>,
+    /// Where a test of it goes: a file of the test target that tests its module.
+    pub tests: Option<TestPlace>,
 }
 
 /// What the edition knows of the package besides the core's model: its mutated targets, and for
@@ -338,4 +340,14 @@ mod tests {
         std::fs::remove_dir_all(&work).unwrap();
         assert_eq!(found, Some(real.join("synsites")));
     }
+}
+
+/// Where a suggested test goes: a test target's file, and its text, for a free name.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TestPlace {
+    /// The test target, `PricingTests`.
+    pub module: String,
+    /// Its file, from the package's top.
+    pub file: PathBuf,
+    pub text: String,
 }

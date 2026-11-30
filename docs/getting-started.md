@@ -55,6 +55,12 @@ against the tests that reach it. One mutant gets past them:
             covered by PricingTests.bigOrdersGetTenPercentOff(), PricingTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)
     = help: test discount() with total = 100 and assert the result
 
+            // in Tests/PricingTests/PricingTests.swift
+            @Test func discountAtTheTotalEdge() {
+              #expect(Pricing().discount(total: 100) == 10) // today 10 · with this mutant 0
+            }
+            check today's value is the one you intend: the test pins what the code does now
+
     done when  mutastic verify m86f9a31d samples/pricing passes
     reproduce  mutastic run --only=m86f9a31d samples/pricing
     or ignore  mutastic ignore m86f9a31d --reason="<why>" samples/pricing
@@ -66,8 +72,8 @@ against the tests that reach it. One mutant gets past them:
   Worst at  Pricing.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  14 (33 without coverage selection)
-  Start at  10:31:30
-  Duration  5.9s (setup 29ms, build 5.7s, coverage 22ms, mutants 108ms, checking 22ms, reports 22ms)
+  Start at  10:35:20
+  Duration  5.9s (setup 34ms, build 5.6s, coverage 22ms, mutants 115ms, checking 22ms, reports 22ms)
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.
@@ -83,7 +89,9 @@ Each line with a missed mutant gets a card.
 - **The change** that got through, under the code, and again as a diff.
 - **The operator** that made it, with a link to its section in [Operators](operators.md).
 - **The evidence:** the tests that reach the line, which all still pass with the change in.
-- **What to do:** test `discount()` with `total = 100`, and assert the result.
+- **What to do:** test `discount()` with `total = 100`, and assert the result. The test to add is
+  written out, `discountAtTheTotalEdge()`, with what the code gives today: 10, where the mutant
+  gives 0.
 - **The commands:** `done when` proves the fix, and `reproduce` runs just this mutant again. Each
   names this package, so it works as it's copied. `m86f9a31d` is the mutant's id; it stays the
   same while the code around it moves.

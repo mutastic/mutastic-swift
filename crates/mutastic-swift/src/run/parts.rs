@@ -23,10 +23,11 @@ use mutastic_core::project::Project;
 use mutastic_core::sites::{Change, Crate, File, Form, Function, Mutant};
 use mutastic_core::twins;
 
+use crate::build::call::Call;
 use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
-use crate::build::write;
+use crate::build::{probe, write};
 use crate::project::{copy, package};
 use crate::run::edition::{DEFAULTS, STRONGER};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
@@ -224,6 +225,7 @@ fn function_for(
                     inlinable: site.scope.inlinable,
                     closures: Vec::new(),
                     signature: signature.cloned(),
+                    tests: test_place(project, path),
                 },
             });
             found.functions.len() - 1
@@ -240,6 +242,24 @@ fn function_for(
 }
 
 /// The target whose directory holds `path`.
+/// Where a test of the code in `path` goes: the first file of the first test target that tests
+/// its module, by name, as the test target's files are ordered.
+fn test_place(project: &Project<Swift>, path: &Path) -> Option<crate::run::edition::TestPlace> {
+    let module = module_of(project, path);
+    let target = project
+        .ext
+        .tests
+        .iter()
+        .find(|target| target.depends_on.contains(&module))?;
+    let file = target.sources.iter().min()?.clone();
+    let text = std::fs::read_to_string(project.workspace.join(&file)).unwrap_or_default();
+    Some(crate::run::edition::TestPlace {
+        module: target.name.clone(),
+        file,
+        text,
+    })
+}
+
 fn module_of(project: &Project<Swift>, path: &Path) -> String {
     project
         .ext
@@ -546,6 +566,8 @@ impl Parts {
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         }
         let files = mutated(found, writes, &copy);
+        let probes = write_probes(project, found, &copy)
+            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         let started = Instant::now();
         let mut round = 0;
         let settled = settle::settle(&files, || {
@@ -556,7 +578,7 @@ impl Parts {
                 units: files.len(),
                 last: "",
             });
-            build_copy(&copy, &project.workspace)
+            build_probing(&copy, &project.workspace, &probes)
         })
         .map_err(|stalled| stalled_build(project, &stalled))?;
         let bundle = binary::bundle_in(&copy.join(".build/debug"))
@@ -733,6 +755,49 @@ pub(crate) fn mutated(found: &Crate<Swift>, writes: Writes<'_>, copy: &Path) -> 
         .collect()
 }
 
+/// The probe files written into the copy's test targets, one each: in each, a probe for every
+/// function a suggested test can call in the modules the target tests. A function is probed once,
+/// by the first test target that tests its module.
+fn write_probes(
+    project: &Project<Swift>,
+    found: &Crate<Swift>,
+    copy: &Path,
+) -> std::io::Result<Vec<PathBuf>> {
+    let mut written = Vec::new();
+    let mut probed = BTreeSet::new();
+    for target in &project.ext.tests {
+        let modules: Vec<String> = target
+            .depends_on
+            .iter()
+            .filter(|module| {
+                project
+                    .ext
+                    .targets
+                    .iter()
+                    .any(|mutated| &mutated.name == *module)
+            })
+            .cloned()
+            .collect();
+        let calls: Vec<(u32, Call)> = found
+            .functions
+            .iter()
+            .filter(|function| modules.contains(&function.module))
+            .filter(|function| probed.insert(function.ordinal))
+            .filter_map(|function| {
+                let call = Call::of(function.ext.signature.as_ref()?)?;
+                call.probed().then_some((function.ordinal, call))
+            })
+            .collect();
+        if calls.is_empty() {
+            continue;
+        }
+        let file = copy.join(&target.path).join(probe::FILE);
+        std::fs::write(&file, probe::source(&modules, &calls))?;
+        written.push(file);
+    }
+    Ok(written)
+}
+
 /// What records `function`'s whole-number arguments at its body's start, `__mutastic.seen(3,
 /// [("total", String(describing: total))]); `, adding no line break; none for a function that
 /// takes none. `String(describing:)` writes any integer type as its digits, which the core reads.
@@ -804,6 +869,23 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
 
 /// `swift build --build-tests` in the copy, with the build's arguments (`build::args`), its
 /// temporary files in the package's `.build/mutastic/tmp`.
+/// The copy built with its `probes`. A probe that doesn't compile, `@MainActor` code a test calls,
+/// costs only the suggestions: the probes go, and the copy is built again without them.
+fn build_probing(
+    copy: &Path,
+    package: &Path,
+    probes: &[PathBuf],
+) -> std::io::Result<settle::Build> {
+    let built = build_copy(copy, package)?;
+    if built.passed || !built.output.contains(probe::FILE) {
+        return Ok(built);
+    }
+    for file in probes {
+        let _ = std::fs::remove_file(file);
+    }
+    build_copy(copy, package)
+}
+
 fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
     let output = Command::new("swift")
         .env("TMPDIR", package::tools_tmp(package)?)
@@ -840,11 +922,17 @@ impl parts::TestRunner for Parts {
                 &artifact.scratch,
             )
             .map_err(|error| Code::NoTests.with(format!("{error}.")))?;
-            tests.extend(names.into_iter().map(|name| Test {
-                artifact: index,
-                display: displayed(&name),
-                name,
-            }));
+            // A probe is mutastic's, not the project's: never run, counted or shown as a test.
+            tests.extend(
+                names
+                    .into_iter()
+                    .filter(|name| !probe::is_probe(name))
+                    .map(|name| Test {
+                        artifact: index,
+                        display: displayed(&name),
+                        name,
+                    }),
+            );
         }
         Ok(tests)
     }

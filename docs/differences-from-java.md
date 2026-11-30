@@ -37,6 +37,4 @@ baselines, ignores, the gate and `next`. This page is only where you'd do someth
 
 ## What it doesn't do yet
 
-- **Suggested tests:** a card says which value to test, as `help: test discount() with total = 100
-  and assert the result`, but doesn't write the test out, as the Java edition's does.
 - **Plugins:** there are no filter or operator plugins.

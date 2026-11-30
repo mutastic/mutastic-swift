@@ -19,6 +19,12 @@
             [2mcovered by PricingTests.bigOrdersGetTenPercentOff(), PricingTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)[0m
     [2m=[0m [32m[1mhelp[0m[0m: test [1mdiscount()[0m with [1mtotal = 100[0m and assert the result
 
+            // in Tests/PricingTests/PricingTests.swift
+            @Test func discountAtTheTotalEdge() {
+              #expect(Pricing().discount(total: 100) == 10) // today 10 · with this mutant 0
+            }
+            [2mcheck today's value is the one you intend: the test pins what the code does now[0m
+
     [2mdone when [0m mutastic verify m86f9a31d samples/pricing [2mpasses[0m
     [2mreproduce [0m mutastic run --only=m86f9a31d samples/pricing
     [2mor ignore [0m mutastic ignore m86f9a31d --reason="<why>" samples/pricing
@@ -30,8 +36,8 @@
  [2m Worst at[0m  Pricing.discount() 1 ✗
  [2m    Build[0m  one build of every mutant, 1 round (build)
  [2mTest runs[0m  14[2m (33 without coverage selection)[0m
- [2m Start at[0m  10:31:30
- [2m Duration[0m  5.9s [2m(setup 29ms, build 5.7s, coverage 22ms, mutants 108ms, checking 22ms, reports 22ms)[0m
+ [2m Start at[0m  10:35:20
+ [2m Duration[0m  5.9s [2m(setup 34ms, build 5.6s, coverage 22ms, mutants 115ms, checking 22ms, reports 22ms)[0m
  [2m    Tests[0m  3 on swift 6.3.3 · 4 workers
  [2m  Reports[0m  samples/pricing/.build/mutastic/mutation.json[2m · [0msamples/pricing/.build/mutastic/mutation.html
  [2m    Score[0m  [32m[1m90.9%[0m[0m  [42;30;1m PASS [0m [32m1 missed, above the threshold of 80.[0m

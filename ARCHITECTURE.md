@@ -280,6 +280,26 @@ mutants and an error inside an arm names one. The engine writes them, in `build:
      writing each different call once, up to 4,096 lines, and `b` once a test has made 100,000
      calls, as the other editions' runtimes do.
 
+### Suggested tests
+
+A missed mutant's card writes the test to add, found as every edition finds one
+(`mutastic_core::suggest`): by calling the function on candidate inputs as the code is and with the
+mutant live, and keeping the first input where the two answer differently.
+
+- **The call** (`build/call.rs`) is written from the site finder's signature: `Pricing().discount(total:
+  100)`, on a value its initializer makes or on its type, with `try` as it needs. Only a function a
+  test can call with whole numbers alone gets one.
+- **The probe** (`build/probe.rs`) is a test written into the copy's test target, `@testable
+  import` of the module, one for each function whose call is synchronous and gives back a whole
+  number or a `Bool`. It does nothing unless `MUTASTIC_PROBE` names its candidates, and a run never
+  lists it. One that doesn't compile costs only the suggestions: the probes are taken out and the
+  copy built again.
+- **The suggester** (`run/suggest.rs`) runs a missed mutant's probe twice through the test binary,
+  once as the code is (calling each candidate twice, to leave out one that answers two ways) and
+  once with the mutant live. A thrown error is `throws`; a trap ends the probe, and the mutant gets
+  no suggestion rather than a wrong one.
+- Only a SwiftPM package has probes: an Xcode project's missed mutants get none.
+
 ### Blame
 
 A mutant that doesn't compile is withdrawn as unviable, with the compiler's message, by

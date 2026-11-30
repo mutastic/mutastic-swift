@@ -2,8 +2,9 @@
 //! where a card's statement starts and ends, and what it knows of its operators. The words are
 //! every edition's, the core's; Swift has no idioms of its own yet, and suggests no test yet.
 
-pub mod call;
 mod places;
+
+use crate::build::call;
 
 use std::collections::BTreeMap;
 use std::ops::Range;
@@ -154,6 +155,8 @@ impl Reporting for Swift {
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
     const DOCS: &'static str = "https://docs.mutastic.io/swift/";
     const SOURCE_EXTENSION: &'static str = "swift";
+    /// What a mutant's id is made from, as `explain` says it: a package, not a crate.
+    const PACKAGE: &'static str = "package";
     const NO_TESTS: &'static str =
         "write a test with Swift Testing or XCTest that calls the code, in a test target";
     type Idioms = SwiftIdioms;
@@ -238,14 +241,52 @@ impl Reporting for Swift {
         None
     }
 
+    /// A Swift Testing test in the test target that tests the function's module: its call with
+    /// the suggestion's values, and the result the code gives today.
     fn suggested_test(
-        _: &Function<Self>,
-        _: &Mutant,
-        _: &Suggestion,
-        _: Option<&str>,
+        function: &Function<Self>,
+        mutant: &Mutant,
+        suggestion: &Suggestion,
+        id: Option<&str>,
         _: Option<&Named>,
     ) -> Option<SuggestedTest> {
-        None
+        let call = called(function)?;
+        let place = function.ext.tests.as_ref()?;
+        let edge = mutastic_core::suggest::edge::<crate::run::suggest::SwiftNumbers>(
+            mutant.operator,
+            &mutant.operands,
+        );
+        let name = call::free_name(
+            &call::test_name(&call, &suggestion.values, edge.as_ref()),
+            &place.text,
+        );
+        let text = call.with(&suggestion.values);
+        let with = id.map_or("this mutant".to_owned(), str::to_owned);
+        Some(SuggestedTest {
+            place: crate::run::shown_path(&place.file),
+            module: place.module.clone(),
+            name: name.clone(),
+            lines: vec![
+                format!(
+                    "@Test func {name}() {}{{",
+                    if call.prefix.contains("try") {
+                        "throws "
+                    } else {
+                        ""
+                    }
+                ),
+                format!(
+                    "  {} // today {} · with {with} {}",
+                    call::expectation(&text, &suggestion.today),
+                    suggestion.today,
+                    suggestion.mutated
+                ),
+                "}".to_owned(),
+            ],
+            call: text,
+            today: suggestion.today.clone(),
+            mutated: suggestion.mutated.clone(),
+        })
     }
 
     /// `#expect(Pricing().discount(total: 100) == 10)`: a call that today gives the suggestion's

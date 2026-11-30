@@ -150,6 +150,7 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
                     .into_iter()
                     .map(|file| from_top.join(file))
                     .collect(),
+                depends_on: Vec::new(),
             }
         })
         .filter(|target| !target.sources.is_empty())
