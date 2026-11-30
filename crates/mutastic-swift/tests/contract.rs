@@ -348,7 +348,7 @@ struct Run {
 
 /// mutastic as a person runs it, from a directory with no project, and with only `env` of
 /// mutastic's own variables set, and the site finder this checkout builds. One at a time: runs of
-/// one copy share its work directory, which this edition doesn't lock yet.
+/// one copy share its work directory, where a second would wait on the first's lock.
 fn mutastic(args: &[String], env: &[(String, String)]) -> Run {
     static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _one = ONE
@@ -445,6 +445,28 @@ fn pin_files(pins: &[(&str, String)]) -> BTreeMap<String, String> {
     pins.iter()
         .map(|(name, text)| ((*name).to_string(), text.clone()))
         .collect()
+}
+
+/// A run that waits for another says so in decision 41's words, the Swift edition's word for what
+/// its work directory holds being `package`.
+#[test]
+fn a_run_waiting_for_another_says_so_in_the_contracts_words() {
+    let rule = contract()["decisions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|decision| decision["id"] == 41)
+        .and_then(|decision| decision["rule"].as_str())
+        .unwrap_or_else(|| panic!("the contract has no decision 41"));
+    let words = Regex::new(r"`(?<said>mutastic: waiting for another mutastic run on this <module\|package> to finish \(<dir>/lock\))`")
+        .unwrap();
+    let said = words
+        .captures(rule)
+        .unwrap_or_else(|| panic!("decision 41 doesn't word the wait: {rule}"))["said"]
+        .replace("<module|package>", "package")
+        .replace("<dir>/lock", "/w/.build/mutastic/lock");
+    let ours = mutastic_core::work_lock::waiting("package", Path::new("/w/.build/mutastic/lock"));
+    assert_eq!(ours, format!("{said}\n"));
 }
 
 #[test]
