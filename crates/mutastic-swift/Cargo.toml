@@ -30,6 +30,9 @@ sha2 = "0.10"
 [dev-dependencies]
 # The contract check's patterns: the contract gives its shapes as regular expressions.
 regex = "1"
+# The contract check's schemas: the events and mutation.json checked against the copies in
+# tests/schema, as mutastic-rs checks its own, with the same crate and version.
+jsonschema = { version = "0.30", default-features = false }
 
 [lints]
 workspace = true
