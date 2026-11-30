@@ -38,11 +38,37 @@ pub fn tools_here() -> Result<(), Failure> {
             commands: vec!["swift build --package-path helper --product synsites".to_owned()],
         });
     }
+    swift_here()?;
     Launcher::here().map(drop).map_err(|error| Failure {
         code: "no-xcode",
         headline: format!("Xcode's test helper wasn't found: {error}."),
         notes: vec!["mutastic runs a package's tests on macOS with Xcode's own tools.".to_owned()],
         commands: vec!["xcode-select --install".to_owned()],
+    })
+}
+
+/// A Swift the edition can build a project's tests with: one on the `PATH`, and 6.0 or later, as
+/// the Java edition refuses a JDK older than its own and names the one it needs.
+fn swift_here() -> Result<(), Failure> {
+    let toolchain = edition::Toolchain::here();
+    let (oldest_major, oldest_minor) = edition::OLDEST_SWIFT;
+    let found = match toolchain.new_enough() {
+        Some(true) => return Ok(()),
+        Some(false) => format!("the swift on the PATH is {}", toolchain.version),
+        None => "there's no swift on the PATH".to_owned(),
+    };
+    Err(Failure {
+        code: "no-build-tool",
+        headline: format!(
+            "{found}, and the Swift edition builds and runs a project's tests with Swift \
+             {oldest_major}.{oldest_minor} or later."
+        ),
+        notes: vec![
+            "Install Swift 6 from swift.org, or Xcode 16 or later on macOS, and put it first on \
+             the PATH:"
+                .to_owned(),
+        ],
+        commands: vec!["https://www.swift.org/install/".to_owned()],
     })
 }
 
