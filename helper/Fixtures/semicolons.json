@@ -1,0 +1,414 @@
+{
+  "file" : "semicolons.swift",
+  "functions" : [
+    {
+      "base" : "add",
+      "bodyOpen" : 169,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Counter.add(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Counter"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "n",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "twice",
+      "bodyOpen" : 231,
+      "effects" : [
+
+      ],
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Counter.twice(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Counter"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "n",
+          "type" : "Int"
+        }
+      ]
+    }
+  ],
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 180,
+        "shape" : "statement",
+        "start" : 170
+      },
+      "caret" : {
+        "end" : 178,
+        "start" : 176
+      },
+      "column" : 46,
+      "end" : 178,
+      "line" : 5,
+      "operator" : "mutastic/math",
+      "original" : "+=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 196,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.add(_:)",
+        "start" : 133
+      },
+      "start" : 176
+    },
+    {
+      "arm" : {
+        "end" : 180,
+        "shape" : "statement",
+        "start" : 170
+      },
+      "caret" : {
+        "end" : 178,
+        "start" : 176
+      },
+      "column" : 46,
+      "end" : 178,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 196,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.add(_:)",
+        "start" : 133
+      },
+      "start" : 176
+    },
+    {
+      "arm" : {
+        "end" : 180,
+        "shape" : "statement",
+        "start" : 170
+      },
+      "caret" : {
+        "end" : 178,
+        "start" : 176
+      },
+      "column" : 46,
+      "end" : 178,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 196,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.add(_:)",
+        "start" : 133
+      },
+      "start" : 176
+    },
+    {
+      "arm" : {
+        "end" : 180,
+        "shape" : "statement",
+        "start" : 170
+      },
+      "caret" : {
+        "end" : 178,
+        "start" : 176
+      },
+      "column" : 46,
+      "end" : 178,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 196,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.add(_:)",
+        "start" : 133
+      },
+      "start" : 176
+    },
+    {
+      "arm" : {
+        "end" : 194,
+        "shape" : "statement",
+        "start" : 182
+      },
+      "caret" : {
+        "end" : 194,
+        "start" : 189
+      },
+      "column" : 59,
+      "end" : 194,
+      "line" : 5,
+      "operator" : "mutastic/return-value",
+      "original" : "count",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 196,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.add(_:)",
+        "start" : 133
+      },
+      "start" : 189
+    },
+    {
+      "arm" : {
+        "end" : 242,
+        "shape" : "statement",
+        "start" : 232
+      },
+      "caret" : {
+        "end" : 240,
+        "start" : 238
+      },
+      "column" : 41,
+      "end" : 240,
+      "line" : 7,
+      "operator" : "mutastic/math",
+      "original" : "+=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 238
+    },
+    {
+      "arm" : {
+        "end" : 242,
+        "shape" : "statement",
+        "start" : 232
+      },
+      "caret" : {
+        "end" : 240,
+        "start" : 238
+      },
+      "column" : 41,
+      "end" : 240,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 238
+    },
+    {
+      "arm" : {
+        "end" : 242,
+        "shape" : "statement",
+        "start" : 232
+      },
+      "caret" : {
+        "end" : 240,
+        "start" : 238
+      },
+      "column" : 41,
+      "end" : 240,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 238
+    },
+    {
+      "arm" : {
+        "end" : 242,
+        "shape" : "statement",
+        "start" : 232
+      },
+      "caret" : {
+        "end" : 240,
+        "start" : 238
+      },
+      "column" : 41,
+      "end" : 240,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 238
+    },
+    {
+      "arm" : {
+        "end" : 254,
+        "shape" : "statement",
+        "start" : 244
+      },
+      "caret" : {
+        "end" : 252,
+        "start" : 250
+      },
+      "column" : 53,
+      "end" : 252,
+      "line" : 7,
+      "operator" : "mutastic/math",
+      "original" : "*=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 250
+    },
+    {
+      "arm" : {
+        "end" : 254,
+        "shape" : "statement",
+        "start" : 244
+      },
+      "caret" : {
+        "end" : 252,
+        "start" : 250
+      },
+      "column" : 53,
+      "end" : 252,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "*=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 250
+    },
+    {
+      "arm" : {
+        "end" : 254,
+        "shape" : "statement",
+        "start" : 244
+      },
+      "caret" : {
+        "end" : 252,
+        "start" : 250
+      },
+      "column" : 53,
+      "end" : 252,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "*=",
+      "replacement" : "+=",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 250
+    },
+    {
+      "arm" : {
+        "end" : 254,
+        "shape" : "statement",
+        "start" : 244
+      },
+      "caret" : {
+        "end" : 252,
+        "start" : 250
+      },
+      "column" : 53,
+      "end" : 252,
+      "line" : 7,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "*=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 250
+    },
+    {
+      "arid" : "arid: only writes output",
+      "arm" : {
+        "end" : 268,
+        "shape" : "statement",
+        "start" : 256
+      },
+      "caret" : {
+        "end" : 261,
+        "start" : 256
+      },
+      "column" : 59,
+      "end" : 268,
+      "line" : 7,
+      "operator" : "mutastic/remove-void-call",
+      "original" : "print(count)",
+      "replacement" : "",
+      "scope" : {
+        "end" : 270,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Counter.twice(_:)",
+        "start" : 200
+      },
+      "start" : 256
+    }
+  ],
+  "unparsed" : 0
+}
