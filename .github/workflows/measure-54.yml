@@ -40,7 +40,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
-      - run: git log --oneline -1
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE" && git log --oneline -1
       - run: swift build -c release --package-path helper --product synsites --force-resolved-versions
       - run: cargo build --release --locked
       - run: |
