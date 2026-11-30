@@ -117,9 +117,7 @@ fn plain(text: &str) -> String {
 const TIMED_ROWS: &[&str] = &["Start at", "Duration", "Test runs"];
 
 /// What changes from run to run or machine to machine, masked: the rows above, timings, times of
-/// day, Swift's version, the number of workers and the fence token an agent's text is drawn in;
-/// and the order a card names its covering tests in, which follows the order Swift Testing ran
-/// them side by side.
+/// day, Swift's version, the number of workers and the fence token an agent's text is drawn in.
 fn steady(text: &str) -> String {
     text.lines()
         .map(|line| {
@@ -127,7 +125,7 @@ fn steady(text: &str) -> String {
             let label = bare.trim_start();
             match TIMED_ROWS.iter().find(|row| label.starts_with(*row)) {
                 Some(row) => format!("{row} …"),
-                None => in_order(&fenced(&masked(line))),
+                None => fenced(&masked(line)),
             }
         })
         .collect::<Vec<_>>()
@@ -144,35 +142,6 @@ fn fenced(line: &str) -> String {
         out.push_str(&rest[..at]);
         out.push_str("mutastic-data …");
         rest = &after[token..];
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Every list of covering tests on a line, sorted: an event's `coveredBy`, and the `covered by` of
-/// a card (up to ` (`) or of the agent format (up to `;`), which an event's text may hold too.
-fn in_order(line: &str) -> String {
-    let line = sorted_lists(line, "\"coveredBy\":[", ",", &["]"]);
-    let line = sorted_lists(&line, "covered by: ", ", ", &[";"]);
-    sorted_lists(&line, "covered by ", ", ", &[" ("])
-}
-
-/// `line` with the list after each `marker`, up to the first of `ends`, in sorted order.
-fn sorted_lists(line: &str, marker: &str, separator: &str, ends: &[&str]) -> String {
-    let mut out = String::new();
-    let mut rest = line;
-    while let Some(at) = rest.find(marker) {
-        let (before, after) = rest.split_at(at + marker.len());
-        let end = ends
-            .iter()
-            .filter_map(|end| after.find(end))
-            .min()
-            .unwrap_or(after.len());
-        let mut tests: Vec<&str> = after[..end].split(separator).collect();
-        tests.sort_unstable();
-        out.push_str(before);
-        out.push_str(&tests.join(separator));
-        rest = &after[end..];
     }
     out.push_str(rest);
     out
