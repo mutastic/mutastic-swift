@@ -149,36 +149,33 @@ fn fenced(line: &str) -> String {
     out
 }
 
-/// A `covered by` line with the tests it names sorted: up to ` (` in a card, `;` in the agent
-/// format; and an event's `coveredBy` list.
+/// Every list of covering tests on a line, sorted: an event's `coveredBy`, and the `covered by` of
+/// a card (up to ` (`) or of the agent format (up to `;`), which an event's text may hold too.
 fn in_order(line: &str) -> String {
-    if let Some((before, after)) = line.split_once("\"coveredBy\":[") {
-        let end = after.find(']').unwrap_or(after.len());
-        let mut tests: Vec<&str> = after[..end].split(',').collect();
+    let line = sorted_lists(line, "\"coveredBy\":[", ",", &["]"]);
+    let line = sorted_lists(&line, "covered by: ", ", ", &[";"]);
+    sorted_lists(&line, "covered by ", ", ", &[" ("])
+}
+
+/// `line` with the list after each `marker`, up to the first of `ends`, in sorted order.
+fn sorted_lists(line: &str, marker: &str, separator: &str, ends: &[&str]) -> String {
+    let mut out = String::new();
+    let mut rest = line;
+    while let Some(at) = rest.find(marker) {
+        let (before, after) = rest.split_at(at + marker.len());
+        let end = ends
+            .iter()
+            .filter_map(|end| after.find(end))
+            .min()
+            .unwrap_or(after.len());
+        let mut tests: Vec<&str> = after[..end].split(separator).collect();
         tests.sort_unstable();
-        return format!(
-            "{before}\"coveredBy\":[{}{}",
-            tests.join(","),
-            &after[end..]
-        );
+        out.push_str(before);
+        out.push_str(&tests.join(separator));
+        rest = &after[end..];
     }
-    let Some((before, after)) = line.split_once("covered by") else {
-        return line.to_owned();
-    };
-    let lead = if after.starts_with(": ") { ": " } else { " " };
-    let after = after.strip_prefix(lead).unwrap_or(after);
-    let end = [after.find(" ("), after.find(';')]
-        .into_iter()
-        .flatten()
-        .min()
-        .unwrap_or(after.len());
-    let mut tests: Vec<&str> = after[..end].split(", ").collect();
-    tests.sort_unstable();
-    format!(
-        "{before}covered by{lead}{}{}",
-        tests.join(", "),
-        &after[end..]
-    )
+    out.push_str(rest);
+    out
 }
 
 /// A line with each timing, time of day, Swift version and count of workers as `…`, each part
