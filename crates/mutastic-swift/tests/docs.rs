@@ -749,21 +749,274 @@ fn the_commands_reference_is_the_parsers_declarations() {
     }
 }
 
-/// The only Swift a page shows is a test it adds to a sample, which a section here runs.
+/// The only Swift a page shows is code it adds to the pricing sample or changes in it, which a
+/// section here builds and runs: a test, or the test-first pages' code.
 #[test]
 fn every_swift_block_is_run() {
     for page in pages() {
         let text = read(&page);
         for block in blocks(&text) {
-            let adds = block
-                .marker
-                .as_ref()
-                .is_some_and(|(kind, path)| kind == "added to" && path == PRICING_TESTS);
+            let runs = block.marker.as_ref().is_some_and(|(kind, path)| {
+                (kind == "added to" || kind == "changed in")
+                    && (path == PRICING_TESTS || path == PRICING_SOURCE)
+            });
             assert!(
-                block.language != "swift" || adds,
-                "{}: a Swift block needs <!-- added to: {PRICING_TESTS} -->, where a section runs it",
+                block.language != "swift" || runs,
+                "{}: a Swift block needs <!-- added to: … --> or <!-- changed in: … --> naming the \
+                 pricing sample's tests or source, where a section runs it",
                 page.display()
             );
         }
     }
+}
+
+/// The sample's source, which the test-first pages' code changes.
+const PRICING_SOURCE: &str = "samples/pricing/Sources/Pricing/Pricing.swift";
+
+/// One step of a test-first page: a block it adds to a sample's file, or a function it changes.
+struct Step {
+    kind: String,
+    path: String,
+    code: String,
+}
+
+/// A test-first page's code, in order: each block marked `added to` or `changed in`.
+fn cycle_steps(page: &str) -> Vec<Step> {
+    let text = read(&docs().join(page));
+    blocks(&text)
+        .into_iter()
+        .filter_map(|block| {
+            let (kind, path) = block.marker?;
+            (kind == "added to" || kind == "changed in").then(|| Step {
+                kind,
+                path,
+                code: text[block.text].to_owned(),
+            })
+        })
+        .collect()
+}
+
+/// `code` indented one level, as a member of a type is: two spaces.
+fn indented(code: &str) -> String {
+    code.lines()
+        .map(|line| match line {
+            "" => "\n".to_owned(),
+            _ => format!("  {line}\n"),
+        })
+        .collect()
+}
+
+/// A step made to the sample in `work` as its page says: a test at the end of the tests, other
+/// code at the end of `struct Pricing`, and a change in place of the function it names, from the
+/// blank line before it to its closing brace.
+fn take_step(work: &Path, step: &Step) {
+    assert!(
+        step.path == PRICING_TESTS || step.path == PRICING_SOURCE,
+        "a test-first page changes {}",
+        step.path
+    );
+    let path = work.join(&step.path);
+    let source = read(&path);
+    let changed = if step.kind == "changed in" {
+        let signature = step
+            .code
+            .lines()
+            .find(|line| line.starts_with("public func "))
+            .unwrap_or_else(|| panic!("a change names no function: {}", step.code));
+        let name = signature.split('(').next().unwrap_or(signature);
+        let at = source
+            .find(&format!("  {name}("))
+            .unwrap_or_else(|| panic!("{} has no {name}", step.path));
+        let start = source[..at].rfind("\n\n").map_or(0, |blank| blank + 2);
+        let end = at
+            + source[at..]
+                .find("\n  }\n")
+                .unwrap_or_else(|| panic!("{name} has no end"))
+            + "\n  }\n".len();
+        format!(
+            "{}{}{}",
+            &source[..start],
+            indented(&step.code),
+            &source[end..]
+        )
+    } else if step.path == PRICING_TESTS {
+        format!("{}\n\n{}", source.trim_end(), step.code)
+    } else {
+        let close = source
+            .trim_end()
+            .rfind('}')
+            .unwrap_or_else(|| panic!("no type's end"));
+        format!(
+            "{}\n\n{}}}\n",
+            source[..close].trim_end(),
+            indented(&step.code)
+        )
+    };
+    write(&path, &changed);
+}
+
+/// `git` in `work`, its commits dated and signed the same on every machine, so the gate's base
+/// and its short hash are what the pages show.
+fn git(work: &Path, args: &[&str]) {
+    let status = Command::new("git")
+        .args(args)
+        .current_dir(work)
+        .env("GIT_AUTHOR_NAME", "A Reader")
+        .env("GIT_AUTHOR_EMAIL", "reader@example.com")
+        .env("GIT_COMMITTER_NAME", "A Reader")
+        .env("GIT_COMMITTER_EMAIL", "reader@example.com")
+        .env("GIT_AUTHOR_DATE", "2026-12-01T09:00:00Z")
+        .env("GIT_COMMITTER_DATE", "2026-12-01T09:00:00Z")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .status()
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(status.success(), "git {args:?}");
+}
+
+fn commit(work: &Path, message: &str) {
+    git(work, &["add", "-A"]);
+    git(work, &["commit", "-q", "-m", message]);
+}
+
+/// The ids a run's card says to verify: `mutastic verify m1,m2 samples/pricing`.
+fn ids_to_verify(run: &str) -> String {
+    let plain = plain(run);
+    let after = plain
+        .split("mutastic verify ")
+        .nth(1)
+        .unwrap_or_else(|| panic!("no verify in {plain}"));
+    after
+        .split_whitespace()
+        .next()
+        .unwrap_or_default()
+        .to_owned()
+}
+
+/// Holds `page`'s `count`th `mutastic verify` command, from 0, to the ids a run printed; writing,
+/// it's made so.
+fn page_verifies(page: &str, count: usize, ids: &str) {
+    let path = docs().join(page);
+    let text = read(&path);
+    let want = format!("mutastic verify {ids} samples/pricing");
+    let mut seen = 0;
+    let mut out = String::new();
+    let mut right = true;
+    for line in text.split_inclusive('\n') {
+        if line.starts_with("mutastic verify ") && line.trim_end().ends_with(" samples/pricing") {
+            if seen == count && line.trim_end() != want {
+                right = false;
+                out.push_str(&format!("{want}\n"));
+                seen += 1;
+                continue;
+            }
+            seen += 1;
+        }
+        out.push_str(line);
+    }
+    if right {
+        return;
+    }
+    assert!(
+        writing(),
+        "{page}'s verify should be `{want}`: MUTASTIC_DOCS_WRITE=1 cargo test --test docs"
+    );
+    write(&path, &out);
+}
+
+/// What a command said, its output or, for a refusal, its error from the `mutastic` line on.
+fn said(ran: &Ran) -> String {
+    if ran.stdout.trim().is_empty() {
+        ran.stderr.clone()
+    } else {
+        ran.stdout.clone()
+    }
+}
+
+/// The test-first pages' cycles, worked on a copy of the sample in a repository of its own: the
+/// first page's cycle, an agent's gate around it, then the refactor page's two cycles and its
+/// refactor. Each page's code is taken as written, and each command's output kept.
+#[test]
+fn the_docs_show_what_working_test_first_prints() {
+    let work = work("test-first", &["pricing"]);
+    let dir = work.path();
+    write(&dir.join(".gitignore"), ".build/\n");
+    git(dir, &["init", "-q", "-b", "main"]);
+    commit(dir, "pricing");
+    let mut shown = BTreeMap::new();
+    first_cycle(dir, &mut shown);
+    commit(dir, "loyalty credit");
+    refactor_cycles(dir, &mut shown);
+    check(&shown);
+}
+
+/// `test-first.md`'s cycle, with an agent's gate open around it: `test-first-agent.md` shows what
+/// the agent sees at each of its steps.
+fn first_cycle(dir: &Path, shown: &mut BTreeMap<String, String>) {
+    let run = |args: &[&str]| mutastic(dir, args);
+    let open = run(&["gate", "open", "samples/pricing"]);
+    assert_eq!(open.code, Some(0), "{}{}", open.stdout, open.stderr);
+    shown.insert("test-first-agent/open".to_owned(), said(&open));
+    let steps = cycle_steps("test-first.md");
+    assert_eq!(steps.len(), 4, "test-first.md's steps");
+    take_step(dir, &steps[0]);
+    take_step(dir, &steps[1]);
+    let red = run(&["run", "samples/pricing"]);
+    assert_ne!(red.code, Some(0), "{}", red.stdout);
+    shown.insert("test-first/red".to_owned(), stopped_with(&red.stderr));
+    take_step(dir, &steps[2]);
+    let cycle = run(&["run", "samples/pricing", "--since=HEAD"]);
+    let ids = ids_to_verify(&cycle.stdout);
+    shown.insert("test-first/run".to_owned(), cycle.stdout);
+    let agent = run(&["run", "samples/pricing", "--since=HEAD", "--format=agent"]);
+    shown.insert("test-first-agent/run".to_owned(), agent.stdout);
+    page_verifies("test-first.md", 0, &ids);
+    page_verifies("test-first-agent.md", 0, &ids);
+    take_step(dir, &steps[3]);
+    let verify = run(&["verify", &ids, "samples/pricing"]);
+    assert_eq!(verify.code, Some(0), "{}{}", verify.stdout, verify.stderr);
+    shown.insert("test-first/verify".to_owned(), verify.stdout);
+    let gated = run(&["gate", "check", "samples/pricing"]);
+    assert_eq!(gated.code, Some(0), "{}{}", gated.stdout, gated.stderr);
+    shown.insert("test-first-agent/check".to_owned(), said(&gated));
+    let again = run(&["run", "samples/pricing", "--since=HEAD"]);
+    assert_eq!(again.code, Some(0), "{}{}", again.stdout, again.stderr);
+    shown.insert("test-first/again".to_owned(), again.stdout);
+    let close = run(&["gate", "close", "samples/pricing"]);
+    assert_eq!(close.code, Some(0), "{}{}", close.stdout, close.stderr);
+}
+
+/// `test-first-refactor.md`: a cycle for each new tier, then the refactor, before and after.
+fn refactor_cycles(dir: &Path, shown: &mut BTreeMap<String, String>) {
+    let run = |args: &[&str]| mutastic(dir, args);
+    let steps = cycle_steps("test-first-refactor.md");
+    assert_eq!(steps.len(), 7, "test-first-refactor.md's steps");
+    for (tier, cycle_steps, verifying) in [("100", &steps[0..3], 0), ("250", &steps[3..6], 1)] {
+        take_step(dir, &cycle_steps[0]);
+        let red = run(&["run", "samples/pricing"]);
+        assert_ne!(red.code, Some(0), "{}", red.stdout);
+        shown.insert(
+            format!("test-first-refactor/red-{tier}"),
+            stopped_with(&red.stderr),
+        );
+        take_step(dir, &cycle_steps[1]);
+        let cycle = run(&["run", "samples/pricing", "--since=HEAD"]);
+        let ids = ids_to_verify(&cycle.stdout);
+        shown.insert(format!("test-first-refactor/run-{tier}"), cycle.stdout);
+        page_verifies("test-first-refactor.md", verifying, &ids);
+        take_step(dir, &cycle_steps[2]);
+        let verify = run(&["verify", &ids, "samples/pricing"]);
+        assert_eq!(verify.code, Some(0), "{}{}", verify.stdout, verify.stderr);
+        shown.insert(format!("test-first-refactor/verify-{tier}"), verify.stdout);
+        if tier == "100" {
+            commit(dir, "loyalty credit from 100");
+        }
+    }
+    let before = run(&["run", "samples/pricing", "--since=HEAD"]);
+    assert_eq!(before.code, Some(0), "{}{}", before.stdout, before.stderr);
+    shown.insert("test-first-refactor/before".to_owned(), before.stdout);
+    take_step(dir, &steps[6]);
+    let after = run(&["run", "samples/pricing", "--since=HEAD"]);
+    assert_eq!(after.code, Some(0), "{}{}", after.stdout, after.stderr);
+    shown.insert("test-first-refactor/after".to_owned(), after.stdout);
 }

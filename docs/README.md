@@ -19,6 +19,15 @@ mutastic 1.5.0, and what needs that release says "from 1.5.0".
 - [Running on your project](running.md): SwiftPM packages and Xcode projects, Swift Testing and
   XCTest, macOS and Linux, build arguments, and where its files go.
 
+## Working test-first
+
+- [Working test-first](test-first.md): one cycle, a failing test from the spec, the least code, and
+  mutastic on the cycle's lines before the commit.
+- [Working test-first: the refactor](test-first-refactor.md): two more cycles, then a refactor
+  with mutastic on the lines it changed.
+- [Working test-first: with an agent](test-first-agent.md): the same cycle given to a coding agent,
+  and what the gate holds it to.
+
 ## Concepts
 
 - [How the tests are run](concepts/test-runs.md): one build for every mutant, mutants that don't
