@@ -212,7 +212,7 @@ recorder of its inputs and the test a card suggests (`build/sites.rs`'s `Signatu
 
 ```json
 {"name": "Pricing.discount(total:)", "base": "discount", "returns": "Int", "isStatic": false,
- "isPublic": true, "effects": [], "bodyOpen": 401,
+ "isPublic": true, "isHidden": false, "effects": [], "bodyOpen": 401,
  "parameters": [{"label": "total", "name": "total", "type": "Int", "hasDefault": false}],
  "owner": {"kind": "struct", "name": "Pricing",
            "initializers": [[{"label": "freeShippingFrom", "name": "freeShippingFrom",
@@ -226,6 +226,7 @@ recorder of its inputs and the test a card suggests (`build/sites.rs`'s `Signatu
 | `parameters` | Each as a call writes it: `label` (none for `_`), its `name` in the body, its `type` as written, `hasDefault` |
 | `returns` | Its result type as written; none for `Void` |
 | `isStatic`, `isPublic` | `static` or `class`; `public` or `open`, so code outside its module can call it with any input |
+| `isHidden` | A test can't call it, even with `@testable import`: it, or a type or extension it's in, is `private` or `fileprivate` (an extension of a type the file declares so too), or a function's body or a closure holds it. No suggested test calls it |
 | `effects` | `async`, `throws`: a call needs `await` or `try` |
 | `owner` | The type it's declared in directly, `kind` and `name`, with each `initializers`' parameters: a struct's memberwise initializer when it declares none (a `let` with a value isn't a parameter, a `var` with one has a default). None for a function at the top level |
 | `bodyOpen` | The byte after its body's `{` |

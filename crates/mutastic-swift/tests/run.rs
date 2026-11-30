@@ -233,3 +233,82 @@ fn a_one_expression_body_keeps_its_result_with_its_inputs_recorded() {
         );
     }
 }
+
+/// A `private` method and a method of a `private` type, each with a mutant no test reaches: a
+/// suggested test can't call either.
+const UNREACHABLE: &str = r#"
+  private func capped(total: Int) -> Int {
+    total > 500 ? 500 : total
+  }
+}
+
+private struct Ledger {
+  func fee(items: Int) -> Int {
+    items > 3 ? 2 : 0
+  }
+}
+"#;
+
+#[test]
+fn a_private_function_leaves_the_others_their_suggested_tests() {
+    let held = Scratch::new("unreachable").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let source = sample.join("Sources/Pricing/Pricing.swift");
+    let text = std::fs::read_to_string(&source).unwrap_or_else(|error| panic!("{error}"));
+    let end = text
+        .rfind('}')
+        .unwrap_or_else(|| panic!("no end to struct Pricing"));
+    std::fs::write(&source, format!("{}{UNREACHABLE}", &text[..end]))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["run", "--format=concise", "--threshold=0"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    let report = std::fs::read_to_string(sample.join(".build/mutastic/mutation.json"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let report: serde_json::Value =
+        serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
+    let mutants: Vec<&serde_json::Value> = report["files"]
+        .as_object()
+        .into_iter()
+        .flat_map(|files| files.values())
+        .filter_map(|file| file["mutants"].as_array())
+        .flatten()
+        .collect();
+    let of = |method: &str| -> Vec<&&serde_json::Value> {
+        let named = format!("{method}()");
+        let theirs: Vec<_> = mutants
+            .iter()
+            .filter(|mutant| mutant["mutastic"]["method"] == named.as_str())
+            .collect();
+        let methods: Vec<&serde_json::Value> = mutants
+            .iter()
+            .map(|mutant| &mutant["mutastic"]["method"])
+            .collect();
+        assert!(!theirs.is_empty(), "no mutant in {method}: {methods:?}");
+        theirs
+    };
+    let discount = of("discount");
+    assert!(
+        discount
+            .iter()
+            .any(|mutant| mutant["mutastic"]["suggestedTest"]["call"]
+                == "Pricing().discount(total: 100)"),
+        "discount() lost its suggested test beside a private function: {discount:?}"
+    );
+    for unreachable in [of("capped"), of("Ledger.fee")] {
+        assert!(
+            unreachable
+                .iter()
+                .all(|mutant| mutant["mutastic"]["suggestedTest"].is_null()),
+            "a test can't call it, so it has no suggested test: {unreachable:?}"
+        );
+    }
+}

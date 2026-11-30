@@ -7,6 +7,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "platformName()",
@@ -21,6 +22,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "suffix(_:)",

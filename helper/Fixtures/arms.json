@@ -7,6 +7,7 @@
       "effects" : [
         "async"
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "Logger.work(values:)",
@@ -40,6 +41,7 @@
       "effects" : [
 
       ],
+      "isHidden" : true,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "Logger.work(values:).half(_:)",
@@ -59,6 +61,7 @@
       "effects" : [
         "async"
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "Logger.compute(_:)",

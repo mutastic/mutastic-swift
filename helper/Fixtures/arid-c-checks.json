@@ -7,6 +7,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "Lock.unlocked()",
@@ -29,6 +30,7 @@
       "effects" : [
 
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "Lock.sizeOf(_:)",
