@@ -216,7 +216,7 @@ fn dispatch(arguments: &[String]) -> Result<ExitCode, Said> {
         Prepared::Ready(parsed) => *parsed,
     };
     if !RUNS_HERE {
-        return Err(not_yet().into());
+        return Err(elsewhere(std::env::consts::OS).into());
     }
     crate::run::tools_here()?;
     let ran = match arguments.first().map(String::as_str) {
@@ -236,15 +236,37 @@ fn dispatch(arguments: &[String]) -> Result<ExitCode, Said> {
     Ok(ran?)
 }
 
-/// The Swift edition can't test anything on this platform yet, and what can be tested instead.
-pub fn not_yet() -> Failure {
+/// The Swift edition runs where Swift's tests run with the tools it drives, macOS and Linux: on
+/// `os`, Windows or another, it's refused, with how to run it from there.
+pub fn elsewhere(os: &str) -> Failure {
+    let here = match os {
+        "windows" => "Windows",
+        other => other,
+    };
     Failure {
         code: "not-yet",
-        headline: "the Swift edition can't test a project yet: it's still being built.".to_string(),
+        headline: format!(
+            "the Swift edition tests Swift projects on macOS and Linux, and this is {here}."
+        ),
         notes: vec![
-            "Until its first release, mutastic tests Java and Rust projects. To test one:"
-                .to_string(),
+            "On Windows, run it in WSL, which is Linux, with Swift and mutastic installed there:"
+                .to_owned(),
         ],
-        commands: vec!["mutastic run <project directory>".to_string()],
+        commands: vec!["wsl mutastic run <project directory>".to_owned()],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn windows_is_refused_with_the_way_to_run_it_from_there() {
+        assert_eq!(
+            elsewhere("windows").to_string(),
+            "mutastic: the Swift edition tests Swift projects on macOS and Linux, and this is \
+             Windows.\nOn Windows, run it in WSL, which is Linux, with Swift and mutastic \
+             installed there:\n  wsl mutastic run <project directory>\n"
+        );
     }
 }
