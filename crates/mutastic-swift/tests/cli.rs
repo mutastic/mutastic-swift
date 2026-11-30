@@ -82,6 +82,17 @@ fn nothing_to_do_is_the_help_on_stderr() {
     assert!(stderr.contains("verify ID... [DIR]"), "{stderr}");
 }
 
+/// The version is the release train's, as the other editions', never the placeholder `0.0.0`
+/// that the banner, the reports and the shards once said.
+#[test]
+fn the_version_is_the_trains() {
+    let version = env!("CARGO_PKG_VERSION");
+    assert_ne!(version, "0.0.0");
+    let (code, stdout, stderr) = mutastic(&["--version"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert_eq!(stdout, format!("mutastic-swift {version}\n"));
+}
+
 /// A mistyped command or option is named, with the one meant and the line to run.
 #[test]
 fn a_mistake_is_corrected() {
