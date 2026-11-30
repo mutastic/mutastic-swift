@@ -39,6 +39,8 @@ mutastic 1.5.0, and what needs that release says "from 1.5.0".
 
 - [Commands](reference/commands.md): each with every option it takes, and
   [environment and exit codes](reference/commands.md#environment).
+- [Errors](reference/errors.md): what a mistake on the command line says, and the command it
+  offers instead.
 
 ## Help
 

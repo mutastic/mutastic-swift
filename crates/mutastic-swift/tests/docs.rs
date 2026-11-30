@@ -117,8 +117,9 @@ fn plain(text: &str) -> String {
 const TIMED_ROWS: &[&str] = &["Start at", "Duration", "Test runs"];
 
 /// What changes from run to run or machine to machine, masked: the rows above, timings, times of
-/// day, Swift's version and the number of workers; and the order a card names its covering tests
-/// in, which follows the order Swift Testing ran them side by side.
+/// day, Swift's version, the number of workers and the fence token an agent's text is drawn in;
+/// and the order a card names its covering tests in, which follows the order Swift Testing ran
+/// them side by side.
 fn steady(text: &str) -> String {
     text.lines()
         .map(|line| {
@@ -126,22 +127,55 @@ fn steady(text: &str) -> String {
             let label = bare.trim_start();
             match TIMED_ROWS.iter().find(|row| label.starts_with(*row)) {
                 Some(row) => format!("{row} …"),
-                None => in_order(&masked(line)),
+                None => in_order(&fenced(&masked(line))),
             }
         })
         .collect::<Vec<_>>()
         .join("\n")
 }
 
-/// A `covered by` line with the tests it names sorted.
+/// The agent format's fence, `mutastic-data 3f9a0c1e`, whose token each run draws anew.
+fn fenced(line: &str) -> String {
+    let mut out = String::new();
+    let mut rest = line;
+    while let Some(at) = rest.find("mutastic-data ") {
+        let after = &rest[at + "mutastic-data ".len()..];
+        let token = after.chars().take_while(char::is_ascii_hexdigit).count();
+        out.push_str(&rest[..at]);
+        out.push_str("mutastic-data …");
+        rest = &after[token..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Every list of covering tests on a line, sorted: an event's `coveredBy`, and the `covered by` of
+/// a card (up to ` (`) or of the agent format (up to `;`), which an event's text may hold too.
 fn in_order(line: &str) -> String {
-    let Some((before, after)) = line.split_once("covered by ") else {
-        return line.to_owned();
-    };
-    let (named, rest) = after.split_once(" (").unwrap_or((after, ""));
-    let mut tests: Vec<&str> = named.split(", ").collect();
-    tests.sort_unstable();
-    format!("{before}covered by {} ({rest}", tests.join(", "))
+    let line = sorted_lists(line, "\"coveredBy\":[", ",", &["]"]);
+    let line = sorted_lists(&line, "covered by: ", ", ", &[";"]);
+    sorted_lists(&line, "covered by ", ", ", &[" ("])
+}
+
+/// `line` with the list after each `marker`, up to the first of `ends`, in sorted order.
+fn sorted_lists(line: &str, marker: &str, separator: &str, ends: &[&str]) -> String {
+    let mut out = String::new();
+    let mut rest = line;
+    while let Some(at) = rest.find(marker) {
+        let (before, after) = rest.split_at(at + marker.len());
+        let end = ends
+            .iter()
+            .filter_map(|end| after.find(end))
+            .min()
+            .unwrap_or(after.len());
+        let mut tests: Vec<&str> = after[..end].split(separator).collect();
+        tests.sort_unstable();
+        out.push_str(before);
+        out.push_str(&tests.join(separator));
+        rest = &after[end..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// A line with each timing, time of day, Swift version and count of workers as `…`, each part
@@ -425,7 +459,7 @@ fn the_docs_show_what_troubleshooting_prints() {
     let nowhere = mutastic(work.path(), &["run", "nowhere"]);
     assert_eq!(nowhere.code, Some(2), "{}", nowhere.stderr);
     shown.insert("troubleshooting/no-project".into(), nowhere.stderr);
-    let mistyped = mutastic(work.path(), &["verfiy", "samples/pricing"]);
+    let mistyped = mutastic(work.path(), &["verfiy", DISCOUNT_EDGE, "samples/pricing"]);
     assert_eq!(mistyped.code, Some(2), "{}", mistyped.stderr);
     shown.insert("troubleshooting/mistyped".into(), mistyped.stderr);
     append(
@@ -436,6 +470,46 @@ fn the_docs_show_what_troubleshooting_prints() {
     let red = mutastic(work.path(), &["run", "samples/pricing"]);
     assert_eq!(red.code, Some(3), "{}{}", red.stdout, red.stderr);
     shown.insert("troubleshooting/red".into(), stopped_with(&red.stderr));
+    check(&shown);
+}
+
+/// The running page's formats, each a first run of a fresh copy, as the other editions show them:
+/// the agent's, the concise one and the events, on one worker so the stream is the same each run.
+#[test]
+fn the_docs_show_what_each_format_prints() {
+    let mut shown = BTreeMap::new();
+    for format in ["agent", "concise", "jsonl"] {
+        let work = work(&format!("format-{format}"), &["pricing"]);
+        let option = format!("--format={format}");
+        let mut args = vec!["run", "samples/pricing", option.as_str()];
+        if format == "jsonl" {
+            args.push("--workers=1");
+        }
+        let run = mutastic(work.path(), &args);
+        assert_eq!(run.code, Some(0), "{}{}", run.stdout, run.stderr);
+        shown.insert(format!("running/format-{format}"), run.stdout);
+    }
+    check(&shown);
+}
+
+/// The errors page: a mistake on the command line, each with the command it was close to.
+#[test]
+fn the_docs_show_what_the_errors_print() {
+    let work = work("errors", &["pricing"]);
+    let mut shown = BTreeMap::new();
+    let cases: [(&str, &[&str]); 3] = [
+        (
+            "unknown-option",
+            &["run", "samples/pricing", "--formt=agent"],
+        ),
+        ("option-value", &["run", "samples/pricing", "--format=agnt"]),
+        ("unknown-id", &["verify", "m86f9a31e", "samples/pricing"]),
+    ];
+    for (name, args) in cases {
+        let ran = mutastic(work.path(), args);
+        assert_eq!(ran.code, Some(2), "{name}: {}", ran.stderr);
+        shown.insert(format!("errors/{name}"), stopped_with(&ran.stderr));
+    }
     check(&shown);
 }
 

@@ -1,2 +1,2 @@
 mutastic: mutastic has no command verfiy. There's one called verify.
-  mutastic verify samples/pricing
+  mutastic verify m86f9a31d samples/pricing
