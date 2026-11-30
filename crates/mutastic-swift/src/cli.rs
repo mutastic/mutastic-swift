@@ -3,7 +3,7 @@
 //! `mutastic.yaml` ([`Parsing`]), and every command is the core's, on Linux and macOS, with what the
 //! Swift edition gives it ([`crate::commanding`]).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use mutastic_core::cli::{self, Located, Parsing, Prepared};
@@ -48,7 +48,9 @@ impl Parsing for Swift {
     }
 
     /// The directory as typed, when it's a SwiftPM package or holds an Xcode project; a directory
-    /// that isn't there, or holds neither, is refused in the contract's words.
+    /// inside one, the project that holds it (the contract's decision 6, as Cargo finds a
+    /// package); a directory that isn't there, or is in neither, is refused in the contract's
+    /// words.
     fn located(
         _: &str,
         typed: &str,
@@ -56,7 +58,7 @@ impl Parsing for Swift {
         _: &str,
         _: &[String],
     ) -> Result<Located, CoreFailure> {
-        let dir = std::path::Path::new(typed);
+        let dir = Path::new(typed);
         if is_project(dir) {
             return Ok(Located {
                 dir: typed.to_owned(),
@@ -66,10 +68,16 @@ impl Parsing for Swift {
         if !dir.is_dir() {
             return Err(Code::NoDirectory.with(format!("there's no directory {typed}")));
         }
+        if let Some(project) = enclosing(dir) {
+            return Ok(Located {
+                dir: shown(typed, &project),
+                note: None,
+            });
+        }
         Err(Code::NoProject.with(format!(
             "there's no project in {typed} for mutastic to test.\n\
-             It has no Package.swift, .xcodeproj or .xcworkspace. Name the project's directory, \
-             the one with one of them"
+             Neither it nor a directory above it has a Package.swift, .xcodeproj or .xcworkspace. \
+             Name the project's directory, the one with one of them"
         )))
     }
 
@@ -85,8 +93,35 @@ impl Parsing for Swift {
 }
 
 /// Whether `dir` holds a SwiftPM package or an Xcode project.
-fn is_project(dir: &std::path::Path) -> bool {
+fn is_project(dir: &Path) -> bool {
     dir.join("Package.swift").is_file() || crate::project::xcode::open(dir).is_some()
+}
+
+/// The nearest directory above `dir` that holds a SwiftPM package or an Xcode project, with its
+/// links resolved: the one `swift build` or Xcode would build `dir` in.
+fn enclosing(dir: &Path) -> Option<PathBuf> {
+    let here = std::fs::canonicalize(dir).ok()?;
+    here.ancestors()
+        .skip(1)
+        .find(|above| is_project(above))
+        .map(Path::to_path_buf)
+}
+
+/// `project` as the person would type it where they are: from the current directory, or whole
+/// when they gave a whole path.
+fn shown(typed: &str, project: &Path) -> String {
+    if Path::new(typed).is_absolute() {
+        return project.display().to_string();
+    }
+    let cwd = std::env::current_dir()
+        .and_then(std::fs::canonicalize)
+        .unwrap_or_default();
+    let relative = mutastic_core::config::relative(&cwd, project);
+    if relative.as_os_str().is_empty() {
+        ".".to_owned()
+    } else {
+        relative.display().to_string()
+    }
 }
 
 /// Runs the command: the gate's count, when this process is one, or the command the line names.

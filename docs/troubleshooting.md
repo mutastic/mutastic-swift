@@ -6,8 +6,9 @@ likely to meet first, and what to do about each.
 
 ## No Swift project there
 
-mutastic runs on the directory it's given, or the one it's run in, and that directory needs a
-`Package.swift`, an `.xcodeproj` or an `.xcworkspace`:
+mutastic runs on the directory it's given, or the one it's run in, and that directory, or one
+above it, needs a `Package.swift`, an `.xcodeproj` or an `.xcworkspace`. From inside a package,
+`mutastic run Sources/Pricing` runs the package, as `swift build` would build it:
 
 ```sh
 mutastic run nowhere
@@ -16,7 +17,7 @@ mutastic run nowhere
 <!-- output: troubleshooting/no-project -->
 ```text
 mutastic: there's no project in nowhere for mutastic to test.
-It has no Package.swift, .xcodeproj or .xcworkspace. Name the project's directory, the one with one of them
+Neither it nor a directory above it has a Package.swift, .xcodeproj or .xcworkspace. Name the project's directory, the one with one of them
 ```
 
 Name the package's directory, the one with its `Package.swift`, or `cd` into it.
