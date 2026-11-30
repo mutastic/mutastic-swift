@@ -242,7 +242,8 @@ impl Reporting for Swift {
     }
 
     /// A Swift Testing test in the test target that tests the function's module: its call with
-    /// the suggestion's values, and the result the code gives today.
+    /// the suggestion's values, and the result the code gives today. Its place says to add
+    /// `import Testing` when the file has none, as an XCTest file doesn't.
     fn suggested_test(
         function: &Function<Self>,
         mutant: &Mutant,
@@ -263,7 +264,7 @@ impl Reporting for Swift {
         let text = call.with(&suggestion.values);
         let with = id.map_or("this mutant".to_owned(), str::to_owned);
         Some(SuggestedTest {
-            place: crate::run::shown_path(&place.file),
+            place: place_of(place),
             module: place.module.clone(),
             name: name.clone(),
             lines: vec![
@@ -314,6 +315,31 @@ impl Reporting for Swift {
     }
 }
 
+/// Where a suggested test goes, `Tests/PricingTests/PricingTests.swift`: and when the file
+/// doesn't import Testing, as an XCTest file doesn't, that it needs to, as the Rust edition's
+/// place says a `#[cfg(test)] mod tests` is to be added.
+fn place_of(place: &crate::run::edition::TestPlace) -> String {
+    let file = crate::run::shown_path(&place.file);
+    if imports_testing(&place.text) {
+        file
+    } else {
+        format!("{file}, adding import Testing")
+    }
+}
+
+/// Whether a file imports Swift Testing: `import Testing`, or with an attribute before it,
+/// `@preconcurrency import Testing`.
+fn imports_testing(text: &str) -> bool {
+    text.lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .any(|line| {
+            let words: Vec<&str> = line.split_whitespace().collect();
+            words
+                .windows(2)
+                .any(|pair| pair[0] == "import" && pair[1].trim_end_matches(';') == "Testing")
+        })
+}
+
 /// How a test calls `function`, from its signature, when it can.
 fn called(function: &Function<Swift>) -> Option<call::Call> {
     call::Call::of(function.ext.signature.as_ref()?)
@@ -322,6 +348,36 @@ fn called(function: &Function<Swift>) -> Option<call::Call> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_test_in_a_file_without_import_testing_says_to_add_it() {
+        let place = |text: &str| crate::run::edition::TestPlace {
+            module: "PricingTests".to_owned(),
+            file: "Tests/PricingTests/PricingTests.swift".into(),
+            text: text.to_owned(),
+        };
+        let swift_testing = place("import Pricing\nimport Testing\n");
+        assert_eq!(
+            place_of(&swift_testing),
+            "Tests/PricingTests/PricingTests.swift"
+        );
+        let attributed = place("@preconcurrency import Testing;\n");
+        assert_eq!(
+            place_of(&attributed),
+            "Tests/PricingTests/PricingTests.swift"
+        );
+        for xctest in [
+            "import XCTest\n@testable import Pricing\n",
+            "// import Testing\nimport XCTest\n",
+            "import TestingSupport\n",
+        ] {
+            assert_eq!(
+                place_of(&place(xctest)),
+                "Tests/PricingTests/PricingTests.swift, adding import Testing",
+                "{xctest}"
+            );
+        }
+    }
 
     #[test]
     fn a_cards_statement_is_the_lines_its_change_is_on() {
