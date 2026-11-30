@@ -124,10 +124,14 @@ pub struct XcodeRun {
     pub platform: Platform,
 }
 
-/// The Xcode project or workspace in `dir`, `workspace`, if there's one.
+/// The Xcode project or workspace in `dir`, `workspace`, if there's one. Its workspace is kept by
+/// its whole path: the tests run in a directory of xcodebuild's, not mutastic's, so a path they're
+/// given from `.`, where the coverage pass's records go, would be written somewhere else, or not at
+/// all, and every mutant read as one no test reaches.
 pub fn read(dir: &str, workspace: &Path) -> Option<Result<Project<Swift>, Failure>> {
-    let opened = xcode::open(workspace)?;
-    Some(read_opened(dir, workspace, &opened))
+    let workspace = std::path::absolute(workspace).unwrap_or_else(|_| workspace.to_path_buf());
+    let opened = xcode::open(&workspace)?;
+    Some(read_opened(dir, &workspace, &opened))
 }
 
 fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swift>, Failure> {
