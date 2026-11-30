@@ -1,0 +1,34 @@
+
+ [46;30;1m SKIPPED [0m [1marid: only a failed check's message[0m
+   [2m┌─[0m Sources/Arid/Totals.swift:7
+   [2m│[0m
+ [2m6[0m [2m│[0m     let sum = amounts.reduce(0, +)
+ [2m7[0m [2m│[0m     precondition(sum >= 0, "a total of \(sum - 1)")
+   [2m│[0m                                              [1;31m^ - changed to +[0m
+ [2m8[0m [2m│[0m     return sum
+   [2m│[0m
+   [2m=[0m mutant  [1;31m- [0mprecondition(sum >= 0, "a total of \(sum - 1)")
+             [32m+ [0mprecondition(sum >= 0, "a total of \(sum + 1)")
+   [2m=[0m operator  mutastic/math · https://docs.mutastic.io/swift/operators/arithmetic/#math
+
+   [2mreproduce [0m mutastic run --only=mf2d21a62 samples/arid
+
+[1m About this mutant [0m[2m───────────────────────────────────────────────[0m
+    [2m=[0m [1;34m[1mchange  [0m[0m  [1mprecondition(sum >= 0, "a total of \(sum - 1)") → precondition(sum >= 0, "a total of[0m
+                [1m\(sum + 1)")[0m
+                [2mthe code the switch puts in place of the original when this mutant is live[0m
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/math: `-` becomes `+`
+    [2m=[0m [1;34m[1marid    [0m[0m  mutastic:messages: The message of `assert`, `precondition`, `assertionFailure`,
+                `preconditionFailure` or `fatalError`, which only a failed check reads.
+                [2mdocs: https://docs.mutastic.io/reference/arid/#messages[0m
+                [2mto run it, add to mutastic.yaml:[0m
+                  rules:
+                    - mutate: Totals.total
+                      arid: [mutastic:messages]
+                      reason: <why a test should check it>
+    [2m=[0m [1;34m[1mid      [0m[0m  mf2d21a62: `m` and the first 8 hex digits of its fingerprint, f2d21a628e25e5d5, a
+                SHA-256 of the package, function, operator, site and change
+                [2mno line number goes in, so the id stays the same when code above it moves[0m
+    [2m=[0m [1;34m[1msite    [0m[0m  `precondition(sum >= 0, "a total of \(sum - 1)")` in Totals.total, line 7, column
+                46: the function's site 1, counting from 1 in source order
+    [2m=[0m [1;34m[1mlast run[0m[0m  none yet: `run` or `next` records one

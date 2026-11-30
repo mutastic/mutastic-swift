@@ -1,0 +1,33 @@
+
+ [46;30;1m SKIPPED [0m [1marid: only writes output[0m
+   [2m┌─[0m Sources/Arid/Orders.swift:6
+   [2m│[0m
+ [2m5[0m [2m│[0m   public func save(_ id: Int) -> Int {
+ [2m6[0m [2m│[0m     print("saved order \(id + 1)")
+   [2m│[0m                             [1;31m^ + changed to -[0m
+ [2m7[0m [2m│[0m     return id
+   [2m│[0m
+   [2m=[0m mutant  [1;31m- [0mprint("saved order \(id + 1)")
+             [32m+ [0mprint("saved order \(id - 1)")
+   [2m=[0m operator  mutastic/math · https://docs.mutastic.io/swift/operators/arithmetic/#math
+
+   [2mreproduce [0m mutastic run --only=me02145d8 samples/arid
+
+[1m About this mutant [0m[2m───────────────────────────────────────────────[0m
+    [2m=[0m [1;34m[1mchange  [0m[0m  [1mprint("saved order \(id + 1)") → print("saved order \(id - 1)")[0m
+                [2mthe code the switch puts in place of the original when this mutant is live[0m
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/math: `+` becomes `-`
+    [2m=[0m [1;34m[1marid    [0m[0m  mutastic:output: A call that only writes output, and the code in its arguments:
+                `print`, `dump`, `NSLog`, `os_log`, or a logger's log method.
+                [2mdocs: https://docs.mutastic.io/reference/arid/#output[0m
+                [2mto run it, add to mutastic.yaml:[0m
+                  rules:
+                    - mutate: Orders.save
+                      arid: [mutastic:output]
+                      reason: <why a test should check it>
+    [2m=[0m [1;34m[1mid      [0m[0m  me02145d8: `m` and the first 8 hex digits of its fingerprint, e02145d8b31d66a7, a
+                SHA-256 of the package, function, operator, site and change
+                [2mno line number goes in, so the id stays the same when code above it moves[0m
+    [2m=[0m [1;34m[1msite    [0m[0m  `print("saved order \(id + 1)")` in Orders.save, line 6, column 29: the function's
+                site 1, counting from 1 in source order
+    [2m=[0m [1;34m[1mlast run[0m[0m  none yet: `run` or `next` records one
