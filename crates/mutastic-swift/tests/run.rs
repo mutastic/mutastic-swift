@@ -288,6 +288,75 @@ private struct Ledger {
 }
 "#;
 
+/// A method of a type nested in `Pricing`, and of an extension of it, each with a mutant no test
+/// reaches: a suggested test calls them on `Pricing.Fees`, which a test can name, not `Fees`.
+const NESTED: &str = r#"
+  struct Fees {
+    func fee(items: Int) -> Int {
+      items > 3 ? 2 : 0
+    }
+  }
+}
+
+extension Pricing.Fees {
+  func extra(items: Int) -> Int {
+    items > 9 ? 1 : 0
+  }
+}
+"#;
+
+#[test]
+fn a_method_of_a_nested_type_is_suggested_on_its_full_name() {
+    let held = Scratch::new("nested").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let source = sample.join("Sources/Pricing/Pricing.swift");
+    let text = std::fs::read_to_string(&source).unwrap_or_else(|error| panic!("{error}"));
+    let end = text
+        .rfind('}')
+        .unwrap_or_else(|| panic!("no end to struct Pricing"));
+    std::fs::write(&source, format!("{}{NESTED}", &text[..end]))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["run", "--format=concise", "--threshold=0"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    let report = std::fs::read_to_string(sample.join(".build/mutastic/mutation.json"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let report: serde_json::Value =
+        serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
+    let mutants: Vec<&serde_json::Value> = report["files"]
+        .as_object()
+        .into_iter()
+        .flat_map(|files| files.values())
+        .filter_map(|file| file["mutants"].as_array())
+        .flatten()
+        .collect();
+    let calls: Vec<&serde_json::Value> = mutants
+        .iter()
+        .map(|mutant| &mutant["mutastic"]["suggestedTest"]["call"])
+        .filter(|call| !call.is_null())
+        .collect();
+    for (call, why) in [
+        ("Pricing().discount(total: 100)", "discount() lost its suggested test"),
+        ("Pricing.Fees().fee(items: ", "fee() isn't suggested on Pricing.Fees"),
+        ("Pricing.Fees().extra(items: ", "extra() isn't suggested on Pricing.Fees"),
+    ] {
+        assert!(
+            calls
+                .iter()
+                .any(|said| said.as_str().is_some_and(|said| said.starts_with(call))),
+            "{why}: {calls:?}"
+        );
+    }
+}
+
 #[test]
 fn a_private_function_leaves_the_others_their_suggested_tests() {
     let held = Scratch::new("unreachable").unwrap_or_else(|error| panic!("{error}"));

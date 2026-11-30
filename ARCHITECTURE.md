@@ -228,7 +228,7 @@ recorder of its inputs and the test a card suggests (`build/sites.rs`'s `Signatu
 | `isStatic`, `isPublic` | `static` or `class`; `public` or `open`, so code outside its module can call it with any input |
 | `isHidden` | A test can't call it, even with `@testable import`: it, or a type or extension it's in, is `private` or `fileprivate` (an extension of a type the file declares so too), or a function's body or a closure holds it. No suggested test calls it |
 | `effects` | `async`, `throws`: a call needs `await` or `try` |
-| `owner` | The type it's declared in directly, `kind` and `name`, with each `initializers`' parameters: a struct's memberwise initializer when it declares none (a `let` with a value isn't a parameter, a `var` with one has a default). None for a function at the top level |
+| `owner` | The type it's declared in directly, `kind` and `name` (as a call writes it, `Outer.Inner` for a nested type), with each `initializers`' parameters: a struct's memberwise initializer when it declares none (a `let` with a value isn't a parameter, a `var` with one has a default). None for a function at the top level |
 | `bodyOpen` | The byte after its body's `{` |
 
 The field is new within schema 1: it adds, and changes no field's meaning.

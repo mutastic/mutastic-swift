@@ -116,6 +116,7 @@ pub struct Parameter {
 pub struct Owner {
     /// `struct`, `class`, `enum`, `actor` or `extension`.
     pub kind: String,
+    /// Its name as a call writes it: `Outer.Inner` for a type nested in another.
     pub name: String,
     /// Each initializer, by its parameters: a struct's memberwise one when it declares none.
     pub initializers: Vec<Vec<Parameter>>,

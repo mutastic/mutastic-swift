@@ -334,6 +334,18 @@ mod tests {
     }
 
     #[test]
+    fn a_method_of_a_nested_type_is_called_on_its_full_name() {
+        let items = parameter(Some("items"), "items", "Int", false);
+        let mut fees = signature(vec![items], pricing(vec![Vec::new()]));
+        fees.base = "fee".to_owned();
+        if let Some(owner) = fees.owner.as_mut() {
+            owner.name = "Pricing.Fees".to_owned();
+        }
+        let call = Call::of(&fees).unwrap_or_else(|| panic!("no call"));
+        assert_eq!(call.with(&[4]), "Pricing.Fees().fee(items: 4)");
+    }
+
+    #[test]
     fn a_static_or_top_level_function_and_its_effects() {
         let days = parameter(None, "days", "Int64", false);
         let mut fee = signature(vec![days], pricing(Vec::new()));

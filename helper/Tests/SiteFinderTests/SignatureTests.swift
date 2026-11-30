@@ -74,6 +74,31 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(half.owner?.name == "Plain")
 }
 
+@Test func aMethodOfANestedTypeNamesTheTypesItsIn() throws {
+  let text = """
+    struct Outer {
+      struct Inner {
+        func fee(n: Int) -> Int { n > 1 ? 2 : 0 }
+      }
+    }
+    extension Outer {
+      enum Kind {
+        case a
+        func rank(n: Int) -> Int { n > 1 ? 2 : 0 }
+      }
+    }
+    extension Outer.Inner {
+      func half(n: Int) -> Int { n / 2 }
+    }
+    """
+  let found = signatures(text)
+  #expect(found["Outer.Inner.fee(n:)"]?.owner?.name == "Outer.Inner")
+  #expect(found["Outer.Kind.rank(n:)"]?.owner?.name == "Outer.Kind")
+  let half = try #require(found.values.first { $0.base == "half" })
+  #expect(half.owner?.kind == "extension")
+  #expect(half.owner?.name == "Outer.Inner")
+}
+
 @Test func aBodyOfOneExpressionSaysWhereItsResultStarts() throws {
   let text = """
     func credit(total: Int) -> Int {
