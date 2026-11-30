@@ -18,6 +18,8 @@ mutastic 1.5.0, and what needs that release says "from 1.5.0".
   how `mutastic` finds it.
 - [Running on your project](running.md): SwiftPM packages and Xcode projects, Swift Testing and
   XCTest, macOS and Linux, build arguments, and where its files go.
+- [Running in CI](ci.md): fail the build on a low score, check only a pull request's lines, keep
+  the build between runs, split a run across jobs, and keep the reports.
 
 ## Working test-first
 
@@ -50,6 +52,8 @@ mutastic 1.5.0, and what needs that release says "from 1.5.0".
   [environment and exit codes](reference/commands.md#environment).
 - [Errors](reference/errors.md): what a mistake on the command line says, and the command it
   offers instead.
+- [Arid rules](arid.md): the code mutastic skips on its own, why, and the setting that brings
+  each rule back.
 
 ## Help
 
