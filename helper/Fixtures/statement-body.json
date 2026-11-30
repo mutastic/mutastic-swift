@@ -1,0 +1,621 @@
+{
+  "file" : "statement-body.swift",
+  "functions" : [
+    {
+      "base" : "reason",
+      "bodyOpen" : 239,
+      "effects" : [
+
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "reason(status:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "status",
+          "name" : "status",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "sign",
+      "bodyOpen" : 347,
+      "effects" : [
+
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "sign(total:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "total",
+          "name" : "total",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int"
+    },
+    {
+      "base" : "checked",
+      "bodyOpen" : 437,
+      "effects" : [
+        "throws"
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "checked(items:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "items",
+          "name" : "items",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int",
+      "returnsAt" : 440
+    }
+  ],
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 278,
+        "shape" : "statement",
+        "start" : 270
+      },
+      "caret" : {
+        "end" : 278,
+        "start" : 277
+      },
+      "column" : 20,
+      "end" : 278,
+      "line" : 8,
+      "operator" : "mutastic/return-value",
+      "original" : "0",
+      "replacement" : "1",
+      "scope" : {
+        "end" : 315,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "reason(status:)",
+        "start" : 206
+      },
+      "start" : 277
+    },
+    {
+      "arm" : {
+        "end" : 309,
+        "shape" : "statement",
+        "start" : 290
+      },
+      "caret" : {
+        "end" : 309,
+        "start" : 297
+      },
+      "column" : 19,
+      "end" : 309,
+      "line" : 9,
+      "operator" : "mutastic/return-value",
+      "original" : "status / 100",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 315,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "reason(status:)",
+        "start" : 206
+      },
+      "start" : 297
+    },
+    {
+      "arm" : {
+        "end" : 309,
+        "shape" : "statement",
+        "start" : 290
+      },
+      "caret" : {
+        "end" : 305,
+        "start" : 304
+      },
+      "column" : 26,
+      "end" : 309,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "status / 100",
+      "replacement" : "status % 100",
+      "scope" : {
+        "end" : 315,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "reason(status:)",
+        "start" : 206
+      },
+      "start" : 297
+    },
+    {
+      "arm" : {
+        "end" : 309,
+        "shape" : "statement",
+        "start" : 290
+      },
+      "caret" : {
+        "end" : 305,
+        "start" : 304
+      },
+      "column" : 26,
+      "end" : 309,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "status / 100",
+      "replacement" : "status + 100",
+      "scope" : {
+        "end" : 315,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "reason(status:)",
+        "start" : 206
+      },
+      "start" : 297
+    },
+    {
+      "arm" : {
+        "end" : 309,
+        "shape" : "statement",
+        "start" : 290
+      },
+      "caret" : {
+        "end" : 305,
+        "start" : 304
+      },
+      "column" : 26,
+      "end" : 309,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "status / 100",
+      "replacement" : "status - 100",
+      "scope" : {
+        "end" : 315,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "reason(status:)",
+        "start" : 206
+      },
+      "start" : 297
+    },
+    {
+      "arm" : {
+        "end" : 309,
+        "shape" : "statement",
+        "start" : 290
+      },
+      "caret" : {
+        "end" : 305,
+        "start" : 304
+      },
+      "column" : 26,
+      "end" : 305,
+      "line" : 9,
+      "operator" : "mutastic/math",
+      "original" : "/",
+      "replacement" : "*",
+      "scope" : {
+        "end" : 315,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "reason(status:)",
+        "start" : 206
+      },
+      "start" : 304
+    },
+    {
+      "arm" : {
+        "end" : 362,
+        "shape" : "condition",
+        "start" : 353
+      },
+      "caret" : {
+        "end" : 362,
+        "start" : 353
+      },
+      "column" : 6,
+      "end" : 362,
+      "line" : 14,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "total > 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 353
+    },
+    {
+      "arm" : {
+        "end" : 362,
+        "shape" : "condition",
+        "start" : 353
+      },
+      "caret" : {
+        "end" : 362,
+        "start" : 353
+      },
+      "column" : 6,
+      "end" : 362,
+      "line" : 14,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "total > 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 353
+    },
+    {
+      "arm" : {
+        "end" : 362,
+        "shape" : "condition",
+        "start" : 353
+      },
+      "caret" : {
+        "end" : 360,
+        "start" : 359
+      },
+      "column" : 12,
+      "end" : 360,
+      "line" : 14,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 359
+    },
+    {
+      "arm" : {
+        "end" : 362,
+        "shape" : "condition",
+        "start" : 353
+      },
+      "caret" : {
+        "end" : 360,
+        "start" : 359
+      },
+      "column" : 12,
+      "end" : 360,
+      "line" : 14,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 359
+    },
+    {
+      "arm" : {
+        "end" : 362,
+        "shape" : "condition",
+        "start" : 353
+      },
+      "caret" : {
+        "end" : 360,
+        "start" : 359
+      },
+      "column" : 12,
+      "end" : 360,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 359
+    },
+    {
+      "arm" : {
+        "end" : 362,
+        "shape" : "condition",
+        "start" : 353
+      },
+      "caret" : {
+        "end" : 360,
+        "start" : 359
+      },
+      "column" : 12,
+      "end" : 360,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 359
+    },
+    {
+      "arm" : {
+        "end" : 362,
+        "shape" : "condition",
+        "start" : 353
+      },
+      "caret" : {
+        "end" : 360,
+        "start" : 359
+      },
+      "column" : 12,
+      "end" : 360,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 359
+    },
+    {
+      "arm" : {
+        "end" : 373,
+        "shape" : "statement",
+        "start" : 365
+      },
+      "caret" : {
+        "end" : 373,
+        "start" : 372
+      },
+      "column" : 25,
+      "end" : 373,
+      "line" : 14,
+      "operator" : "mutastic/return-value",
+      "original" : "1",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 372
+    },
+    {
+      "arm" : {
+        "end" : 391,
+        "shape" : "statement",
+        "start" : 383
+      },
+      "caret" : {
+        "end" : 391,
+        "start" : 390
+      },
+      "column" : 43,
+      "end" : 391,
+      "line" : 14,
+      "operator" : "mutastic/return-value",
+      "original" : "0",
+      "replacement" : "1",
+      "scope" : {
+        "end" : 395,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "sign(total:)",
+        "start" : 317
+      },
+      "start" : 390
+    },
+    {
+      "arm" : {
+        "end" : 512,
+        "shape" : "statement",
+        "start" : 495
+      },
+      "caret" : {
+        "end" : 504,
+        "start" : 495
+      },
+      "column" : 12,
+      "end" : 504,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "items > 5",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 518,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "checked(items:)",
+        "start" : 397
+      },
+      "start" : 495
+    },
+    {
+      "arm" : {
+        "end" : 512,
+        "shape" : "statement",
+        "start" : 495
+      },
+      "caret" : {
+        "end" : 504,
+        "start" : 495
+      },
+      "column" : 12,
+      "end" : 504,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "items > 5",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 518,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "checked(items:)",
+        "start" : 397
+      },
+      "start" : 495
+    },
+    {
+      "arm" : {
+        "end" : 512,
+        "shape" : "statement",
+        "start" : 495
+      },
+      "caret" : {
+        "end" : 502,
+        "start" : 501
+      },
+      "column" : 18,
+      "end" : 502,
+      "line" : 20,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 518,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "checked(items:)",
+        "start" : 397
+      },
+      "start" : 501
+    },
+    {
+      "arm" : {
+        "end" : 512,
+        "shape" : "statement",
+        "start" : 495
+      },
+      "caret" : {
+        "end" : 502,
+        "start" : 501
+      },
+      "column" : 18,
+      "end" : 502,
+      "line" : 20,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 518,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "checked(items:)",
+        "start" : 397
+      },
+      "start" : 501
+    },
+    {
+      "arm" : {
+        "end" : 512,
+        "shape" : "statement",
+        "start" : 495
+      },
+      "caret" : {
+        "end" : 502,
+        "start" : 501
+      },
+      "column" : 18,
+      "end" : 502,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 518,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "checked(items:)",
+        "start" : 397
+      },
+      "start" : 501
+    },
+    {
+      "arm" : {
+        "end" : 512,
+        "shape" : "statement",
+        "start" : 495
+      },
+      "caret" : {
+        "end" : 502,
+        "start" : 501
+      },
+      "column" : 18,
+      "end" : 502,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 518,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "checked(items:)",
+        "start" : 397
+      },
+      "start" : 501
+    },
+    {
+      "arm" : {
+        "end" : 512,
+        "shape" : "statement",
+        "start" : 495
+      },
+      "caret" : {
+        "end" : 502,
+        "start" : 501
+      },
+      "column" : 18,
+      "end" : 502,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 518,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "checked(items:)",
+        "start" : 397
+      },
+      "start" : 501
+    }
+  ],
+  "unparsed" : 0
+}
