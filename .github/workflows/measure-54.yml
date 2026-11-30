@@ -1,0 +1,150 @@
+# A throwaway measurement, never merged: #54 (61d88cb, calls that only log are arid) against its
+# parent on main (dd7ca43), over the corpus's Linux-runnable SwiftPM projects. Each project's job
+# lists the mutants with both builds, takes the ids 61d88cb no longer lists as the newly arid, and
+# runs those with dd7ca43 to see whether a test caught them before #54.
+name: Measure 54
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build:
+    name: Build ${{ matrix.ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    strategy:
+      matrix:
+        ref: [dd7ca43, 61d88cb]
+    env:
+      CC: clang
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates zstd git > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - run: git log --oneline -1
+      - run: swift build -c release --package-path helper --product synsites --force-resolved-versions
+      - run: cargo build --release --locked
+      - run: |
+          mkdir -p out
+          cp target/release/mutastic-swift helper/.build/release/synsites out/
+          ldd out/synsites || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bin-${{ matrix.ref }}
+          path: out/
+
+  measure:
+    name: ${{ matrix.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: swift-algorithms, git: https://github.com/apple/swift-algorithms, commit: 8fdd7fe21dc07a4538d6b3b7c873f497ab4d60fe}
+          - {name: swift-collections, git: https://github.com/apple/swift-collections, commit: 3b10d15a65b1f390cb1a191b1c30ca3fad28d8d8}
+          - {name: swift-argument-parser, git: https://github.com/apple/swift-argument-parser, commit: d225b6fe8aed45478d1e36e770bf269c5d48d3a9}
+          - {name: swift-markdown, git: https://github.com/swiftlang/swift-markdown, commit: ea1d88be47afe8a731b3971d7b3fb7a3a6db1a5a}
+          - {name: swift-log, git: https://github.com/apple/swift-log, commit: b8b0487e6f78f9dfb6f486472926a03ffe0c5660}
+          - {name: swift-service-lifecycle, git: https://github.com/swift-server/swift-service-lifecycle, commit: 41bfb86163f6f159a1865ec14b34c66016713fdb}
+          - {name: swift-subprocess, git: https://github.com/swiftlang/swift-subprocess, commit: d0419667c977904ba2b16889bfed1e317b818b22}
+          - {name: swift-case-paths, git: https://github.com/pointfreeco/swift-case-paths, commit: 57160303c3954432637a536d503d4c50f42bcaf6}
+          - {name: swift-dependencies, git: https://github.com/pointfreeco/swift-dependencies, commit: 2f83b70a6fbf45795dd40ccaa907bad3c8d93fe1}
+          - {name: swift-protobuf, git: https://github.com/apple/swift-protobuf, commit: fed2f76413026cb0ae90999a8c9116949dfe6aa6}
+          - {name: swift-openapi-generator, git: https://github.com/apple/swift-openapi-generator, commit: a800057676919e8ec551922d92dcbb4d386df4c5}
+          - {name: swift-nio, git: https://github.com/apple/swift-nio, commit: 039d70fe60720e8db699b3c7367977ca3167bec2}
+          - {name: hummingbird, git: https://github.com/hummingbird-project/hummingbird, commit: 330b4b3f6300d6f1f264c40b8df03c3efa373135}
+          - {name: vapor, git: https://github.com/vapor/vapor, commit: cf69b535b3d5ba6c50920d9470d304cfac409899}
+          - {name: swift-format, git: https://github.com/swiftlang/swift-format, commit: 1f28cf77703da61d9d6b75318212f80c44e746a5}
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates git > /dev/null
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: bin-dd7ca43
+          path: bin/before
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: bin-61d88cb
+          path: bin/after
+      - run: chmod +x bin/*/*
+      - name: Clone at the pin
+        env:
+          GIT_URL: ${{ matrix.git }}
+          COMMIT: ${{ matrix.commit }}
+        run: |
+          git init -q project
+          git -C project remote add origin "$GIT_URL"
+          git -C project fetch -q --depth 1 origin "$COMMIT"
+          git -C project checkout -q FETCH_HEAD
+          git -C project log --oneline -1
+      - name: List with both builds
+        run: |
+          set +e
+          mkdir -p out
+          for side in before after; do
+            MUTASTIC_SWIFT_SYNSITES="$PWD/bin/$side/synsites" bin/$side/mutastic-swift mutants project \
+              > "out/mutants-$side.txt" 2> "out/mutants-$side.err"
+            echo "$side: exit $?"
+            tail -n 8 "out/mutants-$side.txt"
+            tail -n 5 "out/mutants-$side.err"
+          done
+          for side in before after; do
+            grep -oE '^ *m[0-9a-f]{6,}' "out/mutants-$side.txt" | tr -d ' ' | sort -u > "out/ids-$side.txt"
+          done
+          comm -23 out/ids-before.txt out/ids-after.txt > out/newly-arid.txt
+          comm -13 out/ids-before.txt out/ids-after.txt > out/newly-listed.txt
+          grep -i arid out/mutants-after.txt | head -n 50
+          echo "before: $(wc -l < out/ids-before.txt), after: $(wc -l < out/ids-after.txt), gone: $(wc -l < out/newly-arid.txt), new: $(wc -l < out/newly-listed.txt)"
+          {
+            echo "### ${{ matrix.name }}"
+            echo "before $(wc -l < out/ids-before.txt), after $(wc -l < out/ids-after.txt), newly arid $(wc -l < out/newly-arid.txt), newly listed $(wc -l < out/newly-listed.txt)"
+            echo '```'
+            grep -F -f out/newly-arid.txt out/mutants-before.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Explain the newly arid with 61d88cb
+        run: |
+          set +e
+          for id in $(cat out/newly-arid.txt); do
+            echo "== $id"
+            MUTASTIC_SWIFT_SYNSITES="$PWD/bin/after/synsites" timeout 900 bin/after/mutastic-swift explain "$id" project --format=full 2>&1 | head -n 40
+          done | tee out/explain-after.txt
+      - name: Run the newly arid with dd7ca43
+        run: |
+          set +e
+          if [ ! -s out/newly-arid.txt ]; then
+            echo "Nothing newly arid." | tee out/run-before.txt
+            exit 0
+          fi
+          ids=$(paste -sd, out/newly-arid.txt)
+          MUTASTIC_SWIFT_SYNSITES="$PWD/bin/before/synsites" bin/before/mutastic-swift run project \
+            --only="$ids" --kill-matrix --format=agent --progress=counter --each-mutant \
+            > out/run-before.txt 2> out/run-before.err
+          echo "exit $?" | tee out/run-before.exit
+          cat out/run-before.txt
+          tail -n 60 out/run-before.err
+          cp -r project/.build/mutastic out/build-mutastic 2>/dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: measure-${{ matrix.name }}
+          path: out/
