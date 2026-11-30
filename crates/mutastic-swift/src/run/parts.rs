@@ -410,6 +410,13 @@ fn differs(before: &str, after: &str) -> String {
 /// `return`, a keyword's or a connector's edge), skipping over a bracket or a string of its own,
 /// whitespace collapsed. The core's words for a comparison, a connector or arithmetic quote both.
 fn operands(text: &str, site: &Site) -> Vec<String> {
+    // A condition made always true or false changes no operator: its operands are its
+    // comparison's sides, `total` and `30`, as the core reads a condition's edge from them.
+    if site.operator == "mutastic/remove-conditional"
+        && let Some(sides) = comparison_sides(&site.original)
+    {
+        return sides;
+    }
     let (Some(left), Some(right)) = (
         text.get(site.arm.start..site.caret.start),
         text.get(site.caret.end..site.arm.end),
@@ -417,6 +424,19 @@ fn operands(text: &str, site: &Site) -> Vec<String> {
         return Vec::new();
     };
     vec![plain(left_side(left)), plain(right_side(right))]
+}
+
+/// The two sides of `condition` when it's one comparison, `total >= 30`: none for a condition
+/// joined by `&&` or `||`, or with no comparison of its own.
+fn comparison_sides(condition: &str) -> Option<Vec<String>> {
+    if condition.contains("&&") || condition.contains("||") {
+        return None;
+    }
+    let (left, right) = [" >= ", " <= ", " == ", " != ", " > ", " < "]
+        .iter()
+        .find_map(|operator| condition.split_once(operator))?;
+    (!left.trim().is_empty() && !right.trim().is_empty())
+        .then(|| vec![plain(left.trim()), plain(right.trim())])
 }
 
 /// Where an operand starts, looking left from its operator.
@@ -1262,6 +1282,12 @@ mod tests {
             arid: None,
         };
         assert_eq!(operands(text, &site), [r#""\(l)""#, r#""\(r)""#]);
+        assert_eq!(
+            comparison_sides("total >= 30"),
+            Some(vec!["total".to_owned(), "30".to_owned()])
+        );
+        assert_eq!(comparison_sides("a > 1 && b < 2"), None);
+        assert_eq!(comparison_sides("isEmpty"), None);
     }
 
     #[test]
