@@ -50,7 +50,9 @@ against the tests that reach it. One mutant gets past them:
     = mutant  - if total >= 100 {
               + if total > 100 {
     = operator  mutastic/boundary · https://docs.mutastic.io/swift/operators/conditions/#boundary
-    = note: covered by PricingTests.bigOrdersGetTenPercentOff(), PricingTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)
+    = note: every test calls discount() away from the boundary
+            inputs seen: 50, 250 (none is 100)
+            covered by PricingTests.bigOrdersGetTenPercentOff(), PricingTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)
     = help: test discount() with total = 100 and assert the result
 
     done when  mutastic verify m86f9a31d samples/pricing passes
@@ -64,8 +66,8 @@ against the tests that reach it. One mutant gets past them:
   Worst at  Pricing.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  14 (33 without coverage selection)
-  Start at  09:37:31
-  Duration  7.8s (setup 371ms, build 7.1s, coverage 30ms, mutants 133ms, checking 26ms, reports 2ms)
+  Start at  10:31:30
+  Duration  5.9s (setup 29ms, build 5.7s, coverage 22ms, mutants 108ms, checking 22ms, reports 22ms)
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.

@@ -38,7 +38,12 @@ pass, each mutant against the tests that reach it on as many workers as `--worke
 baseline's guard, the records and the report. `run::running` gives it what only Swift knows
 (`Running`): how a catch and a crash read, which XCTest case was running, and the toolchain. Its
 coverage is the runtime's: with `MUTASTIC_RECORD` naming a file, `__mutastic.on(n)` writes `h n`
-there the first time mutant `n` is reached, which the core reads as the test's reach.
+there the first time mutant `n` is reached, which the core reads as the test's reach. In the
+functions the core asks to record, a recorder at the body's start, `__mutastic.seen(3, [("total",
+String(describing: total))]); `, writes `s 3 total=50` for each different call of function 3 with
+its whole-number arguments, which the core reads as the inputs a test passed: a card's "inputs
+seen". It writes no line break, goes in no arm's change, and works its values out only while
+recording.
 
 The core's mutant replaces its site with its replacement; a Swift mutant is written in an arm. So
 a mutant's site is its arm's bytes, its replacement the arm with only its change, and its form the
@@ -270,7 +275,10 @@ mutants and an error inside an arm names one. The engine writes them, in `build:
    an `@inlinable` body (`scope.inlinable`) can call it:
    - `static func on(_ n: Int) -> Bool`, true while mutant `n` is live;
    - `static func none<T>(_ value: @autoclosure () throws -> T?) rethrows -> T? { nil }`, which a
-     replacement calls for `nil` typed as `value` is, without working `value` out.
+     replacement calls for `nil` typed as `value` is, without working `value` out;
+   - `static func seen(_ n: Int, _ values: @autoclosure () -> [(String, String)])`, a recorder's,
+     writing each different call once, up to 4,096 lines, and `b` once a test has made 100,000
+     calls, as the other editions' runtimes do.
 
 ### Blame
 
