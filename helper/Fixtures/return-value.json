@@ -210,6 +210,56 @@
         "start" : 403
       },
       "caret" : {
+        "end" : 422,
+        "start" : 410
+      },
+      "column" : 12,
+      "end" : 422,
+      "line" : 15,
+      "operator" : "mutastic/return-value",
+      "original" : "balance == 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 410
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
+        "end" : 422,
+        "start" : 410
+      },
+      "column" : 12,
+      "end" : 422,
+      "line" : 15,
+      "operator" : "mutastic/return-value",
+      "original" : "balance == 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 426,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Order.isPaid(balance:)",
+        "start" : 360
+      },
+      "start" : 410
+    },
+    {
+      "arm" : {
+        "end" : 422,
+        "shape" : "statement",
+        "start" : 403
+      },
+      "caret" : {
         "end" : 420,
         "start" : 418
       },

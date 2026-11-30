@@ -360,6 +360,56 @@
         "start" : 585
       },
       "caret" : {
+        "end" : 620,
+        "start" : 592
+      },
+      "column" : 12,
+      "end" : 620,
+      "line" : 23,
+      "operator" : "mutastic/return-value",
+      "original" : "address?.city == other?.city",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 592
+    },
+    {
+      "arm" : {
+        "end" : 620,
+        "shape" : "statement",
+        "start" : 585
+      },
+      "caret" : {
+        "end" : 620,
+        "start" : 592
+      },
+      "column" : 12,
+      "end" : 620,
+      "line" : 23,
+      "operator" : "mutastic/return-value",
+      "original" : "address?.city == other?.city",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 624,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Profile.isHome(_:)",
+        "start" : 495
+      },
+      "start" : 592
+    },
+    {
+      "arm" : {
+        "end" : 620,
+        "shape" : "statement",
+        "start" : 585
+      },
+      "caret" : {
         "end" : 608,
         "start" : 606
       },

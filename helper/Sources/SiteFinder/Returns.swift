@@ -10,8 +10,15 @@ extension SiteVisitor {
     guard let enclosing = collector.enclosing(value), let type = enclosing.returnType,
       !Returns.inClosure(value, below: enclosing.node)
     else { return }
-    for replacement in Returns.replacements(for: Written.unwrapped(value), of: type) {
-      offer(OperatorID.returnValue, value, to: replacement)
+    let bare = Written.unwrapped(value)
+    for replacement in Returns.replacements(for: bare, of: type) {
+      // A returned comparison's `true` and `false` are remove-conditional's too: offered on the
+      // same node, they make the same code, so the engine runs one of the two as twins.
+      if let comparison = Returns.comparison(bare) {
+        offerFolded(OperatorID.returnValue, comparison, to: replacement)
+      } else {
+        offer(OperatorID.returnValue, value, to: replacement)
+      }
     }
   }
 }
@@ -34,8 +41,7 @@ enum Returns {
       if let literal = value.as(BooleanLiteralExprSyntax.self) {
         return [literal.literal.tokenKind == .keyword(.true) ? "false" : "true"]
       }
-      // A comparison's `true` and `false` are remove-conditional's.
-      return isComparison(value) ? [] : ["true", "false"]
+      return ["true", "false"]
     }
     if strings.contains(written) {
       let isEmpty = value.as(StringLiteralExprSyntax.self)?.segments.allSatisfy {
@@ -73,11 +79,13 @@ enum Returns {
     return false
   }
 
-  private static func isComparison(_ value: ExprSyntax) -> Bool {
+  /// `value` as a comparison, `n > 0`, when it is one.
+  static func comparison(_ value: ExprSyntax) -> InfixOperatorExprSyntax? {
     guard let infix = value.as(InfixOperatorExprSyntax.self),
-      let written = infix.operator.as(BinaryOperatorExprSyntax.self)?.operator.text
-    else { return false }
-    return Comparisons.all.contains(written)
+      let written = infix.operator.as(BinaryOperatorExprSyntax.self)?.operator.text,
+      Comparisons.all.contains(written)
+    else { return nil }
+    return infix
   }
 
   /// Whether a closure between `value` and its declaration owns the `return`.

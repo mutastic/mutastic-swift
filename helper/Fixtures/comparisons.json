@@ -285,6 +285,56 @@
         "start" : 329
       },
       "caret" : {
+        "end" : 340,
+        "start" : 329
+      },
+      "column" : 3,
+      "end" : 340,
+      "line" : 10,
+      "operator" : "mutastic/return-value",
+      "original" : "name == nil",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 342,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "missing(name:)",
+        "start" : 289
+      },
+      "start" : 329
+    },
+    {
+      "arm" : {
+        "end" : 340,
+        "shape" : "statement",
+        "start" : 329
+      },
+      "caret" : {
+        "end" : 340,
+        "start" : 329
+      },
+      "column" : 3,
+      "end" : 340,
+      "line" : 10,
+      "operator" : "mutastic/return-value",
+      "original" : "name == nil",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 342,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "missing(name:)",
+        "start" : 289
+      },
+      "start" : 329
+    },
+    {
+      "arm" : {
+        "end" : 340,
+        "shape" : "statement",
+        "start" : 329
+      },
+      "caret" : {
         "end" : 336,
         "start" : 334
       },
@@ -342,6 +392,56 @@
       "end" : 428,
       "line" : 16,
       "operator" : "mutastic/remove-conditional",
+      "original" : "kind == .flag",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 430,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isFlag(_:)",
+        "start" : 377
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 428,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 415
+      },
+      "column" : 3,
+      "end" : 428,
+      "line" : 16,
+      "operator" : "mutastic/return-value",
+      "original" : "kind == .flag",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 430,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "isFlag(_:)",
+        "start" : 377
+      },
+      "start" : 415
+    },
+    {
+      "arm" : {
+        "end" : 428,
+        "shape" : "statement",
+        "start" : 415
+      },
+      "caret" : {
+        "end" : 428,
+        "start" : 415
+      },
+      "column" : 3,
+      "end" : 428,
+      "line" : 16,
+      "operator" : "mutastic/return-value",
       "original" : "kind == .flag",
       "replacement" : "true",
       "scope" : {
