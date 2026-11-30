@@ -87,7 +87,7 @@ The gate opens on your prompt and tells the agent where the task starts:
 
 <!-- output: test-first-agent/open -->
 ```text
-mutastic gate: this task is gated from 99c0ce5 (operators: defaults): before you finish, check the lines it changes with `mutastic run --since=99c0ce52dc5be69b941d8a49133ef357309be124 --format=agent`; `mutastic gate check` says when it's done. Never change production code to make a mutant go away: tell the person.
+mutastic gate: this task is gated from 99c0ce5 (operators: defaults): before you finish, check the lines it changes with `mutastic run --since=99c0ce52dc5be69b941d8a49133ef357309be124 --format=agent`; the gate checks them when you finish, so you needn't run `mutastic gate check` yourself. Never change production code to make a mutant go away: tell the person.
 ```
 
 ### Red

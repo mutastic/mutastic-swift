@@ -924,6 +924,39 @@ fn page_verifies(page: &str, count: usize, ids: &str) {
     write(&path, &out);
 }
 
+/// `mutastic` as an agent's plugin runs it from a hook: the hook's input, a session, on stdin, and
+/// no colour, as a hook's output is read by the agent, not a terminal.
+fn hooked(work: &Path, args: &[&str]) -> Ran {
+    use std::io::Write as _;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(args)
+        .current_dir(work)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("NO_COLOR", "1")
+        .env_remove("FORCE_COLOR")
+        .env_remove("MUTASTIC_AGENT")
+        .env_remove("CLAUDECODE")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap_or_else(|error| panic!("{error}"));
+    child
+        .stdin
+        .take()
+        .unwrap_or_else(|| panic!("no stdin"))
+        .write_all(br#"{"session_id":"docs"}"#)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = child
+        .wait_with_output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    Ran {
+        code: output.status.code(),
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+    }
+}
+
 /// What a command said, its output or, for a refusal, its error from the `mutastic` line on.
 fn said(ran: &Ran) -> String {
     if ran.stdout.trim().is_empty() {
@@ -954,9 +987,10 @@ fn the_docs_show_what_working_test_first_prints() {
 /// the agent sees at each of its steps.
 fn first_cycle(dir: &Path, shown: &mut BTreeMap<String, String>) {
     let run = |args: &[&str]| mutastic(dir, args);
-    let open = run(&["gate", "open", "samples/pricing"]);
+    let open = hooked(dir, &["gate", "open", "samples/pricing", "--hook=claude"]);
     assert_eq!(open.code, Some(0), "{}{}", open.stdout, open.stderr);
-    shown.insert("test-first-agent/open".to_owned(), said(&open));
+    assert!(open.stdout.contains("gated from"), "{}", open.stdout);
+    shown.insert("test-first-agent/open".to_owned(), open.stdout);
     let steps = cycle_steps("test-first.md");
     assert_eq!(steps.len(), 4, "test-first.md's steps");
     take_step(dir, &steps[0]);
