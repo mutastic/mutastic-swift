@@ -346,3 +346,56 @@ fn a_packages_mutastic_yaml_is_read_and_checked() {
     assert!(stdout.contains("mutastic/math"), "{stdout}");
     assert!(!stdout.contains("mutastic/boundary"), "{stdout}");
 }
+
+/// A directory that isn't there is said as typed, with where it was looked for, then what to test
+/// instead and the command on it: a directory beside it a slip away from its name, else the package
+/// it would be in.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn a_missing_directory_ends_in_the_command_to_run_instead() {
+    let pricing = std::fs::canonicalize(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing"),
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let (code, _, stderr) = mutastic(&["run", "Sorces", "--format=brief"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.ends_with(&format!(
+            "there's no directory Sorces in {}.\nThere's a directory called Sources. To test \
+             it:\n  mutastic run Sources --format=brief\n",
+            pricing.display()
+        )),
+        "{stderr}"
+    );
+    let (code, _, stderr) = mutastic(&["run", "nosuch"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.ends_with("\nThe package here is pricing. To test it:\n  mutastic run\n"),
+        "{stderr}"
+    );
+}
+
+/// A directory with no project in it or above it says where mutastic looked, and for what, then
+/// the command to run on a project.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn no_project_ends_in_the_command_to_run_on_one() {
+    let empty = mutastic_swift::scratch::Scratch::new("no-project")
+        .unwrap_or_else(|error| panic!("{error}"));
+    let typed = empty.path().display().to_string();
+    let (code, _, stderr) = mutastic(&["verify", "m86f9a31d", &typed]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.starts_with(&format!(
+            "mutastic: there's no project in {typed} for mutastic to test.\nIt looked in "
+        )),
+        "{stderr}"
+    );
+    assert!(
+        stderr.ends_with(
+            "for a Package.swift, an .xcodeproj or an .xcworkspace.\nGo to your project, or \
+             name its directory:\n  mutastic verify m86f9a31d <project directory>\n"
+        ),
+        "{stderr}"
+    );
+}

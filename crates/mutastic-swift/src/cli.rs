@@ -50,13 +50,13 @@ impl Parsing for Swift {
     /// The directory as typed, when it's a SwiftPM package or holds an Xcode project; a directory
     /// inside one, the project that holds it (the contract's decision 6, as Cargo finds a
     /// package); a directory that isn't there, or is in neither, is refused in the contract's
-    /// words.
+    /// words, ending in the command to run instead (decision 32).
     fn located(
         _: &str,
         typed: &str,
         _: &[mutastic_core::at::At],
-        _: &str,
-        _: &[String],
+        before: &str,
+        options: &[String],
     ) -> Result<Located, CoreFailure> {
         let dir = Path::new(typed);
         if is_project(dir) {
@@ -65,8 +65,9 @@ impl Parsing for Swift {
                 note: None,
             });
         }
+        let line = Line { before, options };
         if !dir.is_dir() {
-            return Err(Code::NoDirectory.with(format!("there's no directory {typed}")));
+            return Err(missing(typed, &line));
         }
         if let Some(project) = enclosing(dir) {
             return Ok(Located {
@@ -74,11 +75,7 @@ impl Parsing for Swift {
                 note: None,
             });
         }
-        Err(Code::NoProject.with(format!(
-            "there's no project in {typed} for mutastic to test.\n\
-             Neither it nor a directory above it has a Package.swift, .xcodeproj or .xcworkspace. \
-             Name the project's directory, the one with one of them"
-        )))
+        Err(no_project(typed, &line))
     }
 
     /// The build's arguments, settled from what was typed, the variable or the file.
@@ -128,6 +125,135 @@ fn shown(typed: &str, project: &Path) -> String {
     } else {
         relative.display().to_string()
     }
+}
+
+/// The command as typed, around its directory: the command and its words before the directory
+/// (`run`, `verify m1a2b3c4d`), and its options, each quoted for a shell. What a refusal offers
+/// instead is this line with only the directory changed.
+struct Line<'a> {
+    before: &'a str,
+    options: &'a [String],
+}
+
+impl Line<'_> {
+    /// The line on `dir`, to copy: as the Rust edition writes it, without the directory when it's
+    /// `.`, and a placeholder such as `<project directory>` as it is.
+    fn on(&self, dir: &str) -> String {
+        let quoted = if dir.starts_with('<') {
+            dir.to_owned()
+        } else {
+            cli::shell(dir)
+        };
+        let words = std::iter::once(self.before)
+            .chain((dir != ".").then_some(quoted.as_str()))
+            .chain(self.options.iter().map(String::as_str));
+        format!("  mutastic {}", words.collect::<Vec<_>>().join(" "))
+    }
+}
+
+/// `typed` isn't a directory: said as typed, and where it was looked for when typed from here; then
+/// a directory beside it a slip away from its name, else the project it would be in, else a
+/// directory to name, each with the command again on it.
+fn missing(typed: &str, line: &Line) -> CoreFailure {
+    let path = Path::new(typed);
+    let headline = if path.is_absolute() {
+        format!("there's no directory {typed}.")
+    } else {
+        let cwd = std::env::current_dir().unwrap_or_default();
+        format!("there's no directory {typed} in {}.", cwd.display())
+    };
+    let instead = beside(typed, line)
+        .or_else(|| project_there(typed, line))
+        .unwrap_or_else(|| {
+            format!(
+                "Name a directory that holds a project:\n{}",
+                line.on("<project directory>")
+            )
+        });
+    Code::NoDirectory.with(format!("{headline}\n{instead}"))
+}
+
+/// The directory `typed` would be in, as typed: `.` for a name typed alone.
+fn parent_typed(typed: &str) -> &str {
+    match typed.trim_end_matches('/').rsplit_once('/') {
+        Some(("", _)) => "/",
+        Some((parent, _)) => parent,
+        None => ".",
+    }
+}
+
+/// A directory beside `typed`'s a slip away from its name, and the command on it.
+fn beside(typed: &str, line: &Line) -> Option<String> {
+    let name = typed.trim_end_matches('/').rsplit('/').next()?;
+    let parent = parent_typed(typed);
+    let mut folders: Vec<String> = std::fs::read_dir(parent)
+        .ok()?
+        .filter_map(Result::ok)
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|folder| !folder.starts_with('.'))
+        .collect();
+    folders.sort();
+    let close = mutastic_output::similar::closest(name, folders.iter().map(String::as_str))?;
+    let instead = match parent {
+        "." if !typed.starts_with("./") => close.to_owned(),
+        "/" => format!("/{close}"),
+        parent => format!("{parent}/{close}"),
+    };
+    Some(format!(
+        "There's a directory called {instead}. To test it:\n{}",
+        line.on(&instead)
+    ))
+}
+
+/// The project the directory `typed` would be in, the nearest at or above where it would be,
+/// named by its directory's name as the other editions name it, and the command on it.
+fn project_there(typed: &str, line: &Line) -> Option<String> {
+    let parent = Path::new(parent_typed(typed));
+    let real = std::fs::canonicalize(parent).ok()?;
+    let project = real.ancestors().find(|above| is_project(above))?;
+    let dir = shown(typed, project);
+    let name = project
+        .file_name()
+        .map_or_else(|| dir.clone(), |name| name.to_string_lossy().into_owned());
+    let kind = if project.join("Package.swift").is_file() {
+        "package"
+    } else {
+        "project"
+    };
+    let which = if parent_typed(typed) == "." && !typed.starts_with("./") {
+        "here"
+    } else {
+        "there"
+    };
+    let place = if dir == "." {
+        String::new()
+    } else {
+        format!(", in {dir}")
+    };
+    Some(format!(
+        "The {kind} {which} is {name}{place}. To test it:\n{}",
+        line.on(&dir)
+    ))
+}
+
+/// No project in `typed` or above it: where mutastic looked, for what, and the command on the
+/// project instead, as the other editions say it.
+fn no_project(typed: &str, line: &Line) -> CoreFailure {
+    let place = if typed == "." {
+        "here".to_owned()
+    } else {
+        format!("in {typed}")
+    };
+    let looked = std::fs::canonicalize(typed).unwrap_or_else(|_| PathBuf::from(typed));
+    Code::NoProject.with(format!(
+        "there's no project {place} for mutastic to test.\n\
+         It looked in {} and every directory above it, for a Package.swift, an .xcodeproj or an \
+         .xcworkspace.\n\
+         Go to your project, or name its directory:\n{}",
+        looked.display(),
+        line.on("<project directory>")
+    ))
 }
 
 /// Runs the command: the gate's count, when this process is one, or the command the line names.
