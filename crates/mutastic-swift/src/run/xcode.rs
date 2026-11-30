@@ -171,6 +171,7 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
         roots,
         ext: Package {
             targets,
+            tests: Vec::new(),
             xcode: Some(XcodeRun {
                 opened: opened
                     .strip_prefix(workspace)

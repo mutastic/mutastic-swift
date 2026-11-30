@@ -80,7 +80,12 @@ impl parts::ProjectReader<Swift> for Parts {
         if let Some(chosen) = beside_xcode(dir, &workspace, &described, has_xcode) {
             return chosen;
         }
-        let package::Described { name, targets, .. } = described;
+        let package::Described {
+            name,
+            targets,
+            test_targets,
+            ..
+        } = described;
         let roots = targets
             .iter()
             .flat_map(|target| target.sources.clone())
@@ -94,6 +99,7 @@ impl parts::ProjectReader<Swift> for Parts {
             roots,
             ext: Package {
                 targets,
+                tests: test_targets,
                 xcode: None,
             },
         })
