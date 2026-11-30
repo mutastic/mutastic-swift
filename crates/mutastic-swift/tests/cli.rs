@@ -296,3 +296,53 @@ fn an_xcode_projects_mutants_are_listed_and_its_scheme_chosen() {
     assert_eq!(code, Some(0), "{stderr}");
     assert!(stdout.contains("9 mutants"), "{stdout}");
 }
+
+/// mutastic run with `args` in a copy of the pricing sample that has `config` as its
+/// `mutastic.yaml`: its status, stdout and stderr.
+fn configured(config: &str, args: &[&str]) -> (Option<i32>, String, String) {
+    let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
+    let copy = mutastic_swift::scratch::Scratch::in_dir(
+        std::path::Path::new(env!("CARGO_TARGET_TMPDIR")),
+        "configured",
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    mutastic_swift::project::copy::copy_package(&pricing, copy.path())
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(copy.path().join("mutastic.yaml"), config)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(args)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .current_dir(copy.path())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    (
+        output.status.code(),
+        String::from_utf8_lossy(&output.stdout).into_owned(),
+        String::from_utf8_lossy(&output.stderr).into_owned(),
+    )
+}
+
+/// A package's `mutastic.yaml` is read, from the package's directory or one inside it: what it
+/// chooses is used, and a key or a value it doesn't have is refused, with the file and line,
+/// before anything runs.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn a_packages_mutastic_yaml_is_read_and_checked() {
+    let (code, _, stderr) = configured("rulez:\n  - skip: Pricing.*\n", &["mutants"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("mutastic.yaml line 1: rulez: isn't a section. There's one called rules:."),
+        "{stderr}"
+    );
+    let (code, _, stderr) = configured("operators:\n  - strem\n", &["mutants", "Sources"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("mutastic.yaml line 2: strem isn't an operator mutastic has."),
+        "{stderr}"
+    );
+    let (code, stdout, stderr) = configured("operators:\n  - mutastic/math\n", &["mutants"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(stdout.contains("mutastic/math"), "{stdout}");
+    assert!(!stdout.contains("mutastic/boundary"), "{stdout}");
+}
