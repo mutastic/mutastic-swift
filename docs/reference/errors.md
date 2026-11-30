@@ -66,6 +66,22 @@ The package there is pricing, in samples/pricing. To test it:
   mutastic run samples/pricing
 ```
 
+## A mistake in mutastic.yaml
+
+A name in `mutastic.yaml` mutastic doesn't have is refused with the file's line, and the one it was
+close to. Here `samples/pricing/mutastic.yaml` holds `operators:`, `- defaults` and `- -strem`:
+
+```sh
+mutastic run samples/pricing
+```
+
+<!-- output: errors/config -->
+```text
+mutastic: mutastic.yaml line 3: strem isn't an operator mutastic has. There's one called stream.
+It takes a set (defaults, stronger, extended or all), a namespace (library, mutastic, optional, stream or swift) or an operator's id. To see each id:
+  mutastic mutants --operators=all
+```
+
 ## A command it doesn't have
 
 See [a mistyped command](../troubleshooting.md#a-mistyped-command).

@@ -475,7 +475,8 @@ fn the_docs_show_what_each_format_prints() {
     check(&shown);
 }
 
-/// The errors page: a mistake on the command line, each with the command it was close to.
+/// The errors page: a mistake on the command line or in mutastic.yaml, each with the command it
+/// was close to.
 #[test]
 fn the_docs_show_what_the_errors_print() {
     let work = work("errors", &["pricing"]);
@@ -497,6 +498,20 @@ fn the_docs_show_what_the_errors_print() {
             at_home(&stopped_with(&ran.stderr), work.path()),
         );
     }
+    // A mistake in mutastic.yaml, in a copy of its own so the cases above read none: the same
+    // file as the other editions' errors-config capture.
+    let configured = self::work("errors-config", &["pricing"]);
+    std::fs::write(
+        configured.path().join("samples/pricing/mutastic.yaml"),
+        "operators:\n  - defaults\n  - -strem\n",
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let ran = mutastic(configured.path(), &["run", "samples/pricing"]);
+    assert_eq!(ran.code, Some(2), "config: {}", ran.stderr);
+    shown.insert(
+        "errors/config".to_owned(),
+        at_home(&stopped_with(&ran.stderr), configured.path()),
+    );
     check(&shown);
 }
 
