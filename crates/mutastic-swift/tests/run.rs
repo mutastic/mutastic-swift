@@ -138,3 +138,98 @@ fn a_run_leaves_nothing_in_the_temporary_directory() {
         .unwrap_or_default();
     assert!(left.is_empty(), "the run left {left:?} in TMPDIR");
 }
+
+/// Functions whose body is one expression, which Swift returns without a `return`: a ternary, an
+/// `if` expression and a `switch` expression. The recorder of each one's inputs goes before its
+/// expression, ending in `return`, so the expression stays the result: the build passes, the
+/// tests pass as they did, and each function's inputs are recorded.
+const ONE_EXPRESSION: &str = r#"
+  public func tier(total: Int) -> String { total >= 100 ? "gold" : "plain" }
+
+  public func band(total: Int) -> Int {
+    if total >= 50 { 0 } else { 5 }
+  }
+
+  public func handling(items: Int) -> Int {
+    switch items {
+    case 0: 0
+    case 1...3: items * 2
+    default: 4
+    }
+  }
+}
+"#;
+
+/// A test of each that misses a mutant, away from an edge or checking too little, so the mutant
+/// is missed with the inputs seen.
+const ONE_EXPRESSION_TESTS: &str = r#"
+@Test func tiers() {
+  #expect(Pricing().tier(total: 150) == "gold")
+}
+
+@Test func bands() {
+  #expect(Pricing().band(total: 80) == 0)
+}
+
+@Test func handlings() {
+  #expect(Pricing().handling(items: 2) > 0)
+}
+"#;
+
+#[test]
+fn a_one_expression_body_keeps_its_result_with_its_inputs_recorded() {
+    let held = Scratch::new("one-expression").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let source = sample.join("Sources/Pricing/Pricing.swift");
+    let text = std::fs::read_to_string(&source).unwrap_or_else(|error| panic!("{error}"));
+    let end = text
+        .rfind('}')
+        .unwrap_or_else(|| panic!("no end to struct Pricing"));
+    std::fs::write(&source, format!("{}{ONE_EXPRESSION}", &text[..end]))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let tests = sample.join("Tests/PricingTests/PricingTests.swift");
+    let text = std::fs::read_to_string(&tests).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(&tests, format!("{text}{ONE_EXPRESSION_TESTS}"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["run", "--format=concise", "--threshold=0"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(errors.contains("none withdrawn"), "{errors}");
+    let report = std::fs::read_to_string(sample.join(".build/mutastic/mutation.json"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let report: serde_json::Value =
+        serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
+    let mutants: Vec<&serde_json::Value> = report["files"]
+        .as_object()
+        .into_iter()
+        .flat_map(|files| files.values())
+        .filter_map(|file| file["mutants"].as_array())
+        .flatten()
+        .collect();
+    for (function, parameter, value) in [
+        ("tier", "total", 150),
+        ("band", "total", 80),
+        ("handling", "items", 2),
+    ] {
+        let theirs: Vec<&&serde_json::Value> = mutants
+            .iter()
+            .filter(|mutant| mutant["mutastic"]["method"] == format!("{function}()").as_str())
+            .collect();
+        assert!(!theirs.is_empty(), "no mutant in {function}: {said}");
+        assert!(
+            theirs.iter().any(|mutant| mutant["status"] == "Survived"
+                && mutant["mutastic"]["inputs"][parameter]
+                    .as_array()
+                    .is_some_and(|seen| seen.contains(&serde_json::json!(value)))),
+            "{function}'s missed mutants don't say {parameter} = {value} was seen: {theirs:?}"
+        );
+    }
+}
