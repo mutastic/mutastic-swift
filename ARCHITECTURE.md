@@ -269,7 +269,17 @@ the ones to try.
 
 Calls that only write output (`print`, `debugPrint`, `dump`, `NSLog`, `os_log`, `DDLog…`, and a
 log method on a logger: `logger.info`, `Self.log.error`), and the code in their arguments, are made
-and marked `arid: only writes output`. The message of `assert`, `precondition`, `assertionFailure`,
+and marked `arid: only writes output`. A call of the project's own function that only writes
+output, `logSaved(id)` where `logSaved` only prints, is `arid: only calls a function that only
+writes output`, and the code in its arguments `arid: only feeds a function that only writes
+output` (the contract's decision 42). The site finder reads every file it's given first, for
+`OutputFunctions`: a function that gives back nothing, isn't `async`, `throws`, `mutating`,
+`override`, `open` or `dynamic`, has no `inout` parameter and isn't in a protocol or an extension
+that adds a conformance, whose body writes output and holds only output calls, calls of other such
+functions, `let`s of plain values and `if`s on plain values around those; every function by its
+name must qualify, and a function that calls itself never does. The call is a statement, by the
+function's name or on `self`, `Self` or a type's name, and every value it's given is plain: no
+call, store, closure, `try` or `await`. The message of `assert`, `precondition`, `assertionFailure`,
 `preconditionFailure` and `fatalError` is `arid: only a failed check's message`.
 
 A check of a C call's result is `arid: only checks a C call's result`, its condition and the check

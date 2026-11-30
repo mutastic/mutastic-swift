@@ -51,10 +51,14 @@ if configured || !imports.isEmpty { configuration.importable = imports }
 
 let encoder = JSONEncoder()
 encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-for file in files {
+// Every file is read first, for the project's functions that only write output, whose calls in any
+// file are arid.
+let contents = files.map { FileManager.default.contents(atPath: $0).map { [UInt8]($0) } }
+let output = outputFunctions(in: Array(zip(files, contents)).map { (file: $0, bytes: $1) })
+for (file, bytes) in zip(files, contents) {
   let found: FileSites
-  if let data = FileManager.default.contents(atPath: file) {
-    found = sites(in: [UInt8](data), file: file, configuration: configuration)
+  if let bytes {
+    found = sites(in: bytes, file: file, configuration: configuration, output: output)
   } else {
     found = FileSites.unreadable(file)
   }

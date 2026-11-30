@@ -7,12 +7,14 @@ import SwiftOperators
 import SwiftParser
 import SwiftSyntax
 
-/// The sites in `bytes`, the contents of `file`, as `configuration` builds it. Never traps: a file
-/// that can't be read as Swift is skipped with its reason.
+/// The sites in `bytes`, the contents of `file`, as `configuration` builds it, with calls of
+/// `output`'s functions arid. Never traps: a file that can't be read as Swift is skipped with its
+/// reason.
 public func sites(
   in bytes: [UInt8],
   file: String,
-  configuration: Configuration = .host
+  configuration: Configuration = .host,
+  output: OutputFunctions = .none
 ) -> FileSites {
   if let skip = FileSkips.reason(path: file, bytes: bytes) {
     return FileSites(file: file, skipped: skip)
@@ -32,7 +34,8 @@ public func sites(
   let collector = Collector(
     source: source,
     regions: folded.configuredRegions(in: configuration),
-    unfolded: unfolded
+    unfolded: unfolded,
+    output: output
   )
   SiteVisitor(collector: collector).walk(folded)
   return FileSites(
@@ -43,6 +46,16 @@ public func sites(
 /// The sites in `text`: for tests and fixtures.
 public func sites(in text: String, file: String) -> FileSites {
   sites(in: Array(text.utf8), file: file)
+}
+
+/// The functions that only write output in `files`' contents, each read as `sites` reads it; a
+/// file it skips, or `nil` for one that can't be read, declares none.
+public func outputFunctions(in files: [(file: String, bytes: [UInt8]?)]) -> OutputFunctions {
+  let parsed = files.compactMap { file, bytes -> SourceFileSyntax? in
+    guard let bytes, FileSkips.reason(path: file, bytes: bytes) == nil else { return nil }
+    return Parser.parse(source: Source.decoded(bytes))
+  }
+  return OutputFunctions.find(in: parsed)
 }
 
 /// The bytes of the operator a folding error is about.
