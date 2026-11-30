@@ -86,9 +86,15 @@ impl Parsing for Swift {
         crate::build::args::settle(config.build_args.as_deref())
     }
 
+    /// The project's directory, whole and with its links resolved, as the core compares it with
+    /// the directory the run is on when it looks for `mutastic.yaml` at or above it: a path from
+    /// here, `.`, is above nothing, and the file was never found.
     fn project_dir(given: &str) -> Option<PathBuf> {
-        let dir = PathBuf::from(given);
-        is_project(&dir).then_some(dir)
+        let dir = Path::new(given);
+        if !is_project(dir) {
+            return None;
+        }
+        std::fs::canonicalize(dir).ok()
     }
 }
 
