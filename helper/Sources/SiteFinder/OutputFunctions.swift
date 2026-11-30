@@ -111,8 +111,12 @@ public struct OutputFunctions: Sendable {
         return isOutput(expression, calling: names, writes: &writes)
       case .decl(let declaration):
         return Plain.binding(declaration)
-      case .stmt:
-        return false
+      case .stmt(let statement):
+        // An `if` in a statement's place is an expression in a statement.
+        guard let expression = statement.as(ExpressionStmtSyntax.self)?.expression else {
+          return false
+        }
+        return isOutput(expression, calling: names, writes: &writes)
       }
     }
   }
