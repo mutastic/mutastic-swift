@@ -1,0 +1,7 @@
+m1c3623af Sources/Operators/Calls.swift:10:5 mutastic/remove-void-call items.append(item) is removed in Basket.add
+mf973a79e Sources/Operators/Calls.swift:22:5 mutastic/remove-discarded-call _ = visit() is removed in Basket.addOnVisit
+m156490fb Sources/Operators/Calls.swift:23:5 mutastic/remove-void-call add(item) is removed in Basket.addOnVisit
+m4edb9aa5 Sources/Operators/Calls.swift:28:5 mutastic/remove-field-write items = [] is removed in Basket.clear
+mb195cb7d Sources/Operators/Calls.swift:34:5 mutastic/remove-assignment paid = total + tip is removed in Basket.withTip
+no estimate: no run is recorded here yet; run once to get estimates, or add --estimate
+5 mutants

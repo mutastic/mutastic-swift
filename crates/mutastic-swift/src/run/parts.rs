@@ -764,7 +764,6 @@ impl parts::TestRunner for Parts {
                 name,
             }));
         }
-        crate::run::order::probe(&self.launcher, artifacts);
         Ok(tests)
     }
 
@@ -809,22 +808,11 @@ impl parts::TestRunner for Parts {
             .scratch
             .join(RUNS.fetch_add(1, Ordering::Relaxed).to_string());
         let _ = std::fs::create_dir_all(&scratch);
-        let once = |run: &Run| {
-            let started = Instant::now();
-            outcome(
-                binary::run(&artifact.bundle, run, &scratch),
-                started.elapsed(),
-            )
-        };
-        // A failure by a test that depends on its order counts only if it fails alone with the
-        // mutant too (#48).
-        let alone = |test: &str| {
-            let alone = crate::run::order::alone_run(&run, artifact.library, test);
-            !once(&alone).passed
-        };
-        let log = artifact.scratch.join("order.log");
-        let ran =
-            crate::run::order::without_order(once(&run), (artifact.library, live), &alone, &log);
+        let started = Instant::now();
+        let ran = outcome(
+            binary::run(&artifact.bundle, &run, &scratch),
+            started.elapsed(),
+        );
         let _ = std::fs::remove_dir_all(&scratch);
         ran
     }

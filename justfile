@@ -13,7 +13,7 @@ set positional-arguments
 helper := "helper"
 samples := "samples/pricing"
 # The Swift sources swift-format reads, named so that it never walks into a package's .build.
-swift-sources := "helper/Package.swift helper/Sources helper/Tests samples/pricing/Package.swift samples/pricing/Sources samples/pricing/Tests"
+swift-sources := "helper/Package.swift helper/Sources helper/Tests samples/pricing/Package.swift samples/pricing/Sources samples/pricing/Tests samples/operators/Package.swift samples/operators/Sources"
 
 # Turns on the commit message hook
 [group('setup')]
