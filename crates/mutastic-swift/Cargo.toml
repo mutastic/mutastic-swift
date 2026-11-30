@@ -27,5 +27,9 @@ serde_json = "1"
 # The hashes a run's records are keyed by, as the core makes its own: already the core's.
 sha2 = "0.10"
 
+[dev-dependencies]
+# The contract check's patterns: the contract gives its shapes as regular expressions.
+regex = "1"
+
 [lints]
 workspace = true
