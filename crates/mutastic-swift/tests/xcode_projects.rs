@@ -289,3 +289,53 @@ fn a_scheme_is_chosen_when_only_one_can_run() {
         Err(Unchosen::NotThere { .. })
     ));
 }
+
+/// A macOS app whose tests run inside it (its `TEST_HOST`): the scheme mutates the app. Read from
+/// a directory given as it's typed, `.` or a relative path, its files are kept by their whole
+/// paths, since its tests run in a directory of xcodebuild's: from a relative one, the coverage
+/// pass's records went nowhere, and every mutant was one no test reaches.
+#[test]
+fn an_app_hosted_projects_paths_are_whole_from_a_relative_directory() {
+    let hosted = read("hosted");
+    let found = hosted
+        .scheme("Hosted")
+        .unwrap_or_else(|| panic!("no scheme"));
+    assert_eq!(
+        tested(&hosted, "Hosted"),
+        [("HostedTests".to_owned(), vec![Platform::MacOs])]
+    );
+    let chosen = hosted
+        .choose(None)
+        .unwrap_or_else(|unchosen| panic!("{unchosen:?}"));
+    let mutated: Vec<(&str, &Kind)> = hosted
+        .tested(&chosen)
+        .iter()
+        .map(|(_, target)| (target.name.as_str(), &target.kind))
+        .collect();
+    assert_eq!(mutated, [("Hosted", &Kind::App)]);
+    assert_eq!(found.scheme.name, "Hosted");
+
+    // `cargo test` runs in the crate's directory.
+    let relative = Path::new("tests/fixtures/xcode/hosted");
+    let project = mutastic_swift::run::xcode::read("tests/fixtures/xcode/hosted", relative)
+        .unwrap_or_else(|| panic!("no project"))
+        .unwrap_or_else(|failure| panic!("{failure:?}"));
+    assert!(
+        project.workspace.is_absolute(),
+        "{}",
+        project.workspace.display()
+    );
+    assert!(
+        project.mutastic_dir().is_absolute(),
+        "{}",
+        project.mutastic_dir().display()
+    );
+    assert_eq!(project.given, "tests/fixtures/xcode/hosted");
+    assert!(
+        project
+            .roots
+            .contains(&PathBuf::from("Hosted/Shipping.swift")),
+        "{:?}",
+        project.roots
+    );
+}
