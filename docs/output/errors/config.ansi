@@ -1,0 +1,3 @@
+mutastic: mutastic.yaml line 3: strem isn't an operator mutastic has. There's one called stream.
+It takes a set (defaults, stronger, extended or all), a namespace (library, mutastic, optional, stream or swift) or an operator's id. To see each id:
+  mutastic mutants --operators=all
