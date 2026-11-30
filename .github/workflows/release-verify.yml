@@ -1,0 +1,140 @@
+# A release once it's out, as the front door's first-use fetch gets it, on a machine of each
+# target: the archive and SHA256SUMS downloaded from the release itself, the archive checked
+# against SHA256SUMS, unpacked as the fetch unpacks it, and the installed mutastic-swift run on
+# samples/pricing, as the release's tag has it, listing its mutants (scripts/installed-check.sh).
+# The release workflow checks the archives before they're a release; this checks what people
+# download, as mutastic-rs's release-verify.yml does for its own.
+#
+# release.yml's publish job starts it once the release is published, since a release published
+# with the workflow's token starts no workflow of its own; it starts on its own for a release
+# published another way. Run by hand, it checks one already out:
+#   gh workflow run release-verify.yml -f version=X.Y.Z
+# A failure says what failed in the run's summary: anyone who fetched the release has it, so a
+# failure is fixed forward. Actions are pinned to a commit, and the Swift image to a digest: a tag
+# can be moved.
+name: Release verify
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release to check, X.Y.Z.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # The release is out, not a draft, with the four archives and SHA256SUMS the fetch reads.
+  published:
+    # A pre-release's tag isn't a plain version: nothing fetches it as the latest.
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - id: version
+        env:
+          GIVEN: ${{ inputs.version || github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GIVEN#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$GIVEN isn't a version X.Y.Z"; exit 1; }
+          echo "## mutastic-swift $version, as it's fetched" >> "$GITHUB_STEP_SUMMARY"
+          release=$(gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isDraft,assets) || {
+            echo "- ✗ there's no release v$version" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::there's no release v$version"
+            exit 1
+          }
+          [ "$(jq -r .isDraft <<< "$release")" = false ] || {
+            echo "- ✗ v$version is still a draft" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::v$version is still a draft"
+            exit 1
+          }
+          for target in aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            for name in "mutastic-swift-$version-$target.tar.gz" SHA256SUMS; do
+              jq -e --arg name "$name" '.assets | any(.name == $name)' <<< "$release" > /dev/null || {
+                echo "- ✗ v$version has no $name" >> "$GITHUB_STEP_SUMMARY"
+                echo "::error::v$version has no $name"
+                exit 1
+              }
+            done
+          done
+          echo "- ✓ v$version is published, with an archive for each target and SHA256SUMS" >> "$GITHUB_STEP_SUMMARY"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  install-linux:
+    needs: published
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    env:
+      VERSION: ${{ needs.published.outputs.version }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ needs.published.outputs.version }}
+      - name: Fetched from the release, and checked against its SHA256SUMS
+        run: |
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          mkdir fetched
+          cd fetched
+          curl -fsSLO "$base/mutastic-swift-$VERSION-$TARGET.tar.gz"
+          curl -fsSLO "$base/SHA256SUMS"
+          grep " mutastic-swift-$VERSION-$TARGET.tar.gz$" SHA256SUMS | sha256sum -c -
+      - name: Installed, listing samples/pricing's mutants
+        run: |
+          sh scripts/installed-check.sh "fetched/mutastic-swift-$VERSION-$TARGET.tar.gz"
+          echo "- ✓ $TARGET: fetched, checked against SHA256SUMS, installed, and lists samples/pricing's mutants" >> "$GITHUB_STEP_SUMMARY"
+
+  install-macos:
+    needs: published
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, os: macos-26 }
+          - { target: x86_64-apple-darwin, os: macos-15-intel }
+    env:
+      VERSION: ${{ needs.published.outputs.version }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v${{ needs.published.outputs.version }}
+      - name: The runner is ${{ matrix.target }}
+        run: |
+          want=$(echo "$TARGET" | sed 's/^aarch64-.*/arm64/; s/^x86_64-.*/x86_64/')
+          [ "$(uname -m)" = "$want" ] || {
+            echo "::error::this runner is $(uname -m), not $want"
+            exit 1
+          }
+          sw_vers
+          swift --version
+      - name: Fetched from the release, and checked against its SHA256SUMS
+        run: |
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          mkdir fetched
+          cd fetched
+          curl -fsSLO "$base/mutastic-swift-$VERSION-$TARGET.tar.gz"
+          curl -fsSLO "$base/SHA256SUMS"
+          grep " mutastic-swift-$VERSION-$TARGET.tar.gz$" SHA256SUMS | shasum -a 256 -c -
+      - name: Installed, listing samples/pricing's mutants
+        run: |
+          sh scripts/installed-check.sh "fetched/mutastic-swift-$VERSION-$TARGET.tar.gz"
+          echo "- ✓ $TARGET: fetched, checked against SHA256SUMS, installed, and lists samples/pricing's mutants" >> "$GITHUB_STEP_SUMMARY"

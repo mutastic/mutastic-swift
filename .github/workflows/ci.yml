@@ -61,9 +61,9 @@ jobs:
           HEAD_SHA: ${{ github.event.merge_group.head_sha || github.sha }}
           # What neither job reads: the changelog's entries and scripts, the corpus list, the plan
           # (ARCHITECTURE.md is read, by the layers test, and the rest of docs/ by the docs
-          # test), the templates and verb list under .github (Commits reads the list), the other
-          # workflows, and the hooks.
-          UNREAD: '^(changes/.*|scripts/(changelog|test-changelog)\.sh|corpus/.*|docs/plan\.md|(README|AGENTS|CONTRIBUTING|CHANGELOG)\.md|\.github/(PULL_REQUEST_TEMPLATE\.md|just-verbs\.txt|workflows/(audit|commits|nightly|release)\.yml)|\.githooks/.*)$'
+          # test), the templates, verb list and release scripts under .github (Commits reads the
+          # list), the other workflows, and the hooks.
+          UNREAD: '^(changes/.*|scripts/(changelog|test-changelog)\.sh|corpus/.*|docs/plan\.md|(README|AGENTS|CONTRIBUTING|CHANGELOG)\.md|\.github/(PULL_REQUEST_TEMPLATE\.md|just-verbs\.txt|release-(summary|publish)\.sh|workflows/(audit|commits|nightly|release|release-verify)\.yml)|\.githooks/.*)$'
           # What needs a Mac: Xcode and macOS code, kept to these places (AGENTS.md).
           MACOS: '^(crates/[^/]+/src/xcode/.*|helper/Sources/(.*/)?Darwin[^/]*)$'
         run: |

@@ -1,19 +1,21 @@
-# The Swift edition for each target, on a version tag (`v1.5.0`), published as the latest release.
-# Each target is `mutastic-swift-<version>-<target>.tar.gz`, made by scripts/package.sh, holding
+# The Swift edition for each target, on a version tag (`v1.5.0`), as a draft release with a summary
+# for its approver, then published as the latest release once they approve the `release`
+# environment's deployment, the one step a person takes after the tag, as in mutastic-rs. Each
+# target is `mutastic-swift-<version>-<target>.tar.gz`, made by scripts/package.sh, holding
 # `mutastic-swift-<version>-<target>/` with mutastic-swift, synsites, the licence, the notice and
 # the README; and `SHA256SUMS` lists them all, as mutastic-rs's release lays out its own. The front
 # door's first-use fetch reads that layout from this repository's releases: the archive for the
-# machine it runs on, checked against SHA256SUMS. Before anything is published, every archive is
+# machine it runs on, checked against SHA256SUMS. Before the release is drafted, every archive is
 # checked against SHA256SUMS on a machine of its target and installed from it as the fetch installs
 # it, and the installed mutastic-swift lists samples/pricing's mutants (scripts/installed-check.sh).
-# Run by hand, it builds and checks the archives the same way and keeps them as the run's
-# artifacts, with no release.
+# Once it's published, release-verify.yml does the same with what the release itself serves. Run by
+# hand, it builds and checks the archives the same way and keeps them as the run's artifacts, with
+# no release.
 #
 # Linux builds carry the Swift runtime in synsites (--static-swift-stdlib), so it runs whichever
 # Swift the project uses. Intel macOS is built on an Apple silicon runner, for x86_64, and checked
-# on an Intel one. A release is published with GITHUB_TOKEN alone: there is no environment to
-# approve yet, so the tag is the one step. Actions are pinned to a commit, and the Swift image to a
-# digest: a tag can be moved.
+# on an Intel one. Actions are pinned to a commit, and the Swift image to a digest: a tag can be
+# moved.
 name: Release
 
 on:
@@ -227,9 +229,12 @@ jobs:
         run: grep " mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz$" SHA256SUMS | shasum -a 256 -c -
       - run: sh scripts/installed-check.sh "archives/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz"
 
-  # The release, on a tag, once every archive has installed and run: the archives and SHA256SUMS,
-  # with the release's section of CHANGELOG.md as its notes, so none goes out without them.
-  publish:
+
+  # The draft, once every archive has installed and run, and the summary its approver reads: the
+  # version, each asset with GitHub's digest of it held to SHA256SUMS, and the notes, written by
+  # .github/release-summary.sh from the draft as it is on GitHub. A draft is seen only by those who
+  # can write to the repository.
+  draft:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [install-linux, install-macos]
     runs-on: ubuntu-latest
@@ -240,6 +245,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
+            .github/release-summary.sh
             CHANGELOG.md
             scripts/changelog.sh
           sparse-checkout-cone-mode: false
@@ -247,13 +253,41 @@ jobs:
         with:
           path: archives
           merge-multiple: true
-      - name: Publish the release
+      # The notes are the release's section of CHANGELOG.md, so a draft is never without them.
+      - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sh scripts/changelog.sh notes "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" \
             archives/mutastic-swift-*.tar.gz archives/SHA256SUMS
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
-            --jq '.assets[].name' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The summary, for the approver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release-summary.sh "$GITHUB_REF_NAME"
+
+  # The one approval: the job runs in the `release` environment, so it waits for its required
+  # reviewer, who reads the draft job's summary first. Then .github/release-publish.sh checks that
+  # the release is still a draft, publishes it as the latest release and starts
+  # release-verify.yml. Without a required reviewer, it refuses and the draft stays one.
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [version, draft]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+      # Reading the environment's reviewers, and starting release-verify.yml.
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/release-publish.sh
+          sparse-checkout-cone-mode: false
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: sh .github/release-publish.sh "$GITHUB_REF_NAME" "$VERSION"
