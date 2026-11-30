@@ -15,7 +15,9 @@ enum Arms {
       }
       if let item = child.as(CodeBlockItemSyntax.self) {
         let wrapped = wraps(item) && !hidesReturn(item)
-        return wrapped ? Arm(shape: .statement, span: source.span(item)) : nil
+        // The statement alone, not its `;`: the `;` stays after the arm's `if`, between it and
+        // the statement after it on the line, `{ x += 1; return x }`.
+        return wrapped ? Arm(shape: .statement, span: source.span(item.item)) : nil
       }
       if let value = initializerArm(child: child, parent: parent) {
         return Arm(shape: .initializer, span: source.span(value))
