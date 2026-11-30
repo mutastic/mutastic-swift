@@ -47,7 +47,8 @@ impl Parsing for Swift {
         false
     }
 
-    /// The directory as typed, when it's a SwiftPM package or holds an Xcode project.
+    /// The directory as typed, when it's a SwiftPM package or holds an Xcode project; a directory
+    /// that isn't there, or holds neither, is refused in the contract's words.
     fn located(
         _: &str,
         typed: &str,
@@ -55,15 +56,20 @@ impl Parsing for Swift {
         _: &str,
         _: &[String],
     ) -> Result<Located, CoreFailure> {
-        if is_project(std::path::Path::new(typed)) {
+        let dir = std::path::Path::new(typed);
+        if is_project(dir) {
             return Ok(Located {
                 dir: typed.to_owned(),
                 note: None,
             });
         }
+        if !dir.is_dir() {
+            return Err(Code::NoDirectory.with(format!("there's no directory {typed}")));
+        }
         Err(Code::NoProject.with(format!(
-            "there's no Swift project in {typed}: it has no Package.swift, .xcodeproj or \
-             .xcworkspace. Name the project's directory, the one with one of them"
+            "there's no project in {typed} for mutastic to test.\n\
+             It has no Package.swift, .xcodeproj or .xcworkspace. Name the project's directory, \
+             the one with one of them"
         )))
     }
 
@@ -100,14 +106,39 @@ pub fn main() -> ExitCode {
         Ok(status) => status,
         Err(Said::Edition(failure)) => {
             eprint!("{failure}");
-            ExitCode::from(failure.exit_status())
+            let status = failure.exit_status();
+            let said = failure.to_string();
+            let message = said.strip_prefix("mutastic: ").unwrap_or(&said).trim_end();
+            let code = Code::ALL
+                .iter()
+                .chain(Code::XCODE)
+                .copied()
+                .find(|code| code.name() == failure.code)
+                .unwrap_or(Code::Other);
+            run_failed(&arguments, &code.with(message), status);
+            ExitCode::from(status)
         }
         Err(Said::Core(failure)) => {
             let status = failure.code.exit();
-            let said = failure.corrected(&arguments);
-            eprintln!("mutastic: {}", args::with_ending(&said.to_string()));
+            let mut said = failure.corrected(&arguments);
+            said.message = args::with_ending(&said.to_string());
+            eprintln!("mutastic: {}", said.message);
+            run_failed(&arguments, &said, status);
             ExitCode::from(status)
         }
+    }
+}
+
+/// In the agent and jsonl formats, a failure ends the stream as every edition ends it: the
+/// `run-failed` event on stdout, which is all a tool reading the stream reads (the contract's
+/// decision 2).
+fn run_failed(arguments: &[String], failure: &CoreFailure, status: u8) {
+    if cli::streams_events(arguments) {
+        let directory = cli::directory_typed(arguments);
+        println!(
+            "{}",
+            mutastic_core::report::run_failed::<Swift>(failure, &directory, status)
+        );
     }
 }
 

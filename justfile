@@ -86,6 +86,16 @@ ci: lint test
 audit:
     cargo deny check
 
+# Checks this edition against the editions' contract at its newest pin
+[group('contract')]
+contract:
+    cargo test --locked --test contract
+
+# Pins the contract at a mutastic commit or branch, main by default, for this pull request
+[group('contract')]
+pin-contract SLUG *REF:
+    sh scripts/pin-contract.sh "$@"
+
 # Runs the helper's tests under a sanitizer: just sanitize address, or just sanitize thread.
 # Each edition's `sanitize` names its own tools.
 [group('unsafe')]

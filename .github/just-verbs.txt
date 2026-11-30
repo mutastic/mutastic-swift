@@ -5,12 +5,14 @@ changelog-preview
 check
 ci
 clippy
+contract
 fmt
 install
 justfile-check
 lint
 lock
 merge
+pin-contract
 run
 sanitize
 setup
