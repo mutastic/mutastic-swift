@@ -420,6 +420,8 @@ fn stopped_with(stderr: &str) -> String {
 fn the_docs_show_what_troubleshooting_prints() {
     let work = work("troubleshooting", &["pricing"]);
     let mut shown = BTreeMap::new();
+    // A directory with no project in it; one that isn't there at all is no-directory.
+    std::fs::create_dir_all(work.path().join("nowhere")).unwrap();
     let nowhere = mutastic(work.path(), &["run", "nowhere"]);
     assert_eq!(nowhere.code, Some(2), "{}", nowhere.stderr);
     shown.insert("troubleshooting/no-project".into(), nowhere.stderr);

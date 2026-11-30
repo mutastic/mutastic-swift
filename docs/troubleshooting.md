@@ -15,7 +15,8 @@ mutastic run nowhere
 
 <!-- output: troubleshooting/no-project -->
 ```text
-mutastic: there's no Swift project in nowhere: it has no Package.swift, .xcodeproj or .xcworkspace. Name the project's directory, the one with one of them
+mutastic: there's no project in nowhere for mutastic to test.
+It has no Package.swift, .xcodeproj or .xcworkspace. Name the project's directory, the one with one of them
 ```
 
 Name the package's directory, the one with its `Package.swift`, or `cd` into it.
