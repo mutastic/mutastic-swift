@@ -15,14 +15,17 @@ env:
 
 jobs:
   build:
-    name: Build ${{ matrix.ref }}
+    name: Build ${{ matrix.short }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
       image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     strategy:
+      fail-fast: false
       matrix:
-        ref: [dd7ca43, 61d88cb]
+        include:
+          - {short: dd7ca43, ref: dd7ca43013e790ae33b10f3a48d0283498b4b515}
+          - {short: 61d88cb, ref: 61d88cb82798af2c6fba8fd40155df78515a195f}
     env:
       CC: clang
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
@@ -46,7 +49,7 @@ jobs:
           ldd out/synsites || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: bin-${{ matrix.ref }}
+          name: bin-${{ matrix.short }}
           path: out/
 
   measure:
@@ -76,7 +79,7 @@ jobs:
           - {name: vapor, git: https://github.com/vapor/vapor, commit: cf69b535b3d5ba6c50920d9470d304cfac409899}
           - {name: swift-format, git: https://github.com/swiftlang/swift-format, commit: 1f28cf77703da61d9d6b75318212f80c44e746a5}
     steps:
-      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates git > /dev/null
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates git python3 > /dev/null
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: bin-dd7ca43
@@ -85,6 +88,9 @@ jobs:
         with:
           name: bin-61d88cb
           path: bin/after
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tools
       - run: chmod +x bin/*/*
       - name: Clone at the pin
         env:
@@ -96,38 +102,36 @@ jobs:
           git -C project fetch -q --depth 1 origin "$COMMIT"
           git -C project checkout -q FETCH_HEAD
           git -C project log --oneline -1
+      # The site finder behind a wrapper that keeps what it prints, since `mutants` lists arid
+      # mutants with the rest and only the finder's JSON says which are arid.
       - name: List with both builds
         run: |
           set +e
           mkdir -p out
           for side in before after; do
-            MUTASTIC_SWIFT_SYNSITES="$PWD/bin/$side/synsites" bin/$side/mutastic-swift mutants project \
+            mkdir -p "out/synsites-$side"
+            cat > "bin/$side/synsites-logged" <<EOF
+          #!/bin/bash
+          set -o pipefail
+          "$PWD/bin/$side/synsites" "\$@" | tee "$PWD/out/synsites-$side/\$\$-\$RANDOM.jsonl"
+          EOF
+            chmod +x "bin/$side/synsites-logged"
+            MUTASTIC_SWIFT_SYNSITES="$PWD/bin/$side/synsites-logged" bin/$side/mutastic-swift mutants project \
               > "out/mutants-$side.txt" 2> "out/mutants-$side.err"
             echo "$side: exit $?"
-            tail -n 8 "out/mutants-$side.txt"
+            tail -n 4 "out/mutants-$side.txt"
             tail -n 5 "out/mutants-$side.err"
+            ls "out/synsites-$side" | wc -l
           done
-          for side in before after; do
-            grep -oE '^ *m[0-9a-f]{6,}' "out/mutants-$side.txt" | tr -d ' ' | sort -u > "out/ids-$side.txt"
-          done
-          comm -23 out/ids-before.txt out/ids-after.txt > out/newly-arid.txt
-          comm -13 out/ids-before.txt out/ids-after.txt > out/newly-listed.txt
-          grep -i arid out/mutants-after.txt | head -n 50
-          echo "before: $(wc -l < out/ids-before.txt), after: $(wc -l < out/ids-after.txt), gone: $(wc -l < out/newly-arid.txt), new: $(wc -l < out/newly-listed.txt)"
+          python3 -I tools/.github/measure-54/join.py out
           {
             echo "### ${{ matrix.name }}"
-            echo "before $(wc -l < out/ids-before.txt), after $(wc -l < out/ids-after.txt), newly arid $(wc -l < out/newly-arid.txt), newly listed $(wc -l < out/newly-listed.txt)"
             echo '```'
-            grep -F -f out/newly-arid.txt out/mutants-before.txt || true
+            cat out/counts.json
+            cat out/newly-arid.tsv
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Explain the newly arid with 61d88cb
-        run: |
-          set +e
-          for id in $(cat out/newly-arid.txt); do
-            echo "== $id"
-            MUTASTIC_SWIFT_SYNSITES="$PWD/bin/after/synsites" timeout 900 bin/after/mutastic-swift explain "$id" project --format=full 2>&1 | head -n 40
-          done | tee out/explain-after.txt
+          cat out/newly-arid.tsv
       - name: Run the newly arid with dd7ca43
         run: |
           set +e
@@ -137,10 +141,10 @@ jobs:
           fi
           ids=$(paste -sd, out/newly-arid.txt)
           MUTASTIC_SWIFT_SYNSITES="$PWD/bin/before/synsites" bin/before/mutastic-swift run project \
-            --only="$ids" --kill-matrix --format=agent --progress=counter --each-mutant \
-            > out/run-before.txt 2> out/run-before.err
+            --only="$ids" --kill-matrix --format=jsonl --progress=counter \
+            > out/run-before.jsonl 2> out/run-before.err
           echo "exit $?" | tee out/run-before.exit
-          cat out/run-before.txt
+          grep -v '"test-' out/run-before.jsonl | tail -n 200
           tail -n 60 out/run-before.err
           cp -r project/.build/mutastic out/build-mutastic 2>/dev/null || true
       - if: always()
