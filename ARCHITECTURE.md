@@ -141,6 +141,7 @@ the two: the engine is built against it, and `helper/Fixtures/` holds an example
 
 ```sh
 synsites [--build-config FILE] [--can-import MODULE]... FILE...
+synsites --declarations FILE...
 ```
 
 It prints one line of JSON per file, in the order given (JSON Lines).
@@ -198,6 +199,26 @@ Every offset is a byte of the file as it is on disk, from 0, with `end` the byte
 | `closure` | Only in a closure: the innermost one's bytes, `{"start", "end"}` |
 | `subject` | Only for an `insert`: the code it's about, `let user = session.user`, for the card |
 | `arid` | Only for a mutant made but not run, the reason in the contract's words: `arid: only writes output`, `arid: only a failed check's message`, `arid: only checks a C call's result` |
+
+### Declarations
+
+`synsites --declarations` prints each file's functions instead, for the report, which shows each
+test where it's written (`report/places.rs`):
+
+```json
+{"schema": 1, "file": "Tests/PricingTests/PricingTests.swift",
+ "declarations": [{"name": "Shipping.isFree()", "line": 12, "column": 14}]}
+```
+
+- `name` is the function's name as a site's `scope` names it: the types it's in and its own name
+  with its labels. A test's id in a run, `PricingTests.Shipping/isFree()`, is its module, then that
+  name with `/` for `.`; an XCTest method's id has no labels, `PricingTests.PricingTests/testSmall`.
+- `line` and `column` are where its name is written, both from 1, the column in characters.
+- Every `#if` branch is read: a test in a branch the build leaves out never runs, so it's never
+  looked for. A name a module declares twice isn't placed, since a run's name can't tell them
+  apart.
+- Only a SwiftPM package's test targets are read. An Xcode project's tests are left unplaced, under
+  their module's name, as before.
 
 ### Writing the arms
 

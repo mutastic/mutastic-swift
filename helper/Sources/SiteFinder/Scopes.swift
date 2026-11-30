@@ -106,6 +106,13 @@ enum Scopes {
       scope: scope, node: node, returnType: returnType, isInitializer: isInitializer)
   }
 
+  /// A function's name as a scope names it: the types it's in and its own name with its labels,
+  /// `PricingTests.Suite.bigOrders()`, so a test's declaration is found by the name a run shows.
+  static func name(of function: FunctionDeclSyntax) -> String {
+    let own = function.name.text + labels(function.signature.parameterClause.parameters)
+    return (outerNames(Syntax(function)) + [own]).joined(separator: ".")
+  }
+
   /// `(total:)`, `(_:_:)`: the argument labels, as Swift names a function.
   private static func labels(_ parameters: FunctionParameterListSyntax) -> String {
     "(" + parameters.map { $0.firstName.text + ":" }.joined() + ")"

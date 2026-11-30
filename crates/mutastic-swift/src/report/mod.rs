@@ -2,6 +2,8 @@
 //! where a card's statement starts and ends, and what it knows of its operators. The words are
 //! every edition's, the core's; Swift has no idioms of its own yet, and suggests no test yet.
 
+mod places;
+
 use std::collections::BTreeMap;
 use std::ops::Range;
 
@@ -188,8 +190,9 @@ impl Reporting for Swift {
         None
     }
 
-    fn test_places<'a>(_: &'a Project<Self>) -> Places<'a> {
-        Box::new(|_| None)
+    fn test_places<'a>(project: &'a Project<Self>) -> Places<'a> {
+        let places = places::Places::new(project);
+        Box::new(move |id| places.place(id))
     }
 
     /// The whole lines the change is on: Swift's statements end at a line's end, as a rule, and the

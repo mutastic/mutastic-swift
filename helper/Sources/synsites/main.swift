@@ -1,10 +1,15 @@
 // synsites [--build-config FILE] [--can-import MODULE]... FILE...
+// synsites --declarations FILE...
 //
 // Prints each file's sites as one line of JSON on stdout, in the order the files are given (JSON
 // Lines; ARCHITECTURE.md has the schema). --build-config is the target's configuration as
 // `swiftc -frontend -parse -print-static-build-config` prints it; each --can-import names a module
 // `#if canImport(…)` finds. Without them, the machine it runs on. A file that can't be read is a
 // line that says so: one bad file never stops the rest.
+//
+// With --declarations, it prints each file's function declarations instead, one line of JSON per
+// file: each function's name as a site's scope names it, and the line and column of its name.
+// The report finds a test's declaration by it.
 
 import Foundation
 import SiteFinder
@@ -15,12 +20,15 @@ func fail(_ message: String) -> Never {
   exit(2)
 }
 
-let usage = "usage: synsites [--build-config FILE] [--can-import MODULE]... FILE..."
+let usage =
+  "usage: synsites [--build-config FILE] [--can-import MODULE]... FILE...\n"
+  + "       synsites --declarations FILE..."
 var configuration = Configuration.host
 var files: [String] = []
 var arguments = CommandLine.arguments.dropFirst()[...]
 var configured = false
 var imports: Set<String> = []
+var declaring = false
 while let argument = arguments.popFirst() {
   switch argument {
   case "--build-config":
@@ -37,6 +45,8 @@ while let argument = arguments.popFirst() {
   case "--can-import":
     guard let module = arguments.popFirst() else { fail("--can-import needs a module\n\(usage)") }
     imports.insert(module)
+  case "--declarations":
+    declaring = true
   case "--help", "-h":
     print(usage)
     exit(0)
@@ -51,6 +61,20 @@ if configured || !imports.isEmpty { configuration.importable = imports }
 
 let encoder = JSONEncoder()
 encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+if declaring {
+  for file in files {
+    let found =
+      FileManager.default.contents(atPath: file).map {
+        declarations(in: [UInt8]($0), file: file)
+      } ?? FileDeclarations.unreadable(file)
+    do {
+      FileHandle.standardOutput.write(try encoder.encode(found) + Data("\n".utf8))
+    } catch {
+      fail("can't write \(file)'s declarations as JSON: \(error)")
+    }
+  }
+  exit(0)
+}
 // Every file is read first, for the project's functions that only write output, whose calls in any
 // file are arid.
 let contents = files.map { FileManager.default.contents(atPath: $0).map { [UInt8]($0) } }

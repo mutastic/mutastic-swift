@@ -49,6 +49,7 @@ pub fn read(package: &Path) -> io::Result<Described> {
         name: described["name"].as_str().unwrap_or_default().to_owned(),
         targets: mutated(&described),
         tests: test_targets(&described),
+        test_targets: tested(&described),
         platforms: described["platforms"]
             .as_array()
             .map(|platforms| {
@@ -69,6 +70,8 @@ pub struct Described {
     pub name: String,
     pub targets: Vec<Target>,
     pub tests: usize,
+    /// Its Swift test targets, whose files the report finds each test in.
+    pub test_targets: Vec<Target>,
     /// The platforms its manifest names, `ios`, `macos`; none for every platform.
     pub platforms: Vec<String>,
 }
@@ -93,12 +96,22 @@ pub fn test_targets(described: &Value) -> usize {
 
 /// The targets a description holds whose code is mutated.
 pub fn mutated(described: &Value) -> Vec<Target> {
+    swift_targets(described, |kind| matches!(kind, "library" | "executable"))
+}
+
+/// The Swift test targets a description holds.
+pub fn tested(described: &Value) -> Vec<Target> {
+    swift_targets(described, |kind| kind == "test")
+}
+
+/// The Swift targets of the kinds `wanted` keeps, with their Swift files.
+fn swift_targets(described: &Value, wanted: impl Fn(&str) -> bool) -> Vec<Target> {
     let Some(targets) = described["targets"].as_array() else {
         return Vec::new();
     };
     targets
         .iter()
-        .filter(|target| matches!(target["type"].as_str(), Some("library" | "executable")))
+        .filter(|target| target["type"].as_str().is_some_and(&wanted))
         .filter(|target| target["module_type"].as_str() == Some("SwiftTarget"))
         .filter_map(|target| {
             let path = PathBuf::from(target["path"].as_str()?);
@@ -148,6 +161,7 @@ mod tests {
     #[test]
     fn a_package_for_ios_and_not_macos_is_ios_only() {
         let described = |platforms: &[&str]| Described {
+            test_targets: Vec::new(),
             name: String::new(),
             targets: Vec::new(),
             tests: 1,
