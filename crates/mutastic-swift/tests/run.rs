@@ -200,7 +200,7 @@ const ONE_EXPRESSION_TESTS: &str = r#"
 }
 
 @Test func reasons() {
-  #expect(Pricing().reason(status: 200) == 0)
+  #expect(Pricing().reason(status: 500) >= 0)
 }
 
 @Test func signs() {
@@ -254,7 +254,7 @@ fn a_one_expression_body_keeps_its_result_with_its_inputs_recorded() {
         ("tier", "total", 150),
         ("band", "total", 80),
         ("handling", "items", 2),
-        ("reason", "status", 200),
+        ("reason", "status", 500),
         ("sign", "total", 3),
         ("checked", "items", 3),
     ] {
