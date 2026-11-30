@@ -7,6 +7,7 @@
       "effects" : [
         "throws"
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "Parser.number(_:)",
@@ -34,6 +35,7 @@
       "effects" : [
         "throws"
       ],
+      "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
       "name" : "Parser.sum(_:)",

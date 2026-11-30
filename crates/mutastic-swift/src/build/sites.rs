@@ -133,6 +133,9 @@ pub struct Signature {
     pub returns: Option<String>,
     pub is_static: bool,
     pub is_public: bool,
+    /// A test can't call it, even with `@testable import`: it, or a type it's in, is `private` or
+    /// `fileprivate`, or it's declared inside a function.
+    pub is_hidden: bool,
     /// `throws`, `async`.
     pub effects: Vec<String>,
     pub owner: Option<Owner>,
@@ -263,6 +266,7 @@ fn signature(value: &Value) -> Result<Signature, Unreadable> {
         returns: value["returns"].as_str().map(str::to_owned),
         is_static: value["isStatic"].as_bool().unwrap_or(false),
         is_public: value["isPublic"].as_bool().unwrap_or(false),
+        is_hidden: value["isHidden"].as_bool().unwrap_or(false),
         effects: value["effects"]
             .as_array()
             .map(|effects| {

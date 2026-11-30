@@ -37,6 +37,9 @@ public struct Signature: Codable, Equatable, Sendable {
   public let isStatic: Bool
   /// It's `public` or `open`: code outside its module can call it with any input.
   public let isPublic: Bool
+  /// A test can't call it, even with `@testable import`: it's `private` or `fileprivate`, or a
+  /// type or extension it's in is, or it's declared inside a function or a closure.
+  public let isHidden: Bool
   /// It throws, or is `async`: a call needs `try` or `await`.
   public let effects: [String]
   public let owner: Owner?
@@ -51,9 +54,16 @@ enum Signatures {
   /// The signature of each function in `file` whose scope is one of `names`, in the order written.
   static func of(_ file: SourceFileSyntax, names: Set<String>, source: Source) -> [Signature] {
     guard !names.isEmpty else { return [] }
-    let finder = FunctionFinder(names: names, source: source)
+    let closed = ClosedTypes(viewMode: .sourceAccurate)
+    closed.walk(file)
+    let finder = FunctionFinder(names: names, source: source, closed: closed.names)
     finder.walk(file)
     return finder.found
+  }
+
+  /// Whether `modifiers` close a declaration to the file or less: `private`, `fileprivate`.
+  static func closes(_ modifiers: DeclModifierListSyntax) -> Bool {
+    modifiers.contains { ["private", "fileprivate"].contains($0.name.text) && $0.detail == nil }
   }
 
   static func parameters(_ list: FunctionParameterListSyntax) -> [Parameter] {
@@ -73,10 +83,13 @@ private final class FunctionFinder: SyntaxVisitor {
   let source: Source
   var found: [Signature] = []
   var seen: Set<String> = []
+  /// The types the file declares `private` or `fileprivate`, whose extensions a test can't reach.
+  let closed: Set<String>
 
-  init(names: Set<String>, source: Source) {
+  init(names: Set<String>, source: Source, closed: Set<String>) {
     self.names = names
     self.source = source
+    self.closed = closed
     super.init(viewMode: .sourceAccurate)
   }
 
@@ -102,11 +115,32 @@ private final class FunctionFinder: SyntaxVisitor {
         returns: returns,
         isStatic: modifiers.contains("static") || modifiers.contains("class"),
         isPublic: modifiers.contains("public") || modifiers.contains("open"),
+        isHidden: hidden(Syntax(node)),
         effects: effects,
         owner: owner(of: Syntax(node)),
         bodyOpen: source.span(body.leftBrace).end,
         returnsAt: returns == nil ? nil : implicitlyReturned(body).map { source.span($0).start }))
     return .visitChildren
+  }
+
+  /// Whether a test can't reach `node`, even with `@testable import`: it, or a type or extension
+  /// it's in, is `private` or `fileprivate`, or extends such a type, or a function's body or a
+  /// closure holds it.
+  private func hidden(_ node: Syntax) -> Bool {
+    if let function = node.as(FunctionDeclSyntax.self), Signatures.closes(function.modifiers) {
+      return true
+    }
+    var ancestor = node.parent
+    while let around = ancestor {
+      if around.is(CodeBlockSyntax.self) || around.is(ClosureExprSyntax.self) { return true }
+      if let type = around.asProtocol(DeclGroupSyntax.self), Signatures.closes(type.modifiers) {
+        return true
+      }
+      let extended = around.as(ExtensionDeclSyntax.self)?.extendedType.trimmedDescription
+      if let extended, closed.contains(extended) { return true }
+      ancestor = around.parent
+    }
+    return false
   }
 
   /// The one expression `body` holds and returns without a `return`, if it's that: an `if` or a
@@ -179,5 +213,32 @@ private final class FunctionFinder: SyntaxVisitor {
             hasDefault: binding.initializer != nil)
         }
       }
+  }
+}
+
+/// The names of the types a file declares `private` or `fileprivate`: an extension of one is as
+/// closed as the type, though it says nothing itself.
+private final class ClosedTypes: SyntaxVisitor {
+  var names: Set<String> = []
+
+  override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind {
+    note(node.name.text, node.modifiers)
+  }
+
+  override func visit(_ node: ClassDeclSyntax) -> SyntaxVisitorContinueKind {
+    note(node.name.text, node.modifiers)
+  }
+
+  override func visit(_ node: EnumDeclSyntax) -> SyntaxVisitorContinueKind {
+    note(node.name.text, node.modifiers)
+  }
+
+  override func visit(_ node: ActorDeclSyntax) -> SyntaxVisitorContinueKind {
+    note(node.name.text, node.modifiers)
+  }
+
+  private func note(_ name: String, _ mods: DeclModifierListSyntax) -> SyntaxVisitorContinueKind {
+    if Signatures.closes(mods) { names.insert(name) }
+    return .visitChildren
   }
 }
