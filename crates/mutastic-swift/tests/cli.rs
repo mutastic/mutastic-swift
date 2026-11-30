@@ -119,6 +119,24 @@ fn mutants_lists_them_by_id() {
     );
 }
 
+/// A directory inside the package walks up to it, as `swift build` finds the package: the same
+/// mutants as the package's own directory, whether it's typed from here or whole.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn a_directory_inside_the_package_is_the_package() {
+    let (_, package, _) = mutastic(&["mutants"]);
+    let (code, inside, stderr) = mutastic(&["mutants", "Sources/Pricing"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert_eq!(inside, package);
+    let whole = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../samples/pricing/Tests")
+        .display()
+        .to_string();
+    let (code, from_tests, stderr) = mutastic(&["mutants", &whole]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert_eq!(from_tests, package);
+}
+
 /// `gate check` with no task open says so, and exits 2.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
