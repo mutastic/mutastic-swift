@@ -608,6 +608,7 @@ fn the_schemas_are_the_contracts() {
             schema.join("report/mutation-testing-report-schema.json"),
         ),
         ("sarif", schema.join("sarif-2.1.0.json")),
+        ("reportAdditions", schema.join("report-v1.json")),
     ] {
         let hash = sha2::Sha256::digest(std::fs::read(&copy).unwrap());
         let hash: String = hash.iter().map(|byte| format!("{byte:02x}")).collect();
@@ -1450,16 +1451,27 @@ fn the_report_has_the_contracts_key_paths() {
         .map(|found| place().here.join(&found["json"]))
         .unwrap_or_else(|| panic!("no Reports row in\n{}", run.out));
     let report: Value = serde_json::from_str(&std::fs::read_to_string(json).unwrap()).unwrap();
-    let schema: Value = serde_json::from_str(include_str!(
-        "schema/report/mutation-testing-report-schema.json"
-    ))
-    .unwrap();
-    let errors: Vec<String> = jsonschema::validator_for(&schema)
-        .unwrap()
-        .iter_errors(&report)
-        .map(|error| error.to_string())
-        .collect();
-    assert!(errors.is_empty(), "{errors:?}");
+    for (name, schema) in [
+        (
+            "the mutation-testing report schema",
+            include_str!("schema/report/mutation-testing-report-schema.json"),
+        ),
+        (
+            "mutastic's additions, mutastic.report/v1",
+            include_str!("schema/report-v1.json"),
+        ),
+    ] {
+        let schema: Value = serde_json::from_str(schema).unwrap();
+        let errors: Vec<String> = jsonschema::validator_for(&schema)
+            .unwrap()
+            .iter_errors(&report)
+            .map(|error| error.to_string())
+            .collect();
+        assert!(
+            errors.is_empty(),
+            "mutation.json against {name}: {errors:?}"
+        );
+    }
     let mut mine = Vec::new();
     paths(&report, "", &mut mine);
     let mut found = Vec::new();
