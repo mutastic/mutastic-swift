@@ -1,0 +1,261 @@
+# The Swift edition for each target, on a version tag (`v1.5.0`), published as the latest release.
+# Each target is `mutastic-swift-<version>-<target>.tar.gz`, made by scripts/package.sh, holding
+# `mutastic-swift-<version>-<target>/` with mutastic-swift, synsites, the licence, the notice and
+# the README; and `SHA256SUMS` lists them all, as mutastic-rs's release lays out its own. The front
+# door's first-use fetch reads that layout from this repository's releases: the archive for the
+# machine it runs on, checked against SHA256SUMS. Before anything is published, every archive is
+# checked against SHA256SUMS on a machine of its target and installed from it as the fetch installs
+# it, and the installed mutastic-swift lists samples/pricing's mutants (scripts/installed-check.sh).
+# Run by hand, it builds and checks the archives the same way and keeps them as the run's
+# artifacts, with no release.
+#
+# Linux builds carry the Swift runtime in synsites (--static-swift-stdlib), so it runs whichever
+# Swift the project uses. Intel macOS is built on an Apple silicon runner, for x86_64, and checked
+# on an Intel one. A release is published with GITHUB_TOKEN alone: there is no environment to
+# approve yet, so the tag is the one step. Actions are pinned to a commit, and the Swift image to a
+# digest: a tag can be moved.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+  # TRIAL ONLY, removed before merge: the untried targets, tried on this pull request.
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  XCODE_VERSION: "26.6"
+
+jobs:
+  # The version the archives are named for: Cargo.toml's, which a tag must match. A tag without its
+  # section in CHANGELOG.md, the release's notes, stops here, before half an hour of building.
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            Cargo.toml
+            CHANGELOG.md
+            scripts/changelog.sh
+          sparse-checkout-cone-mode: false
+      - id: version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          case $GITHUB_REF in
+            refs/tags/v*)
+              if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+                echo "the tag is $GITHUB_REF_NAME, but Cargo.toml's version is $version" >&2
+                exit 1
+              fi
+              ;;
+          esac
+          echo "mutastic-swift $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: The notes, from CHANGELOG.md
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: sh scripts/changelog.sh notes "${GITHUB_REF_NAME#v}"
+
+  # Both Mac targets, on Apple silicon with the Xcode CI pins.
+  build-macos:
+    needs: version
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        target: [aarch64-apple-darwin, x86_64-apple-darwin]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Xcode ${{ env.XCODE_VERSION }}
+        run: |
+          app="/Applications/Xcode_$XCODE_VERSION.app"
+          if [ ! -d "$app" ]; then
+            echo "::error::This runner has no Xcode $XCODE_VERSION. It has: $(echo /Applications/Xcode*.app)"
+            exit 1
+          fi
+          sudo xcode-select --switch "$app/Contents/Developer"
+          xcodebuild -version
+          swift --version
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+          targets: ${{ matrix.target }}
+      - run: sh scripts/package.sh --target ${{ matrix.target }}
+      - name: Built for ${{ matrix.target }}
+        run: |
+          dir="target/package/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}"
+          file "$dir/mutastic-swift" "$dir/synsites"
+          want=$(echo "${{ matrix.target }}" | sed 's/^aarch64-.*/arm64/; s/^x86_64-.*/x86_64/')
+          for binary in "$dir/mutastic-swift" "$dir/synsites"; do
+            [ "$(lipo -archs "$binary")" = "$want" ] || {
+              echo "::error::$binary is built for $(lipo -archs "$binary"), not $want"
+              exit 1
+            }
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.target }}
+          path: target/package/mutastic-swift-*.tar.gz
+          if-no-files-found: error
+
+  # Both Linux targets, each on a runner of its own architecture, in the official Swift image as
+  # CI's Linux job.
+  build-linux:
+    needs: version
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    env:
+      # The image has clang, not gcc: Rust links with it.
+      CC: clang
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: clang
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates file > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - name: The runner is ${{ matrix.target }}
+        run: |
+          host=$(rustc -vV | sed -n 's/^host: //p')
+          [ "$host" = "${{ matrix.target }}" ] || {
+            echo "::error::this runner is $host, not ${{ matrix.target }}"
+            exit 1
+          }
+      - run: sh scripts/package.sh
+      - run: file target/package/mutastic-swift-*/mutastic-swift target/package/mutastic-swift-*/synsites
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.target }}
+          path: target/package/mutastic-swift-*.tar.gz
+          if-no-files-found: error
+
+  # `SHA256SUMS`, beside the archives, on a tag or by hand, so each is checked against it before a
+  # release, as the front door checks what it fetches.
+  checksums:
+    needs: [build-macos, build-linux]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: archives
+          merge-multiple: true
+      - name: Checksums
+        working-directory: archives
+        run: |
+          [ "$(ls mutastic-swift-*.tar.gz | wc -l)" -eq 4 ] || {
+            echo "::error::expected four archives, have: $(ls)"
+            exit 1
+          }
+          sha256sum mutastic-swift-*.tar.gz > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SHA256SUMS
+          path: archives/SHA256SUMS
+          if-no-files-found: error
+
+  # Each archive as a person gets it, on a machine of its target: checked against SHA256SUMS,
+  # unpacked into a home of its own, and the installed mutastic-swift run on samples/pricing.
+  install-linux:
+    needs: [version, checksums]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: archives
+          merge-multiple: true
+      - name: Checked against SHA256SUMS
+        working-directory: archives
+        run: grep " mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz$" SHA256SUMS | sha256sum -c -
+      - run: sh scripts/installed-check.sh "archives/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz"
+
+  install-macos:
+    needs: [version, checksums]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, os: macos-26 }
+          - { target: x86_64-apple-darwin, os: macos-15-intel }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: archives
+          merge-multiple: true
+      - name: The runner is ${{ matrix.target }}
+        run: |
+          uname -m
+          want=$(echo "${{ matrix.target }}" | sed 's/^aarch64-.*/arm64/; s/^x86_64-.*/x86_64/')
+          [ "$(uname -m)" = "$want" ] || {
+            echo "::error::this runner is $(uname -m), not $want"
+            exit 1
+          }
+          sw_vers
+          swift --version
+      - name: Checked against SHA256SUMS
+        working-directory: archives
+        run: grep " mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz$" SHA256SUMS | shasum -a 256 -c -
+      - run: sh scripts/installed-check.sh "archives/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz"
+
+  # The release, on a tag, once every archive has installed and run: the archives and SHA256SUMS,
+  # with the release's section of CHANGELOG.md as its notes, so none goes out without them.
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [install-linux, install-macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            CHANGELOG.md
+            scripts/changelog.sh
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: archives
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sh scripts/changelog.sh notes "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" \
+            archives/mutastic-swift-*.tar.gz archives/SHA256SUMS
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[].name' | tee -a "$GITHUB_STEP_SUMMARY"

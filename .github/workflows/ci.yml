@@ -62,7 +62,7 @@ jobs:
           # What neither job reads: the changelog's entries and scripts, the corpus list, the docs
           # (ARCHITECTURE.md is read, by the layers test), the templates and verb list under
           # .github (Commits reads the list), the other workflows, and the hooks.
-          UNREAD: '^(changes/.*|scripts/(changelog|test-changelog)\.sh|corpus/.*|docs/.*|(README|AGENTS|CONTRIBUTING|CHANGELOG)\.md|\.github/(PULL_REQUEST_TEMPLATE\.md|just-verbs\.txt|workflows/(audit|commits|nightly)\.yml)|\.githooks/.*)$'
+          UNREAD: '^(changes/.*|scripts/(changelog|test-changelog)\.sh|corpus/.*|docs/.*|(README|AGENTS|CONTRIBUTING|CHANGELOG)\.md|\.github/(PULL_REQUEST_TEMPLATE\.md|just-verbs\.txt|workflows/(audit|commits|nightly|release)\.yml)|\.githooks/.*)$'
           # What needs a Mac: Xcode and macOS code, kept to these places (AGENTS.md).
           MACOS: '^(crates/[^/]+/src/xcode/.*|helper/Sources/(.*/)?Darwin[^/]*)$'
         run: |
