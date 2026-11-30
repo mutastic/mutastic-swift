@@ -776,14 +776,33 @@ pub(crate) fn mutated(found: &Crate<Swift>, writes: Writes<'_>, copy: &Path) -> 
 }
 
 /// The probe files written into the copy's test targets, one each: in each, a probe for every
-/// function a suggested test can call in the modules the target tests. A function is probed once,
-/// by the first test target that tests its module.
+/// function a suggested test can call in the modules the target tests.
 fn write_probes(
     project: &Project<Swift>,
     found: &Crate<Swift>,
     copy: &Path,
 ) -> std::io::Result<Vec<PathBuf>> {
     let mut written = Vec::new();
+    for probes in probes(project, found) {
+        let file = copy.join(&probes.target.path).join(probe::FILE);
+        std::fs::write(&file, probe::source(&probes.modules, &probes.calls))?;
+        written.push(file);
+    }
+    Ok(written)
+}
+
+/// A test target's probes: the mutated targets it tests, by name, and a call of each function of
+/// theirs a suggested test can call, by the function's number.
+pub(crate) struct Probes<'a> {
+    pub target: &'a package::Target,
+    pub modules: Vec<String>,
+    pub calls: Vec<(u32, Call)>,
+}
+
+/// The probes each test target holds, for those that hold any. A function is probed once, by the
+/// first test target that tests its module.
+pub(crate) fn probes<'a>(project: &'a Project<Swift>, found: &Crate<Swift>) -> Vec<Probes<'a>> {
+    let mut all = Vec::new();
     let mut probed = BTreeSet::new();
     for target in &project.ext.tests {
         let modules: Vec<String> = target
@@ -808,14 +827,15 @@ fn write_probes(
                 call.probed().then_some((function.ordinal, call))
             })
             .collect();
-        if calls.is_empty() {
-            continue;
+        if !calls.is_empty() {
+            all.push(Probes {
+                target,
+                modules,
+                calls,
+            });
         }
-        let file = copy.join(&target.path).join(probe::FILE);
-        std::fs::write(&file, probe::source(&modules, &calls))?;
-        written.push(file);
     }
-    Ok(written)
+    all
 }
 
 /// What records `function`'s whole-number arguments at its body's start, `__mutastic.seen(3,

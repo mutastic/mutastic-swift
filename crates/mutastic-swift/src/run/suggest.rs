@@ -4,7 +4,9 @@
 //! differently is the test's. The candidates are the constants on the mutant's line and either
 //! side of each, the whole numbers the tests passed, then a few small ones.
 //!
-//! Only a SwiftPM package has probes: an Xcode project's missed mutants get no suggestion.
+//! A SwiftPM package's probe runs through its test binary; an Xcode project's through
+//! `test-without-building`, with `-only-testing` and the probe's variables passed as `TEST_RUNNER_`
+//! ones ([`crate::run::xcode_parts::run_probe`]).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -19,7 +21,8 @@ use mutastic_core::sites::Crate;
 use mutastic_core::status::Status;
 use mutastic_core::suggest::{self, Numbers, PROBE, PROBE_OUT, PROBE_TWICE};
 
-use super::parts::{Artifact, Swift};
+use super::parts::{Artifact, Swift, XcodeArtifact};
+use super::xcode_parts;
 use crate::build::call::Call;
 use crate::build::probe;
 use crate::runner::binary::{self, Launcher, Run};
@@ -70,9 +73,7 @@ impl Numbers for SwiftNumbers {
 /// What finds suggested tests in one run: the probes its build holds, by their function's number.
 pub struct Suggestions<'a> {
     found: &'a Crate<Swift>,
-    bundle: PathBuf,
-    scratch: PathBuf,
-    launcher: Launcher,
+    through: Through,
     probes: BTreeMap<u32, String>,
     /// Where the probes' candidates and answers go.
     dir: PathBuf,
@@ -87,20 +88,14 @@ impl<'a> Suggestions<'a> {
         built: &Built<Artifact>,
         options: &Options<O>,
     ) -> Option<Suggestions<'a>> {
-        if !options.suggestions || project.ext.xcode.is_some() {
+        if !options.suggestions {
             return None;
         }
-        let artifact = built
-            .artifacts
-            .iter()
-            .find(|artifact| artifact.library == Library::SwiftTesting)?;
-        let names = binary::list(
-            &swift.launcher,
-            &artifact.bundle,
-            artifact.library,
-            &artifact.scratch,
-        )
-        .ok()?;
+        let (through, names) = if project.ext.xcode.is_some() {
+            through_xcode(built)?
+        } else {
+            through_binary(swift, built)?
+        };
         let probes: BTreeMap<u32, String> = names
             .into_iter()
             .filter_map(|name| Some((ordinal_of(&name)?, name)))
@@ -112,9 +107,7 @@ impl<'a> Suggestions<'a> {
         std::fs::create_dir_all(&dir).ok()?;
         Some(Suggestions {
             found,
-            bundle: artifact.bundle.clone(),
-            scratch: artifact.scratch.clone(),
-            launcher: swift.launcher.clone(),
+            through,
             probes,
             dir,
         })
@@ -163,26 +156,83 @@ impl<'a> Suggestions<'a> {
         if active.is_none() {
             environment.push((PROBE_TWICE.into(), "1".into()));
         }
-        let run = Run {
-            tests: vec![TestId {
-                library: Library::SwiftTesting,
-                id: probe.to_owned(),
-            }],
-            environment,
-            limit: Some(PROBE_TIME),
-            launcher: self.launcher.clone(),
-            serial: true,
-        };
-        // A directory each run, as missed mutants are looked at side by side.
-        static RUNS: AtomicUsize = AtomicUsize::new(0);
-        let scratch = self
-            .scratch
-            .join(format!("probe-{}", RUNS.fetch_add(1, Ordering::Relaxed)));
-        let _ = std::fs::create_dir_all(&scratch);
-        let report = binary::run(&self.bundle, &run, &scratch);
-        let _ = std::fs::remove_dir_all(&scratch);
-        report.is_ok_and(|report| report.timed_out)
+        match &self.through {
+            Through::Binary {
+                bundle,
+                scratch,
+                launcher,
+            } => {
+                let run = Run {
+                    tests: vec![TestId {
+                        library: Library::SwiftTesting,
+                        id: probe.to_owned(),
+                    }],
+                    environment,
+                    limit: Some(PROBE_TIME),
+                    launcher: launcher.clone(),
+                    serial: true,
+                };
+                // A directory each run, as missed mutants are looked at side by side.
+                static RUNS: AtomicUsize = AtomicUsize::new(0);
+                let scratch =
+                    scratch.join(format!("probe-{}", RUNS.fetch_add(1, Ordering::Relaxed)));
+                let _ = std::fs::create_dir_all(&scratch);
+                let report = binary::run(bundle, &run, &scratch);
+                let _ = std::fs::remove_dir_all(&scratch);
+                report.is_ok_and(|report| report.timed_out)
+            }
+            Through::Xcode { artifact, xcode } => {
+                xcode_parts::run_probe(artifact, xcode, probe, &environment, PROBE_TIME)
+            }
+        }
     }
+}
+
+/// What a probe runs through: a SwiftPM package's test binary, or an Xcode project's
+/// `.xctestrun`.
+enum Through {
+    Binary {
+        bundle: PathBuf,
+        scratch: PathBuf,
+        launcher: Launcher,
+    },
+    Xcode {
+        artifact: Artifact,
+        xcode: XcodeArtifact,
+    },
+}
+
+/// A SwiftPM package's Swift Testing binary, and the tests it lists.
+fn through_binary(swift: &Swift, built: &Built<Artifact>) -> Option<(Through, Vec<String>)> {
+    let artifact = built
+        .artifacts
+        .iter()
+        .find(|artifact| artifact.library == Library::SwiftTesting)?;
+    let names = binary::list(
+        &swift.launcher,
+        &artifact.bundle,
+        artifact.library,
+        &artifact.scratch,
+    )
+    .ok()?;
+    let through = Through::Binary {
+        bundle: artifact.bundle.clone(),
+        scratch: artifact.scratch.clone(),
+        launcher: swift.launcher.clone(),
+    };
+    Some((through, names))
+}
+
+/// An Xcode project's `.xctestrun`, and the probes the run of every test found in it.
+fn through_xcode(built: &Built<Artifact>) -> Option<(Through, Vec<String>)> {
+    let artifact = built.artifacts.first()?;
+    let xcode = artifact.xcode.clone()?;
+    let listed = xcode_parts::listed(artifact, &xcode).ok()?;
+    let through = Through::Xcode {
+        artifact: artifact.clone(),
+        xcode,
+    };
+    Some((through, listed.probes))
 }
 
 /// The function number a probe test's name holds: 7 for `PricingTests.__mutasticProbe7()`.

@@ -154,6 +154,9 @@ pub struct Target {
     /// Its id in the project, the `BlueprintIdentifier` a scheme names it by.
     pub id: String,
     pub name: String,
+    /// The module its Swift code is, as `import` names it: `PRODUCT_MODULE_NAME`, else its
+    /// product's name, else its own, as an identifier.
+    pub module: String,
     pub kind: Kind,
     /// The platforms it builds for.
     pub platforms: BTreeSet<Platform>,
@@ -417,9 +420,11 @@ impl<'a> Reading<'a> {
             .filter_map(|dependency| self.object(dependency)?.str("productName"))
             .map(str::to_owned)
             .collect();
+        let name = target.str("name")?;
         Some(Target {
             id: id.to_owned(),
-            name: target.str("name")?.to_owned(),
+            name: name.to_owned(),
+            module: module_name(&settings, name),
             kind,
             platforms,
             deployment,
@@ -589,6 +594,36 @@ fn platforms(settings: &BTreeMap<String, String>) -> BTreeSet<Platform> {
     }
 }
 
+/// The module a target named `name` builds, as Xcode names it: the first of `PRODUCT_MODULE_NAME`
+/// and `PRODUCT_NAME` that says it without another setting, `$(TARGET_NAME)` read as `name`, else
+/// `name`; each character an identifier can't hold made `_`, as Xcode's `c99extidentifier` does.
+fn module_name(settings: &BTreeMap<String, String>, name: &str) -> String {
+    let said = ["PRODUCT_MODULE_NAME", "PRODUCT_NAME"]
+        .iter()
+        .filter_map(|key| settings.get(*key))
+        .map(|value| {
+            value
+                .replace("$(TARGET_NAME)", name)
+                .replace("${TARGET_NAME}", name)
+        })
+        .find(|value| !value.is_empty() && !value.contains('$'))
+        .unwrap_or_else(|| name.to_owned());
+    let mut module: String = said
+        .chars()
+        .map(|c| {
+            if c.is_alphanumeric() || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    if module.starts_with(|c: char| c.is_ascii_digit()) {
+        module.insert(0, '_');
+    }
+    module
+}
+
 /// The app a test target runs in, from its `TEST_HOST`, `$(BUILT_PRODUCTS_DIR)/App.app/…`.
 fn host(settings: &BTreeMap<String, String>, names: &BTreeMap<&str, &str>) -> Option<String> {
     let test_host = settings.get("TEST_HOST")?;
@@ -649,5 +684,35 @@ mod tests {
             [Platform::MacOs].into_iter().collect()
         );
         assert!(!Platform::WatchOs.runs_tests());
+    }
+
+    #[test]
+    fn a_targets_module_is_the_name_import_uses() {
+        let with = |pairs: &[(&str, &str)]| -> BTreeMap<String, String> {
+            pairs
+                .iter()
+                .map(|(key, value)| ((*key).to_owned(), (*value).to_owned()))
+                .collect()
+        };
+        assert_eq!(module_name(&with(&[]), "Kingfisher"), "Kingfisher");
+        assert_eq!(
+            module_name(&with(&[("PRODUCT_NAME", "$(TARGET_NAME)")]), "My App"),
+            "My_App"
+        );
+        assert_eq!(
+            module_name(&with(&[("PRODUCT_NAME", "Core")]), "Core-macOS"),
+            "Core"
+        );
+        assert_eq!(
+            module_name(
+                &with(&[
+                    ("PRODUCT_MODULE_NAME", "$(PRODUCT_NAME:c99extidentifier)"),
+                    ("PRODUCT_NAME", "Alamofire"),
+                ]),
+                "Alamofire macOS"
+            ),
+            "Alamofire"
+        );
+        assert_eq!(module_name(&with(&[]), "3D"), "_3D");
     }
 }

@@ -1,11 +1,14 @@
 //! An app-hosted Xcode project run end to end on a Mac: `tests/fixtures/xcode/hosted`, a macOS app
 //! whose unit tests run inside it, run from `.` as a person runs it. Its coverage once went
 //! nowhere: the records' path was relative, and xcodebuild runs the tests in a directory of its
-//! own, so every mutant read as one no test reaches.
+//! own, so every mutant read as one no test reaches. Its missed mutants get a suggested test, from
+//! probes written into its test target in the copy.
 #![cfg(target_os = "macos")]
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+use serde_json::Value;
 
 /// The site finder, built for the tests: `swift build` in the helper package.
 fn synsites() -> PathBuf {
@@ -39,9 +42,10 @@ fn copy(from: &Path, to: &Path) {
     }
 }
 
-#[test]
-fn an_app_hosted_projects_tests_reach_its_code_from_a_relative_directory() {
-    let project = Path::new(env!("CARGO_TARGET_TMPDIR")).join("hosted");
+/// `mutastic run .` with `extra` in a copy of the fixture, in a folder of its own, `name`: each
+/// mutant's `mutant-finished` event, and all it printed.
+fn run_hosted(name: &str, extra: &[&str]) -> (Vec<Value>, String) {
+    let project = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     let _ = std::fs::remove_dir_all(&project);
     copy(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode/hosted"),
@@ -52,25 +56,32 @@ fn an_app_hosted_projects_tests_reach_its_code_from_a_relative_directory() {
             "run",
             ".",
             "--threshold=0",
-            "--no-suggestions",
             "--format=jsonl",
             "--progress=none",
             "--report=none",
         ])
+        .args(extra)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
         .current_dir(&project)
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
-    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(0), "{stderr}\n{stdout}");
-    let finished: Vec<serde_json::Value> = stdout
+    let _ = std::fs::remove_dir_all(&project);
+    let finished = stdout
         .lines()
         .filter_map(|line| serde_json::from_str(line).ok())
-        .filter(|event: &serde_json::Value| event["reason"] == "mutant-finished")
+        .filter(|event: &Value| event["reason"] == "mutant-finished")
         .collect();
+    (finished, stdout)
+}
+
+#[test]
+fn an_app_hosted_projects_tests_reach_its_code_from_a_relative_directory() {
+    let (finished, stdout) = run_hosted("hosted-coverage", &["--no-suggestions"]);
     // `shipping(total: 10)` reaches the condition and the `return 5`, not the `return 0`.
-    let reached: Vec<&serde_json::Value> = finished
+    let reached: Vec<&Value> = finished
         .iter()
         .filter(|event| event["status"] != "NoCoverage")
         .collect();
@@ -87,5 +98,27 @@ fn an_app_hosted_projects_tests_reach_its_code_from_a_relative_directory() {
             .any(|event| event["inputs"]["total"] == serde_json::json!([10])),
         "{stdout}"
     );
-    let _ = std::fs::remove_dir_all(&project);
+}
+
+/// An Xcode project's missed mutant gets the test that catches it, as a package's does: the
+/// function's probe goes into the scheme's test target in the copy, and runs through
+/// `test-without-building` as the code is and with the mutant live.
+#[test]
+fn an_xcode_projects_missed_mutant_gets_the_test_that_catches_it() {
+    let (finished, stdout) = run_hosted("hosted-suggestions", &[]);
+    let boundary = finished
+        .iter()
+        .find(|event| event["mutation"]["applied"]["text"] == "total >= 50 -> total > 50")
+        .unwrap_or_else(|| panic!("no boundary mutant: {stdout}"));
+    assert_eq!(boundary["status"], "Survived", "{stdout}");
+    let suggestion = &boundary["suggestion"];
+    assert_eq!(suggestion["call"], "shipping(total: 50)", "{stdout}");
+    assert_eq!(suggestion["today"], "0", "{stdout}");
+    assert_eq!(suggestion["withMutant"], "5", "{stdout}");
+    assert_eq!(
+        boundary["suggestedTest"]["testClass"], "HostedTests",
+        "{stdout}"
+    );
+    // The probes are mutastic's: never run, counted or shown as the project's tests.
+    assert!(!stdout.contains("__mutasticProbe"), "{stdout}");
 }

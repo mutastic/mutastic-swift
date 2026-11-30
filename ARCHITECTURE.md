@@ -298,7 +298,12 @@ mutant live, and keeping the first input where the two answer differently.
   once as the code is (calling each candidate twice, to leave out one that answers two ways) and
   once with the mutant live. A thrown error is `throws`; a trap ends the probe, and the mutant gets
   no suggestion rather than a wrong one.
-- Only a SwiftPM package has probes: an Xcode project's missed mutants get none.
+- **An Xcode project's probes** (`run/xcode_parts.rs`) go at the end of the first file of each
+  test target its scheme runs, as the runtime does, since a target that lists its files wouldn't
+  build a file of its own; each imports the module its target builds (`PRODUCT_MODULE_NAME`). The
+  run of every test finds them and keeps them out of the tests, and a missed mutant's probe runs
+  with `test-without-building`, `-only-testing` and the probe's variables as `TEST_RUNNER_` ones. A
+  probe there that doesn't compile costs the suggestions too: the file is put back as it was.
 
 ### Blame
 
