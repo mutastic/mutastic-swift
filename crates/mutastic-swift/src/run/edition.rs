@@ -76,10 +76,27 @@ pub struct Toolchain {
     pub version: String,
 }
 
+/// The oldest Swift the edition builds a project's tests with: Swift 6.0, Xcode 16's.
+pub const OLDEST_SWIFT: (u32, u32) = (6, 0);
+
 impl Toolchain {
-    /// The `swift` on `PATH`'s version: the number after `Swift version`. It's given a temporary
-    /// directory of its own, gone after, as it leaves one behind in any it's given.
+    /// The `swift` on `PATH`'s version, asked once: every command checks it, and a run names it.
     pub fn here() -> Self {
+        static HERE: std::sync::OnceLock<Toolchain> = std::sync::OnceLock::new();
+        HERE.get_or_init(Self::asked).clone()
+    }
+
+    /// Whether this Swift is [`OLDEST_SWIFT`] or later; `None` when its version couldn't be read.
+    pub fn new_enough(&self) -> Option<bool> {
+        let mut numbers = self.version.split('.').map(str::parse::<u32>);
+        let major = numbers.next()?.ok()?;
+        let minor = numbers.next().unwrap_or(Ok(0)).ok()?;
+        Some((major, minor) >= OLDEST_SWIFT)
+    }
+
+    /// The number after `Swift version`, as `swift --version` says it. It's given a temporary
+    /// directory of its own, gone after, as it leaves one behind in any it's given.
+    fn asked() -> Self {
         let tmp = crate::scratch::Scratch::new("toolchain").ok();
         let mut command = Command::new("swift");
         if let Some(tmp) = &tmp {
@@ -278,6 +295,18 @@ mod tests {
                 "ShippingTests.free()",
             ]
         );
+    }
+
+    #[test]
+    fn swift_6_0_and_later_is_new_enough() {
+        let swift = |version: &str| Toolchain {
+            version: version.to_owned(),
+        };
+        assert_eq!(swift("6.0").new_enough(), Some(true));
+        assert_eq!(swift("6.3.3").new_enough(), Some(true));
+        assert_eq!(swift("7").new_enough(), Some(true));
+        assert_eq!(swift("5.10.1").new_enough(), Some(false));
+        assert_eq!(swift("").new_enough(), None);
     }
 
     #[test]
