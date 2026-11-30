@@ -344,9 +344,18 @@ fn a_method_of_a_nested_type_is_suggested_on_its_full_name() {
         .filter(|call| !call.is_null())
         .collect();
     for (call, why) in [
-        ("Pricing().discount(total: 100)", "discount() lost its suggested test"),
-        ("Pricing.Fees().fee(items: ", "fee() isn't suggested on Pricing.Fees"),
-        ("Pricing.Fees().extra(items: ", "extra() isn't suggested on Pricing.Fees"),
+        (
+            "Pricing().discount(total: 100)",
+            "discount() lost its suggested test",
+        ),
+        (
+            "Pricing.Fees().fee(items: ",
+            "fee() isn't suggested on Pricing.Fees",
+        ),
+        (
+            "Pricing.Fees().extra(items: ",
+            "extra() isn't suggested on Pricing.Fees",
+        ),
     ] {
         assert!(
             calls
