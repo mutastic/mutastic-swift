@@ -23,7 +23,8 @@
           "type" : "Bool"
         }
       ],
-      "returns" : "String"
+      "returns" : "String",
+      "returnsAt" : 137
     },
     {
       "base" : "title",
@@ -37,7 +38,8 @@
       "parameters" : [
 
       ],
-      "returns" : "String"
+      "returns" : "String",
+      "returnsAt" : 195
     }
   ],
   "inactive" : 0,

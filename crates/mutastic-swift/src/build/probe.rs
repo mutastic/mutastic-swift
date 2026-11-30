@@ -118,6 +118,7 @@ mod tests {
                 initializers: vec![vec![parameter("freeShippingFrom", "UInt8", false)]],
             }),
             body_open: 0,
+            returns_at: None,
         };
         let call = Call::of(&signature).unwrap_or_else(|| panic!("no call"));
         assert!(call.probed());

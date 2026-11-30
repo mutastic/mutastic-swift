@@ -42,6 +42,9 @@ public struct Signature: Codable, Equatable, Sendable {
   public let owner: Owner?
   /// The byte after its body's `{`, where a recorder of its parameters goes.
   public let bodyOpen: Int
+  /// Where its body's one expression starts, when the body returns it without a `return`:
+  /// `{ total / 10 }`. A recorder goes there, with a `return`, so the expression stays the result.
+  public let returnsAt: Int?
 }
 
 enum Signatures {
@@ -101,8 +104,22 @@ private final class FunctionFinder: SyntaxVisitor {
         isPublic: modifiers.contains("public") || modifiers.contains("open"),
         effects: effects,
         owner: owner(of: Syntax(node)),
-        bodyOpen: source.span(body.leftBrace).end))
+        bodyOpen: source.span(body.leftBrace).end,
+        returnsAt: returns == nil ? nil : implicitlyReturned(body).map { source.span($0).start }))
     return .visitChildren
+  }
+
+  /// The one expression `body` holds and returns without a `return`, if it's that: an `if` or a
+  /// `switch` that is the body's value counts, as Swift returns it too.
+  private func implicitlyReturned(_ body: CodeBlockSyntax) -> Syntax? {
+    guard body.statements.count == 1, let item = body.statements.first else { return nil }
+    switch item.item {
+    case .expr(let expression): return Syntax(expression)
+    case .stmt(let statement):
+      guard let expression = statement.as(ExpressionStmtSyntax.self) else { return nil }
+      return Syntax(expression)
+    default: return nil
+    }
   }
 
   /// The type `node` is declared in, directly: not one a closure or another function holds it in.

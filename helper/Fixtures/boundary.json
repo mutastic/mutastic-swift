@@ -18,7 +18,8 @@
           "type" : "Int"
         }
       ],
-      "returns" : "Bool"
+      "returns" : "Bool",
+      "returnsAt" : 89
     },
     {
       "base" : "fits",

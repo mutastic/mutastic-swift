@@ -816,13 +816,27 @@ fn recorder(function: &Function<Swift>) -> Option<write::Recorder> {
             )
         })
         .collect();
-    Some(write::Recorder {
-        at: function.body_open,
-        text: format!(
-            "__mutastic.seen({}, [{}]); ",
-            function.ordinal,
-            values.join(", ")
-        ),
+    let record = format!(
+        "__mutastic.seen({}, [{}]); ",
+        function.ordinal,
+        values.join(", ")
+    );
+    // A body that is one expression returns it without a `return`: a statement before it would
+    // leave the body none, so the recorder goes before the expression, and returns it.
+    let implicit = function
+        .ext
+        .signature
+        .as_ref()
+        .and_then(|signature| signature.returns_at);
+    Some(match implicit {
+        Some(at) => write::Recorder {
+            at,
+            text: format!("{record}return "),
+        },
+        None => write::Recorder {
+            at: function.body_open,
+            text: record,
+        },
     })
 }
 

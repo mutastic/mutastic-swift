@@ -50,7 +50,8 @@
           "type" : "Int"
         }
       ],
-      "returns" : "Int"
+      "returns" : "Int",
+      "returnsAt" : 1345
     },
     {
       "base" : "compute",
@@ -82,7 +83,8 @@
           "type" : "Int"
         }
       ],
-      "returns" : "Int"
+      "returns" : "Int",
+      "returnsAt" : 1630
     }
   ],
   "inactive" : 0,

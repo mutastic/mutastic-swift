@@ -43,7 +43,8 @@
           "type" : "String?"
         }
       ],
-      "returns" : "Bool"
+      "returns" : "Bool",
+      "returnsAt" : 329
     },
     {
       "base" : "isFlag",
@@ -61,7 +62,8 @@
           "type" : "Kind"
         }
       ],
-      "returns" : "Bool"
+      "returns" : "Bool",
+      "returnsAt" : 415
     }
   ],
   "inactive" : 0,

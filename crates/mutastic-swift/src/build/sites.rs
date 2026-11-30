@@ -138,6 +138,8 @@ pub struct Signature {
     pub owner: Option<Owner>,
     /// The byte after its body's `{`.
     pub body_open: usize,
+    /// Where its body's one expression starts, when the body returns it without a `return`.
+    pub returns_at: Option<usize>,
 }
 
 impl Signature {
@@ -273,6 +275,9 @@ fn signature(value: &Value) -> Result<Signature, Unreadable> {
             .unwrap_or_default(),
         owner,
         body_open: number(value, "bodyOpen")?,
+        returns_at: value["returnsAt"]
+            .as_u64()
+            .and_then(|at| usize::try_from(at).ok()),
     })
 }
 
