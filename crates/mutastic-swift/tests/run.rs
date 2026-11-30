@@ -288,20 +288,30 @@ private struct Ledger {
 }
 "#;
 
-/// A method of a type nested in `Pricing`, and of an extension of it, each with a mutant no test
-/// reaches: a suggested test calls them on `Pricing.Fees`, which a test can name, not `Fees`.
+/// A method of a type nested in `Pricing`, and of an extension of it, each with a mutant its test
+/// misses away from the edge: a suggested test calls them on `Pricing.Fees`, which a test can
+/// name, not `Fees`, so the probe builds and leaves `discount()` its suggestion.
 const NESTED: &str = r#"
-  struct Fees {
-    func fee(items: Int) -> Int {
+  public struct Fees {
+    public init() {}
+
+    public func fee(items: Int) -> Int {
       items > 3 ? 2 : 0
     }
   }
 }
 
 extension Pricing.Fees {
-  func extra(items: Int) -> Int {
+  public func extra(items: Int) -> Int {
     items > 9 ? 1 : 0
   }
+}
+"#;
+
+const NESTED_TESTS: &str = r#"
+@Test func fees() {
+  #expect(Pricing.Fees().fee(items: 1) == 0)
+  #expect(Pricing.Fees().extra(items: 1) == 0)
 }
 "#;
 
@@ -317,6 +327,10 @@ fn a_method_of_a_nested_type_is_suggested_on_its_full_name() {
         .rfind('}')
         .unwrap_or_else(|| panic!("no end to struct Pricing"));
     std::fs::write(&source, format!("{}{NESTED}", &text[..end]))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let tests = sample.join("Tests/PricingTests/PricingTests.swift");
+    let text = std::fs::read_to_string(&tests).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(&tests, format!("{text}{NESTED_TESTS}"))
         .unwrap_or_else(|error| panic!("{error}"));
     let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
         .args(["run", "--format=concise", "--threshold=0"])
