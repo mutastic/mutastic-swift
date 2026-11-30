@@ -296,3 +296,45 @@ fn an_xcode_projects_mutants_are_listed_and_its_scheme_chosen() {
     assert_eq!(code, Some(0), "{stderr}");
     assert!(stdout.contains("9 mutants"), "{stdout}");
 }
+
+/// A Swift older than 6.0 first on the `PATH` is refused by name, with where to get one, before
+/// anything is built.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn a_swift_older_than_6_is_refused() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let old = mutastic_swift::scratch::Scratch::new("old-swift")
+        .unwrap_or_else(|error| panic!("{error}"));
+    let swift = old.path().join("swift");
+    std::fs::write(
+        &swift,
+        "#!/bin/sh\necho 'Swift version 5.10.1 (swift-5.10.1-RELEASE)'\n",
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::set_permissions(&swift, std::fs::Permissions::from_mode(0o755))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let path = format!(
+        "{}:{}",
+        old.path().display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["run", "--format=jsonl"])
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("PATH", path)
+        .current_dir(pricing)
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.starts_with(
+            "mutastic: the swift on the PATH is 5.10.1, and the Swift edition builds and runs a \
+             project's tests with Swift 6.0 or later.\n"
+        ),
+        "{stderr}"
+    );
+    assert!(stdout.contains("\"reason\":\"run-failed\""), "{stdout}");
+}
