@@ -1,0 +1,37 @@
+
+ [41;30;1m ✗ MISSED [0m no test checks [1mfee()[0m at [1mdays == 7[0m
+    [2m┌─[0m Sources/Suggestions/Rates.swift:10
+    [2m│[0m
+ [2m 9[0m [2m│[0m   public func fee(days: Int) -> Int {
+ [2m10[0m [2m│[0m     if days > 7 {
+    [2m│[0m             [1;31m^ > changed to >=[0m
+ [2m11[0m [2m│[0m       return base * 2
+    [2m│[0m
+    [2m=[0m mutant  [1;31m- [0mif days > 7 {
+              [32m+ [0mif days >= 7 {
+    [2m=[0m operator  mutastic/boundary · https://docs.mutastic.io/swift/operators/conditions/#boundary
+    [2m=[0m [1;34m[1mnote[0m[0m: every test calls [1mfee()[0m away from the boundary
+            [2minputs seen: 2, 10 (none is 7)[0m
+            [2mcovered by SuggestionsTests.longHiresPayDouble() (its 1 covering test still passes)[0m
+    [2m=[0m [32m[1mhelp[0m[0m: test [1mfee()[0m with [1mdays = 7[0m and assert the result
+
+            // in Tests/SuggestionsTests/RatesTests.swift
+            @Test func feeWithDays7ForBase7() {
+              #expect(Rates(base: 7).fee(days: 7) == 7) // today 7 · with this mutant 14
+            }
+            [2mcheck today's value is the one you intend: the test pins what the code does now[0m
+
+    [2mdone when [0m mutastic verify m0fd22c1b samples/suggestions [2mpasses[0m
+    [2mreproduce [0m mutastic run --only=m0fd22c1b samples/suggestions
+    [2mor ignore [0m mutastic ignore m0fd22c1b --reason="<why>" samples/suggestions
+
+[1m About this mutant [0m[2m───────────────────────────────────────────────[0m
+    [2m=[0m [1;34m[1mchange  [0m[0m  [1mdays > 7 → days >= 7[0m
+                [2mthe code the switch puts in place of the original when this mutant is live[0m
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/boundary: `>` becomes `>=`
+    [2m=[0m [1;34m[1mid      [0m[0m  m0fd22c1b: `m` and the first 8 hex digits of its fingerprint, 0fd22c1b67a48408, a
+                SHA-256 of the package, function, operator, site and change
+                [2mno line number goes in, so the id stays the same when code above it moves[0m
+    [2m=[0m [1;34m[1msite    [0m[0m  `days > 7` in Rates.fee, line 10, column 13: the function's site 1, counting from 1
+                in source order
+    [2m=[0m [1;34m[1mlast run[0m[0m  none yet: `run` or `next` records one

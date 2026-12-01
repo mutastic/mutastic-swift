@@ -1,0 +1,5 @@
+[33m[1m Not covered [0m[0m[2m(no test reaches these lines)[0m
+   [33m○[0m Sources/Suggestions/Postage.swift:3-6 postage() [2m(6 mutants)[0m
+   [33m○[0m Sources/Suggestions/Postage.swift:10 zone() [2m(4 mutants)[0m
+   [33m○[0m Sources/Suggestions/Postage.swift:15 label() [2m(1 mutant)[0m
+     [2mtry:[0m [32m#expect(postage(kilos: 6) == 8)[0m

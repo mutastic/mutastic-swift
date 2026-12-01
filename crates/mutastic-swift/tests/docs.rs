@@ -432,6 +432,41 @@ fn the_docs_show_what_each_arid_rule_skips() {
     check(&shown);
 }
 
+/// The suggestions sample's missed mutant: `days > 7` made `>=` in `Rates.fee`, whose test is named
+/// by its values, as it's a method of a type made with a whole number.
+const FEE_EDGE: &str = "m0fd22c1b";
+
+/// The suggested-tests page's output: the card of a test named by its values, and the assertion a
+/// function no test reaches starts with.
+#[test]
+fn the_docs_show_what_the_suggested_tests_say() {
+    let work = work("suggestions", &["suggestions"]);
+    let mut shown = BTreeMap::new();
+    let explained = mutastic(work.path(), &["explain", FEE_EDGE, "samples/suggestions"]);
+    assert_eq!(explained.code, Some(0), "{}", explained.stderr);
+    shown.insert("concepts/suggested-test".to_owned(), explained.stdout);
+    let ran = mutastic(work.path(), &["run", "samples/suggestions"]);
+    shown.insert(
+        "concepts/starting-point".to_owned(),
+        not_covered(&ran.stdout),
+    );
+    check(&shown);
+}
+
+/// A run's `Not covered` list, from its heading to the blank line after it.
+fn not_covered(stdout: &str) -> String {
+    let lines: Vec<&str> = stdout.lines().collect();
+    let start = lines
+        .iter()
+        .position(|line| plain(line).starts_with(" Not covered"))
+        .unwrap_or_else(|| panic!("no Not covered list in:\n{stdout}"));
+    let end = lines[start..]
+        .iter()
+        .position(|line| plain(line).trim().is_empty())
+        .map_or(lines.len(), |at| start + at);
+    format!("{}\n", lines[start..end].join("\n"))
+}
+
 /// The error mutastic stopped with, from its `mutastic: ` line on, without the progress before.
 fn stopped_with(stderr: &str) -> String {
     let at = stderr
@@ -790,19 +825,22 @@ fn every_swift_block_is_run() {
             });
             let quoted = block.marker.as_ref().is_some_and(|(kind, path)| {
                 kind == "from"
-                    && path.starts_with("samples/arid/")
+                    && QUOTED_SAMPLES.iter().any(|sample| path.starts_with(sample))
                     && read(&root().join(path)).contains(&text[block.text.clone()])
             });
             assert!(
                 block.language != "swift" || runs || quoted,
                 "{}: a Swift block needs <!-- added to: … --> or <!-- changed in: … --> naming the \
                  pricing sample's tests or source, where a section runs it, or <!-- from: … --> \
-                 naming the arid sample's file it's part of, word for word",
+                 naming the arid or suggestions sample's file it's part of, word for word",
                 page.display()
             );
         }
     }
 }
+
+/// The samples a page may quote from, word for word: a section here runs each of them.
+const QUOTED_SAMPLES: &[&str] = &["samples/arid/", "samples/suggestions/"];
 
 /// The sample's source, which the test-first pages' code changes.
 const PRICING_SOURCE: &str = "samples/pricing/Sources/Pricing/Pricing.swift";
