@@ -5,8 +5,8 @@
 #
 #   scripts/package.sh [--install] [--target <target>]
 #
-# Writes target/package/mutastic-swift-<version>-<target>.tar.gz, holding
-# mutastic-swift-<version>-<target>/ with mutastic-swift, synsites, LICENSE, NOTICE and README.md,
+# Writes target/package/mutastic-swift-<version>-<os>-<arch>.tar.gz (os macos or linux, arch arm64
+# or x86_64), holding mutastic-swift-<version>-<os>-<arch>/ with mutastic-swift, synsites, LICENSE, NOTICE and README.md,
 # as mutastic-rs's release holds mutastic and cargo-mutastic. The version is Cargo.toml's, the
 # target Rust's name for this machine, or the one given: on a Mac, either Mac target, as the
 # release builds Intel macOS on an Apple silicon runner (.github/workflows/release.yml). With
@@ -55,7 +55,18 @@ if [ "$target" != "$host" ]; then
 fi
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
-name="mutastic-swift-$version-$target"
+# The archive is named for the target's os and architecture, as mutastic-rs's are.
+case $target in
+  aarch64-apple-darwin) system=macos-arm64 ;;
+  x86_64-apple-darwin) system=macos-x86_64 ;;
+  x86_64-unknown-linux-gnu) system=linux-x86_64 ;;
+  aarch64-unknown-linux-gnu) system=linux-arm64 ;;
+  *)
+    echo "package: there's no release name for $target: add its os and architecture here" >&2
+    exit 2
+    ;;
+esac
+name="mutastic-swift-$version-$system"
 
 echo "package: mutastic-swift $version for $target"
 # shellcheck disable=SC2086 # $cargo_target is one option and its value, or none

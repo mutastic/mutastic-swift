@@ -5,7 +5,7 @@
 # MUTASTIC_SWIFT_SYNSITES, finding synsites beside it. The nightly runs it on macOS and Linux, and
 # the release on each archive it publishes; built here, it builds for release, so it takes minutes.
 #
-#   sh scripts/installed-check.sh [mutastic-swift-<version>-<target>.tar.gz]
+#   sh scripts/installed-check.sh [mutastic-swift-<version>-<os>-<arch>.tar.gz]
 set -eu
 archive=
 case $# in
@@ -24,12 +24,13 @@ trap 'rm -rf "$work"' EXIT
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
 installed="$work/home/swift-$version"
 if [ -n "$archive" ]; then
-  # The archive holds one directory, mutastic-swift-<version>-<target>/, and nothing beside it.
+  # The archive holds one directory, mutastic-swift-<version>-<os>-<arch>/, and nothing beside it.
   name=$(basename "$archive" .tar.gz)
   case $name in
-    "mutastic-swift-$version-"*) ;;
+    "mutastic-swift-$version-"macos-arm64 | "mutastic-swift-$version-"macos-x86_64 | \
+      "mutastic-swift-$version-"linux-arm64 | "mutastic-swift-$version-"linux-x86_64) ;;
     *)
-      echo "installed-check: $archive isn't named mutastic-swift-$version-<target>.tar.gz" >&2
+      echo "installed-check: $archive isn't named mutastic-swift-$version-<os>-<arch>.tar.gz" >&2
       exit 1
       ;;
   esac

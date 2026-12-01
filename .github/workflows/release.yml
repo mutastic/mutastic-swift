@@ -1,8 +1,8 @@
 # The Swift edition for each target, on a version tag (`v1.5.0`), as a draft release with a summary
 # for its approver, then published as the latest release once they approve the `release`
 # environment's deployment, the one step a person takes after the tag, as in mutastic-rs. Each
-# target is `mutastic-swift-<version>-<target>.tar.gz`, made by scripts/package.sh, holding
-# `mutastic-swift-<version>-<target>/` with mutastic-swift, synsites, the licence, the notice and
+# target is `mutastic-swift-<version>-<os>-<arch>.tar.gz`, made by scripts/package.sh, holding
+# `mutastic-swift-<version>-<os>-<arch>/` with mutastic-swift, synsites, the licence, the notice and
 # the README; and `SHA256SUMS` lists them all, as mutastic-rs's release lays out its own. The front
 # door's first-use fetch reads that layout from this repository's releases: the archive for the
 # machine it runs on, checked against SHA256SUMS. Before the release is drafted, every archive is
@@ -70,7 +70,9 @@ jobs:
     timeout-minutes: 45
     strategy:
       matrix:
-        target: [aarch64-apple-darwin, x86_64-apple-darwin]
+        include:
+          - { target: aarch64-apple-darwin, system: macos-arm64 }
+          - { target: x86_64-apple-darwin, system: macos-x86_64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Xcode ${{ env.XCODE_VERSION }}
@@ -92,7 +94,7 @@ jobs:
       - run: sh scripts/package.sh --target ${{ matrix.target }}
       - name: Built for ${{ matrix.target }}
         run: |
-          dir="target/package/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}"
+          dir="target/package/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.system }}"
           file "$dir/mutastic-swift" "$dir/synsites"
           want=$(echo "${{ matrix.target }}" | sed 's/^aarch64-.*/arm64/; s/^x86_64-.*/x86_64/')
           for binary in "$dir/mutastic-swift" "$dir/synsites"; do
@@ -116,8 +118,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
-          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+          - { target: x86_64-unknown-linux-gnu, system: linux-x86_64, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, system: linux-arm64, os: ubuntu-24.04-arm }
     container:
       image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     env:
@@ -183,8 +185,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
-          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+          - { target: x86_64-unknown-linux-gnu, system: linux-x86_64, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, system: linux-arm64, os: ubuntu-24.04-arm }
     container:
       image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     steps:
@@ -195,8 +197,8 @@ jobs:
           merge-multiple: true
       - name: Checked against SHA256SUMS
         working-directory: archives
-        run: grep " mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz$" SHA256SUMS | sha256sum -c -
-      - run: sh scripts/installed-check.sh "archives/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz"
+        run: grep " mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.system }}.tar.gz$" SHA256SUMS | sha256sum -c -
+      - run: sh scripts/installed-check.sh "archives/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.system }}.tar.gz"
 
   install-macos:
     needs: [version, checksums]
@@ -206,8 +208,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: aarch64-apple-darwin, os: macos-26 }
-          - { target: x86_64-apple-darwin, os: macos-15-intel }
+          - { target: aarch64-apple-darwin, system: macos-arm64, os: macos-26 }
+          - { target: x86_64-apple-darwin, system: macos-x86_64, os: macos-15-intel }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -226,8 +228,8 @@ jobs:
           swift --version
       - name: Checked against SHA256SUMS
         working-directory: archives
-        run: grep " mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz$" SHA256SUMS | shasum -a 256 -c -
-      - run: sh scripts/installed-check.sh "archives/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.target }}.tar.gz"
+        run: grep " mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.system }}.tar.gz$" SHA256SUMS | shasum -a 256 -c -
+      - run: sh scripts/installed-check.sh "archives/mutastic-swift-${{ needs.version.outputs.version }}-${{ matrix.system }}.tar.gz"
 
 
   # The draft, once every archive has installed and run, and the summary its approver reads: the
