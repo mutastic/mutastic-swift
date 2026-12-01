@@ -94,6 +94,48 @@ fn a_run_after_a_source_is_renamed_builds_the_package_as_it_is() {
     assert!(said.contains("Prices.swift:12"), "{said}");
 }
 
+/// A comparison inside a guard that its sides differ: its boundary mutant can't change what the
+/// code does there, and is skipped as equivalent, with the guard that proves it.
+#[test]
+fn a_comparison_its_guard_proves_is_skipped_as_equivalent() {
+    let held = Scratch::new("guarded").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let source = sample.join("Sources/Pricing/Pricing.swift");
+    let text = std::fs::read_to_string(&source).unwrap_or_else(|error| panic!("{error}"));
+    let end = text
+        .rfind('}')
+        .unwrap_or_else(|| panic!("no end to struct Pricing"));
+    let guarded = "  public func order(of a: Int, and b: Int) -> Int {\n    guard a != b else { return 0 }\n    return a > b ? 1 : -1\n  }\n}\n";
+    std::fs::write(&source, format!("{}{guarded}", &text[..end]))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["run", "--format=jsonl", "--threshold=0"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success(),
+        "{said}{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let skipped: Vec<serde_json::Value> = said
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|event| event["reason"] == "mutant-finished" && event["skipKind"] == "equivalent")
+        .collect();
+    assert_eq!(skipped.len(), 1, "{said}");
+    assert_eq!(skipped[0]["mutation"]["replacement"], ">=", "{said}");
+    assert_eq!(
+        skipped[0]["statusReason"],
+        "equivalent: differs only when a is b. That can't happen because the guard a != b before it rules it out.",
+        "{said}"
+    );
+}
+
 /// Below the threshold, the run fails; the agent format's entry for the mutant missed names its
 /// operator, as every edition's does (the contract's decision 38).
 #[test]

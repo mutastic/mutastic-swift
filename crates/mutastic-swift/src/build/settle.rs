@@ -516,6 +516,7 @@ mod tests {
             closure,
             subject: None,
             arid: None,
+            equivalent: None,
         };
         let b = source.find("b = 2").unwrap_or_default();
         let h = source.find("{ b").unwrap_or_default();
