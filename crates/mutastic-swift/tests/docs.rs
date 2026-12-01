@@ -637,6 +637,8 @@ fn the_docs_show_what_a_long_run_prints() {
             .any(|line| line.starts_with("mutants   [")),
         "a heartbeat while the slow mutant runs: {from}"
     );
+    // What it printed, in full, shown when the capture differs: its timing is the machine's.
+    println!("{}", plain(&log));
     shown.insert("running/run-log".to_owned(), from);
     check(&shown);
 }
