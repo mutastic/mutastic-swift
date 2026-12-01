@@ -13,6 +13,17 @@ A skipped mutant is still made and keeps its id. It isn't in the score, and the 
 MUTASTIC_ARID=audit mutastic run samples/arid --operators=all
 ```
 
+<!-- output: arid/audit -->
+```text
+    Mutants  ✓ 13 caught · ✗ 6 missed · 20 skipped (20 arid) (39)
+ Arid audit  20 ran anyway: 4 caught (0 by an assertion), 16 missed, 0 not covered
+```
+
+Of the 20 mutants the rules skip here, the 4 caught are the C results rule's: each makes the check
+of `pthread_mutex_init`'s result fail, and the code calls `fatalError`, a crash rather than a
+test's check, which says nothing either way. A catch counts as by an assertion when the failing
+test's failure is a failed `#expect` or `#require`, an `Issue.record`, or an XCTest assertion.
+
 To bring a rule back, cover the code that needs it with a `mutate:` rule in `mutastic.yaml`, naming
 the rule in `arid:`, as each section shows. Without `arid:`, a `mutate:` rule brings back every
 arid skip in the code it covers, whichever rule made it. `mutastic explain` on a skipped mutant

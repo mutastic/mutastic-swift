@@ -81,6 +81,11 @@ struct Ran {
 /// `mutastic` in `work`, as a person at a terminal runs it there: cards, unless `--format` says
 /// otherwise, in colour.
 fn mutastic(work: &Path, args: &[&str]) -> Ran {
+    mutastic_with(work, args, &[])
+}
+
+/// [`mutastic`], with the variables `env` sets as well, as `MUTASTIC_ARID=audit mutastic run`.
+fn mutastic_with(work: &Path, args: &[&str], env: &[(&str, &str)]) -> Ran {
     let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
         .args(args)
         .current_dir(work)
@@ -90,6 +95,7 @@ fn mutastic(work: &Path, args: &[&str]) -> Ran {
         .env_remove("NO_COLOR")
         .env_remove("MUTASTIC_AGENT")
         .env_remove("CLAUDECODE")
+        .envs(env.iter().copied())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     Ran {
@@ -429,7 +435,38 @@ fn the_docs_show_what_each_arid_rule_skips() {
         );
         shown.insert(format!("arid/{rule}"), explained.stdout);
     }
+    // After the explains, which say what the last run recorded.
+    let audited = mutastic_with(
+        work.path(),
+        &["run", "samples/arid", "--operators=all"],
+        &[("MUTASTIC_ARID", "audit")],
+    );
+    shown.insert(
+        "arid/audit".to_owned(),
+        summary_rows(&audited.stdout, &["Mutants", "Arid audit"]),
+    );
     check(&shown);
+}
+
+/// The summary's rows `labels` name, each with the lines that carry it on, from a full run's output.
+fn summary_rows(stdout: &str, labels: &[&str]) -> String {
+    let mut rows = Vec::new();
+    let mut in_row = false;
+    for line in stdout.lines() {
+        let bare = plain(line);
+        if labels
+            .iter()
+            .any(|label| bare.trim_start().starts_with(label))
+        {
+            in_row = true;
+        } else if !(in_row && bare.starts_with(&" ".repeat(13))) {
+            in_row = false;
+            continue;
+        }
+        rows.push(line);
+    }
+    assert!(!rows.is_empty(), "no {labels:?} rows in:\n{stdout}");
+    format!("{}\n", rows.join("\n"))
 }
 
 /// The suggestions sample's missed mutant: `days > 7` made `>=` in `Rates.fee`, whose test is named
