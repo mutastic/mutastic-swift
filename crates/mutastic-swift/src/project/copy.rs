@@ -11,8 +11,8 @@
 //! A file or directory the package no longer has is removed from the copy, so a source renamed or
 //! deleted since the last run isn't built beside its new self. What's in the copy that never came
 //! from the package stays, so its builds stay warm: SwiftPM's and Xcode's own (`.build`,
-//! `.swiftpm`, a `Package.resolved` at the top, `xcuserdata`), and the files a run writes there,
-//! its runtime and its probes.
+//! `.swiftpm`, a `Package.resolved` at the top, `xcuserdata`), and the files a run says it writes
+//! there ([`copy_package_keeping`]), its runtime and its probes.
 
 use std::fs;
 use std::io;
@@ -33,9 +33,18 @@ pub struct Copied {
 
 /// Copies the package at `from` into `to`, as [this module](self) says.
 pub fn copy_package(from: &Path, to: &Path) -> io::Result<Copied> {
-    let mut copied = Copied::default();
-    copy_directory(from, to, &mut copied, true)?;
-    Ok(copied)
+    copy_package_keeping(from, to, &[])
+}
+
+/// The same, keeping the files named `written` wherever they are in the copy: what the run writes
+/// there itself.
+pub fn copy_package_keeping(from: &Path, to: &Path, written: &[&str]) -> io::Result<Copied> {
+    let mut copy = Copy {
+        copied: Copied::default(),
+        written,
+    };
+    copy.directory(from, to, true)?;
+    Ok(copy.copied)
 }
 
 /// The directories a build writes, or a repository keeps, at the package's top.
@@ -44,69 +53,74 @@ const LEFT_OUT_AT_THE_TOP: [&str; 3] = [".build", ".swiftpm", ".git"];
 /// What SwiftPM writes at the top of the copy as it builds there, when the package has none.
 const WRITTEN_AT_THE_TOP: [&str; 1] = ["Package.resolved"];
 
-/// What a run or Xcode writes anywhere in the copy, by name: a run's runtime and its probes in a
-/// target's directory, and Xcode's state for the user inside a project or workspace.
-const WRITTEN_ANYWHERE: [&str; 3] = [
-    crate::build::runtime::FILE,
-    crate::build::probe::FILE,
-    "xcuserdata",
-];
+/// What Xcode writes anywhere in the copy, by name: its state for the user inside a project or
+/// workspace.
+const WRITTEN_ANYWHERE: [&str; 1] = ["xcuserdata"];
 
-fn copy_directory(from: &Path, to: &Path, copied: &mut Copied, top: bool) -> io::Result<()> {
-    fs::create_dir_all(to)?;
-    let mut package_has = std::collections::BTreeSet::new();
-    for entry in fs::read_dir(from)? {
-        let entry = entry?;
-        let name = entry.file_name();
-        let text = name.to_string_lossy();
-        if text.starts_with("._") {
-            copied.apple_double += 1;
-            continue;
-        }
-        if top && LEFT_OUT_AT_THE_TOP.contains(&text.as_ref()) {
-            continue;
-        }
-        package_has.insert(name.clone());
-        let kind = entry.file_type()?;
-        let target = to.join(&name);
-        if kind.is_symlink() {
-            copy_link(&entry.path(), &target, copied)?;
-        } else if kind.is_dir() {
-            copy_directory(&entry.path(), &target, copied, false)?;
-        } else {
-            copy_file(&entry.path(), &target, copied)?;
-        }
-    }
-    remove_what_the_package_lacks(to, &package_has, copied, top)
+/// A copy under way: what it did so far, and the names the run writes in it.
+struct Copy<'a> {
+    copied: Copied,
+    written: &'a [&'a str],
 }
 
-/// Removes each entry of `to` that isn't among `package_has`, unless a build or a run wrote it.
-fn remove_what_the_package_lacks(
-    to: &Path,
-    package_has: &std::collections::BTreeSet<std::ffi::OsString>,
-    copied: &mut Copied,
-    top: bool,
-) -> io::Result<()> {
-    for entry in fs::read_dir(to)? {
-        let entry = entry?;
-        let name = entry.file_name();
-        let text = name.to_string_lossy();
-        let written_here = WRITTEN_ANYWHERE.contains(&text.as_ref())
-            || (top
-                && (LEFT_OUT_AT_THE_TOP.contains(&text.as_ref())
-                    || WRITTEN_AT_THE_TOP.contains(&text.as_ref())));
-        if package_has.contains(&name) || written_here {
-            continue;
+impl Copy<'_> {
+    fn directory(&mut self, from: &Path, to: &Path, top: bool) -> io::Result<()> {
+        fs::create_dir_all(to)?;
+        let mut package_has = std::collections::BTreeSet::new();
+        for entry in fs::read_dir(from)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let text = name.to_string_lossy();
+            if text.starts_with("._") {
+                self.copied.apple_double += 1;
+                continue;
+            }
+            if top && LEFT_OUT_AT_THE_TOP.contains(&text.as_ref()) {
+                continue;
+            }
+            package_has.insert(name.clone());
+            let kind = entry.file_type()?;
+            let target = to.join(&name);
+            if kind.is_symlink() {
+                copy_link(&entry.path(), &target, &mut self.copied)?;
+            } else if kind.is_dir() {
+                self.directory(&entry.path(), &target, false)?;
+            } else {
+                copy_file(&entry.path(), &target, &mut self.copied)?;
+            }
         }
-        let kind = entry.file_type()?;
-        if kind.is_dir() {
-            fs::remove_dir_all(entry.path())?;
-        } else {
-            fs::remove_file(entry.path())?;
-        }
-        copied.removed += 1;
+        self.remove_what_the_package_lacks(to, &package_has, top)
     }
-    Ok(())
+
+    /// Removes each entry of `to` that isn't among `package_has`, unless a build or the run wrote
+    /// it.
+    fn remove_what_the_package_lacks(
+        &mut self,
+        to: &Path,
+        package_has: &std::collections::BTreeSet<std::ffi::OsString>,
+        top: bool,
+    ) -> io::Result<()> {
+        for entry in fs::read_dir(to)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let text = name.to_string_lossy();
+            let written_here = WRITTEN_ANYWHERE.contains(&text.as_ref())
+                || self.written.contains(&text.as_ref())
+                || (top
+                    && (LEFT_OUT_AT_THE_TOP.contains(&text.as_ref())
+                        || WRITTEN_AT_THE_TOP.contains(&text.as_ref())));
+            if package_has.contains(&name) || written_here {
+                continue;
+            }
+            if entry.file_type()?.is_dir() {
+                fs::remove_dir_all(entry.path())?;
+            } else {
+                fs::remove_file(entry.path())?;
+            }
+            self.copied.removed += 1;
+        }
+        Ok(())
+    }
 }
 
 fn copy_file(from: &Path, to: &Path, copied: &mut Copied) -> io::Result<()> {

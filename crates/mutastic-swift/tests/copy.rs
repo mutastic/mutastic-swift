@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use mutastic_swift::project::copy::copy_package;
+use mutastic_swift::project::copy::{copy_package, copy_package_keeping};
 use mutastic_swift::scratch::Scratch;
 
 fn fixture() -> PathBuf {
@@ -121,7 +121,9 @@ fn what_the_package_no_longer_has_is_removed_and_what_builds_wrote_stays() {
     .unwrap_or_else(|error| panic!("{error}"));
     std::fs::remove_dir_all(from.join("Sources/Gone")).unwrap_or_else(|error| panic!("{error}"));
 
-    let again = copy_package(&from, &to).unwrap_or_else(|error| panic!("{error}"));
+    let run_writes = ["__mutastic.swift", "__mutasticProbes.swift"];
+    let again =
+        copy_package_keeping(&from, &to, &run_writes).unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(again.removed, 2);
     assert!(to.join("Sources/Uses/Renamed.swift").is_file());
     assert!(!to.join("Sources/Uses/Uses.swift").exists());
