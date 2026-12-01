@@ -570,7 +570,10 @@ fn courier_progress(work: &Path, progress: &str, heartbeat: Option<&str>) -> Str
         .env_remove("NO_COLOR")
         .env_remove("MUTASTIC_AGENT")
         .env_remove("MUTASTIC_HEARTBEAT")
-        .env_remove("CLAUDECODE");
+        .env_remove("CLAUDECODE")
+        // As at a person's terminal: on GitHub Actions a run adds its annotations to stderr.
+        .env_remove("GITHUB_ACTIONS")
+        .env_remove("GITHUB_STEP_SUMMARY");
     if let Some(seconds) = heartbeat {
         command.env("MUTASTIC_HEARTBEAT", seconds);
     }
