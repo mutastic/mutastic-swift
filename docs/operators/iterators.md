@@ -15,7 +15,7 @@ mutastic mutants samples/operators --at=Sources/Operators/Iterators.swift:1-99 -
 
 <!-- output: operators/iterators -->
 ```text
-md7f2ccd1 Sources/Operators/Iterators.swift:3:8 stream/swap-match contains(where: becomes allSatisfy( in anyOverdue
+m3055c30a Sources/Operators/Iterators.swift:3:8 stream/swap-match contains(where: becomes allSatisfy( in anyOverdue
 m1beed0ff Sources/Operators/Iterators.swift:8:11 stream/remove-stage .filter { $0 > 0 } is left out in paidTotal
 no estimate: no run is recorded here yet; run once to get estimates, or add --estimate
 2 mutants
