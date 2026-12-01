@@ -4,7 +4,6 @@
 //! kill) is a crash, and the tests it started but didn't finish are named, so the one that crashed
 //! it can be found by running them again on their own.
 
-pub mod baseline;
 pub mod binary;
 pub mod blame;
 pub mod origin;
