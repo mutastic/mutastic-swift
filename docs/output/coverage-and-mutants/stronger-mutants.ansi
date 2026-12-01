@@ -1,0 +1,25 @@
+mea515d6d Sources/Checkout/Checkout.swift:7:8 mutastic/remove-conditional total >= 100 is always false in Checkout.discount
+m35f672d7 Sources/Checkout/Checkout.swift:7:8 mutastic/remove-conditional total >= 100 is always true in Checkout.discount
+m43d84c50 Sources/Checkout/Checkout.swift:7:14 mutastic/boundary >= becomes > in Checkout.discount
+m1e55bbaa Sources/Checkout/Checkout.swift:7:14 mutastic/comparison >= becomes == in Checkout.discount
+m574c56a3 Sources/Checkout/Checkout.swift:7:14 mutastic/other-comparison >= becomes != in Checkout.discount
+m4fd20d36 Sources/Checkout/Checkout.swift:7:14 mutastic/other-comparison >= becomes < in Checkout.discount
+m4acba1ec Sources/Checkout/Checkout.swift:7:14 mutastic/other-comparison >= becomes <= in Checkout.discount
+md575608e Sources/Checkout/Checkout.swift:8:14 mutastic/return-value returns 0 instead in Checkout.discount
+m2157d614 Sources/Checkout/Checkout.swift:8:20 mutastic/other-arithmetic total / 10 becomes total % 10 in Checkout.discount
+m774ea927 Sources/Checkout/Checkout.swift:8:20 mutastic/other-arithmetic total / 10 becomes total + 10 in Checkout.discount
+m0de4ee22 Sources/Checkout/Checkout.swift:8:20 mutastic/other-arithmetic total / 10 becomes total - 10 in Checkout.discount
+md9aee958 Sources/Checkout/Checkout.swift:8:20 mutastic/math / becomes * in Checkout.discount
+m654d7ba3 Sources/Checkout/Checkout.swift:10:12 mutastic/return-value returns 1 instead in Checkout.discount
+mc6a57a33 Sources/Checkout/Checkout.swift:18:26 mutastic/other-arithmetic quantity * price becomes quantity % price in Checkout.pay
+m135d6b09 Sources/Checkout/Checkout.swift:18:26 mutastic/other-arithmetic quantity * price becomes quantity + price in Checkout.pay
+mf0937ac2 Sources/Checkout/Checkout.swift:18:26 mutastic/other-arithmetic quantity * price becomes quantity - price in Checkout.pay
+meb564ded Sources/Checkout/Checkout.swift:18:26 mutastic/math * becomes / in Checkout.pay
+mfb65b39e Sources/Checkout/Checkout.swift:20:5 mutastic/remove-void-call receipt.append("discount \(off)") is removed in Checkout.pay
+m2f1dc17a Sources/Checkout/Checkout.swift:21:12 mutastic/return-value returns 0 instead in Checkout.pay
+m032e6a8e Sources/Checkout/Checkout.swift:21:18 mutastic/other-arithmetic total - off becomes total % off in Checkout.pay
+m1a4b3e34 Sources/Checkout/Checkout.swift:21:18 mutastic/other-arithmetic total - off becomes total * off in Checkout.pay
+medda123a Sources/Checkout/Checkout.swift:21:18 mutastic/other-arithmetic total - off becomes total / off in Checkout.pay
+mc3bd87e1 Sources/Checkout/Checkout.swift:21:18 mutastic/math - becomes + in Checkout.pay
+estimate: 13 more mutants than defaults, up to 953ms more of tests, from the run of 1 Dec 2026 23:51 UTC
+23 mutants

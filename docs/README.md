@@ -36,6 +36,8 @@ mutastic 1.5.0, and what needs that release says "from 1.5.0".
   compile, crashes, time limits, and tests that depend on their order.
 - [Xcode projects](concepts/xcode.md): which scheme and platform a run uses, and what mutastic
   changes about the build.
+- [Coverage and mutants](concepts/coverage-and-mutants.md): one example measured both ways, the
+  same coverage for tests that check and tests that don't, and what mutants find past it.
 - [Suggested tests](concepts/suggested-tests.md): the inputs your tests used, the test mutastic
   writes for a missed mutant, and the assertion it starts an untested function with.
 

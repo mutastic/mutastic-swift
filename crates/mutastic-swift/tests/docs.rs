@@ -490,6 +490,179 @@ fn the_docs_show_what_the_suggested_tests_say() {
     check(&shown);
 }
 
+/// The coverage page and the checkout sample's tests, which it changes.
+const COVERAGE_PAGE: &str = "concepts/coverage-and-mutants.md";
+const CHECKOUT_TESTS: &str = "samples/checkout/Tests/CheckoutTests/CheckoutTests.swift";
+
+/// The coverage page's example. The checkout sample's tests check too little, and the page's
+/// check the results: `llvm-cov` measures the same coverage for both, and mutastic misses mutants
+/// of the first that the second catches, all but the boundary, which the edge's tests catch.
+#[test]
+fn the_docs_show_what_coverage_misses() {
+    let work = work("coverage", &["checkout"]);
+    let dir = work.path();
+    let mut shown = BTreeMap::new();
+    let weak = llvm_cov(dir);
+    let run = mutastic(dir, &["run", "samples/checkout", "--format=concise"]);
+    assert_eq!(run.code, Some(1), "{}{}", run.stdout, run.stderr);
+    shown.insert("coverage-and-mutants/weak".to_owned(), run.stdout);
+    let full = mutastic(dir, &["run", "samples/checkout"]);
+    for (name, heading) in [
+        ("arithmetic", "tests pass even when * becomes / in pay()"),
+        ("returns", "no test checks what pay() returns here"),
+        ("calls", "no test checks what receipt.append"),
+    ] {
+        shown.insert(
+            format!("coverage-and-mutants/{name}"),
+            card(&full.stdout, heading),
+        );
+    }
+
+    let steps = coverage_steps();
+    let kinds: Vec<&str> = steps.iter().map(|step| step.kind.as_str()).collect();
+    assert_eq!(
+        kinds,
+        ["changed in", "added to"],
+        "{COVERAGE_PAGE}: the tests that check the results, then the edge's"
+    );
+    coverage_step(dir, &steps[0]);
+    let strong = llvm_cov(dir);
+    assert_eq!(weak, strong, "the two sets of tests' coverage");
+    for (found, hit) in [("LF", "LH"), ("FNF", "FNH")] {
+        assert_eq!(lcov(&weak, found), lcov(&weak, hit), "{weak}");
+    }
+    shown.insert("coverage-and-mutants/llvm-cov-weak".to_owned(), weak);
+    shown.insert("coverage-and-mutants/llvm-cov-strong".to_owned(), strong);
+    let run = mutastic(dir, &["run", "samples/checkout"]);
+    assert_eq!(run.code, Some(0), "{}{}", run.stdout, run.stderr);
+    assert_eq!(
+        plain(&run.stdout).matches("✗ MISSED").count(),
+        1,
+        "{}",
+        run.stdout
+    );
+    shown.insert("coverage-and-mutants/strong".to_owned(), run.stdout);
+
+    coverage_step(dir, &steps[1]);
+    let run = mutastic(dir, &["run", "samples/checkout"]);
+    assert_eq!(run.code, Some(0), "{}{}", run.stdout, run.stderr);
+    shown.insert("coverage-and-mutants/edges".to_owned(), run.stdout);
+    let listed = mutastic(
+        dir,
+        &["mutants", "samples/checkout", "--operators=stronger"],
+    );
+    assert_eq!(listed.code, Some(0), "{}", listed.stderr);
+    shown.insert(
+        "coverage-and-mutants/stronger-mutants".to_owned(),
+        listed.stdout,
+    );
+    let run = mutastic(dir, &["run", "samples/checkout", "--operators=stronger"]);
+    assert_eq!(run.code, Some(0), "{}{}", run.stdout, run.stderr);
+    assert!(!plain(&run.stdout).contains("MISSED"), "{}", run.stdout);
+    shown.insert("coverage-and-mutants/stronger".to_owned(), run.stdout);
+    check(&shown);
+}
+
+/// The coverage page's steps, in order: each block marked `changed in` or `added to`.
+fn coverage_steps() -> Vec<Step> {
+    let text = read(&docs().join(COVERAGE_PAGE));
+    blocks(&text)
+        .into_iter()
+        .filter_map(|block| match block.marker {
+            Some((kind, path)) if kind == "added to" || kind == "changed in" => {
+                assert_eq!(path, CHECKOUT_TESTS, "{COVERAGE_PAGE} changes {path}");
+                Some(Step {
+                    kind,
+                    path,
+                    code: text[block.text].to_owned(),
+                })
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// One of the coverage page's steps, made to the checkout sample's tests: tests added go at the
+/// end of the file, and each test a change shows replaces the one of its name.
+fn coverage_step(work: &Path, step: &Step) {
+    let path = work.join(&step.path);
+    let mut source = read(&path);
+    if step.kind == "added to" {
+        source = format!("{}\n\n{}", source.trim_end(), step.code);
+    } else {
+        for test in step.code.trim_end().split("\n\n") {
+            let name = test
+                .strip_prefix("@Test func ")
+                .and_then(|rest| rest.split('(').next())
+                .unwrap_or_else(|| panic!("not a test: {test}"));
+            let start = source
+                .find(&format!("@Test func {name}("))
+                .unwrap_or_else(|| panic!("no test {name}"));
+            let end = start
+                + source[start..]
+                    .find("\n}\n")
+                    .unwrap_or_else(|| panic!("{name} has no end"))
+                + "\n}".len();
+            source.replace_range(start..end, test);
+        }
+    }
+    write(&path, &source);
+}
+
+/// What `llvm-cov` says of the checkout sample's code, as the coverage page runs it: lcov's
+/// summary, which counts lines, functions and branches, and not regions, whose count changes from
+/// one compiler to the next; the work directory shown as the reader's.
+fn llvm_cov(work: &Path) -> String {
+    let package = work.join("samples/checkout");
+    let tested = Command::new("swift")
+        .args(["test", "--enable-code-coverage", "--package-path"])
+        .arg(&package)
+        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
+        .output()
+        .unwrap_or_else(|error| panic!("swift test: {error}"));
+    assert!(
+        tested.status.success(),
+        "{}",
+        String::from_utf8_lossy(&tested.stderr)
+    );
+    let debug = package.join(".build/debug");
+    let exported = Command::new("llvm-cov")
+        .args(["export", "-format=lcov", "-summary-only", "-instr-profile"])
+        .arg(debug.join("codecov/default.profdata"))
+        .arg(debug.join("checkoutPackageTests.xctest"))
+        .arg("-ignore-filename-regex=(\\.build|Tests)/")
+        .output()
+        .unwrap_or_else(|error| panic!("llvm-cov, which the Swift toolchain has: {error}"));
+    assert!(
+        exported.status.success(),
+        "{}",
+        String::from_utf8_lossy(&exported.stderr)
+    );
+    at_home(&String::from_utf8_lossy(&exported.stdout), work)
+}
+
+/// The count lcov gives `key`, `LF:8` read as `8`.
+fn lcov<'a>(summary: &'a str, key: &str) -> &'a str {
+    summary
+        .lines()
+        .find_map(|line| line.strip_prefix(&format!("{key}:")))
+        .unwrap_or_else(|| panic!("no {key} in {summary}"))
+}
+
+/// The card in a run's cards whose heading has `heading`, from its heading to its `done when`.
+fn card(stdout: &str, heading: &str) -> String {
+    let lines: Vec<&str> = stdout.lines().collect();
+    let start = lines
+        .iter()
+        .position(|line| plain(line).contains("✗ MISSED") && plain(line).contains(heading))
+        .unwrap_or_else(|| panic!("no card {heading} in:\n{stdout}"));
+    let end = lines[start..]
+        .iter()
+        .position(|line| plain(line).trim_start().starts_with("done when"))
+        .map_or(lines.len(), |at| start + at + 1);
+    format!("{}\n", lines[start..end].join("\n"))
+}
+
 /// A run's `Not covered` list, from its heading to the blank line after it.
 fn not_covered(stdout: &str) -> String {
     let lines: Vec<&str> = stdout.lines().collect();
@@ -849,8 +1022,9 @@ fn the_commands_reference_is_the_parsers_declarations() {
 }
 
 /// The only Swift a page shows is code it adds to the pricing sample or changes in it, which a
-/// section here builds and runs: a test, or the test-first pages' code; or a part of the arid
-/// sample, word for word, which the arid section runs.
+/// section here builds and runs: a test, or the test-first pages' code; a test the coverage page
+/// adds to the checkout sample or changes in it; or a part of the arid, suggestions or checkout
+/// sample, word for word, which a section runs.
 #[test]
 fn every_swift_block_is_run() {
     for page in pages() {
@@ -858,7 +1032,7 @@ fn every_swift_block_is_run() {
         for block in blocks(&text) {
             let runs = block.marker.as_ref().is_some_and(|(kind, path)| {
                 (kind == "added to" || kind == "changed in")
-                    && (path == PRICING_TESTS || path == PRICING_SOURCE)
+                    && [PRICING_TESTS, PRICING_SOURCE, CHECKOUT_TESTS].contains(&path.as_str())
             });
             let quoted = block.marker.as_ref().is_some_and(|(kind, path)| {
                 kind == "from"
@@ -868,8 +1042,9 @@ fn every_swift_block_is_run() {
             assert!(
                 block.language != "swift" || runs || quoted,
                 "{}: a Swift block needs <!-- added to: … --> or <!-- changed in: … --> naming the \
-                 pricing sample's tests or source, where a section runs it, or <!-- from: … --> \
-                 naming the arid or suggestions sample's file it's part of, word for word",
+                 pricing sample's tests or source or the checkout sample's tests, where a section \
+                 runs it, or <!-- from: … --> naming the arid, suggestions or checkout sample's \
+                 file it's part of, word for word",
                 page.display()
             );
         }
@@ -877,7 +1052,7 @@ fn every_swift_block_is_run() {
 }
 
 /// The samples a page may quote from, word for word: a section here runs each of them.
-const QUOTED_SAMPLES: &[&str] = &["samples/arid/", "samples/suggestions/"];
+const QUOTED_SAMPLES: &[&str] = &["samples/arid/", "samples/suggestions/", "samples/checkout/"];
 
 /// The sample's source, which the test-first pages' code changes.
 const PRICING_SOURCE: &str = "samples/pricing/Sources/Pricing/Pricing.swift";
