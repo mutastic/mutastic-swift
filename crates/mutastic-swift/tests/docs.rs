@@ -606,8 +606,8 @@ fn screen_at_slow(stderr: &str) -> String {
 /// What a long run says while it works, on the courier sample: at a terminal, the live block as a
 /// mutant runs past what its test took; in a log, from the first file's line on, the heartbeat that
 /// fills the silence before the next. The second file's eight mutants run the test's second and a
-/// half each, about 12 s, so a heartbeat every nine seconds comes once there, with room either side
-/// for a slower machine.
+/// half each, about 12 s, so a heartbeat every nine seconds comes there; a slower machine may print
+/// more, and only the first is kept.
 #[test]
 fn the_docs_show_what_a_long_run_prints() {
     let work = work("progress", &["courier"]);
@@ -619,7 +619,18 @@ fn the_docs_show_what_a_long_run_prints() {
         .lines()
         .position(|line| plain(line).starts_with(" ❯"))
         .unwrap_or_else(|| panic!("a file's line in:\n{log}"));
-    let from: String = log.split_inclusive('\n').skip(first_file).collect();
+    // The first heartbeat where it comes; how many follow it is the machine's speed.
+    let mut beaten = false;
+    let from: String = log
+        .split_inclusive('\n')
+        .skip(first_file)
+        .filter(|line| {
+            let beat = plain(line).starts_with("mutants   [");
+            let kept = !(beat && beaten);
+            beaten |= beat;
+            kept
+        })
+        .collect();
     assert!(
         plain(&from)
             .lines()
