@@ -59,6 +59,41 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     assert!(sample.join(".build/mutastic/mutation.json").is_file());
 }
 
+/// A run after a source is renamed runs the package as it is now: the copy the last run left
+/// doesn't keep the old file, which would be built beside the new as a second `Pricing`.
+#[test]
+fn a_run_after_a_source_is_renamed_builds_the_package_as_it_is() {
+    let held = Scratch::new("renamed").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+            .args(["run", "--format=concise", "--threshold=0"])
+            .arg(&sample)
+            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .output()
+            .unwrap_or_else(|error| panic!("{error}"))
+    };
+    let first = run();
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    let sources = sample.join("Sources/Pricing");
+    std::fs::rename(sources.join("Pricing.swift"), sources.join("Prices.swift"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let again = run();
+    let said = String::from_utf8_lossy(&again.stdout);
+    assert!(
+        again.status.success(),
+        "{said}{}",
+        String::from_utf8_lossy(&again.stderr)
+    );
+    assert!(said.contains("Prices.swift:12"), "{said}");
+}
+
 /// Below the threshold, the run fails; the agent format's entry for the mutant missed names its
 /// operator, as every edition's does (the contract's decision 38).
 #[test]
