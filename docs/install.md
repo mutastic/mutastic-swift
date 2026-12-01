@@ -24,7 +24,7 @@ just install
 
 `just install` builds two programs, each in release mode: `mutastic-swift`, the engine and the
 command, and `synsites`, the site finder that reads your Swift with SwiftSyntax. It packs them as
-`target/package/mutastic-swift-<version>-<target>.tar.gz`, the shape a release's download has,
+`target/package/mutastic-swift-<version>-<os>-<arch>.tar.gz`, the shape a release's download has,
 and puts what's in it in `~/.mutastic/swift-<version>/` (or under `MUTASTIC_HOME`, when that's
 set):
 
@@ -61,7 +61,7 @@ instead, such as one built in a checkout.
 
 Also from 1.5.0, each release of the Swift edition is on
 [its releases page](https://github.com/mutastic/mutastic-swift/releases), tagged `v<version>`:
-an archive for each machine, `mutastic-swift-<version>-<target>.tar.gz`, with `SHA256SUMS` beside
+an archive for each machine, `mutastic-swift-<version>-<os>-<arch>.tar.gz`, with `SHA256SUMS` beside
 them. When none is installed, `mutastic` fetches the one for your machine the first time it meets
 a Swift project, checks it against `SHA256SUMS`, and unpacks it into
 `~/.mutastic/swift-<version>/`, as it fetches the Java edition.
