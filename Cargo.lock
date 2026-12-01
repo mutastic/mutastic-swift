@@ -429,8 +429,8 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "mutastic-core"
-version = "1.4.0"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=66cea8b969549ca6c8d41ce5d9e0477215b6a630#66cea8b969549ca6c8d41ce5d9e0477215b6a630"
+version = "1.5.0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa#584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa"
 dependencies = [
  "mutastic-output",
  "serde_json",
@@ -439,8 +439,8 @@ dependencies = [
 
 [[package]]
 name = "mutastic-output"
-version = "1.4.0"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=66cea8b969549ca6c8d41ce5d9e0477215b6a630#66cea8b969549ca6c8d41ce5d9e0477215b6a630"
+version = "1.5.0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa#584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa"
 dependencies = [
  "serde_json",
 ]
@@ -460,8 +460,8 @@ dependencies = [
 
 [[package]]
 name = "mutastic-terminal"
-version = "1.4.0"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=66cea8b969549ca6c8d41ce5d9e0477215b6a630#66cea8b969549ca6c8d41ce5d9e0477215b6a630"
+version = "1.5.0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa#584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa"
 
 [[package]]
 name = "num"
