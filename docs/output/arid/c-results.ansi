@@ -27,7 +27,7 @@
                       arid: [mutastic:c-results]
                       reason: <why a test should check it>
     [2m=[0m [1;34m[1mid      [0m[0m  m9019ac5e: `m` and the first 8 hex digits of its fingerprint, 9019ac5e5a340915, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 [2mno line number goes in, so the id stays the same when code above it moves[0m
     [2m=[0m [1;34m[1msite    [0m[0m  `pthread_mutex_init(lock, nil) == 0` in Counter.init, line 13, column 11: the
                 function's site 2, counting from 1 in source order

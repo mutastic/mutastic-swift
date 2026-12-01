@@ -27,7 +27,7 @@
                       arid: [mutastic:capacity]
                       reason: <why a test should check it>
     [2m=[0m [1;34m[1mid      [0m[0m  m705900ae: `m` and the first 8 hex digits of its fingerprint, 705900aec0f983d0, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 [2mno line number goes in, so the id stays the same when code above it moves[0m
     [2m=[0m [1;34m[1msite    [0m[0m  `out.reserveCapacity(names.count * 2)` in Names.doubled, line 7, column 37: the
                 function's site 1, counting from 1 in source order
