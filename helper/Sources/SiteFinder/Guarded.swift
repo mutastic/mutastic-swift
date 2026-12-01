@@ -6,13 +6,19 @@
 // holds wherever the comparison runs: the `if` around it, the `else` of an `if a == b`, a `guard
 // a != b` or an `if a == b` that leaves before it, an earlier condition of the same `if`, or the
 // left of an `&&`. Each side is an integer literal, or a whole number read from a binding that
-// can't change: a parameter that isn't `inout` or a `let` with its type written, bound once in
-// the declaration; a `let` stored property of the type the declaration is in, outside a
+// can't change (`Proof`): a parameter that isn't `inout` or a `let` with its type written, bound
+// once in the declaration; a `let` stored property of the type the declaration is in, outside a
 // `mutating` method or an initializer; or a `let` stored property of such a binding, of a type
 // this file declares. A type that's inferred or isn't an integer's, a `var`, a name bound twice,
 // and the mutants run.
 
 import SwiftSyntax
+
+/// A comparison's two sides, as written.
+typealias Sides = (String, String)
+
+/// The `!=` or `==` on a comparison's sides that a condition proves, when it proves one.
+typealias Implied = ExprSyntax?
 
 enum Guarded {
   /// The integer types, as a declaration writes them.
@@ -46,69 +52,72 @@ enum Guarded {
   /// What makes the sides differ wherever the comparison runs, in words: `the if a != b around
   /// it`. Looks out from the comparison to its declaration.
   private static func guardOf(
-    _ compared: InfixOperatorExprSyntax, sides: (String, String), below declaration: Syntax
+    _ compared: InfixOperatorExprSyntax, sides: Sides, below declaration: Syntax
   ) -> String? {
     var child = Syntax(compared)
     var current = compared.parent
     while let parent = current, parent.id != declaration.id {
-      if let found = guardAt(parent, child: child, sides: sides) { return found }
+      let found =
+        inJoin(parent, child: child, sides: sides)
+        ?? inConditions(parent, child: child, sides: sides)
+        ?? inBranch(parent, child: child, sides: sides)
+        ?? inStatements(parent, child: child, sides: sides)
+      if let found { return found }
       child = parent
       current = parent.parent
     }
     return nil
   }
 
-  /// The guard `parent` makes for `child`, its child, if any.
-  private static func guardAt(_ parent: Syntax, child: Syntax, sides: (String, String)) -> String? {
-    if let both = parent.as(InfixOperatorExprSyntax.self), both.rightOperand.id == child.id,
-      let joined = operatorText(both), joined == "&&" || joined == "||"
-    {
-      guard let differ = implied(both.leftOperand, when: joined == "&&", sides: sides) else {
-        return nil
-      }
-      return "the \(plain(differ)) before it"
+  /// The guard the left of an `&&` or `||` makes for its right, `child`.
+  private static func inJoin(_ parent: Syntax, child: Syntax, sides: Sides) -> String? {
+    guard let both = parent.as(InfixOperatorExprSyntax.self), both.rightOperand.id == child.id,
+      let joined = operatorText(both), joined == "&&" || joined == "||",
+      let differ = implied(both.leftOperand, when: joined == "&&", sides: sides)
+    else { return nil }
+    return "the \(plain(differ)) before it"
+  }
+
+  /// The guard an earlier condition of the same `if` or `guard` makes for `child`.
+  private static func inConditions(_ parent: Syntax, child: Syntax, sides: Sides) -> String? {
+    guard let conditions = parent.as(ConditionElementListSyntax.self) else { return nil }
+    for element in conditions {
+      if element.id == child.id { return nil }
+      let differ = expression(of: element).flatMap { implied($0, when: true, sides: sides) }
+      if let differ { return "the \(plain(differ)) before it" }
     }
-    if let conditions = parent.as(ConditionElementListSyntax.self) {
-      for element in conditions {
-        if element.id == child.id { break }
-        if case .expression(let condition) = element.condition,
-          let differ = implied(condition, when: true, sides: sides)
-        {
-          return "the \(plain(differ)) before it"
-        }
+    return nil
+  }
+
+  /// The guard an `if` makes for `child`, its body or its `else`.
+  private static func inBranch(_ parent: Syntax, child: Syntax, sides: Sides) -> String? {
+    guard let branch = parent.as(IfExprSyntax.self) else { return nil }
+    if branch.body.id == child.id {
+      return heldBy(branch.conditions, sides).map {
+        described(branch.conditions, $0, keyword: "if", place: "around")
       }
-      return nil
     }
-    if let branch = parent.as(IfExprSyntax.self) {
-      if branch.body.id == child.id {
-        return heldBy(branch.conditions, sides: sides).map {
-          described(branch.conditions, $0, keyword: "if", place: "around")
-        }
-      }
-      if let otherwise = branch.elseBody, otherwise.id == child.id,
-        let only = single(branch.conditions),
-        let differ = implied(only, when: false, sides: sides)
-      {
-        return "the if \(plain(differ)) around it"
-      }
-      return nil
-    }
-    if let statements = parent.as(CodeBlockItemListSyntax.self) {
-      for item in statements {
-        if item.id == child.id { break }
-        if let found = leavingGuard(item, sides: sides) { return found }
-      }
+    guard let otherwise = branch.elseBody, otherwise.id == child.id,
+      let differ = single(branch.conditions).flatMap({ implied($0, when: false, sides: sides) })
+    else { return nil }
+    return "the if \(plain(differ)) around it"
+  }
+
+  /// The guard a statement before `child` in the same block makes.
+  private static func inStatements(_ parent: Syntax, child: Syntax, sides: Sides) -> String? {
+    guard let statements = parent.as(CodeBlockItemListSyntax.self) else { return nil }
+    for item in statements {
+      if item.id == child.id { return nil }
+      if let found = leavingGuard(item, sides: sides) { return found }
     }
     return nil
   }
 
   /// The guard a statement before the comparison makes, when it leaves unless the sides differ:
   /// `guard a != b else { return }`, `if a == b { return }`.
-  private static func leavingGuard(_ item: CodeBlockItemSyntax, sides: (String, String))
-    -> String?
-  {
+  private static func leavingGuard(_ item: CodeBlockItemSyntax, sides: Sides) -> String? {
     if let guarded = item.item.as(GuardStmtSyntax.self) {
-      return heldBy(guarded.conditions, sides: sides).map {
+      return heldBy(guarded.conditions, sides).map {
         described(guarded.conditions, $0, keyword: "guard", place: "before")
       }
     }
@@ -122,17 +131,9 @@ enum Guarded {
   }
 
   /// The condition among `conditions`, all of which hold, that makes the sides differ.
-  private static func heldBy(_ conditions: ConditionElementListSyntax, sides: (String, String))
-    -> ExprSyntax?
-  {
-    for element in conditions {
-      if case .expression(let condition) = element.condition,
-        let differ = implied(condition, when: true, sides: sides)
-      {
-        return differ
-      }
-    }
-    return nil
+  private static func heldBy(_ conditions: ConditionElementListSyntax, _ sides: Sides) -> Implied {
+    conditions.lazy.compactMap { expression(of: $0) }
+      .compactMap { implied($0, when: true, sides: sides) }.first
   }
 
   /// `the if a != b around it`, or `the a != b in the if around it` when the `if` tests more.
@@ -140,24 +141,27 @@ enum Guarded {
     _ conditions: ConditionElementListSyntax, _ differ: ExprSyntax, keyword: String,
     place: String
   ) -> String {
-    if let only = single(conditions), plain(unparenthesized(only)) == plain(differ) {
-      return "the \(keyword) \(plain(differ)) \(place) it"
-    }
-    return "the \(plain(differ)) in the \(keyword) \(place) it"
+    let whole = single(conditions).map { plain(unparenthesized($0)) == plain(differ) } ?? false
+    return whole
+      ? "the \(keyword) \(plain(differ)) \(place) it"
+      : "the \(plain(differ)) in the \(keyword) \(place) it"
+  }
+
+  /// The expression a condition tests, when it's one and not a binding or an availability check.
+  private static func expression(of element: ConditionElementSyntax) -> ExprSyntax? {
+    guard case .expression(let condition) = element.condition else { return nil }
+    return condition
   }
 
   /// The one expression `conditions` tests, when it tests one.
   private static func single(_ conditions: ConditionElementListSyntax) -> ExprSyntax? {
-    guard conditions.count == 1, case .expression(let condition) = conditions.first?.condition
-    else { return nil }
-    return condition
+    guard conditions.count == 1, let only = conditions.first else { return nil }
+    return expression(of: only)
   }
 
   /// The `!=` (when `truth` is true) or `==` (when false) on the two sides that `condition`
   /// having that truth proves, through `&&`, `||` and `!`.
-  private static func implied(_ condition: ExprSyntax, when truth: Bool, sides: (String, String))
-    -> ExprSyntax?
-  {
+  private static func implied(_ condition: ExprSyntax, when truth: Bool, sides: Sides) -> Implied {
     let condition = unparenthesized(condition)
     if let not = condition.as(PrefixOperatorExprSyntax.self), not.operator.text == "!" {
       return implied(not.expression, when: !truth, sides: sides)
@@ -193,13 +197,12 @@ enum Guarded {
     node.operator.as(BinaryOperatorExprSyntax.self)?.operator.text
   }
 
+  /// The expression inside any parentheses around it.
   static func unparenthesized(_ expression: ExprSyntax) -> ExprSyntax {
-    if let tuple = expression.as(TupleExprSyntax.self), tuple.elements.count == 1,
+    guard let tuple = expression.as(TupleExprSyntax.self), tuple.elements.count == 1,
       let only = tuple.elements.first, only.label == nil
-    {
-      return unparenthesized(only.expression)
-    }
-    return expression
+    else { return expression }
+    return unparenthesized(only.expression)
   }
 
   /// The expression's text with its comments and runs of white space made one space.
@@ -242,163 +245,4 @@ enum Truth {
       return { holds(replacement, $0) ?? false }
     }
   }
-}
-
-/// What a declaration proves of the names it reads: which hold a whole number that can't change.
-struct Proof {
-  let declaration: Syntax
-
-  /// Whether `expression` is a whole number that can't change in the declaration.
-  func wholeNumber(_ expression: ExprSyntax) -> Bool {
-    if let name = expression.as(DeclReferenceExprSyntax.self), name.argumentNames == nil {
-      let text = name.baseName.text
-      switch bindings(of: text) {
-      case 1: return boundOnceAsAnInteger(text)
-      case 0: return storedLet(text, in: enclosingType) && selfCantChange
-      default: return false
-      }
-    }
-    guard let member = expression.as(MemberAccessExprSyntax.self), let base = member.base else {
-      return false
-    }
-    let field = member.declName.baseName.text
-    if base.is(DeclReferenceExprSyntax.self),
-      base.as(DeclReferenceExprSyntax.self)?.baseName
-        .tokenKind == .keyword(.self)
-    {
-      return storedLet(field, in: enclosingType) && selfCantChange
-    }
-    guard let owner = base.as(DeclReferenceExprSyntax.self), bindings(of: owner.baseName.text) == 1,
-      let typeName = boundType(owner.baseName.text)
-    else { return false }
-    return storedLet(field, in: declaredType(named: typeName))
-  }
-
-  // MARK: Bindings
-
-  /// How many times the declaration binds `name`: its parameters, and every pattern, closure
-  /// parameter and nested function's parameter in it.
-  private func bindings(of name: String) -> Int {
-    var count = 0
-    for node in nodes(in: declaration) {
-      if let parameter = node.as(FunctionParameterSyntax.self),
-        (parameter.secondName ?? parameter.firstName).text == name
-      {
-        count += 1
-      } else if let pattern = node.as(IdentifierPatternSyntax.self), pattern.identifier.text == name
-      {
-        count += 1
-      } else if let shorthand = node.as(ClosureShorthandParameterSyntax.self),
-        shorthand.name.text == name
-      {
-        count += 1
-      } else if let parameter = node.as(ClosureParameterSyntax.self),
-        (parameter.secondName ?? parameter.firstName).text == name
-      {
-        count += 1
-      }
-    }
-    return count
-  }
-
-  /// Whether `name`, bound once, is a parameter of an integer type that isn't `inout`, or a `let`
-  /// with an integer type written.
-  private func boundOnceAsAnInteger(_ name: String) -> Bool {
-    boundType(name).map { Guarded.integers.contains($0) } ?? false
-  }
-
-  /// The type written where `name` is bound once, as a parameter that isn't `inout` or a `let`.
-  private func boundType(_ name: String) -> String? {
-    for node in nodes(in: declaration) {
-      if let parameter = node.as(FunctionParameterSyntax.self),
-        (parameter.secondName ?? parameter.firstName).text == name
-      {
-        return parameter.type.is(IdentifierTypeSyntax.self)
-          || parameter.type.is(MemberTypeSyntax.self)
-          ? parameter.type.trimmedDescription : nil
-      }
-      if let binding = node.as(PatternBindingSyntax.self),
-        binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text == name,
-        let declared = binding.parent?.parent?.as(VariableDeclSyntax.self),
-        declared.bindingSpecifier.tokenKind == .keyword(.let),
-        let type = binding.typeAnnotation?.type
-      {
-        return type.trimmedDescription
-      }
-    }
-    return nil
-  }
-
-  // MARK: Types
-
-  /// The type the declaration is a member of, when it's declared in a struct, class, enum or
-  /// actor (not an extension, whose stored properties are elsewhere).
-  private var enclosingType: MemberBlockSyntax? {
-    var current = declaration.parent
-    while let node = current {
-      if let type = node.asProtocol(DeclGroupSyntax.self), !node.is(ExtensionDeclSyntax.self) {
-        return type.memberBlock
-      }
-      if node.is(ExtensionDeclSyntax.self) { return nil }
-      current = node.parent
-    }
-    return nil
-  }
-
-  /// Whether `self` can't change in the declaration: it isn't an initializer, which gives the
-  /// stored properties their values, or a `mutating` method, which can replace `self` whole.
-  private var selfCantChange: Bool {
-    if declaration.is(InitializerDeclSyntax.self) { return false }
-    if let function = declaration.as(FunctionDeclSyntax.self) {
-      return !function.modifiers.contains { $0.name.tokenKind == .keyword(.mutating) }
-    }
-    return declaration.is(AccessorDeclSyntax.self)
-      && declaration.as(AccessorDeclSyntax.self)?.accessorSpecifier.tokenKind == .keyword(.get)
-  }
-
-  /// The members of the one type the file declares named `name`; `nil` when it declares none or
-  /// more than one.
-  private func declaredType(named name: String) -> MemberBlockSyntax? {
-    let root = declaration.root
-    let found = nodes(in: root).compactMap { node -> MemberBlockSyntax? in
-      guard let group = node.asProtocol(DeclGroupSyntax.self), !node.is(ExtensionDeclSyntax.self)
-      else { return nil }
-      let named =
-        node.as(StructDeclSyntax.self)?.name.text ?? node.as(ClassDeclSyntax.self)?.name.text
-        ?? node.as(ActorDeclSyntax.self)?.name.text
-      return named == name ? group.memberBlock : nil
-    }
-    return found.count == 1 ? found.first : nil
-  }
-
-  /// Whether `members` declare `name` a stored `let` instance property with an integer type
-  /// written.
-  private func storedLet(_ name: String, in members: MemberBlockSyntax?) -> Bool {
-    guard let members else { return false }
-    for member in members.members {
-      guard let variable = member.decl.as(VariableDeclSyntax.self),
-        variable.bindingSpecifier.tokenKind == .keyword(.let),
-        !variable.modifiers.contains(where: { $0.name.tokenKind == .keyword(.static) })
-      else { continue }
-      for binding in variable.bindings
-      where binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text == name {
-        guard binding.accessorBlock == nil, let type = binding.typeAnnotation?.type else {
-          return false
-        }
-        return Guarded.integers.contains(type.trimmedDescription)
-      }
-    }
-    return false
-  }
-}
-
-/// `root` and every node under it, in the order they're written.
-private func nodes(in root: Syntax) -> [Syntax] {
-  var found: [Syntax] = []
-  var pending = [root]
-  while let node = pending.popLast() {
-    found.append(node)
-    pending.append(contentsOf: node.children(viewMode: .sourceAccurate).reversed())
-  }
-  return found
 }

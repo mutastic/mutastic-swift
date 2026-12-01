@@ -93,23 +93,31 @@ private func because(_ guardWords: String, _ left: String = "a", _ right: String
 
 @Test(arguments: [
   // A `var`, which may change between the guard and the comparison.
-  "func f(a: Int, b: Int) -> Bool {\n  var a = a\n  if a != b { a += 1; return a > b } // here\n  return false\n}",
+  "func f(a: Int, b: Int) -> Bool {\n  var a = a\n"
+    + "  if a != b { a += 1; return a > b } // here\n  return false\n}",
   // A type that's inferred.
-  "func f(b: Int) -> Bool {\n  let a = b * 2\n  if a != b { return a > b } // here\n  return false\n}",
+  "func f(b: Int) -> Bool {\n  let a = b * 2\n"
+    + "  if a != b { return a > b } // here\n  return false\n}",
   // Not an integer: a floating-point value.
-  "func f(a: Double, b: Double) -> Bool {\n  if a != b { return a > b } // here\n  return false\n}",
+  "func f(a: Double, b: Double) -> Bool {\n  if a != b { return a > b } // here\n"
+    + "  return false\n}",
   // An `inout` parameter.
-  "func f(a: inout Int, b: Int) -> Bool {\n  if a != b { return a > b } // here\n  return false\n}",
+  "func f(a: inout Int, b: Int) -> Bool {\n  if a != b { return a > b } // here\n"
+    + "  return false\n}",
   // A guard on other sides.
-  "func f(a: Int, b: Int, c: Int) -> Bool {\n  if a != c { return a > b } // here\n  return false\n}",
+  "func f(a: Int, b: Int, c: Int) -> Bool {\n  if a != c { return a > b } // here\n"
+    + "  return false\n}",
   // The else of an `if` that tests more than the sides.
-  "func f(a: Int, b: Int) -> Bool {\n  if a == b, a > 0 { return false } else { return a > b } // here\n}",
+  "func f(a: Int, b: Int) -> Bool {\n"
+    + "  if a == b, a > 0 { return false } else { return a > b } // here\n}",
   // An `if a == b` before it that doesn't leave.
   "func f(a: Int, b: Int) -> Bool {\n  if a == b { print(a) }\n  return a > b // here\n}",
   // A stored property in a `mutating` method, which can replace `self`.
-  "struct S {\n  let a: Int\n  mutating func f(b: Int) -> Bool {\n    if a != b { return a > b } // here\n    return false\n  }\n}",
+  "struct S {\n  let a: Int\n  mutating func f(b: Int) -> Bool {\n"
+    + "    if a != b { return a > b } // here\n    return false\n  }\n}",
   // A stored `var`.
-  "struct S {\n  var a: Int\n  func f(b: Int) -> Bool {\n    if a != b { return a > b } // here\n    return false\n  }\n}",
+  "struct S {\n  var a: Int\n  func f(b: Int) -> Bool {\n"
+    + "    if a != b { return a > b } // here\n    return false\n  }\n}",
 ])
 func unprovedComparisonsRun(text: String) {
   let found = equivalent(text, at: "// here")
