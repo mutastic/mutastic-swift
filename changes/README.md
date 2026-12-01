@@ -2,8 +2,7 @@
 
 When every pull request adds its entry to the end of a CHANGELOG.md, any two that merge close
 together conflict, and the merge queue drops one. So each entry is a file of its own here until a
-release gathers them into CHANGELOG.md, as in mutastic-rs. There's no release yet, so no
-CHANGELOG.md: the first release's commit adds it, with a `## Unreleased` heading that points here.
+release gathers them into [CHANGELOG.md](../CHANGELOG.md), as in mutastic-rs.
 
 ## Adding an entry
 
