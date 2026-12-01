@@ -1,0 +1,6 @@
+mutastic 1.5.0 · reading the Swift project…
+building  13 mutants in one build · 1 worker
+built     13 mutants in 10.7s · 1 round (build), none withdrawn
+coverage  1 test on swift 6.3.3 in 1.5s · 13 mutants
+[32m⠴[0m [1mmutants[0m   [32m━━[0m[2m────────────────────[0m  9% · 1/13 · [32m✓ 0 caught[0m · [1;31m✗ 1 missed[0m · ○ 0 · [33m⏱ 0[0m · 10s · ~5s left
+   1 [2m[00:00:09][0m [1;33mSLOW [0m Sources/Courier/Handover.swift:5 [1mhandOver()[0m [1msignature[0m is always true
