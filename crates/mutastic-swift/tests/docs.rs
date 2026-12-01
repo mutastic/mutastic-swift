@@ -677,6 +677,41 @@ fn card(stdout: &str, heading: &str) -> String {
     format!("{}\n", lines[start..end].join("\n"))
 }
 
+/// The pricing sample's mutant of `trips`, which the results page adds: `left -= load` made
+/// `left += load`, a loop that never ends.
+const TRIPS_FOREVER: &str = "m20f6d56e";
+
+/// The results page's output: the pricing sample's missed card in the brief format, then a
+/// timed-out mutant in the loop the page adds, as `verify` says.
+#[test]
+fn the_docs_show_what_each_result_looks_like() {
+    let work = work("results", &["pricing"]);
+    let mut shown = BTreeMap::new();
+    let brief = mutastic(work.path(), &["run", "--format=brief", "samples/pricing"]);
+    assert_eq!(brief.code, Some(0), "{}{}", brief.stdout, brief.stderr);
+    shown.insert("concepts/format-brief".to_owned(), brief.stdout);
+    append(
+        work.path(),
+        PRICING_SOURCE,
+        &added("concepts/results.md", PRICING_SOURCE),
+    );
+    append(
+        work.path(),
+        PRICING_TESTS,
+        &added("concepts/results.md", PRICING_TESTS),
+    );
+    let timed_out = mutastic(work.path(), &["verify", TRIPS_FOREVER, "samples/pricing"]);
+    assert_eq!(
+        timed_out.code,
+        Some(0),
+        "{}{}",
+        timed_out.stdout,
+        timed_out.stderr
+    );
+    shown.insert("concepts/timed-out".to_owned(), timed_out.stdout);
+    check(&shown);
+}
+
 /// A run's `Not covered` list, from its heading to the blank line after it.
 fn not_covered(stdout: &str) -> String {
     let lines: Vec<&str> = stdout.lines().collect();
