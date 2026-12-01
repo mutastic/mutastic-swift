@@ -335,7 +335,7 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
         near_unsafe: None,
         form,
         claimed: None,
-        skipped: site.arid.clone(),
+        skipped: site.arid.clone().or_else(|| site.equivalent.clone()),
         twin_keys: Vec::new(),
     };
     // Two operators that make the same arm are twins: a returned comparison made `true` by
@@ -918,6 +918,7 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
         closure,
         subject: None,
         arid: None,
+        equivalent: None,
     }
 }
 
@@ -1300,6 +1301,7 @@ mod tests {
             closure: None,
             subject: None,
             arid: None,
+            equivalent: None,
         };
         assert_eq!(operands(text, &site), [r#""\(l)""#, r#""\(r)""#]);
         assert_eq!(

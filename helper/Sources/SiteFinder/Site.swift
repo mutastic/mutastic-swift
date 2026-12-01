@@ -91,11 +91,14 @@ public struct Site: Codable, Equatable, Sendable {
   public let subject: String?
   /// Why the mutant is made but not run, in the contract's words: `arid: only writes output`.
   public let arid: String?
+  /// Why the mutant is made but not run as it can't change what the code does, in the contract's
+  /// words: `equivalent: differs only when a is b. That can't happen because …`.
+  public let equivalent: String?
 
   enum CodingKeys: String, CodingKey {
     case operatorID = "operator"
     case line, column, start, end, original, replacement, caret, arm, scope, closure, subject
-    case arid
+    case arid, equivalent
   }
 }
 

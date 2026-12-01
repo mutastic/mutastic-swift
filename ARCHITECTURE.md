@@ -204,6 +204,7 @@ Every offset is a byte of the file as it is on disk, from 0, with `end` the byte
 | `closure` | Only in a closure: the innermost one's bytes, `{"start", "end"}` |
 | `subject` | Only for an `insert`: the code it's about, `let user = session.user`, for the card |
 | `arid` | Only for a mutant made but not run, the reason in the contract's words: `arid: only writes output`, `arid: only a failed check's message`, `arid: only checks a C call's result` |
+| `equivalent` | Only for a mutant made but not run as it can't change what the code does, the reason in the contract's words: `equivalent: differs only when a is b. That can't happen because the if a != b around it rules it out.` |
 
 ### A function
 

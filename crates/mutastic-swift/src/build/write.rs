@@ -409,6 +409,7 @@ mod tests {
             closure: None,
             subject: None,
             arid: None,
+            equivalent: None,
         }
     }
 

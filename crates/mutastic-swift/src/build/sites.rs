@@ -80,6 +80,8 @@ pub struct Site {
     pub subject: Option<String>,
     /// Why it's made but not run.
     pub arid: Option<String>,
+    /// Why it's made but not run as it can't change what the code does.
+    pub equivalent: Option<String>,
 }
 
 /// A file, as the finder read it.
@@ -327,6 +329,7 @@ fn site(value: &Value) -> Result<Site, Unreadable> {
             .transpose()?,
         subject: value["subject"].as_str().map(str::to_owned),
         arid: value["arid"].as_str().map(str::to_owned),
+        equivalent: value["equivalent"].as_str().map(str::to_owned),
     })
 }
 
