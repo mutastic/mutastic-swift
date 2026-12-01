@@ -28,7 +28,7 @@ m90bd8a78 Sources/Operators/Conditions.swift:3:12 mutastic/other-comparison >= b
 m386f0727 Sources/Operators/Conditions.swift:3:12 mutastic/other-comparison >= becomes <= in freeDelivery
 m32e2f3eb Sources/Operators/Conditions.swift:11:8 mutastic/logical-connector paid && inStock becomes paid || inStock in canShip
 m10ada993 Sources/Operators/Conditions.swift:16:9 mutastic/remove-conditional let name is always false in greeting
-m6f989c82 Sources/Operators/Conditions.swift:24:3 swift/remove-guard guard items > 0 else { return 0 } is removed in cost
+m5d1ad21f Sources/Operators/Conditions.swift:24:3 swift/remove-guard guard items > 0 else { return 0 } is removed in cost
 m624e90cc Sources/Operators/Conditions.swift:24:9 mutastic/remove-conditional items > 0 is always false in cost
 m56d15c17 Sources/Operators/Conditions.swift:24:15 mutastic/boundary > becomes >= in cost
 m2aa3aaab Sources/Operators/Conditions.swift:24:15 mutastic/comparison > becomes != in cost
