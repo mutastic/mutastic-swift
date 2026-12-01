@@ -239,7 +239,7 @@ coverage  1 test on swift 6.3.3 in 1.5s · 13 mutants
 
 In CI, a pipe or a coding agent's harness, a block redrawn in place would only be noise. There,
 mutastic prints a plain line with the same fields whenever a while passes with nothing else said:
-30 seconds, or what `MUTASTIC_HEARTBEAT` sets. The same run in a log, with `MUTASTIC_HEARTBEAT=6.5`,
+30 seconds, or what `MUTASTIC_HEARTBEAT` sets. The same run in a log, with `MUTASTIC_HEARTBEAT=9`,
 from its first file on:
 
 <!-- output: running/run-log -->
@@ -248,7 +248,7 @@ from its first file on:
    × handOver() :5 signature is always false
    ○ handOver() :6 no test reaches this line
    ○ handOver() :7 no test reaches this line
-mutants   [9/13] 63% · ✓ 5 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out · 18s · ~10s left
+mutants   [10/13] 72% · ✓ 6 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out · 21s · ~10s left
  ❯  courier  Sources/Courier/Postage.swift (8 mutants | 1 missed) 12.3s
    × postage() :3 > becomes >=
 ran       13 mutants in 24.4s · ✓ 9 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out

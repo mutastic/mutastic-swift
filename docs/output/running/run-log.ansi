@@ -2,7 +2,7 @@
    [1;31m×[0m handOver() [2m:5[0m [1msignature[0m is always false
    [33m○[0m handOver() [2m:6[0m [2mno test reaches this line[0m
    [33m○[0m handOver() [2m:7[0m [2mno test reaches this line[0m
-mutants   [9/13] 63% · ✓ 5 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out · 18s · ~10s left
+mutants   [10/13] 72% · ✓ 6 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out · 21s · ~10s left
  [1;31m❯[0m [46;30;1m courier [0m Sources/Courier/Postage.swift [2m([0m[2m8 mutants[0m[2m | [0m[1;31m1 missed[0m[2m)[0m [2m12.3s[0m
    [1;31m×[0m postage() [2m:3[0m [1m>[0m becomes [1m>=[0m
 ran       13 mutants in 24.4s · [32m✓ 9 caught[0m · [1;31m✗ 2 missed[0m · ○ 2 not covered · [33m⏱ 0 timed out[0m
