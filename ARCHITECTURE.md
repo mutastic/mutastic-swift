@@ -117,11 +117,11 @@ never reached runs again on its own, and the one that crashes alone is the one t
 run, `Outcome::Crashed`.
 
 Every run may be given a time limit, past which it's killed and its running tests are
-`Outcome::TimedOut`. The baseline, `runner::baseline`, runs every test against the unmutated build
-first: a red one stops the run, naming its failing, hanging and crashed tests, and a green one sets
-each mutant's limit from what its tests took. A run that started no test judged nothing: never a
-catch, and never a survivor. (The core's run now does the baseline and limits; these readers are
-what its `TestRunner` stands on.)
+`Outcome::TimedOut`. The core's run does the baseline: every test against the unmutated build
+first. A red one stops the run, and `run::red` says it as the other editions do: each failing test,
+how it failed, and the command that runs it alone. A green one sets each mutant's limit from what its
+tests took. A run that started no test judged nothing: never a catch, and never a survivor. These
+readers are what the core's `TestRunner` stands on.
 
 A time limit kills with `SIGKILL`, never `SIGTERM`, and so must a script that wraps Swift tests
 in a time limit of its own (the corpus's, a measurement's, a CI step's): the docs' [Time
