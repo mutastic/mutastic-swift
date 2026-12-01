@@ -44,7 +44,7 @@ mutastic explain m0fd22c1b samples/suggestions
                 the code the switch puts in place of the original when this mutant is live
     = operator  mutastic/boundary: `>` becomes `>=`
     = id        m0fd22c1b: `m` and the first 8 hex digits of its fingerprint, 0fd22c1b67a48408, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
     = site      `days > 7` in Rates.fee, line 10, column 13: the function's site 1, counting from 1
                 in source order

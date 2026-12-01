@@ -164,8 +164,9 @@ impl Reporting for Swift {
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
     const DOCS: &'static str = "https://docs.mutastic.io/swift/";
     const SOURCE_EXTENSION: &'static str = "swift";
-    /// What a mutant's id is made from, as `explain` says it: a package, not a crate.
-    const PACKAGE: &'static str = "package";
+    /// What a mutant's id is made from, as `explain` says it: its file, as the id hashes the
+    /// path from the package, not the package's name.
+    const PACKAGE: &'static str = "file";
     const NO_TESTS: &'static str =
         "write a test with Swift Testing or XCTest that calls the code, in a test target";
     type Idioms = SwiftIdioms;

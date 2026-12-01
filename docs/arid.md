@@ -92,7 +92,7 @@ rules:
                       arid: [mutastic:output]
                       reason: <why a test should check it>
     = id        me02145d8: `m` and the first 8 hex digits of its fingerprint, e02145d8b31d66a7, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
     = site      `print("saved order \(id + 1)")` in Orders.save, line 6, column 29: the function's
                 site 1, counting from 1 in source order
@@ -156,7 +156,7 @@ rules:
                       arid: [mutastic:messages]
                       reason: <why a test should check it>
     = id        mf2d21a62: `m` and the first 8 hex digits of its fingerprint, f2d21a628e25e5d5, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
     = site      `precondition(sum >= 0, "a total of \(sum - 1)")` in Totals.total, line 7, column
                 46: the function's site 1, counting from 1 in source order
@@ -221,7 +221,7 @@ rules:
                       arid: [mutastic:capacity]
                       reason: <why a test should check it>
     = id        m705900ae: `m` and the first 8 hex digits of its fingerprint, 705900aec0f983d0, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
     = site      `out.reserveCapacity(names.count * 2)` in Names.doubled, line 7, column 37: the
                 function's site 1, counting from 1 in source order
@@ -285,7 +285,7 @@ rules:
                       arid: [mutastic:c-results]
                       reason: <why a test should check it>
     = id        m9019ac5e: `m` and the first 8 hex digits of its fingerprint, 9019ac5e5a340915, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
     = site      `pthread_mutex_init(lock, nil) == 0` in Counter.init, line 13, column 11: the
                 function's site 2, counting from 1 in source order
