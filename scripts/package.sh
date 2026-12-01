@@ -6,8 +6,8 @@
 #   scripts/package.sh [--install] [--target <target>]
 #
 # Writes target/package/mutastic-swift-<version>-<os>-<arch>.tar.gz (os macos or linux, arch arm64
-# or x86_64), holding mutastic-swift-<version>-<os>-<arch>/ with mutastic-swift, synsites, LICENSE, NOTICE and README.md,
-# as mutastic-rs's release holds mutastic and cargo-mutastic. The version is Cargo.toml's, the
+# or x86_64), holding mutastic-swift-<version>-<os>-<arch>/ with mutastic-swift, synsites,
+# LICENSE, NOTICE and README.md, as mutastic-rs's release holds mutastic and cargo-mutastic. The version is Cargo.toml's, the
 # target Rust's name for this machine, or the one given: on a Mac, either Mac target, as the
 # release builds Intel macOS on an Apple silicon runner (.github/workflows/release.yml). With
 # --install, it also puts that directory's contents in
