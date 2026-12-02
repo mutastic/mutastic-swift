@@ -95,6 +95,9 @@ fn mutastic_with(work: &Path, args: &[&str], env: &[(&str, &str)]) -> Ran {
         .env_remove("NO_COLOR")
         .env_remove("MUTASTIC_AGENT")
         .env_remove("CLAUDECODE")
+        // As at a person's terminal: on GitHub Actions a run adds its annotations to stderr.
+        .env_remove("GITHUB_ACTIONS")
+        .env_remove("GITHUB_STEP_SUMMARY")
         .envs(env.iter().copied())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
