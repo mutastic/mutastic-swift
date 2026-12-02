@@ -113,6 +113,78 @@ decline: if a mutant's case can't happen in practice, or the change is one no ca
 <<end mutastic-data 0b7fe8ef>>
 ```
 
+### Less of each card
+
+`--format=brief`: each card's head, the code with the change marked and what the run saw, without
+the help, the suggested test or the commands; its last line says how to see the whole card.
+
+```sh
+mutastic run samples/pricing --format=brief
+```
+
+<!-- output: running/format-brief -->
+```text
+
+ Missed ────────────────────────────────────────────────────────────
+
+ ❯ Sources/Pricing/Pricing.swift  1 missed in 1 function
+
+  ✗ MISSED  no test checks discount() at total == 100
+    ┌─ Sources/Pricing/Pricing.swift:12
+    │
+ 12 │     if total >= 100 {
+    │              ^^ >= changed to >
+    │
+    = note: every test calls discount() away from the boundary
+            inputs seen: 50, 250 (none is 100)
+    = id: m86f9a31d · mutastic run --only=m86f9a31d samples/pricing --format=full for the whole card
+
+ Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
+
+     Files  0 clean | 1 with misses (1)
+   Mutants  ✓ 10 caught · ✗ 1 missed (11)
+  Worst at  Pricing.discount() 1 ✗
+     Build  one build of every mutant, 1 round (build)
+ Test runs  14 (33 without coverage selection)
+  Start at  17:21:44
+  Duration  7.4s (setup 319ms, build 6.8s, coverage 24ms, mutants 134ms, checking 26ms, reports 26ms)
+     Tests  3 on swift 6.3.3 · 4 workers
+   Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
+     Score  90.9%   PASS  1 missed, above the threshold of 80.
+```
+
+### By function
+
+`--format=grouped`: the missed mutants of each file by function, a line each: where, what, and the
+id.
+
+```sh
+mutastic run samples/pricing --format=grouped
+```
+
+<!-- output: running/format-grouped -->
+```text
+
+ Missed ────────────────────────────────────────────────────────────
+
+ Sources/Pricing/Pricing.swift
+   discount() 1 missed
+     12:14   ✗ no test checks discount() at total == 100 m86f9a31d
+
+ Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
+
+     Files  0 clean | 1 with misses (1)
+   Mutants  ✓ 10 caught · ✗ 1 missed (11)
+  Worst at  Pricing.discount() 1 ✗
+     Build  one build of every mutant, 1 round (build)
+ Test runs  14 (33 without coverage selection)
+  Start at  17:22:08
+  Duration  9.2s (setup 346ms, build 8.6s, coverage 44ms, mutants 138ms, checking 42ms, reports 57ms)
+     Tests  3 on swift 6.3.3 · 4 workers
+   Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
+     Score  90.9%   PASS  1 missed, above the threshold of 80.
+```
+
 ### One line a mutant
 
 `--format=concise`: each missed mutant on one line, then the summary.
@@ -139,6 +211,93 @@ mutastic run samples/pricing --format=concise
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.
+```
+
+### While it runs
+
+A long run that prints nothing looks the same as one that's stuck, so mutastic says what it's
+doing, on stderr, for the whole run. At a terminal, a live block sits under the lines the run has
+printed: the phase, a bar, what's caught and missed so far, the phase's clock and about how long is
+left, and a line for each worker, with what it's running and for how long. A mutant that runs well
+past what its tests took is marked `SLOW`. Here the courier sample runs on one worker: its test
+takes a second and a half, and one mutant makes the courier wait at a door six seconds more. This
+is the terminal while that mutant runs:
+
+```sh
+mutastic run samples/courier --workers=1
+```
+
+<!-- output: running/run-live -->
+```text
+mutastic 1.5.0 · reading the Swift project…
+building  13 mutants in one build · 1 worker
+built     13 mutants in 8.7s · 1 round (build), none withdrawn
+coverage  1 test on swift 6.3.3 in 1.5s · 13 mutants
+ ❯  courier  Sources/Courier/Postage.swift (8 mutants | 1 missed) 13.9s
+   × postage() :3 > becomes >=
+⠋ mutants   ━━━━━━━━━━━━━━━━━────  81% · 9/13 · ✓ 7 caught · ✗ 2 missed · ○ 0 · ⏱ 0 · 22s · ~5s left
+   1 [00:00:07] SLOW  Sources/Courier/Signature.swift:5 handOver() signature is always true
+```
+
+In CI, a pipe or a coding agent's harness, a block redrawn in place would only be noise. There,
+mutastic prints a plain line with the same fields whenever a while passes with nothing else said:
+30 seconds, or what `MUTASTIC_HEARTBEAT` sets. The same run in a log, with `MUTASTIC_HEARTBEAT=6.5`,
+from its first file on:
+
+<!-- output: running/run-log -->
+```text
+ ❯  courier  Sources/Courier/Postage.swift (8 mutants | 1 missed) 13.9s
+   × postage() :3 > becomes >=
+mutants   [9/13] 81% · ✓ 7 caught · ✗ 2 missed · ○ 0 not covered · ⏱ 0 timed out · 20s · ~5s left
+ ❯  courier  Sources/Courier/Signature.swift (5 mutants | 1 missed | 2 not covered) 10.7s
+   × handOver() :5 signature is always false
+   ○ handOver() :6 no test reaches this line
+   ○ handOver() :7 no test reaches this line
+ran       13 mutants in 24.6s · ✓ 9 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out
+checked   2 missed mutants in 1.6s · no test found to suggest
+```
+
+`--progress` chooses: `bar` for the live block, `counter` for the lines, or `none`.
+
+### One mutant
+
+`mutastic explain` runs one mutant and shows its card, whatever became of it, then what it is. A
+missed mutant's card is the one a run shows ([Commands](reference/commands.md#explain) has it); a
+caught one's says so, without help or a test to add:
+
+```sh
+mutastic explain m8dfdbb10 samples/pricing
+```
+
+<!-- output: running/explain-caught -->
+```text
+
+  ✓ CAUGHT  caught by PricingTests.bigOrdersGetTenPercentOff()
+    ┌─ Sources/Pricing/Pricing.swift:12
+    │
+ 11 │   public func discount(total: Int) -> Int {
+ 12 │     if total >= 100 {
+    │        ^^^^^^^^^^^^ now always false
+ 13 │       return total / 10
+    │
+    = mutant  - if total >= 100 {
+              + if false {
+    = operator  mutastic/remove-conditional · https://docs.mutastic.io/swift/operators/conditions/#remove-conditional
+    = note: inputs seen: total = 50, 250
+            covered by PricingTests.bigOrdersGetTenPercentOff(), PricingTests.smallOrdersPayFullPrice()
+
+    reproduce  mutastic run --only=m8dfdbb10 samples/pricing
+
+ About this mutant ───────────────────────────────────────────────
+    = change    total >= 100 → false
+                the code the switch puts in place of the original when this mutant is live
+    = operator  mutastic/remove-conditional: `total >= 100` is always false
+    = id        m8dfdbb10: `m` and the first 8 hex digits of its fingerprint, 8dfdbb10097bc09e, a
+                SHA-256 of the file, function, operator, site and change
+                no line number goes in, so the id stays the same when code above it moves
+    = site      `total >= 100` in Pricing.discount, line 12, column 8: the function's site 1,
+                counting from 1 in source order
+    = last run  none yet: `run` or `next` records one
 ```
 
 ### Events, for tools
