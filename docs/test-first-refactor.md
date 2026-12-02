@@ -100,14 +100,14 @@ mutastic run samples/pricing --since=HEAD
 
  Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 3 caught · ✗ 1 missed (4)
    Changed  4 lines in 1 file since HEAD
   Worst at  Pricing.loyaltyCredit() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  13 (28 without coverage selection)
-  Start at  12:44:21
-  Duration  1.1s (setup 31ms, build 877ms, coverage 44ms, mutants 70ms, checking 21ms, reports 24ms)
+  Start at  22:29:15
+  Duration  1.1s (setup 30ms, build 897ms, coverage 44ms, mutants 70ms, checking 21ms, reports 24ms)
      Tests  7 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  75.0%   FAIL  Below the threshold of 80: 1 missed, 0 not covered.
@@ -221,14 +221,14 @@ mutastic run samples/pricing --since=HEAD
 
  Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 3 caught · ✗ 1 missed (4)
    Changed  4 lines in 1 file since HEAD
   Worst at  Pricing.loyaltyCredit() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  19 (36 without coverage selection)
-  Start at  12:44:26
-  Duration  1.1s (setup 32ms, build 872ms, coverage 64ms, mutants 71ms, checking 21ms, reports 26ms)
+  Start at  22:29:21
+  Duration  1.1s (setup 33ms, build 890ms, coverage 64ms, mutants 70ms, checking 21ms, reports 26ms)
      Tests  9 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  75.0%   FAIL  Below the threshold of 80: 1 missed, 0 not covered.
@@ -272,13 +272,13 @@ mutastic run samples/pricing --since=HEAD
 <!-- output: test-first-refactor/before -->
 ```text
 
-     Files  1 clean (1)
+     Files  1 clean
    Mutants  ✓ 4 caught (4)
    Changed  4 lines in 1 file since HEAD
      Build  one build of every mutant, 1 round (build)
  Test runs  23 (40 without coverage selection)
-  Start at  12:44:29
-  Duration  1.1s (setup 32ms, build 893ms, coverage 64ms, mutants 49ms, reports 26ms)
+  Start at  22:29:24
+  Duration  1.1s (setup 33ms, build 894ms, coverage 64ms, mutants 50ms, reports 27ms)
      Tests  10 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  100.0%   PASS  Every mutant was caught.
@@ -316,13 +316,13 @@ mutastic run samples/pricing --since=HEAD
 <!-- output: test-first-refactor/after -->
 ```text
 
-     Files  1 clean (1)
+     Files  1 clean
    Mutants  ✓ 4 caught (4)
    Changed  8 lines in 1 file since HEAD
      Build  one build of every mutant, 1 round (build)
  Test runs  27 (40 without coverage selection)
-  Start at  12:44:31
-  Duration  1.2s (setup 32ms, build 944ms, coverage 64ms, mutants 49ms, reports 27ms)
+  Start at  22:29:25
+  Duration  1.2s (setup 32ms, build 940ms, coverage 64ms, mutants 49ms, reports 27ms)
      Tests  10 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  100.0%   PASS  Every mutant was caught.

@@ -125,14 +125,14 @@ mutastic run samples/pricing --since=HEAD
 
  Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 2 caught · ✗ 2 missed · ○ 1 not covered (5)
    Changed  8 lines in 1 file since HEAD
   Worst at  Pricing.loyaltyCredit() 2 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  4 (16 without coverage selection)
-  Start at  12:58:04
-  Duration  1.1s (setup 30ms, build 921ms, coverage 23ms, mutants 91ms, checking 21ms, reports 23ms)
+  Start at  22:29:04
+  Duration  1.2s (setup 32ms, build 987ms, coverage 23ms, mutants 92ms, checking 21ms, reports 24ms)
      Tests  4 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  40.0%   FAIL  Below the threshold of 80: 2 missed, 1 not covered.  · 50.0% where tests reach
@@ -193,13 +193,13 @@ mutastic run samples/pricing --since=HEAD
 <!-- output: test-first/again -->
 ```text
 
-     Files  1 clean (1)
+     Files  1 clean
    Mutants  ✓ 5 caught (5)
    Changed  8 lines in 1 file since HEAD
      Build  one build of every mutant, 1 round (build)
  Test runs  12 (30 without coverage selection)
-  Start at  12:44:17
-  Duration  822ms (setup 30ms, build 591ms, coverage 43ms, mutants 90ms, reports 22ms)
+  Start at  22:29:11
+  Duration  853ms (setup 29ms, build 622ms, coverage 43ms, mutants 91ms, reports 23ms)
      Tests  6 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  100.0%   PASS  Every mutant was caught.
