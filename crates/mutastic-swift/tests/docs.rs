@@ -95,6 +95,9 @@ fn mutastic_with(work: &Path, args: &[&str], env: &[(&str, &str)]) -> Ran {
         .env_remove("NO_COLOR")
         .env_remove("MUTASTIC_AGENT")
         .env_remove("CLAUDECODE")
+        // As at a person's terminal: on GitHub Actions a run adds its annotations to stderr.
+        .env_remove("GITHUB_ACTIONS")
+        .env_remove("GITHUB_STEP_SUMMARY")
         .envs(env.iter().copied())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
@@ -395,6 +398,7 @@ fn getting_started(work: &Path, shown: &mut BTreeMap<String, String>) {
     );
     shown.insert("getting-started/run".into(), run.stdout.clone());
     shown.insert("commands/run".into(), run.stdout);
+    shown.insert("concepts/run-progress".into(), run.stderr);
     append(
         work,
         PRICING_TESTS,
@@ -407,6 +411,28 @@ fn getting_started(work: &Path, shown: &mut BTreeMap<String, String>) {
     let again = mutastic(work, &["run", "samples/pricing"]);
     assert_eq!(again.code, Some(0), "{}{}", again.stdout, again.stderr);
     shown.insert("getting-started/run-again".into(), again.stdout);
+}
+
+/// A run of a change that touched no mutant's line: on a clean tree, `--since=HEAD` has nothing to
+/// run, so nothing is built and no test runs.
+#[test]
+fn the_docs_show_a_run_with_nothing_to_run() {
+    let work = work("nothing-to-run", &["pricing"]);
+    std::fs::write(work.path().join(".gitignore"), ".build/\n")
+        .unwrap_or_else(|error| panic!("{error}"));
+    git(work.path(), &["init", "-q", "-b", "main"]);
+    commit(work.path(), "start");
+    let run = mutastic(work.path(), &["run", "samples/pricing", "--since=HEAD"]);
+    assert_eq!(run.code, Some(0), "{}{}", run.stdout, run.stderr);
+    assert!(
+        plain(&run.stdout).contains("none ran: no mutant to run"),
+        "{}",
+        run.stdout
+    );
+    check(&BTreeMap::from([(
+        "concepts/nothing-to-run".to_owned(),
+        run.stdout,
+    )]));
 }
 
 #[test]
