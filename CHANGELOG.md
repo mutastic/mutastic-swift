@@ -8,7 +8,7 @@ newest come first.
 What's merged since the last release waits in [`changes/`](changes/), one file for each entry,
 until the next release gathers it here.
 
-## 1.5.0 (2026-12-01)
+## 1.5.0 (2026-12-02)
 
 ### Card changes
 
@@ -39,6 +39,36 @@ until the next release gathers it here.
   mutants didn't compile and were skipped as unviable. The `;` now stays after the arm. Those
   mutants now run and count, so a score with them can move; in the corpus, swift-collections has
   four, all on one line.
+- **A comparison inside a guard that its sides differ is skipped as equivalent,** as the Java and
+  Rust editions skip it. After `guard distance != 0 else { return i }`, `distance > 0` made
+  `distance >= 0` differs only when `distance` is 0, which the guard rules out, so it's skipped with
+  its reason (`equivalent: differs only when distance is 0. That can't happen because the guard
+  distance != 0 before it rules it out.`), and so is any other change to that comparison that
+  differs only when its sides are equal. The guard can be the `if` or `guard` around or before it,
+  the `else` of an `if a == b`, an `if a == b` before it that leaves, an earlier condition of the
+  same `if`, or the left of an `&&` or `||`. Each side must be an integer literal, or a whole number
+  that can't change: a parameter or a `let` with its integer type written, bound once, or a `let`
+  stored property. On the corpus it skips 13 mutants in swift-algorithms, 9 in swift-collections
+  and 2 in swift-protobuf, none of them caught before.
+- **A boundary where both sides give the same value at the edge is skipped as equivalent,** as the
+  Java and Rust editions skip it. In `if x > largest { largest = x }`, `>` made `>=` stores, at
+  `x == largest`, the value already there, and in `a < b ? a : b` either side is the same there, so
+  the mutant is skipped (`equivalent: both sides give the same value at the edge`). The comparison
+  must be the whole condition of an `if` or a `?:`, deciding one thing: an assignment of one side to
+  the other, or one side in each branch. Each side must be an integer literal or a whole number of
+  a type the source writes, and the side stored to a local, a parameter or a stored property no
+  observer, wrapper or subclass sees written. Swift code mostly calls `min` and `max` for this: on
+  the corpus it skips none.
+- **A comparison of an unsigned value with 0 is skipped as equivalent where it can't differ,** as
+  the Java and Rust editions skip it. `n == 0` made `n <= 0`, `n > 0` made `n != 0` and `n >= 0`
+  made always true differ only when `n` is below 0, which a `UInt` never is, so each is skipped with
+  its reason (``equivalent: differs only when n is below 0. That can't happen because `n` is a
+  `UInt`.``). The value must be one the source proves unsigned: a type written `UInt` or `UInt8` to
+  `UInt64` (a parameter, a binding or a stored property), a value made one, `UInt(x)`, or arithmetic
+  on those. A collection's `count` isn't proved: a type of the project's own can give it as it
+  likes. On the corpus it skips 15 mutants in swift-collections, 5 in swift-subprocess, 4 in
+  swift-nio, 2 each in swift-argument-parser and swift-protobuf, and 1 in swift-service-lifecycle,
+  none of them caught before.
 
 ### Additions
 
@@ -174,11 +204,37 @@ until the next release gathers it here.
 - **A run whose tests reached none of its mutants says so.** A shard, `--since`, `--only` or a run
   with tests left out whose tests reached none of its mutants passed in silence, every one not
   covered; it now warns that the score says nothing of the tests, and that the coverage may not have
-  recorded, in the summary, the agent format and `run-finished` (`noTestReached`).
+  recorded, in the summary, the agent format (after `note: `) and `run-finished` (`noTestReached`).
 - **`--exclude-tests` takes a suite's name.** A test's name is split at `.` and `/`, and a name
   leaves it out from its first part (`App`, `App/Suite`) or, for a test in a suite, from the suite
   (`Suite`, `Suite/test()`), as the Java edition takes a class's name with its package or without
   it. A suite's name alone matched no Xcode test.
+- **Suggested tests has its page.** [docs/concepts/suggested-tests.md](docs/concepts/suggested-tests.md)
+  says how a missed mutant's test is found, which functions get one, where it goes and how it's
+  named, and the assertion a function no test reaches starts with, on the new `samples/suggestions`.
+- **The arid rules page shows the audit.** [docs/arid.md](docs/arid.md) shows the summary rows
+  `MUTASTIC_ARID=audit` gives on `samples/arid`, and says which of its catches are by an
+  assertion and why the 4 here aren't.
+- **Mutant ids has its page.** [docs/concepts/ids.md](docs/concepts/ids.md) says what an id is
+  made of, what keeps it while you work, line breaks and comments included, and what makes a new
+  one: a renamed file, declaration or label, and the same change added earlier.
+- **Coverage and mutants has its page.** [docs/concepts/coverage-and-mutants.md](docs/concepts/coverage-and-mutants.md)
+  measures the new `samples/checkout` both ways, with `llvm-cov` and with mutastic: the same
+  coverage for tests that check too little and tests that check the results, and the boundary,
+  arithmetic, return value and removed call that only mutants find.
+- **Results and the score has its page.** [docs/concepts/results.md](docs/concepts/results.md) says
+  what happens to a mutant, what each result looks like, how a test catches one, how the score is
+  worked out, when a catch doesn't count, and each kind of skip.
+- **Running on your project shows every format, and what a long run says.** [docs/running.md](docs/running.md)
+  adds the `brief` and `grouped` formats, a caught mutant's card from `explain`, and the live
+  block and the log lines a long run prints, on the new `samples/courier`.
+- **Equivalent mutants has its page.** [docs/concepts/equivalence.md](docs/concepts/equivalence.md)
+  shows what `explain` says of each mutant the Swift edition skips as equivalent, on the new
+  `samples/equivalence`, and a check that only picks between a fast way and a safe way, on the new
+  `samples/fastpath`, with the ignore that records it.
+- **How the tests are run says what a run says as it goes.** [docs/concepts/test-runs.md](docs/concepts/test-runs.md)
+  shows a run's progress lines, how a mutant is written into the copy, a run with nothing to run,
+  how a full run is compared with the last, and how a run is split across CI jobs.
 
 ### Changes
 
@@ -199,6 +255,14 @@ until the next release gathers it here.
   it alone: `swift test --filter` for a package, `xcodebuild test -only-testing:` for an Xcode
   project. An agent is told to find out whether the change or the test is wrong, and to ask before
   leaving a test out. It said only which tests failed, and the gate read no tests from it.
+- **Release archives are named by os and architecture.** `mutastic-swift-1.5.0-macos-arm64.tar.gz`,
+  `-macos-x86_64`, `-linux-arm64` and `-linux-x86_64`, as mutastic-rs names its own, where they were
+  to be named by Rust's target; the front door's first-use fetch asks for these names.
+- **A run outside git says what to do.** The messages for a directory that isn't in git, or git
+  that can't be run, name the next step.
+- **The summary gives a total only beside both counts.** `Files  1 clean` and `0 clean | 1 with
+  misses` no longer repeat their one count in brackets; `1 clean | 1 with misses (2)` keeps it. A
+  PASS at `--threshold=0` says `with no threshold to reach.`, not `with no threshold set.`
 
 ### Fixes
 
@@ -292,6 +356,20 @@ until the next release gathers it here.
   `exclude-tests:` that named no test, as that may be why the failing test wasn't left out.
 - **`mutation.html` colours Swift's code.** The report's page shows each file's source coloured as
   Swift, as it does Java's and Rust's.
+- **A run after a source file is renamed or deleted builds the package as it is now.** The copy
+  mutants are built in kept every file a run had copied, so the next run built a renamed file
+  beside its old self and stopped at `invalid redeclaration`, until `.build/mutastic` was removed;
+  a CI cache of `.build/mutastic` met it on any commit that renamed a file. What the package no
+  longer has is now removed from the copy, and what SwiftPM, Xcode and the run wrote there stays,
+  so builds stay warm.
+- **A line break or a comment in a condition keeps its mutants' ids.** An id read the code a
+  mutant changes as it was written, so a formatter's pass, or a comment added inside a condition,
+  gave its mutants new ids, and a baseline or an ignore lost track of them. Each run of whitespace
+  and comments outside a string literal now counts as one space, as in the Rust edition; spaces
+  added where there were none still make a new id. The contract's `ids` check holds it.
+- **`explain` says what a Swift mutant's id is made from.** It said a SHA-256 of the package,
+  function, operator, site and change, but the id is made from the mutant's file, its path from the
+  package, not the package's name. It says the file now.
 
 ### Internal
 
@@ -423,3 +501,10 @@ until the next release gathers it here.
   without one, then publishes the draft as the latest release and starts `release-verify.yml`,
   which fetches each archive from the release on a machine of its target and lists
   `samples/pricing`'s mutants with it.
+- **The core at its faster check of catches.** A caught mutant's selection runs again with no
+  mutant in only up to the catching test, and the furthest run answers for every catcher up to
+  it (decision 39, as mutastic #341 amends it). On swift-log nothing changes but the time.
+- **The coverage page's test measures the same coverage every time, and runs on macOS.** Its tests
+  run one at a time for `llvm-cov`, whose counters can lose a count when two tests call one
+  function side by side, and on macOS it reads the tests' binary inside their bundle, with Xcode's
+  `llvm-cov`.
