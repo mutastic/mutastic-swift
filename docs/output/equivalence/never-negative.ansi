@@ -1,0 +1,25 @@
+
+ [46;30;1m SKIPPED [0m [1mequivalent: differs only when count is below 0. That can't happen because `count` is a `UInt`.[0m
+    [2m┌─[0m Sources/Equivalence/Steps.swift:14
+    [2m│[0m
+ [2m13[0m [2m│[0m public func hasItems(count: UInt) -> Bool {
+ [2m14[0m [2m│[0m   count > 0
+    [2m│[0m         [1;31m^ > changed to !=[0m
+ [2m15[0m [2m│[0m }
+    [2m│[0m
+    [2m=[0m mutant  [1;31m- [0mcount > 0
+              [32m+ [0mcount != 0
+    [2m=[0m operator  mutastic/comparison · https://docs.mutastic.io/swift/operators/conditions/#comparison
+
+    [2mreproduce [0m mutastic run --only=m15410ef2 samples/equivalence
+
+[1m About this mutant [0m[2m───────────────────────────────────────────────[0m
+    [2m=[0m [1;34m[1mchange  [0m[0m  [1mcount > 0 → count != 0[0m
+                [2mthe code the switch puts in place of the original when this mutant is live[0m
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/comparison: `>` becomes `!=`
+    [2m=[0m [1;34m[1mid      [0m[0m  m15410ef2: `m` and the first 8 hex digits of its fingerprint, 15410ef2b53e0544, a
+                SHA-256 of the file, function, operator, site and change
+                [2mno line number goes in, so the id stays the same when code above it moves[0m
+    [2m=[0m [1;34m[1msite    [0m[0m  `count > 0` in hasItems, line 14, column 9: the function's site 1, counting from 1
+                in source order
+    [2m=[0m [1;34m[1mlast run[0m[0m  none yet: `run` or `next` records one

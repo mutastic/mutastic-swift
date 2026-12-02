@@ -1,0 +1,25 @@
+
+ [46;30;1m SKIPPED [0m [1mequivalent: both sides give the same value at the edge[0m
+    [2m┌─[0m Sources/Equivalence/Steps.swift:9
+    [2m│[0m
+ [2m 8[0m [2m│[0m public func higher(_ first: Int, _ second: Int) -> Int {
+ [2m 9[0m [2m│[0m   first > second ? first : second
+    [2m│[0m         [1;31m^ > changed to >=[0m
+ [2m10[0m [2m│[0m }
+    [2m│[0m
+    [2m=[0m mutant  [1;31m- [0mfirst > second ? first : second
+              [32m+ [0mfirst >= second ? first : second
+    [2m=[0m operator  mutastic/boundary · https://docs.mutastic.io/swift/operators/conditions/#boundary
+
+    [2mreproduce [0m mutastic run --only=m529c0bf8 samples/equivalence
+
+[1m About this mutant [0m[2m───────────────────────────────────────────────[0m
+    [2m=[0m [1;34m[1mchange  [0m[0m  [1mfirst > second ? first : second → first >= second ? first : second[0m
+                [2mthe code the switch puts in place of the original when this mutant is live[0m
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/boundary: `>` becomes `>=`
+    [2m=[0m [1;34m[1mid      [0m[0m  m529c0bf8: `m` and the first 8 hex digits of its fingerprint, 529c0bf873ae9221, a
+                SHA-256 of the file, function, operator, site and change
+                [2mno line number goes in, so the id stays the same when code above it moves[0m
+    [2m=[0m [1;34m[1msite    [0m[0m  `first > second ? first : second` in higher, line 9, column 9: the function's site
+                1, counting from 1 in source order
+    [2m=[0m [1;34m[1mlast run[0m[0m  none yet: `run` or `next` records one
