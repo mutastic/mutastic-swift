@@ -123,8 +123,8 @@ fn plain(text: &str) -> String {
 const TIMED_ROWS: &[&str] = &["Start at", "Duration", "Test runs"];
 
 /// What changes from run to run or machine to machine, masked: the rows above, timings, times of
-/// day, an estimate's date, Swift's version, the number of workers and the fence token an agent's
-/// text is drawn in.
+/// day, an estimate's date, Swift's version, the number of workers, the fence token an agent's
+/// text is drawn in and the live block's spinner.
 fn steady(text: &str) -> String {
     text.lines()
         .map(|line| {
@@ -132,12 +132,21 @@ fn steady(text: &str) -> String {
             let label = bare.trim_start();
             match TIMED_ROWS.iter().find(|row| label.starts_with(*row)) {
                 Some(row) => format!("{row} …"),
-                None => undated(&fenced(&masked(line))),
+                None => despun(&undated(&fenced(&masked(line)))),
             }
         })
         .collect::<Vec<_>>()
         .join("\n")
 }
+
+/// The live block's spinner, whose frame follows the clock, as its first frame.
+fn despun(line: &str) -> String {
+    line.chars()
+        .map(|c| if SPINNER.contains(c) { '⠋' } else { c })
+        .collect()
+}
+
+const SPINNER: &str = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
 
 /// The date of the run an estimate is from, `from the run of 2 Dec 2026 … UTC`, as `…`.
 fn undated(line: &str) -> String {
@@ -782,8 +791,10 @@ fn the_docs_show_what_troubleshooting_prints() {
 #[test]
 fn the_docs_show_what_each_format_prints() {
     let mut shown = BTreeMap::new();
-    for format in ["agent", "concise", "jsonl"] {
-        let work = work(&format!("format-{format}"), &["pricing"]);
+    // One copy, built once: each format's run is a first run, as a fresh copy's is.
+    let work = work("formats", &["pricing"]);
+    for format in ["agent", "brief", "concise", "grouped", "jsonl"] {
+        forget_last_runs(&work.path().join("samples/pricing"));
         let option = format!("--format={format}");
         let mut args = vec!["run", "samples/pricing", option.as_str()];
         if format == "jsonl" {
@@ -794,6 +805,121 @@ fn the_docs_show_what_each_format_prints() {
         shown.insert(format!("running/format-{format}"), run.stdout);
     }
     check(&shown);
+}
+
+/// Takes away a sample's kept runs, so its next run is a first run, as a fresh copy's is, with its
+/// build still warm.
+fn forget_last_runs(sample: &Path) {
+    let kept = sample.join(".build/mutastic");
+    std::fs::remove_file(kept.join("last-run.tsv")).ok();
+    std::fs::remove_dir_all(kept.join("last-runs")).ok();
+}
+
+/// The courier sample's run on one worker, with `progress` and the heartbeat's seconds if given: its
+/// stderr, where the progress goes.
+fn courier_progress(work: &Path, progress: &str, heartbeat: Option<&str>) -> String {
+    forget_last_runs(&work.join("samples/courier"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"));
+    command
+        .args(["run", "samples/courier", "--workers=1"])
+        .arg(format!("--progress={progress}"))
+        .current_dir(work)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_FORMAT", "concise")
+        .env("FORCE_COLOR", "1")
+        .env_remove("NO_COLOR")
+        .env_remove("MUTASTIC_AGENT")
+        .env_remove("MUTASTIC_HEARTBEAT")
+        .env_remove("CLAUDECODE")
+        // As at a person's terminal: on GitHub Actions a run adds its annotations to stderr.
+        .env_remove("GITHUB_ACTIONS")
+        .env_remove("GITHUB_STEP_SUMMARY");
+    if let Some(seconds) = heartbeat {
+        command.env("MUTASTIC_HEARTBEAT", seconds);
+    }
+    let output = command.output().unwrap_or_else(|error| panic!("{error}"));
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    stderr
+}
+
+/// The terminal as it stood at the last frame the live block drew with a worker marked `SLOW`:
+/// every permanent line so far, then that frame's block. Each write is a frame, between the
+/// synchronized output's marks: what clears the last block, any permanent lines, then the block,
+/// drawn with wrapping off.
+fn screen_at_slow(stderr: &str) -> String {
+    let clearing = regex::Regex::new(r"\r\x1b\[2K|\x1b\[1A\x1b\[2K|\x1b\]9;4;[^\x1b]*\x1b\\")
+        .unwrap_or_else(|error| panic!("{error}"));
+    let mut lines = String::new();
+    let mut screen = None;
+    for frame in stderr.split("\x1b[?2026h") {
+        let frame = frame.replace("\x1b[?2026l", "");
+        let (said, block) = match frame.split_once("\x1b[?7l") {
+            Some((said, rest)) => (said, rest.split("\x1b[?7h").next()),
+            None => (frame.as_str(), None),
+        };
+        lines.push_str(&clearing.replace_all(said, ""));
+        if let Some(block) = block.filter(|block| block.contains("SLOW")) {
+            screen = Some(format!("{lines}{block}\n"));
+        }
+    }
+    screen.unwrap_or_else(|| panic!("a frame with a worker marked SLOW in:\n{stderr}"))
+}
+
+/// What a long run says while it works, on the courier sample: at a terminal, the live block as a
+/// mutant runs past what its test took; in a log, from the first file's line on, the heartbeat that
+/// fills the silence while that mutant runs. The slow mutant's file, `Signature.swift`, runs second,
+/// after `Postage.swift`'s line, and has one other mutant that runs: whichever runs first, the
+/// slow one's seven and a half seconds hold the sixth and a half after that line, so the heartbeat
+/// comes inside it, at the same count on every machine. Only the first is kept.
+#[test]
+fn the_docs_show_what_a_long_run_prints() {
+    let work = work("progress", &["courier"]);
+    let mut shown = BTreeMap::new();
+    let live = courier_progress(work.path(), "bar", None);
+    shown.insert("running/run-live".to_owned(), screen_at_slow(&live));
+    let log = courier_progress(work.path(), "counter", Some("6.5"));
+    let first_file = log
+        .lines()
+        .position(|line| plain(line).starts_with(" ❯"))
+        .unwrap_or_else(|| panic!("a file's line in:\n{log}"));
+    // The first heartbeat where it comes; how many follow it is the machine's speed.
+    let mut beaten = false;
+    let from: String = log
+        .split_inclusive('\n')
+        .skip(first_file)
+        .filter(|line| {
+            let beat = plain(line).starts_with("mutants   [");
+            let kept = !(beat && beaten);
+            beaten |= beat;
+            kept
+        })
+        .collect();
+    assert!(
+        plain(&from)
+            .lines()
+            .any(|line| line.starts_with("mutants   [")),
+        "a heartbeat while the slow mutant runs: {from}"
+    );
+    // What it printed, in full, shown when the capture differs: its timing is the machine's.
+    println!("{}", plain(&log));
+    shown.insert("running/run-log".to_owned(), from);
+    check(&shown);
+}
+
+/// The pricing sample's caught mutant: `total >= 100` always false in `Pricing.discount`.
+const CAUGHT: &str = "m8dfdbb10";
+
+/// What `explain` says of a mutant the tests catch: a card that says so, with no help or test.
+#[test]
+fn the_docs_show_what_explain_says_of_a_caught_mutant() {
+    let work = work("explain-caught", &["pricing"]);
+    let explained = mutastic(work.path(), &["explain", CAUGHT, "samples/pricing"]);
+    assert_eq!(explained.code, Some(0), "{}", explained.stderr);
+    check(&BTreeMap::from([(
+        "running/explain-caught".to_owned(),
+        explained.stdout,
+    )]));
 }
 
 /// The errors page: a mistake on the command line or in mutastic.yaml, each with the command it
