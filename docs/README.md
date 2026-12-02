@@ -34,6 +34,8 @@ mutastic 1.5.0, and what needs that release says "from 1.5.0".
 
 - [How the tests are run](concepts/test-runs.md): one build for every mutant, mutants that don't
   compile, crashes, time limits, and tests that depend on their order.
+- [Equivalent mutants](concepts/equivalence.md): the mutants no test can catch, which mutastic
+  skips on its own and why, and how to record one it can't tell.
 - [Mutant ids](concepts/ids.md): what an id is made of, what keeps it while you work, and what
   makes a new one.
 - [Xcode projects](concepts/xcode.md): which scheme and platform a run uses, and what mutastic

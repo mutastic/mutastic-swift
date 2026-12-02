@@ -735,6 +735,75 @@ fn not_covered(stdout: &str) -> String {
     format!("{}\n", lines[start..end].join("\n"))
 }
 
+/// The equivalence sample's skipped mutants, one for each of the Swift edition's rules, by the name
+/// its capture is kept under: `>` made `>=` after a guard that the sides differ, in a `?:` whose
+/// sides are the same at the edge, and `>` made `!=` on a `UInt`, under `--operators=all`.
+const EQUIVALENT: &[(&str, &str)] = &[
+    ("guarded", "m5a6a4036"),
+    ("edge", "m529c0bf8"),
+    ("never-negative", "m15410ef2"),
+];
+
+/// The fast-path sample's check made `>=`, which no test can catch, and why, for its ignore.
+const FAST_PATH: &str = "md350bdfc";
+const FAST_PATH_REASON: &str = "Differs only when the fast way and the safe way read 9 digits \
+differently. That can't happen because any 9 digits fit in an Int32, so both read them exactly.";
+
+/// The equivalent mutants page: what `explain` says of each skip, the card of a check that only
+/// picks between a fast way and a safe way, and the ignore that records one as equivalent.
+#[test]
+fn the_docs_show_what_equivalence_skips() {
+    let work = work("equivalence", &["equivalence", "fastpath"]);
+    let mut shown = BTreeMap::new();
+    for (rule, id) in EQUIVALENT {
+        let explained = mutastic(work.path(), &["explain", id, "samples/equivalence"]);
+        assert_eq!(explained.code, Some(0), "{}", explained.stderr);
+        assert!(
+            plain(&explained.stdout).contains("equivalent: "),
+            "{id} is skipped as equivalent:\n{}",
+            explained.stdout
+        );
+        shown.insert(format!("equivalence/{rule}"), explained.stdout);
+    }
+    let run = mutastic(work.path(), &["run", "samples/fastpath", "--report=none"]);
+    assert!(
+        plain(&run.stdout).contains("✗ 2 missed (9)"),
+        "only the check's two mutants are missed:\n{}",
+        run.stdout
+    );
+    shown.insert(
+        "equivalence/fast-path-missed".to_owned(),
+        missed(&run.stdout),
+    );
+    let reason = format!("--reason={FAST_PATH_REASON}");
+    let ignore = [
+        "ignore",
+        FAST_PATH,
+        "--as=equivalent",
+        &reason,
+        "samples/fastpath",
+    ];
+    let ignored = mutastic(work.path(), &ignore);
+    assert_eq!(ignored.code, Some(0), "{}", ignored.stderr);
+    shown.insert("equivalence/fast-path-ignore".to_owned(), ignored.stdout);
+    check(&shown);
+}
+
+/// A run's missed cards, from the line under the `Missed` heading to the line before `Next:`.
+fn missed(stdout: &str) -> String {
+    let lines: Vec<&str> = stdout.lines().collect();
+    let start = lines
+        .iter()
+        .position(|line| plain(line).trim_start().starts_with("Missed"))
+        .unwrap_or_else(|| panic!("no Missed heading in:\n{stdout}"));
+    let end = lines
+        .iter()
+        .position(|line| plain(line).trim_start().starts_with("Next:"))
+        .unwrap_or(lines.len());
+    let cards = lines[start + 1..end].join("\n");
+    format!("{}\n", cards.trim_matches('\n'))
+}
+
 /// The error mutastic stopped with, from its `mutastic: ` line on, without the progress before.
 fn stopped_with(stderr: &str) -> String {
     let at = stderr
@@ -1218,8 +1287,8 @@ fn every_swift_block_is_run() {
                 block.language != "swift" || runs || quoted,
                 "{}: a Swift block needs <!-- added to: … --> or <!-- changed in: … --> naming the \
                  pricing sample's tests or source or the checkout sample's tests, where a section \
-                 runs it, or <!-- from: … --> naming the arid, suggestions or checkout sample's \
-                 file it's part of, word for word",
+                 runs it, or <!-- from: … --> naming the file of a sample a section runs \
+                 ({QUOTED_SAMPLES:?}) it's part of, word for word",
                 page.display()
             );
         }
@@ -1227,7 +1296,13 @@ fn every_swift_block_is_run() {
 }
 
 /// The samples a page may quote from, word for word: a section here runs each of them.
-const QUOTED_SAMPLES: &[&str] = &["samples/arid/", "samples/suggestions/", "samples/checkout/"];
+const QUOTED_SAMPLES: &[&str] = &[
+    "samples/arid/",
+    "samples/suggestions/",
+    "samples/checkout/",
+    "samples/equivalence/",
+    "samples/fastpath/",
+];
 
 /// The sample's source, which the test-first pages' code changes.
 const PRICING_SOURCE: &str = "samples/pricing/Sources/Pricing/Pricing.swift";

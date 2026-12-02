@@ -1,0 +1,21 @@
+ [1;34m❯[0m [1mSources/FastPath/Digits.swift[0m  [2m2 missed in 1 function[0m
+
+ [41;30;1m ✗ MISSED [0m no test checks [1mread()[0m at [1mdigits.utf8.count == 9[0m[2m · md350bdfc[0m
+   [2m┌─[0m Sources/FastPath/Digits.swift:3
+   [2m│[0m
+ [2m2[0m [2m│[0m public func read(_ digits: String) -> Int? {
+ [2m3[0m [2m│[0m   if digits.utf8.count > 9 {
+   [2m│[0m                        [1;31m^ > changed to >=[0m
+ [2m4[0m [2m│[0m     return Int(digits)
+   [2m│[0m
+   [2m=[0m mutant  [1;31m- [0mif digits.utf8.count > 9 {
+             [32m+ [0mif digits.utf8.count >= 9 {
+   [2m=[0m operator  mutastic/boundary · https://docs.mutastic.io/swift/operators/conditions/#boundary
+   [2m=[0m also    [1;31m✗[0m no test needs [1mdigits.utf8.count > 9[0m to be false in [1mread()[0m [2m· md9256de3[0m
+             [32m+ [0mif true {
+   [2m=[0m [1;34m[1mnote[0m[0m: covered by FastPathTests.readsAFewDigits(), FastPathTests.readsMoreThanAnInt32Holds(), FastPathTests.readsNineDigits() and 1 more (all 4 covering tests still pass)
+   [2m=[0m [32m[1mhelp[0m[0m: test [1mread()[0m with [1mdigits.utf8.count = 9[0m and assert the result
+
+   [2mdone when [0m mutastic verify md350bdfc,md9256de3 samples/fastpath [2mpasses[0m
+   [2mreproduce [0m mutastic run --only=md350bdfc,md9256de3 samples/fastpath
+   [2mor ignore [0m mutastic ignore <id> --reason="<why>" samples/fastpath for each of md350bdfc, md9256de3

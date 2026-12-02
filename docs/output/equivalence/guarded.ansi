@@ -1,0 +1,25 @@
+
+ [46;30;1m SKIPPED [0m [1mequivalent: differs only when step is 0. That can't happen because the guard step != 0 before it rules it out.[0m
+   [2m┌─[0m Sources/Equivalence/Steps.swift:4
+   [2m│[0m
+ [2m3[0m [2m│[0m   guard step != 0 else { return 0 }
+ [2m4[0m [2m│[0m   return step > 0 ? 1 : -1
+   [2m│[0m               [1;31m^ > changed to >=[0m
+ [2m5[0m [2m│[0m }
+   [2m│[0m
+   [2m=[0m mutant  [1;31m- [0mreturn step > 0 ? 1 : -1
+             [32m+ [0mreturn step >= 0 ? 1 : -1
+   [2m=[0m operator  mutastic/boundary · https://docs.mutastic.io/swift/operators/conditions/#boundary
+
+   [2mreproduce [0m mutastic run --only=m5a6a4036 samples/equivalence
+
+[1m About this mutant [0m[2m───────────────────────────────────────────────[0m
+    [2m=[0m [1;34m[1mchange  [0m[0m  [1mreturn step > 0 ? 1 : -1 → return step >= 0 ? 1 : -1[0m
+                [2mthe code the switch puts in place of the original when this mutant is live[0m
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/boundary: `>` becomes `>=`
+    [2m=[0m [1;34m[1mid      [0m[0m  m5a6a4036: `m` and the first 8 hex digits of its fingerprint, 5a6a40365fcab3bb, a
+                SHA-256 of the file, function, operator, site and change
+                [2mno line number goes in, so the id stays the same when code above it moves[0m
+    [2m=[0m [1;34m[1msite    [0m[0m  `return step > 0 ? 1 : -1` in direction, line 4, column 15: the function's site 4,
+                counting from 1 in source order
+    [2m=[0m [1;34m[1mlast run[0m[0m  none yet: `run` or `next` records one
