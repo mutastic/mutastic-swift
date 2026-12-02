@@ -1,0 +1,16 @@
+ [41;30;1m ✗ MISSED [0m tests pass even when [1m*[0m becomes [1m/[0m in [1mpay()[0m
+    [2m┌─[0m Sources/Checkout/Checkout.swift:18
+    [2m│[0m
+ [2m17[0m [2m│[0m   ) -> Int {
+ [2m18[0m [2m│[0m     let total = quantity * price
+    [2m│[0m                          [1;31m^ * changed to /[0m
+ [2m19[0m [2m│[0m     let off = discount(total: total)
+    [2m│[0m
+    [2m=[0m mutant  [1;31m- [0mlet total = quantity * price
+              [32m+ [0mlet total = quantity / price
+    [2m=[0m operator  mutastic/math · https://docs.mutastic.io/swift/operators/arithmetic/#math
+    [2m=[0m [1;34m[1mnote[0m[0m: inputs seen: price = 50, 250; quantity = 1
+            [2mcovered by CheckoutTests.bigOrdersGetADiscount(), CheckoutTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)[0m
+    [2m=[0m [32m[1mhelp[0m[0m: use inputs where [1mquantity * price[0m and [1mquantity / price[0m differ, and assert the result
+
+    [2mdone when [0m mutastic verify meb564ded samples/checkout [2mpasses[0m

@@ -1,0 +1,15 @@
+ [41;30;1m ✗ MISSED [0m no test checks what [1mreceipt.append("discount \(off)")[0m does in [1mpay()[0m
+    [2m┌─[0m Sources/Checkout/Checkout.swift:20
+    [2m│[0m
+ [2m19[0m [2m│[0m     let off = discount(total: total)
+ [2m20[0m [2m│[0m     receipt.append("discount \(off)")
+    [2m│[0m     [1;31m^^^^^^^^^^^^^^ removed[0m
+ [2m21[0m [2m│[0m     return total - off
+    [2m│[0m
+    [2m=[0m mutant  [1;31m- [0mreceipt.append("discount \(off)")
+    [2m=[0m operator  mutastic/remove-void-call · https://docs.mutastic.io/swift/operators/calls/#remove-void-call
+    [2m=[0m [1;34m[1mnote[0m[0m: inputs seen: price = 50, 250; quantity = 1
+            [2mcovered by CheckoutTests.bigOrdersGetADiscount(), CheckoutTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)[0m
+    [2m=[0m [32m[1mhelp[0m[0m: assert what [1mreceipt.append("discount \(off)")[0m changes, in a test of [1mpay()[0m
+
+    [2mdone when [0m mutastic verify mfb65b39e samples/checkout [2mpasses[0m
