@@ -81,9 +81,15 @@ final class Collector {
         closure: closure(around: candidate.node, below: enclosing.node),
         subject: candidate.subject,
         arid: arid,
-        equivalent: arid == nil ? Guarded.reason(for: candidate, in: enclosing.node) : nil
+        equivalent: arid == nil ? equivalence(of: candidate, in: enclosing.node) : nil
       )
     )
+  }
+
+  /// Why `candidate` can't change what the code does, by the first rule that proves it.
+  private func equivalence(of candidate: Candidate, in declaration: Syntax) -> String? {
+    Guarded.reason(for: candidate, in: declaration) ?? Edge.reason(for: candidate, in: declaration)
+      ?? NeverNegative.reason(for: candidate, in: declaration)
   }
 
   /// Sites in the order they're read: by place, then by operator and replacement.

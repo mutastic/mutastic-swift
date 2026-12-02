@@ -1,0 +1,17 @@
+ [41;30;1m ✗ MISSED [0m no test checks what [1mpay()[0m returns here
+    [2m┌─[0m Sources/Checkout/Checkout.swift:21
+    [2m│[0m
+ [2m20[0m [2m│[0m     receipt.append("discount \(off)")
+ [2m21[0m [2m│[0m     return total - off
+    [2m│[0m            [1;31m^^^^^^^^^^^ now returns 0[0m
+ [2m22[0m [2m│[0m   }
+    [2m│[0m
+    [2m=[0m mutant  [1;31m- [0mreturn total - off
+              [32m+ [0m0
+    [2m=[0m operator  mutastic/return-value · https://docs.mutastic.io/swift/operators/returns/#return-value
+    [2m=[0m [1;34m[1mnote[0m[0m: tests reach this return, but none fails when it returns [1m0[0m
+            [2minputs seen: price = 50, 250; quantity = 1[0m
+            [2mcovered by CheckoutTests.bigOrdersGetADiscount(), CheckoutTests.smallOrdersPayFullPrice() (all 2 covering tests still pass)[0m
+    [2m=[0m [32m[1mhelp[0m[0m: assert the value [1mpay()[0m returns on this path, with inputs where it isn't [1m0[0m
+
+    [2mdone when [0m mutastic verify m2f1dc17a samples/checkout [2mpasses[0m
