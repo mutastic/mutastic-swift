@@ -231,28 +231,30 @@ mutastic run samples/courier --workers=1
 ```text
 mutastic 1.5.0 · reading the Swift project…
 building  13 mutants in one build · 1 worker
-built     13 mutants in 14.6s · 1 round (build), none withdrawn
+built     13 mutants in 8.7s · 1 round (build), none withdrawn
 coverage  1 test on swift 6.3.3 in 1.5s · 13 mutants
-⠼ mutants   ━━────────────────────  9% · 1/13 · ✓ 0 caught · ✗ 1 missed · ○ 0 · ⏱ 0 · 10s · ~5s left
-   1 [00:00:09] SLOW  Sources/Courier/Handover.swift:5 handOver() signature is always true
+ ❯  courier  Sources/Courier/Postage.swift (8 mutants | 1 missed) 13.9s
+   × postage() :3 > becomes >=
+⠋ mutants   ━━━━━━━━━━━━━━━━━────  81% · 9/13 · ✓ 7 caught · ✗ 2 missed · ○ 0 · ⏱ 0 · 22s · ~5s left
+   1 [00:00:07] SLOW  Sources/Courier/Signature.swift:5 handOver() signature is always true
 ```
 
 In CI, a pipe or a coding agent's harness, a block redrawn in place would only be noise. There,
 mutastic prints a plain line with the same fields whenever a while passes with nothing else said:
-30 seconds, or what `MUTASTIC_HEARTBEAT` sets. The same run in a log, with `MUTASTIC_HEARTBEAT=9`,
+30 seconds, or what `MUTASTIC_HEARTBEAT` sets. The same run in a log, with `MUTASTIC_HEARTBEAT=6.5`,
 from its first file on:
 
 <!-- output: running/run-log -->
 ```text
- ❯  courier  Sources/Courier/Handover.swift (5 mutants | 1 missed | 2 not covered) 12.1s
+ ❯  courier  Sources/Courier/Postage.swift (8 mutants | 1 missed) 13.9s
+   × postage() :3 > becomes >=
+mutants   [9/13] 81% · ✓ 7 caught · ✗ 2 missed · ○ 0 not covered · ⏱ 0 timed out · 20s · ~5s left
+ ❯  courier  Sources/Courier/Signature.swift (5 mutants | 1 missed | 2 not covered) 10.7s
    × handOver() :5 signature is always false
    ○ handOver() :6 no test reaches this line
    ○ handOver() :7 no test reaches this line
-mutants   [10/13] 72% · ✓ 6 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out · 21s · ~10s left
- ❯  courier  Sources/Courier/Postage.swift (8 mutants | 1 missed) 12.3s
-   × postage() :3 > becomes >=
-ran       13 mutants in 24.4s · ✓ 9 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out
-checked   2 missed mutants in 1.5s · no test found to suggest
+ran       13 mutants in 24.6s · ✓ 9 caught · ✗ 2 missed · ○ 2 not covered · ⏱ 0 timed out
+checked   2 missed mutants in 1.6s · no test found to suggest
 ```
 
 `--progress` chooses: `bar` for the live block, `counter` for the lines, or `none`.

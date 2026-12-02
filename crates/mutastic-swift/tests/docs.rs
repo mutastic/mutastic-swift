@@ -647,16 +647,17 @@ fn screen_at_slow(stderr: &str) -> String {
 
 /// What a long run says while it works, on the courier sample: at a terminal, the live block as a
 /// mutant runs past what its test took; in a log, from the first file's line on, the heartbeat that
-/// fills the silence before the next. The second file's eight mutants run the test's second and a
-/// half each, about 12 s, so a heartbeat every nine seconds comes there; a slower machine may print
-/// more, and only the first is kept.
+/// fills the silence while that mutant runs. The slow mutant's file, `Signature.swift`, runs second,
+/// after `Postage.swift`'s line, and has one other mutant that runs: whichever runs first, the
+/// slow one's seven and a half seconds hold the sixth and a half after that line, so the heartbeat
+/// comes inside it, at the same count on every machine. Only the first is kept.
 #[test]
 fn the_docs_show_what_a_long_run_prints() {
     let work = work("progress", &["courier"]);
     let mut shown = BTreeMap::new();
     let live = courier_progress(work.path(), "bar", None);
     shown.insert("running/run-live".to_owned(), screen_at_slow(&live));
-    let log = courier_progress(work.path(), "counter", Some("9"));
+    let log = courier_progress(work.path(), "counter", Some("6.5"));
     let first_file = log
         .lines()
         .position(|line| plain(line).starts_with(" ❯"))
