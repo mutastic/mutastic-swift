@@ -1647,3 +1647,93 @@ fn refactor_cycles(dir: &Path, shown: &mut BTreeMap<String, String>) {
     assert_eq!(after.code, Some(0), "{}{}", after.stdout, after.stderr);
     shown.insert("test-first-refactor/after".to_owned(), after.stdout);
 }
+
+/// The recorded agent session on test-first-agent.md, `docs/sessions/test-first-agent.json`, which
+/// the docs site shows step by step. A recording isn't run again, but it's held to being the
+/// session the page says: the page's prompt, the run it describes, every call answered, the
+/// gate's open and verdict, and the cards the page's Mutate step shows, by their ids.
+#[test]
+fn the_recorded_session_is_the_one_the_page_describes() {
+    let page = read(&docs().join("test-first-agent.md"));
+    let session = recorded_session();
+    let steps = session["steps"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no steps"));
+    let said = |at: usize| steps[at]["text"].as_str().unwrap_or_default().to_owned();
+    let prompt = page
+        .lines()
+        .find_map(|line| line.strip_prefix("> **Your prompt:** "))
+        .unwrap_or_else(|| panic!("test-first-agent.md has no prompt"));
+    assert_eq!(
+        (steps[0]["kind"].as_str(), said(0).as_str()),
+        (Some("prompt"), prompt)
+    );
+    let joined = page.split_whitespace().collect::<Vec<_>>().join(" ");
+    for words in described(&session) {
+        assert!(joined.contains(&words), "the page doesn't say {words}");
+    }
+    assert!(said(1).starts_with("mutastic gate: this task is gated"));
+    let last = steps.len() - 1;
+    assert_eq!(steps[last]["event"].as_str(), Some("Stop"));
+    assert!(
+        said(last).contains("mutastic gate: passed"),
+        "{}",
+        said(last)
+    );
+    let ids = |results: bool| -> BTreeSet<String> {
+        steps
+            .iter()
+            .filter(|step| step["id"].is_string() && (step["kind"] == "result") == results)
+            .map(|step| step["id"].to_string())
+            .collect()
+    };
+    assert_eq!(
+        ids(false),
+        ids(true),
+        "every call answered, every answer a call's"
+    );
+    let everything = steps
+        .iter()
+        .map(|step| step["text"].to_string())
+        .collect::<String>();
+    for id in cards_on_mutate() {
+        assert!(everything.contains(&id), "the session has no card for {id}");
+    }
+}
+
+fn recorded_session() -> serde_json::Value {
+    let file = docs().join("sessions/test-first-agent.json");
+    serde_json::from_str(&read(&file)).unwrap_or_else(|error| panic!("{error}"))
+}
+
+/// What the page says of the session: when, with what, and what it cost.
+fn described(session: &serde_json::Value) -> [String; 3] {
+    let field = |name: &str| session[name].to_string().trim_matches('"').to_owned();
+    [
+        format!(
+            "**Recorded** {}, with {}",
+            field("recorded"),
+            field("agent")
+        ),
+        format!("the model `{}`", field("model")),
+        format!(
+            "**Cost** ${}, in {} turns and {} seconds",
+            field("costUsd"),
+            field("turns"),
+            field("seconds")
+        ),
+    ]
+}
+
+/// The mutant ids in the capture the page's Mutate step shows.
+fn cards_on_mutate() -> BTreeSet<String> {
+    let run = plain(&read(&docs().join("output/test-first-agent/run.ansi")));
+    let cards = run
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|word| word.len() == 9 && word.starts_with('m'))
+        .filter(|word| word[1..].chars().all(|c| c.is_ascii_hexdigit()))
+        .map(str::to_owned)
+        .collect::<BTreeSet<_>>();
+    assert_eq!(cards.len(), 3, "the ids Mutate shows: {cards:?}");
+    cards
+}
