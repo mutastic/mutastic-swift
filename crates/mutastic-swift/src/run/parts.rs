@@ -31,6 +31,7 @@ use crate::build::{probe, write};
 use crate::project::{copy, package};
 use crate::run::edition::{DEFAULTS, STRONGER};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
+use crate::run::squeeze::squeezed;
 use crate::run::xcode::BuildSystem;
 use crate::runner::binary::{self, Run};
 use crate::runner::{Library, Outcome as TestOutcome, Report, TestId};
@@ -162,8 +163,8 @@ fn add_file(
             .entry((
                 site.scope.name.clone(),
                 operator,
-                site.original.clone(),
-                site.replacement.clone(),
+                squeezed(&site.original),
+                squeezed(&site.replacement),
             ))
             .or_default();
         *occurrence += 1;
@@ -281,7 +282,8 @@ struct Place<'a> {
 }
 
 /// A site, as the core's mutant. Its id is made from what it is, never where: its file, its
-/// declaration, its operator, its change, and which of the declaration's same changes it is.
+/// declaration, its operator, its change as [`squeezed`] reads it, and which of the declaration's
+/// same changes it is.
 fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
     let file = crate::run::shown_path(place.path);
     let nth = place.occurrence.to_string();
@@ -291,8 +293,8 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
             &file,
             &site.scope.name,
             operator,
-            &site.original,
-            &site.replacement,
+            &squeezed(&site.original),
+            &squeezed(&site.replacement),
             &nth,
         ],
     );
@@ -335,7 +337,7 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
         near_unsafe: None,
         form,
         claimed: None,
-        skipped: site.arid.clone(),
+        skipped: site.arid.clone().or_else(|| site.equivalent.clone()),
         twin_keys: Vec::new(),
     };
     // Two operators that make the same arm are twins: a returned comparison made `true` by
@@ -576,7 +578,7 @@ impl Parts {
             return crate::run::xcode_parts::build(project, found, writes, progress, xcode);
         }
         let copy = project.copy_dir();
-        copy::copy_package(&project.workspace, &copy)
+        copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE])
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         for target in &project.ext.targets {
             std::fs::write(
@@ -918,6 +920,7 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
         closure,
         subject: None,
         arid: None,
+        equivalent: None,
     }
 }
 
@@ -1300,6 +1303,7 @@ mod tests {
             closure: None,
             subject: None,
             arid: None,
+            equivalent: None,
         };
         assert_eq!(operands(text, &site), [r#""\(l)""#, r#""\(r)""#]);
         assert_eq!(

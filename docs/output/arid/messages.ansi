@@ -27,7 +27,7 @@
                       arid: [mutastic:messages]
                       reason: <why a test should check it>
     [2m=[0m [1;34m[1mid      [0m[0m  mf2d21a62: `m` and the first 8 hex digits of its fingerprint, f2d21a628e25e5d5, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 [2mno line number goes in, so the id stays the same when code above it moves[0m
     [2m=[0m [1;34m[1msite    [0m[0m  `precondition(sum >= 0, "a total of \(sum - 1)")` in Totals.total, line 7, column
                 46: the function's site 1, counting from 1 in source order

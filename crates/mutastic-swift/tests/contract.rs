@@ -2,7 +2,7 @@
 //! repository (`docs/public/contract/v1.json` in mutastic/mutastic): its command line, its help's
 //! layout, the error code and exit code of each error case, the human summary's rows, the agent
 //! format's lines, the events' key paths and order, the events and mutation.json against their
-//! schemas, mutation.json's key paths, twins, and the arid rules this edition has, by id. Each is found by running the built binary on a copy of
+//! schemas, mutation.json's key paths, twins, what keeps an id, and the arid rules this edition has, by id. Each is found by running the built binary on a copy of
 //! `samples/pricing`, as a person does, and compared with the contract. A difference the contract
 //! doesn't record fails, naming the item and what to do; so does a recorded one that has gone, so
 //! the list only shrinks for real. These are mutastic-rs's checks (its `tests/contract.rs`), run on
@@ -595,6 +595,45 @@ fn schema_errors(event: &Value) -> Vec<String> {
         .iter_errors(event)
         .map(|error| error.to_string())
         .collect()
+}
+
+/// Every id `mutastic mutants` lists for the package in `dir`, with every operator.
+fn listed_ids(dir: &Path) -> std::collections::BTreeSet<String> {
+    let listed = run(&["mutants", &dir.display().to_string(), "--operators=all"]);
+    assert_eq!(listed.exit, 0, "{}", listed.err);
+    listed
+        .out
+        .lines()
+        .filter_map(|line| line.split_whitespace().next())
+        .filter(|word| word.len() == 9 && word.starts_with('m'))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// A line break and a comment in the code a mutant changes keep every id: the contract's `ids`,
+/// with this edition's edit of the fixture, in a copy of it.
+#[test]
+fn a_line_break_and_a_comment_keep_every_id() {
+    let edit = &binding()["ids"];
+    let relaid = own_copy("contract-relaid");
+    let file = relaid.join(text(edit, "file"));
+    let source = std::fs::read_to_string(&file).unwrap();
+    let from = text(edit, "from");
+    assert!(source.contains(from), "{from} in {}", file.display());
+    std::fs::write(&file, source.replacen(from, text(edit, "to"), 1)).unwrap();
+    let before = listed_ids(&own_copy("contract-ids"));
+    let after = listed_ids(&relaid);
+    let mut differs = Vec::new();
+    if before != after {
+        let gone: Vec<_> = before.difference(&after).collect();
+        let come: Vec<_> = after.difference(&before).collect();
+        differs.push(found(
+            "ids:relaid",
+            format!("the edit takes away {gone:?} and brings {come:?}"),
+        ));
+    }
+    assert!(!before.is_empty(), "the fixture has mutants");
+    assert_kept(&differs, &["ids"]);
 }
 
 #[test]

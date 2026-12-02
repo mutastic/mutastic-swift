@@ -71,6 +71,7 @@ final class Collector {
     guard !suppressed.contains(identity), made.insert(identity).inserted else { return }
     let caret = candidate.caret ?? candidate.edit
     let place = source.place(caret.start)
+    let arid = Arid.reason(for: candidate.node, output: output)
     sites.append(
       Site(
         operatorID: candidate.operatorID, line: place.line, column: place.column,
@@ -79,7 +80,8 @@ final class Collector {
         caret: caret, arm: arm, scope: enclosing.scope,
         closure: closure(around: candidate.node, below: enclosing.node),
         subject: candidate.subject,
-        arid: Arid.reason(for: candidate.node, output: output)
+        arid: arid,
+        equivalent: arid == nil ? Guarded.reason(for: candidate, in: enclosing.node) : nil
       )
     )
   }

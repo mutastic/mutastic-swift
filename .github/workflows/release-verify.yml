@@ -55,8 +55,8 @@ jobs:
             echo "::error::v$version is still a draft"
             exit 1
           }
-          for target in aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
-            for name in "mutastic-swift-$version-$target.tar.gz" SHA256SUMS; do
+          for system in macos-arm64 macos-x86_64 linux-x86_64 linux-arm64; do
+            for name in "mutastic-swift-$version-$system.tar.gz" SHA256SUMS; do
               jq -e --arg name "$name" '.assets | any(.name == $name)' <<< "$release" > /dev/null || {
                 echo "- ✗ v$version has no $name" >> "$GITHUB_STEP_SUMMARY"
                 echo "::error::v$version has no $name"
@@ -75,13 +75,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
-          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+          - { target: x86_64-unknown-linux-gnu, system: linux-x86_64, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, system: linux-arm64, os: ubuntu-24.04-arm }
     container:
       image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     env:
       VERSION: ${{ needs.published.outputs.version }}
       TARGET: ${{ matrix.target }}
+      SYSTEM: ${{ matrix.system }}
     steps:
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,12 +93,12 @@ jobs:
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
           mkdir fetched
           cd fetched
-          curl -fsSLO "$base/mutastic-swift-$VERSION-$TARGET.tar.gz"
+          curl -fsSLO "$base/mutastic-swift-$VERSION-$SYSTEM.tar.gz"
           curl -fsSLO "$base/SHA256SUMS"
-          grep " mutastic-swift-$VERSION-$TARGET.tar.gz$" SHA256SUMS | sha256sum -c -
+          grep " mutastic-swift-$VERSION-$SYSTEM.tar.gz$" SHA256SUMS | sha256sum -c -
       - name: Installed, listing samples/pricing's mutants
         run: |
-          sh scripts/installed-check.sh "fetched/mutastic-swift-$VERSION-$TARGET.tar.gz"
+          sh scripts/installed-check.sh "fetched/mutastic-swift-$VERSION-$SYSTEM.tar.gz"
           echo "- ✓ $TARGET: fetched, checked against SHA256SUMS, installed, and lists samples/pricing's mutants" >> "$GITHUB_STEP_SUMMARY"
 
   install-macos:
@@ -108,11 +109,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: aarch64-apple-darwin, os: macos-26 }
-          - { target: x86_64-apple-darwin, os: macos-15-intel }
+          - { target: aarch64-apple-darwin, system: macos-arm64, os: macos-26 }
+          - { target: x86_64-apple-darwin, system: macos-x86_64, os: macos-15-intel }
     env:
       VERSION: ${{ needs.published.outputs.version }}
       TARGET: ${{ matrix.target }}
+      SYSTEM: ${{ matrix.system }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,10 +133,10 @@ jobs:
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
           mkdir fetched
           cd fetched
-          curl -fsSLO "$base/mutastic-swift-$VERSION-$TARGET.tar.gz"
+          curl -fsSLO "$base/mutastic-swift-$VERSION-$SYSTEM.tar.gz"
           curl -fsSLO "$base/SHA256SUMS"
-          grep " mutastic-swift-$VERSION-$TARGET.tar.gz$" SHA256SUMS | shasum -a 256 -c -
+          grep " mutastic-swift-$VERSION-$SYSTEM.tar.gz$" SHA256SUMS | shasum -a 256 -c -
       - name: Installed, listing samples/pricing's mutants
         run: |
-          sh scripts/installed-check.sh "fetched/mutastic-swift-$VERSION-$TARGET.tar.gz"
+          sh scripts/installed-check.sh "fetched/mutastic-swift-$VERSION-$SYSTEM.tar.gz"
           echo "- ✓ $TARGET: fetched, checked against SHA256SUMS, installed, and lists samples/pricing's mutants" >> "$GITHUB_STEP_SUMMARY"

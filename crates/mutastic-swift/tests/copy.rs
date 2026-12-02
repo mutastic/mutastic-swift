@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use mutastic_swift::project::copy::copy_package;
+use mutastic_swift::project::copy::{copy_package, copy_package_keeping};
 use mutastic_swift::scratch::Scratch;
 
 fn fixture() -> PathBuf {
@@ -93,4 +93,48 @@ fn the_copy_builds_and_its_tests_pass() {
         .status()
         .unwrap_or_else(|error| panic!("swift test: {error}; is Swift on PATH?"));
     assert!(status.success(), "swift test in the copy");
+}
+
+/// A source renamed and a directory deleted since the last copy are gone from the copy, so the
+/// old file isn't built beside the new; what a build or a run wrote in the copy stays.
+#[test]
+fn what_the_package_no_longer_has_is_removed_and_what_builds_wrote_stays() {
+    let held = held();
+    let from = package_with_leftovers(&held, "removed");
+    let to = scratch(&held, "removed");
+    let write = |file: PathBuf, text: &str| {
+        std::fs::create_dir_all(file.parent().unwrap_or(&file))
+            .and_then(|()| std::fs::write(&file, text))
+            .unwrap_or_else(|error| panic!("{error}"));
+    };
+    write(from.join("Sources/Gone/Gone.swift"), "let gone = 1\n");
+    copy_package(&from, &to).unwrap_or_else(|error| panic!("{error}"));
+    write(to.join(".build/debug/built.o"), "");
+    write(to.join(".swiftpm/state"), "");
+    write(to.join("Package.resolved"), "{}\n");
+    write(to.join("Sources/Uses/__mutastic.swift"), "");
+    write(to.join("Tests/UsesTests/__mutasticProbes.swift"), "");
+    std::fs::rename(
+        from.join("Sources/Uses/Uses.swift"),
+        from.join("Sources/Uses/Renamed.swift"),
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::remove_dir_all(from.join("Sources/Gone")).unwrap_or_else(|error| panic!("{error}"));
+
+    let run_writes = ["__mutastic.swift", "__mutasticProbes.swift"];
+    let again =
+        copy_package_keeping(&from, &to, &run_writes).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(again.removed, 2);
+    assert!(to.join("Sources/Uses/Renamed.swift").is_file());
+    assert!(!to.join("Sources/Uses/Uses.swift").exists());
+    assert!(!to.join("Sources/Gone").exists());
+    for kept in [
+        ".build/debug/built.o",
+        ".swiftpm/state",
+        "Package.resolved",
+        "Sources/Uses/__mutastic.swift",
+        "Tests/UsesTests/__mutasticProbes.swift",
+    ] {
+        assert!(to.join(kept).exists(), "{kept} stays");
+    }
 }

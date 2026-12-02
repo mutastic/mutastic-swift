@@ -8,6 +8,7 @@ pub mod edition;
 pub mod parts;
 pub mod red;
 pub mod running;
+pub mod squeeze;
 pub mod suggest;
 pub mod xcode;
 pub mod xcode_parts;
