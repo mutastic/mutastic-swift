@@ -570,8 +570,10 @@ fn the_docs_show_what_troubleshooting_prints() {
 #[test]
 fn the_docs_show_what_each_format_prints() {
     let mut shown = BTreeMap::new();
+    // One copy, built once: each format's run is a first run, as a fresh copy's is.
+    let work = work("formats", &["pricing"]);
     for format in ["agent", "brief", "concise", "grouped", "jsonl"] {
-        let work = work(&format!("format-{format}"), &["pricing"]);
+        forget_last_runs(&work.path().join("samples/pricing"));
         let option = format!("--format={format}");
         let mut args = vec!["run", "samples/pricing", option.as_str()];
         if format == "jsonl" {

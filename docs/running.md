@@ -291,7 +291,7 @@ mutastic explain m8dfdbb10 samples/pricing
                 the code the switch puts in place of the original when this mutant is live
     = operator  mutastic/remove-conditional: `total >= 100` is always false
     = id        m8dfdbb10: `m` and the first 8 hex digits of its fingerprint, 8dfdbb10097bc09e, a
-                SHA-256 of the package, function, operator, site and change
+                SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
     = site      `total >= 100` in Pricing.discount, line 12, column 8: the function's site 1,
                 counting from 1 in source order
