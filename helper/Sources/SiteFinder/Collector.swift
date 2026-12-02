@@ -89,6 +89,7 @@ final class Collector {
   /// Why `candidate` can't change what the code does, by the first rule that proves it.
   private func equivalence(of candidate: Candidate, in declaration: Syntax) -> String? {
     Guarded.reason(for: candidate, in: declaration) ?? Edge.reason(for: candidate, in: declaration)
+      ?? NeverNegative.reason(for: candidate, in: declaration)
   }
 
   /// Sites in the order they're read: by place, then by operator and replacement.
