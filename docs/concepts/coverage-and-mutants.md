@@ -95,18 +95,22 @@ These check the results: what each order costs, and what goes on the receipt.
 }
 ```
 
-The Swift toolchain's `llvm-cov` measures their coverage, from a test run with coverage on. On
-Linux the tests are in `checkoutPackageTests.xctest`; on macOS, in that bundle's
-`Contents/MacOS/checkoutPackageTests`:
+The Swift toolchain's `llvm-cov` measures their coverage, from a test run with coverage on, one
+test at a time: its counters aren't atomic, so tests side by side can lose a count and show a line
+as missed. On Linux the tests are in `checkoutPackageTests.xctest`:
 
 ```sh
-swift test --enable-code-coverage --package-path samples/checkout
+swift test --enable-code-coverage --no-parallel \
+  --package-path samples/checkout
 llvm-cov export -format=lcov -summary-only \
   -instr-profile \
   samples/checkout/.build/debug/codecov/default.profdata \
   samples/checkout/.build/debug/checkoutPackageTests.xctest \
   -ignore-filename-regex='(\.build|Tests)/'
 ```
+
+On macOS, `llvm-cov` is Xcode's, run as `xcrun llvm-cov`, and the tests are in that bundle's
+`Contents/MacOS/checkoutPackageTests`.
 
 With the tests that check too little:
 
