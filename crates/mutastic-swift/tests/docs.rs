@@ -661,10 +661,19 @@ fn coverage_step(work: &Path, step: &Step) {
 /// What `llvm-cov` says of the checkout sample's code, as the coverage page runs it: lcov's
 /// summary, which counts lines, functions and branches, and not regions, whose count changes from
 /// one compiler to the next; the work directory shown as the reader's.
+///
+/// The tests run one at a time: LLVM's counters aren't atomic, and some lines' counts are worked
+/// out by subtraction (an `if`'s other side is the function's calls less the times it was taken),
+/// so two tests calling one function side by side can lose a call and show a line as missed.
 fn llvm_cov(work: &Path) -> String {
     let package = work.join("samples/checkout");
     let tested = Command::new("swift")
-        .args(["test", "--enable-code-coverage", "--package-path"])
+        .args([
+            "test",
+            "--enable-code-coverage",
+            "--no-parallel",
+            "--package-path",
+        ])
         .arg(&package)
         .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
         .output()
@@ -675,10 +684,10 @@ fn llvm_cov(work: &Path) -> String {
         String::from_utf8_lossy(&tested.stderr)
     );
     let debug = package.join(".build/debug");
-    let exported = Command::new("llvm-cov")
+    let exported = llvm_cov_command()
         .args(["export", "-format=lcov", "-summary-only", "-instr-profile"])
         .arg(debug.join("codecov/default.profdata"))
-        .arg(debug.join("checkoutPackageTests.xctest"))
+        .arg(tests_binary(&debug.join("checkoutPackageTests.xctest")))
         .arg("-ignore-filename-regex=(\\.build|Tests)/")
         .output()
         .unwrap_or_else(|error| panic!("llvm-cov, which the Swift toolchain has: {error}"));
@@ -688,6 +697,30 @@ fn llvm_cov(work: &Path) -> String {
         String::from_utf8_lossy(&exported.stderr)
     );
     at_home(&String::from_utf8_lossy(&exported.stdout), work)
+}
+
+/// `llvm-cov`: on macOS Xcode's, through `xcrun`, as it isn't on `PATH` there.
+fn llvm_cov_command() -> Command {
+    if cfg!(target_os = "macos") {
+        let mut command = Command::new("xcrun");
+        command.arg("llvm-cov");
+        command
+    } else {
+        Command::new("llvm-cov")
+    }
+}
+
+/// The binary the tests are in: `bundle` itself on Linux, and the executable inside it on macOS,
+/// where an `.xctest` is a bundle directory.
+fn tests_binary(bundle: &Path) -> PathBuf {
+    if bundle.is_dir() {
+        let name = bundle
+            .file_stem()
+            .unwrap_or_else(|| panic!("{} has no name", bundle.display()));
+        bundle.join("Contents/MacOS").join(name)
+    } else {
+        bundle.to_path_buf()
+    }
 }
 
 /// The count lcov gives `key`, `LF:8` read as `8`.
