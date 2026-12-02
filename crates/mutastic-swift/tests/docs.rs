@@ -123,7 +123,8 @@ fn plain(text: &str) -> String {
 const TIMED_ROWS: &[&str] = &["Start at", "Duration", "Test runs"];
 
 /// What changes from run to run or machine to machine, masked: the rows above, timings, times of
-/// day, Swift's version, the number of workers and the fence token an agent's text is drawn in.
+/// day, an estimate's date, Swift's version, the number of workers and the fence token an agent's
+/// text is drawn in.
 fn steady(text: &str) -> String {
     text.lines()
         .map(|line| {
@@ -131,11 +132,24 @@ fn steady(text: &str) -> String {
             let label = bare.trim_start();
             match TIMED_ROWS.iter().find(|row| label.starts_with(*row)) {
                 Some(row) => format!("{row} …"),
-                None => fenced(&masked(line)),
+                None => undated(&fenced(&masked(line))),
             }
         })
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// The date of the run an estimate is from, `from the run of 2 Dec 2026 … UTC`, as `…`.
+fn undated(line: &str) -> String {
+    let lead = "from the run of ";
+    let Some(at) = line.find(lead) else {
+        return line.to_owned();
+    };
+    let start = at + lead.len();
+    match line[start..].find(" UTC") {
+        Some(end) => format!("{}…{}", &line[..start], &line[start + end..]),
+        None => line.to_owned(),
+    }
 }
 
 /// The agent format's fence, `mutastic-data 3f9a0c1e`, whose token each run draws anew.
