@@ -7,13 +7,13 @@
 
 [2m Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing[0m
 
- [2m    Files[0m  [32m[1m0 clean[0m[0m[2m | [0m[1;31m[1m1 with misses[0m[0m[2m (1)[0m
+ [2m    Files[0m  [32m[1m0 clean[0m[0m[2m | [0m[1;31m[1m1 with misses[0m[0m
  [2m  Mutants[0m  [32m✓ [1m10 caught[0m[0m[2m · [0m[1;31m✗ [1m1 missed[0m[0m[2m (11)[0m
  [2m Worst at[0m  Pricing.discount() 1 ✗
  [2m    Build[0m  one build of every mutant, 1 round (build)
  [2mTest runs[0m  14[2m (33 without coverage selection)[0m
- [2m Start at[0m  17:22:08
- [2m Duration[0m  9.2s [2m(setup 346ms, build 8.6s, coverage 44ms, mutants 138ms, checking 42ms, reports 57ms)[0m
+ [2m Start at[0m  22:29:08
+ [2m Duration[0m  826ms [2m(setup 28ms, build 592ms, coverage 23ms, mutants 114ms, checking 21ms, reports 23ms)[0m
  [2m    Tests[0m  3 on swift 6.3.3 · 4 workers
  [2m  Reports[0m  samples/pricing/.build/mutastic/mutation.json[2m · [0msamples/pricing/.build/mutastic/mutation.html
  [2m    Score[0m  [32m[1m90.9%[0m[0m  [42;30;1m PASS [0m [32m1 missed, above the threshold of 80.[0m

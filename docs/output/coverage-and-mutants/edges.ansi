@@ -1,10 +1,10 @@
 
- [2m    Files[0m  [32m[1m1 clean[0m[0m[2m (1)[0m
+ [2m    Files[0m  [32m[1m1 clean[0m[0m
  [2m  Mutants[0m  [32m✓ [1m10 caught[0m[0m[2m (10)[0m
  [2m    Build[0m  one build of every mutant, 1 round (build)
  [2mTest runs[0m  34[2m (40 without coverage selection)[0m
- [2m Start at[0m  18:51:49
- [2m Duration[0m  1.2s [2m(setup 33ms, build 985ms, coverage 23ms, mutants 95ms, reports 24ms)[0m
+ [2m Start at[0m  22:29:14
+ [2m Duration[0m  1.2s [2m(setup 27ms, build 980ms, coverage 23ms, mutants 92ms, reports 23ms)[0m
  [2m    Tests[0m  4 on swift 6.3.3 · 4 workers
  [2m  Reports[0m  samples/checkout/.build/mutastic/mutation.json[2m · [0msamples/checkout/.build/mutastic/mutation.html
  [2m    Score[0m  [32m[1m100.0%[0m[0m  [42;30;1m PASS [0m [32mEvery mutant was caught.[0m  [32m▲ 10.0 vs last run[0m[2m (code changed)[0m

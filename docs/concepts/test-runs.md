@@ -66,12 +66,12 @@ mutastic run samples/pricing --since=HEAD
 <!-- output: concepts/nothing-to-run -->
 ```text
 
-    Files  0 clean (0)
+    Files  0 clean
   Mutants  ✓ 0 caught (0)
   Changed  0 lines in 0 files since HEAD
     Build  nothing built: no mutant to run
- Start at  17:48:30
- Duration  69ms (setup 69ms)
+ Start at  22:28:55
+ Duration  23ms (setup 23ms)
     Tests  none ran: no mutant to run
     Score  none   PASS  Nothing to measure: no mutants to score.
 ```

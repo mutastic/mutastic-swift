@@ -17,12 +17,12 @@ path = "src/main.rs"
 [dependencies]
 # What every edition shares: the model of a run, its parts' traits, the reports and the commands.
 # Taken from mutastic-rs's repository at a commit; moved forward on purpose.
-mutastic-core = { git = "https://github.com/mutastic/mutastic-rs", rev = "584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa" }
+mutastic-core = { git = "https://github.com/mutastic/mutastic-rs", rev = "1fc42e0ce659e1527ec1bdf8c8657409454ba598" }
 # The terminal: its width, its keys and the signals that stop a run, the family's one crate with
 # unsafe code, at the same commit.
-mutastic-terminal = { git = "https://github.com/mutastic/mutastic-rs", rev = "584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa" }
+mutastic-terminal = { git = "https://github.com/mutastic/mutastic-rs", rev = "1fc42e0ce659e1527ec1bdf8c8657409454ba598" }
 # What the core's output writes with: a word as a shell takes it, for the command a refusal offers.
-mutastic-output = { git = "https://github.com/mutastic/mutastic-rs", rev = "584711939a8eb3ae5f39ee0a4df7cb9f24ff10fa" }
+mutastic-output = { git = "https://github.com/mutastic/mutastic-rs", rev = "1fc42e0ce659e1527ec1bdf8c8657409454ba598" }
 serde_json = "1"
 # The hashes a run's records are keyed by, as the core makes its own: already the core's.
 sha2 = "0.10"

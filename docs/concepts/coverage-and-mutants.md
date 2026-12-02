@@ -165,13 +165,13 @@ mutastic run samples/checkout --format=concise
 
  Next: mutastic verify <id> samples/checkout · mutastic run --only=<id> samples/checkout · mutastic explain <id> samples/checkout
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 3 caught · ✗ 7 missed (10)
   Worst at  Checkout.discount() 4 ✗ · Checkout.pay() 3 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  17 (20 without coverage selection)
-  Start at  18:51:35
-  Duration  6.1s (setup 34ms, build 5.9s, coverage 22ms, mutants 114ms, checking 21ms, reports 20ms)
+  Start at  22:29:00
+  Duration  6.2s (setup 34ms, build 6.0s, coverage 22ms, mutants 115ms, checking 21ms, reports 19ms)
      Tests  2 on swift 6.3.3 · 4 workers
    Reports  samples/checkout/.build/mutastic/mutation.json · samples/checkout/.build/mutastic/mutation.html
      Score  30.0%   FAIL  Below the threshold of 80: 7 missed, 0 not covered.
@@ -228,13 +228,13 @@ mutastic run samples/checkout
 
  Next: mutastic verify <id> samples/checkout · mutastic run --only=<id> samples/checkout · mutastic explain <id> samples/checkout
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 9 caught · ✗ 1 missed (10)
   Worst at  Checkout.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  17 (20 without coverage selection)
-  Start at  18:51:46
-  Duration  1.2s (setup 30ms, build 985ms, coverage 22ms, mutants 93ms, checking 21ms, reports 23ms)
+  Start at  22:29:11
+  Duration  1.1s (setup 28ms, build 917ms, coverage 22ms, mutants 92ms, checking 21ms, reports 20ms)
      Tests  2 on swift 6.3.3 · 4 workers
    Reports  samples/checkout/.build/mutastic/mutation.json · samples/checkout/.build/mutastic/mutation.html
      Score  90.0%   PASS  1 missed, above the threshold of 80.  ▲ 60.0 vs last run (code changed)
@@ -269,12 +269,12 @@ mutastic run samples/checkout
 <!-- output: coverage-and-mutants/edges -->
 ```text
 
-     Files  1 clean (1)
+     Files  1 clean
    Mutants  ✓ 10 caught (10)
      Build  one build of every mutant, 1 round (build)
  Test runs  34 (40 without coverage selection)
-  Start at  18:51:49
-  Duration  1.2s (setup 33ms, build 985ms, coverage 23ms, mutants 95ms, reports 24ms)
+  Start at  22:29:14
+  Duration  1.2s (setup 27ms, build 980ms, coverage 23ms, mutants 92ms, reports 23ms)
      Tests  4 on swift 6.3.3 · 4 workers
    Reports  samples/checkout/.build/mutastic/mutation.json · samples/checkout/.build/mutastic/mutation.html
      Score  100.0%   PASS  Every mutant was caught.  ▲ 10.0 vs last run (code changed)
@@ -407,12 +407,12 @@ mutastic run samples/checkout --operators=stronger
 <!-- output: coverage-and-mutants/stronger -->
 ```text
 
-     Files  1 clean (1)
+     Files  1 clean
    Mutants  ✓ 23 caught (23)
      Build  one build of every mutant, 1 round (build)
  Test runs  80 (92 without coverage selection)
-  Start at  18:51:52
-  Duration  1.2s (setup 32ms, build 913ms, coverage 23ms, mutants 202ms, reports 28ms)
+  Start at  22:29:17
+  Duration  1.2s (setup 29ms, build 844ms, coverage 23ms, mutants 221ms, reports 25ms)
      Tests  4 on swift 6.3.3 · 4 workers
    Reports  samples/checkout/.build/mutastic/mutation.json · samples/checkout/.build/mutastic/mutation.html
      Score  100.0%   PASS  Every mutant was caught.  · not compared with the last run, which used other operators (defaults)

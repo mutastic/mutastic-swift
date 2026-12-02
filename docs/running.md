@@ -141,13 +141,13 @@ mutastic run samples/pricing --format=brief
 
  Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 10 caught · ✗ 1 missed (11)
   Worst at  Pricing.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  14 (33 without coverage selection)
-  Start at  17:21:44
-  Duration  7.4s (setup 319ms, build 6.8s, coverage 24ms, mutants 134ms, checking 26ms, reports 26ms)
+  Start at  22:29:03
+  Duration  1.2s (setup 30ms, build 990ms, coverage 22ms, mutants 133ms, checking 22ms, reports 25ms)
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.
@@ -173,13 +173,13 @@ mutastic run samples/pricing --format=grouped
 
  Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 10 caught · ✗ 1 missed (11)
   Worst at  Pricing.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  14 (33 without coverage selection)
-  Start at  17:22:08
-  Duration  9.2s (setup 346ms, build 8.6s, coverage 44ms, mutants 138ms, checking 42ms, reports 57ms)
+  Start at  22:29:08
+  Duration  826ms (setup 28ms, build 592ms, coverage 23ms, mutants 114ms, checking 21ms, reports 23ms)
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.
@@ -201,13 +201,13 @@ mutastic run samples/pricing --format=concise
 
  Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 10 caught · ✗ 1 missed (11)
   Worst at  Pricing.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  14 (33 without coverage selection)
-  Start at  03:13:32
-  Duration  7.5s (setup 300ms, build 6.9s, coverage 30ms, mutants 126ms, checking 26ms, reports 2ms)
+  Start at  22:29:06
+  Duration  828ms (setup 27ms, build 578ms, coverage 22ms, mutants 132ms, checking 22ms, reports 22ms)
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.

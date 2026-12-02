@@ -67,13 +67,13 @@ against the tests that reach it. One mutant gets past them:
 
  Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
 
-     Files  0 clean | 1 with misses (1)
+     Files  0 clean | 1 with misses
    Mutants  ✓ 10 caught · ✗ 1 missed (11)
   Worst at  Pricing.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  14 (33 without coverage selection)
-  Start at  10:35:20
-  Duration  5.9s (setup 34ms, build 5.6s, coverage 22ms, mutants 115ms, checking 22ms, reports 22ms)
+  Start at  22:28:54
+  Duration  7.3s (setup 35ms, build 7.1s, coverage 22ms, mutants 115ms, checking 22ms, reports 23ms)
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.
@@ -141,12 +141,12 @@ mutastic run samples/pricing
 <!-- output: getting-started/run-again -->
 ```text
 
-     Files  1 clean (1)
+     Files  1 clean
    Mutants  ✓ 11 caught (11)
      Build  one build of every mutant, 1 round (build)
  Test runs  19 (44 without coverage selection)
-  Start at  01:32:21
-  Duration  1.7s (setup 159ms, build 1.1s, coverage 28ms, mutants 239ms, reports 2ms)
+  Start at  22:29:05
+  Duration  1.3s (setup 34ms, build 988ms, coverage 23ms, mutants 135ms, reports 24ms)
      Tests  4 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  100.0%   PASS  Every mutant was caught.  ▲ 9.1 vs last run (code changed)
