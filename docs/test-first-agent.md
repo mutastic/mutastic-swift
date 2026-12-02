@@ -12,7 +12,7 @@ Working test-first helps. A test that has to fail first is a test that checks so
 and green are the agent's own word. This page gives an agent the cycle from
 [Working test-first](test-first.md) in a few lines for its instructions, then shows what mutastic
 tells it at each step, what the gate holds it to before it can say it's done, and where you come
-in.
+in. At the end is a real session on the pricing sample, as it was recorded.
 
 ## Before you start
 
@@ -65,8 +65,8 @@ won't change.
 
 ### What you type
 
-The agent starts from what you tell it, so tell it what you want, as you'd tell a colleague. For
-the cycle below, the prompt is the spec:
+The agent starts from what you tell it, so tell it what you want, as you'd tell a colleague. This
+is the prompt the [recorded session](#a-recorded-session) started from, word for word:
 
 > **Your prompt:** Loyal customers get 5 off orders of 30 or more. Add it to Pricing as loyaltyCredit(total:), which returns the credit.
 
@@ -296,3 +296,36 @@ gate checks again when it next stops:
 
 > **Example reply:** Orders under 30 get nothing. Write the test at 29 the card asks for, and
 > prove it with the card's verify.
+
+## A recorded session
+
+One run of Claude Code on a copy of the pricing sample, with the snippet above as its
+`CLAUDE.md`, the mutastic plugin loaded and its hooks on. It's shown as it was recorded, not
+picked from several, and not run again by the docs' tests, which only check it's the session this
+page says: what a later mutastic prints may differ. Every step, with what each command printed,
+is in [sessions/test-first-agent.json](sessions/test-first-agent.json).
+
+- **Recorded** 2026-12-02, with Claude Code 2.1.326 and the model `claude-sonnet-5-5`, and
+  mutastic 1.5.0, its Swift edition built from this repository at ca824e8; the plugin from
+  tasticlabs/plugins at 14350a8.
+- **Cost** $0.15, in 14 turns and 57 seconds.
+
+It started from the spec as its prompt, and the gate opened. It tried to write a stub and its
+first test with a script, which the session's permissions didn't allow, so it used its edit tools:
+a stub that returns 0, and one test, at 60. The test failed. Then an `if` at 30, the tests green,
+and mutastic on the cycle's lines: the two cards and the line no test reaches that
+[Mutate](#mutate) shows, with the same ids. It checked each card's value against the spec, wrote
+a test at 30 and one at 29, proved them with the cards' `verify`, ran mutastic again, every mutant
+caught, and committed. The gate passed at the first check.
+
+What happened, plainly:
+
+- **It kept the order.** Its test failed against the stub before the code that passes it, and
+  the cards' tests came after mutastic, as the cycle has them.
+- **It wrote more than the least code.** With one test at 60, `return 5` passes; it wrote the
+  whole `if` at once. The cards showed what its one test didn't check of the `if`: its edge, and
+  its other side.
+- **It checked the cards against the spec** before writing their tests: an order of 30 gets 5,
+  and one of 29 gets nothing.
+- **It said what the spec left open**: the method has no notion of who's loyal. That's yours to
+  answer.
