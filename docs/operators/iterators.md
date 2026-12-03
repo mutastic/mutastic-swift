@@ -10,7 +10,9 @@ Operators that change a chain over a collection: how it matches, and what it lea
 The mutants each makes, on `samples/operators/Sources/Operators/Iterators.swift`:
 
 ```sh
-mutastic mutants samples/operators --at=Sources/Operators/Iterators.swift:1-99 --operators=stream/swap-match,stream/remove-stage
+mutastic mutants samples/operators \
+  --at=Sources/Operators/Iterators.swift:1-99 \
+  --operators=stream/swap-match,stream/remove-stage
 ```
 
 <!-- output: operators/iterators -->

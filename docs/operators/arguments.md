@@ -9,7 +9,9 @@ Operators that change what a call is given.
 The mutants each makes, on `samples/operators/Sources/Operators/Arguments.swift`:
 
 ```sh
-mutastic mutants samples/operators --at=Sources/Operators/Arguments.swift:1-99 --operators=mutastic/boolean-constant
+mutastic mutants samples/operators \
+  --at=Sources/Operators/Arguments.swift:1-99 \
+  --operators=mutastic/boolean-constant
 ```
 
 <!-- output: operators/arguments -->

@@ -12,7 +12,10 @@ Operators that leave something out: a call, an assignment or a write to a proper
 The mutants each makes, on `samples/operators/Sources/Operators/Calls.swift`:
 
 ```sh
-mutastic mutants samples/operators --at=Sources/Operators/Calls.swift:1-99 --operators=mutastic/remove-void-call,mutastic/remove-discarded-call,mutastic/remove-assignment,mutastic/remove-field-write
+mutastic mutants samples/operators \
+  --at=Sources/Operators/Calls.swift:1-99 \
+  --operators=mutastic/remove-void-call,mutastic/remove-discarded-call \
+  --operators=mutastic/remove-assignment,mutastic/remove-field-write
 ```
 
 <!-- output: operators/calls -->

@@ -14,7 +14,11 @@ Operators that change a comparison, a condition, or how two conditions combine. 
 The mutants each makes, on `samples/operators/Sources/Operators/Conditions.swift`:
 
 ```sh
-mutastic mutants samples/operators --at=Sources/Operators/Conditions.swift:1-99 --operators=mutastic/boundary,mutastic/remove-conditional,mutastic/logical-connector,mutastic/comparison,mutastic/other-comparison,swift/remove-guard
+mutastic mutants samples/operators \
+  --at=Sources/Operators/Conditions.swift:1-99 \
+  --operators=mutastic/boundary,mutastic/remove-conditional \
+  --operators=mutastic/logical-connector,mutastic/comparison \
+  --operators=mutastic/other-comparison,swift/remove-guard
 ```
 
 <!-- output: operators/conditions -->
