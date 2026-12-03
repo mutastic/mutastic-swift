@@ -209,7 +209,10 @@ fn masked_words(text: &str) -> String {
         }
         let end = number_end(&chars, i);
         let (masks, after) = timed(&chars, end);
-        if masks || version_after_swift(&out) || workers_after(&chars, end) {
+        if let Some(after) = workers_after(&chars, end) {
+            out.push_str("… workers");
+            i = after;
+        } else if masks || version_after_swift(&out) {
             out.push('…');
             i = if masks { after } else { end };
         } else {
@@ -262,9 +265,30 @@ fn version_after_swift(before: &str) -> bool {
     before.ends_with("swift ")
 }
 
-fn workers_after(chars: &[char], end: usize) -> bool {
-    let after: String = chars[end..].iter().take(7).collect();
-    after.starts_with(" worker")
+/// Where a count of workers ends, its word included, as one machine runs `1 worker` and another
+/// `4 workers`.
+fn workers_after(chars: &[char], end: usize) -> Option<usize> {
+    let word = " worker";
+    let after: String = chars[end..].iter().take(word.len()).collect();
+    if after != word {
+        return None;
+    }
+    let plural = chars.get(end + word.len()) == Some(&'s');
+    Some(end + word.len() + usize::from(plural))
+}
+
+/// A machine with one core runs one worker, as macOS's runners do: the count and its word are
+/// masked together, so a capture taken on more cores still holds.
+#[test]
+fn a_count_of_workers_is_masked_with_its_word() {
+    let one = steady("    Tests  3 on swift 6.3.3 · 1 worker");
+    let four = steady("    Tests  3 on swift 6.2 · 4 workers");
+    assert_eq!(one, four);
+    assert_eq!(one, "    Tests  3 on swift … · … workers");
+    assert_eq!(
+        steady("12 workers, then 3 tests"),
+        "… workers, then 3 tests"
+    );
 }
 
 /// Keeps each capture, or fails naming the ones mutastic now prints otherwise.
