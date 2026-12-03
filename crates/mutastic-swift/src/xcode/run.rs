@@ -229,7 +229,7 @@ fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<Finished> {
             break false;
         }
         let late = deadline.is_some_and(|deadline| Instant::now() >= deadline);
-        if late || mutastic_terminal::stopping() {
+        if late || tastic_terminal::stopping() {
             kill_group(&mut running.child);
             running.finished = true;
             break true;

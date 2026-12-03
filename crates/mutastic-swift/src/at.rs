@@ -14,7 +14,7 @@ use mutastic_core::at::{At, Lines, listed};
 use mutastic_core::failure::{Code, Failure};
 use mutastic_core::project::{Project, slashed};
 use mutastic_core::sites::{Crate, Mutant, line_of, line_starts};
-use mutastic_output::untrusted::shell_word;
+use tastic_output::untrusted::shell_word;
 
 use crate::run::edition::Swift;
 

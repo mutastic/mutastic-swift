@@ -62,7 +62,7 @@ pub fn both(dir: &str, workspace: &Path) -> Failure {
     let opened = xcode::open(workspace)
         .and_then(|opened| Some(opened.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
-    let dir = mutastic_output::untrusted::shell_word(dir);
+    let dir = tastic_output::untrusted::shell_word(dir);
     Refusal::BothBuilds.with(format!(
         "{dir} has a SwiftPM package and an Xcode project, {opened}, both with tests: say which a \
          run uses\n  mutastic run {dir} --build-system=swiftpm\n  mutastic run {dir} \
@@ -257,8 +257,8 @@ fn unchosen_failure(dir: &str, read: &Xcode, unchosen: &Unchosen) -> Failure {
             .map(|name| {
                 format!(
                     "\n  mutastic run {} --scheme={}",
-                    mutastic_output::untrusted::shell_word(dir),
-                    mutastic_output::untrusted::shell_word(name)
+                    tastic_output::untrusted::shell_word(dir),
+                    tastic_output::untrusted::shell_word(name)
                 )
             })
             .collect()
