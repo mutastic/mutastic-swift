@@ -1,15 +1,24 @@
-# The nightly: what pull requests leave out to keep macOS minutes down. The macOS job runs whatever
-# changed, and later the Xcode projects and iOS simulators; both it and the Linux job install the
-# edition as it's released (scripts/installed-check.sh); the corpus job runs mutastic on the
-# pinned public projects in corpus/corpus.yaml, each to the `expect:` it has there. Both are stubs
-# until the engine exists, so this runs only when started by hand, not yet on a schedule:
+# The nightly: what pull requests leave out to keep macOS minutes down. The macOS job runs the
+# clippy and the tests whatever changed, the docs' captures among them, and later the Xcode
+# projects and iOS simulators; both it and the Linux job install the edition as it's released
+# (scripts/installed-check.sh). The corpus job is still a stub: it lists the pinned public
+# projects in corpus/corpus.yaml that the corpus run will take, each to the `expect:` it has there.
 #
-#   gh workflow run nightly.yml
+# Every night, at 03:37 UTC, away from the Java nightly and the Rust corpus at 03:17, and by hand
+# (before a release, on its branch):
+#
+#   gh workflow run nightly.yml [--ref <branch>]
+#
+# The macOS job is most of it (24 minutes on 3 Dec 2026, run 47057172210), and says its minutes
+# on the run's page, so a change that makes them grow shows the night it lands. Standard runners
+# cost nothing while the repository is public; private, macOS's are billed at ten times Linux's.
 #
 # Actions are pinned to a commit: a tag can be moved.
 name: Nightly
 
 on:
+  schedule:
+    - cron: "37 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -65,7 +74,7 @@ jobs:
       - if: always()
         run: |
           minutes=$((($(date +%s) - STARTED + 59) / 60))
-          echo "macOS job: $minutes min, billed at ten times Linux's rate while private" >> "$GITHUB_STEP_SUMMARY"
+          echo "macOS job: $minutes min" >> "$GITHUB_STEP_SUMMARY"
 
   # The edition as it's released, on Linux: built for release, installed, and run with nothing
   # but the install, in the official Swift image as CI's Linux job.
@@ -93,8 +102,8 @@ jobs:
           tool: just@1.59.0
       - run: sh scripts/installed-check.sh
 
-  # A stub: lists the projects the corpus run will take, until the engine can run them. The
-  # Linux-buildable ones run here, in the Swift image; the Xcode ones in the macOS job.
+  # A stub: lists the projects the corpus run will take, until that run is built. The
+  # Linux-buildable ones will run here, in the Swift image; the Xcode ones in the macOS job.
   corpus:
     name: Corpus
     runs-on: ubuntu-latest
