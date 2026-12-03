@@ -24,42 +24,42 @@ use super::parts::{Artifact, ONE_AT_A_TIME, UNCAPTURED};
 use super::red;
 use crate::runner::Library;
 
-/// The terminal, as `mutastic-terminal` reads it: the family's one crate with unsafe code, which
+/// The terminal, as `tastic-terminal` reads it: the family's one crate with unsafe code, which
 /// this crate leaves to it.
 #[derive(Debug)]
 pub struct Tty;
 
 impl Terminal for Tty {
-    type Guard = mutastic_terminal::Guard;
-    type Keys = mutastic_terminal::Keys;
-    const TAB_CLEARED: &'static str = mutastic_terminal::TAB_CLEARED;
+    type Guard = tastic_terminal::Guard;
+    type Keys = tastic_terminal::Keys;
+    const TAB_CLEARED: &'static str = tastic_terminal::TAB_CLEARED;
 
-    fn guard() -> mutastic_terminal::Guard {
-        mutastic_terminal::Guard::take()
+    fn guard() -> tastic_terminal::Guard {
+        tastic_terminal::Guard::take()
     }
-    fn keys() -> mutastic_terminal::Keys {
-        mutastic_terminal::Keys::listen()
+    fn keys() -> tastic_terminal::Keys {
+        tastic_terminal::Keys::listen()
     }
-    fn listening(keys: &mutastic_terminal::Keys) -> bool {
+    fn listening(keys: &tastic_terminal::Keys) -> bool {
         keys.listening()
     }
     fn tab_progress(var: impl Fn(&str) -> Option<String>) -> bool {
-        mutastic_terminal::tab_progress(var)
+        tastic_terminal::tab_progress(var)
     }
     fn tab_shown(shown: bool) {
-        mutastic_terminal::tab_shown(shown);
+        tastic_terminal::tab_shown(shown);
     }
     fn listen_for_signals() {
-        mutastic_terminal::listen_for_signals();
+        tastic_terminal::listen_for_signals();
     }
     fn stopping() -> bool {
-        mutastic_terminal::stopping()
+        tastic_terminal::stopping()
     }
     fn asked() -> bool {
-        mutastic_terminal::asked()
+        tastic_terminal::asked()
     }
     fn width() -> Option<usize> {
-        mutastic_terminal::width()
+        tastic_terminal::width()
     }
 }
 

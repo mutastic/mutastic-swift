@@ -224,7 +224,7 @@ pub fn enumerate(xctestrun: &Path, destination: &Destination, output: &Path) -> 
 pub fn shown(arguments: &[OsString]) -> String {
     let words: Vec<String> = arguments
         .iter()
-        .map(|argument| mutastic_output::untrusted::shell_word(&argument.to_string_lossy()))
+        .map(|argument| tastic_output::untrusted::shell_word(&argument.to_string_lossy()))
         .collect();
     format!("xcodebuild {}", words.join(" "))
 }

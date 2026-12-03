@@ -195,7 +195,7 @@ fn beside(typed: &str, line: &Line) -> Option<String> {
         .filter(|folder| !folder.starts_with('.'))
         .collect();
     folders.sort();
-    let close = mutastic_output::similar::closest(name, folders.iter().map(String::as_str))?;
+    let close = tastic_output::similar::closest(name, folders.iter().map(String::as_str))?;
     let instead = match parent {
         "." if !typed.starts_with("./") => close.to_owned(),
         "/" => format!("/{close}"),

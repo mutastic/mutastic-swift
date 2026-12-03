@@ -683,7 +683,7 @@ fn stalled_build(project: &Project<Swift>, stalled: &settle::Stalled) -> Failure
     let xcode = crate::project::xcode::open(&project.workspace).map(|_| {
         format!(
             ": its Xcode project builds it for its platform\n  mutastic run {} --build-system=xcode",
-            mutastic_output::untrusted::shell_word(&project.given)
+            tastic_output::untrusted::shell_word(&project.given)
         )
     });
     crate::run::xcode::Refusal::AppleOnly.with(format!(
@@ -701,7 +701,7 @@ fn no_bundle(project: &Project<Swift>) -> Failure {
             opened
                 .file_name()
                 .map_or(String::new(), |name| name.to_string_lossy().into_owned()),
-            mutastic_output::untrusted::shell_word(&project.given)
+            tastic_output::untrusted::shell_word(&project.given)
         )
     });
     Code::NoTests.with(format!(

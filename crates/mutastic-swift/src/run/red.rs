@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use mutastic_core::parts::{Outcome, Test};
-use mutastic_output::untrusted::{escape, shell_word};
+use tastic_output::untrusted::{escape, shell_word};
 
 use super::xcode::XcodeRun;
 use crate::xcode::xcodebuild::Destination;
