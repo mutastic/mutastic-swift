@@ -11,7 +11,9 @@ Operators that change what a function gives back, or what happens when the code 
 The mutants each makes, on `samples/operators/Sources/Operators/Returns.swift`:
 
 ```sh
-mutastic mutants samples/operators --at=Sources/Operators/Returns.swift:1-99 --operators=mutastic/return-value,mutastic/unwrap-try,swift/try-nil
+mutastic mutants samples/operators \
+  --at=Sources/Operators/Returns.swift:1-99 \
+  --operators=mutastic/return-value,mutastic/unwrap-try,swift/try-nil
 ```
 
 <!-- output: operators/returns -->

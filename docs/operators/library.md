@@ -12,7 +12,10 @@ Operators that swap a standard library method for its counterpart: the other end
 The mutants each makes, on `samples/operators/Sources/Operators/Library.swift`:
 
 ```sh
-mutastic mutants samples/operators --at=Sources/Operators/Library.swift:1-99 --operators=library/swap-string,library/swap-math,library/swap-ends,library/swap-index-of
+mutastic mutants samples/operators \
+  --at=Sources/Operators/Library.swift:1-99 \
+  --operators=library/swap-string,library/swap-math,library/swap-ends \
+  --operators=library/swap-index-of
 ```
 
 <!-- output: operators/library -->

@@ -1126,14 +1126,29 @@ const FAMILIES: &[&str] = &[
     "options",
 ];
 
-/// The `mutastic mutants` line an operator page shows, as its words after `mutastic`.
+/// The `mutastic mutants` command an operator page shows, as its words after `mutastic`: a line
+/// that ends in ` \` goes on on the next, as in a shell.
 fn listing_of(family: &str) -> Vec<String> {
     let text = read(&docs().join(format!("operators/{family}.md")));
-    let line = text
+    let mut lines = text
         .lines()
-        .find(|line| line.starts_with("mutastic mutants samples/operators "))
-        .unwrap_or_else(|| panic!("operators/{family}.md shows no mutants line"));
-    line.split_whitespace().skip(1).map(str::to_owned).collect()
+        .skip_while(|line| !line.starts_with("mutastic mutants samples/operators "));
+    let mut words = Vec::new();
+    for line in lines.by_ref() {
+        let (line, goes_on) = match line.strip_suffix(" \\") {
+            Some(line) => (line, true),
+            None => (line, false),
+        };
+        words.extend(line.split_whitespace().map(str::to_owned));
+        if !goes_on {
+            break;
+        }
+    }
+    assert!(
+        !words.is_empty(),
+        "operators/{family}.md shows no mutants line"
+    );
+    words.into_iter().skip(1).collect()
 }
 
 /// Each operator page's list of mutants: the command it shows, run on the operators sample.
@@ -1158,11 +1173,20 @@ fn every_operator_has_its_family_on_its_page() {
     let mut listed = BTreeSet::new();
     for family in FAMILIES {
         let words = listing_of(family);
-        let operators = words
+        let operators: Vec<&str> = words
             .iter()
-            .find_map(|word| word.strip_prefix("--operators="))
-            .unwrap_or_else(|| panic!("operators/{family}.md names no operators"));
-        listed.extend(operators.split(',').map(str::to_owned));
+            .filter_map(|word| word.strip_prefix("--operators="))
+            .collect();
+        assert!(
+            !operators.is_empty(),
+            "operators/{family}.md names no operators"
+        );
+        listed.extend(
+            operators
+                .iter()
+                .flat_map(|given| given.split(','))
+                .map(str::to_owned),
+        );
     }
     let every: BTreeSet<String> = mutastic_swift::run::edition::OPERATORS
         .iter()

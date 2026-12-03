@@ -11,7 +11,9 @@ Operators that change how an optional is unwrapped: its default, or a chain thro
 The mutants each makes, on `samples/operators/Sources/Operators/Options.swift`:
 
 ```sh
-mutastic mutants samples/operators --at=Sources/Operators/Options.swift:1-99 --operators=optional/no-default,optional/always-default,swift/chain-nil
+mutastic mutants samples/operators \
+  --at=Sources/Operators/Options.swift:1-99 \
+  --operators=optional/no-default,optional/always-default,swift/chain-nil
 ```
 
 <!-- output: operators/options -->

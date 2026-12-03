@@ -12,7 +12,10 @@ Operators that change a calculation: its operator, a sign, or the bits it combin
 The mutants each makes, on `samples/operators/Sources/Operators/Arithmetic.swift`:
 
 ```sh
-mutastic mutants samples/operators --at=Sources/Operators/Arithmetic.swift:1-99 --operators=mutastic/math,mutastic/other-arithmetic,mutastic/remove-negation,mutastic/bitwise
+mutastic mutants samples/operators \
+  --at=Sources/Operators/Arithmetic.swift:1-99 \
+  --operators=mutastic/math,mutastic/other-arithmetic,mutastic/remove-negation \
+  --operators=mutastic/bitwise
 ```
 
 <!-- output: operators/arithmetic -->
