@@ -548,6 +548,19 @@ fn the_contract_names_this_edition_and_its_ids_are_one_each() {
     assert_eq!(ids.len(), all, "a difference's id is used twice");
 }
 
+#[test]
+fn the_contract_has_a_provenance() {
+    let provenance = contract()["provenance"]
+        .as_str()
+        .expect("the contract has no provenance");
+    assert!(
+        Regex::new("^sha256:[0-9a-f]{64}$")
+            .unwrap()
+            .is_match(provenance),
+        "the contract's provenance is {provenance}"
+    );
+}
+
 /// Every arid reason the site finder gives, from its sources: `"arid: only writes output"`.
 fn site_finder_reasons() -> Vec<String> {
     let quoted = Regex::new(r#""(arid: [^"\\]+)""#).unwrap();
