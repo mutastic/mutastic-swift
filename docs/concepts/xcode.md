@@ -20,7 +20,8 @@ Every mutant is written into a copy of the project, as for a package, and the co
 with `xcodebuild build-for-testing`. Each mutant's tests then run with
 `xcodebuild test-without-building`, one `-only-testing` for each test it needs. The build:
 
-- goes in `.build/mutastic/derived-data`, never your own DerivedData;
+- goes in `.build/mutastic/derived-data`, and each test run's logs in `.build/mutastic` too,
+  never in your own DerivedData;
 - is built with signing off (`CODE_SIGNING_ALLOWED=NO`), so it needs no certificate;
 - runs iOS tests with parallel testing off, as Xcode's simulator clones take minutes and
   gigabytes each.
