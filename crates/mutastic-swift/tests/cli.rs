@@ -160,6 +160,46 @@ fn at_takes_the_mutants_on_a_line() {
     assert_eq!(ids, ["m8dfdbb10", "mee8738a6", "m86f9a31d"], "{stdout}");
 }
 
+/// The transfers sample's mutants keep their ids: users' ignores and baselines name them.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn the_transfers_sample_keeps_its_ids() {
+    let transfers =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/transfers");
+    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        .args(["mutants", "--operators=all"])
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .current_dir(transfers)
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let ids: Vec<&str> = stdout
+        .lines()
+        .filter_map(|line| line.split_whitespace().next())
+        .filter(|word| word.starts_with('m') && word.len() == 9)
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "ma1d3d322",
+            "mf1324cbf",
+            "m2dbd48ca",
+            "mc2562a20",
+            "mf3e34b58",
+            "m716127f1",
+            "mb304461c",
+            "m4db36c5a",
+            "m38b6c713",
+        ],
+        "{stdout}"
+    );
+}
+
 /// A line with no mutant on it is refused, with the nearest lines that have one and the command
 /// that lists them, never a run of none; and a file mutastic doesn't mutate is named as such.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
