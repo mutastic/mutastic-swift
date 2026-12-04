@@ -314,9 +314,11 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
     );
     let arm = site.arm.start..site.arm.end;
     let (site_range, replacement, form) = match site.shape {
+        // An insert holds its own switch, which the form writes; the mutant's replacement, which
+        // its card, its report and its event show, is what that is while it's live.
         Shape::Insert => (
             site.change.start..site.change.start,
-            site.replacement.clone(),
+            site.replacement.replace(INSERTED_OFF, "false"),
             Form::Insert {
                 text: site.replacement.clone(),
             },
@@ -360,6 +362,9 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
     mutant.twin_keys = vec![twins::code_key(&mutant)];
     mutant
 }
+
+/// An insert's switch, as the site finder writes it: `false` while the mutant is live.
+const INSERTED_OFF: &str = "!__mutastic.on({n})";
 
 /// The site's own change, when the core's claim, read from the change's words, isn't the edit the
 /// arm makes: a returned value claimed for its whole `return` statement, or an operator written
@@ -1217,29 +1222,49 @@ mod tests {
         assert_eq!(written(&numbered), written(&direct));
     }
 
+    /// The site finder's recorded sites of `fixture`, in `helper/Fixtures`, and a project they're
+    /// read in.
+    fn recorded(fixture: &str) -> (Project<Swift>, sites::FileSites) {
+        let (mut project, _) = pricing();
+        let dir = project.workspace.join("helper/Fixtures");
+        let json =
+            std::fs::read_to_string(dir.join(fixture)).unwrap_or_else(|error| panic!("{error}"));
+        let file =
+            sites::read_file(&json.replace('\n', " ")).unwrap_or_else(|error| panic!("{error}"));
+        project.workspace = dir;
+        (project, file)
+    }
+
     /// The card's `+` line and the report's replacement are the claim: written into the original,
-    /// it gives the arm the switch puts in, `return 0` for a returned value, never a bare `0`.
+    /// it gives the code the mutant runs, `return 0` for a returned value, never a bare `0`, and
+    /// `if let user, false` for a binding, never the switch that stands for `false`.
     #[test]
     fn a_mutants_claim_is_the_code_its_arm_puts_in() {
-        let (project, file) = pricing();
-        let mut found = Crate::default();
-        add_file(&mut found, &project, &file, OPERATORS);
-        let text = &found.files[0].text;
-        let mut returns = 0;
-        for mutant in &found.mutants {
-            let (range, with) = mutant.claim();
-            let claimed = format!("{}{with}{}", &text[..range.start], &text[range.end..]);
-            let site = &mutant.site;
-            let armed = format!(
-                "{}{}{}",
-                &text[..site.start],
-                mutant.replacement,
-                &text[site.end..]
-            );
-            assert_eq!(claimed, armed, "{} {}", mutant.id, mutant.operator);
-            returns += usize::from(mutant.operator == "mutastic/return-value");
+        let mut kinds = BTreeSet::new();
+        for (project, file) in [pricing(), recorded("conditions.json")] {
+            let mut found = Crate::default();
+            add_file(&mut found, &project, &file, OPERATORS);
+            let text = &found.files[0].text;
+            for mutant in &found.mutants {
+                let (range, with) = mutant.claim();
+                let claimed = format!("{}{with}{}", &text[..range.start], &text[range.end..]);
+                let site = &mutant.site;
+                let armed = format!(
+                    "{}{}{}",
+                    &text[..site.start],
+                    mutant.replacement,
+                    &text[site.end..]
+                );
+                assert_eq!(claimed, armed, "{} {}", mutant.id, mutant.operator);
+                assert!(!with.contains("__mutastic"), "{} {with}", mutant.id);
+                kinds.insert(match mutant.form {
+                    Form::Insert { .. } => "insert",
+                    _ if mutant.operator == "mutastic/return-value" => "return",
+                    _ => "other",
+                });
+            }
         }
-        assert!(returns > 0, "the sample has returned values");
+        assert_eq!(kinds.len(), 3, "the fixtures have each kind: {kinds:?}");
     }
 
     #[test]
