@@ -25,6 +25,10 @@ with `xcodebuild build-for-testing`. Each mutant's tests then run with
 - runs iOS tests with parallel testing off, as Xcode's simulator clones take minutes and
   gigabytes each.
 
+What follows `--` goes to `xcodebuild build-for-testing`: build settings, `NAME=value`, and its
+options, such as `-jobs 2`. One that would choose what mutastic chooses, such as `-scheme`,
+`-destination` or `-only-testing`, is refused by name.
+
 An Xcode project takes longer than a package: the build, the simulator and `xcodebuild`'s start-up
 each cost time, and a mutant's run starts `xcodebuild` again. Run it on the files you changed
 with `--since`, or split it across CI jobs with `--shard`.

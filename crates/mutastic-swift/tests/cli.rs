@@ -272,6 +272,34 @@ fn a_build_argument_that_fights_mutastic_is_refused() {
     );
 }
 
+/// An Xcode project's arguments are xcodebuild's: a build setting and `-jobs` are taken, and one
+/// that chooses what mutastic chooses is refused as xcodebuild's.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn an_xcode_projects_build_arguments_are_xcodebuilds() {
+    let hosted =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode/hosted");
+    let mutants = |args: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+            .arg("mutants")
+            .args(args)
+            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .current_dir(&hosted)
+            .output()
+            .unwrap_or_else(|error| panic!("{error}"));
+        let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+        (output.status.code(), stderr)
+    };
+    let (code, stderr) = mutants(&["--", "SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI", "-jobs", "2"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    let (code, stderr) = mutants(&["--", "-destination", "platform=macOS"]);
+    assert_eq!(code, Some(2), "{stderr}");
+    assert!(
+        stderr.contains("-destination can't be passed to xcodebuild"),
+        "{stderr}"
+    );
+}
+
 /// What follows `--` reaches `swift build`: an option it doesn't take fails the build, where the
 /// same run without it passes.
 #[cfg(any(target_os = "linux", target_os = "macos"))]

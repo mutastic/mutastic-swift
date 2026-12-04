@@ -37,33 +37,66 @@ pub fn typed(arguments: Vec<String>) {
     let _ = TYPED.set(arguments);
 }
 
-/// Settles what `swift build` gets, refusing what fights how mutastic drives it. `configured` is
-/// the file's, each with where it's written.
+static CONFIGURED: OnceLock<Vec<(String, String)>> = OnceLock::new();
+
+/// The command the arguments go to: `swift build` for a package, `xcodebuild` for an Xcode
+/// project. Each has its own options, so each refuses its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tool {
+    SwiftBuild,
+    Xcodebuild,
+}
+
+impl Tool {
+    fn name(self) -> &'static str {
+        match self {
+            Tool::SwiftBuild => "swift build",
+            Tool::Xcodebuild => "xcodebuild",
+        }
+    }
+}
+
+/// Settles what the build gets. `configured` is the file's, each with where it's written. They're
+/// checked by [`check_for`] once the project says which command builds it.
 pub fn settle(configured: Option<&[(String, String)]>) -> Result<(), Failure> {
-    let words = chosen(TYPED.get().map(Vec::as_slice), variable(), configured)?;
+    let _ = CONFIGURED.set(configured.unwrap_or_default().to_vec());
+    let words = chosen(TYPED.get().map(Vec::as_slice), variable(), configured, None)?;
     let _ = WORDS.set(words);
     Ok(())
 }
 
-/// The arguments, from the first of `typed`, `set` and `configured` given, each checked.
+/// Refuses what fights how mutastic drives `tool`, from the arguments [`settle`] chose. Nothing to
+/// check in a gate's count, whose arguments its `gate open` checked.
+pub fn check_for(tool: Tool) -> Result<(), Failure> {
+    let Some(configured) = CONFIGURED.get() else {
+        return Ok(());
+    };
+    let typed = TYPED.get().map(Vec::as_slice);
+    chosen(typed, variable(), Some(configured), Some(tool)).map(|_| ())
+}
+
+/// The arguments, from the first of `typed`, `set` and `configured` given, each checked for
+/// `tool` when it's known.
 fn chosen(
     typed: Option<&[String]>,
     set: Option<String>,
     configured: Option<&[(String, String)]>,
+    tool: Option<Tool>,
 ) -> Result<Vec<String>, Failure> {
+    let checked = |words: &[String]| tool.map_or(Ok(()), |tool| check(words, tool));
     if let Some(typed) = typed {
-        check(typed).map_err(|(_, why)| Code::OptionValue.with(why))?;
+        checked(typed).map_err(|(_, why)| Code::OptionValue.with(why))?;
         return Ok(typed.to_vec());
     }
     if let Some(set) = set {
         let words =
             split(&set).map_err(|why| Code::Environment.with(format!("{VARIABLE}: {why}")))?;
-        check(&words).map_err(|(_, why)| Code::Environment.with(format!("{VARIABLE}: {why}")))?;
+        checked(&words).map_err(|(_, why)| Code::Environment.with(format!("{VARIABLE}: {why}")))?;
         return Ok(words);
     }
     let listed = configured.unwrap_or_default();
     let words: Vec<String> = listed.iter().map(|(word, _)| word.clone()).collect();
-    check(&words).map_err(|(at, why)| {
+    checked(&words).map_err(|(at, why)| {
         let from = listed.get(at).map_or("mutastic.yaml", |(_, from)| from);
         Code::Config.with(format!("{from}: {why}"))
     })?;
@@ -253,18 +286,21 @@ const WITH_VALUE: &[&str] = &[
 ];
 
 /// The first refused, where it is, and why, named without its value, which may be a secret.
-fn check(words: &[String]) -> Result<(), (usize, String)> {
+fn check(words: &[String], tool: Tool) -> Result<(), (usize, String)> {
+    match tool {
+        Tool::SwiftBuild => check_swift_build(words),
+        Tool::Xcodebuild => check_xcodebuild(words),
+    }
+}
+
+/// [`check`], for `swift build`.
+fn check_swift_build(words: &[String]) -> Result<(), (usize, String)> {
     let mut at = 0;
     while at < words.len() {
         let here = at;
         at += 1;
         let word = &words[here];
-        let refuse = |name: &str, why: &str| {
-            Err((
-                here,
-                format!("{name} can't be passed to swift build: {why}"),
-            ))
-        };
+        let refuse = |name: &str, why: &str| refused(here, name, Tool::SwiftBuild, why);
         let Some((name, given)) = option(word) else {
             // It may be the value of the option before it, so it's never said.
             return refuse("a word that isn't an option", COMMAND);
@@ -278,6 +314,118 @@ fn check(words: &[String]) -> Result<(), (usize, String)> {
         }
     }
     Ok(())
+}
+
+/// A refusal of the word at `at`, by `name`, for `tool`.
+fn refused(at: usize, name: &str, tool: Tool, why: &str) -> Result<(), (usize, String)> {
+    Err((
+        at,
+        format!("{name} can't be passed to {}: {why}", tool.name()),
+    ))
+}
+
+const XCODE_WHERE: &str =
+    "mutastic chooses the project, the scheme and where it's built: name a scheme with --scheme";
+const XCODE_TARGETS: &str = "mutastic builds the scheme's tests and what they test";
+const XCODE_CONFIGURATION: &str = "mutastic builds the configuration the scheme tests with";
+const XCODE_PLATFORM: &str = "mutastic chooses where the tests run: this Mac, or an iOS Simulator";
+const XCODE_TESTS: &str =
+    "mutastic chooses which tests run for each mutant: leave one out with --exclude-tests";
+const XCODE_COMMAND: &str = "mutastic chooses what xcodebuild does";
+
+/// xcodebuild's options that fight how mutastic drives it, by name without the dash.
+const XCODE_REFUSED: &[(&str, &str)] = &[
+    ("project", XCODE_WHERE),
+    ("workspace", XCODE_WHERE),
+    ("scheme", XCODE_WHERE),
+    ("derivedDataPath", XCODE_WHERE),
+    ("target", XCODE_TARGETS),
+    ("alltargets", XCODE_TARGETS),
+    ("configuration", XCODE_CONFIGURATION),
+    ("destination", XCODE_PLATFORM),
+    ("sdk", XCODE_PLATFORM),
+    ("arch", XCODE_PLATFORM),
+    ("testPlan", XCODE_TESTS),
+    ("only-testing", XCODE_TESTS),
+    ("skip-testing", XCODE_TESTS),
+    ("only-test-configuration", XCODE_TESTS),
+    ("skip-test-configuration", XCODE_TESTS),
+    ("xctestrun", XCODE_TESTS),
+    ("testProductsPath", XCODE_TESTS),
+    ("quiet", OUTPUT),
+    ("json", OUTPUT),
+    ("resultBundlePath", OUTPUT),
+    ("resultStreamPath", OUTPUT),
+    ("list", NO_BUILD),
+    ("showsdks", NO_BUILD),
+    ("showdestinations", NO_BUILD),
+    ("showTestPlans", NO_BUILD),
+    ("showBuildSettings", NO_BUILD),
+    ("showBuildSettingsForIndex", NO_BUILD),
+    ("enumerate-tests", NO_BUILD),
+    ("version", NO_BUILD),
+    ("help", NO_BUILD),
+    ("usage", NO_BUILD),
+];
+
+/// xcodebuild's options that take no value: the word after one is read on its own.
+const XCODE_WITHOUT_VALUE: &[&str] = &[
+    "verbose",
+    "parallelizeTargets",
+    "hideShellScriptEnvironment",
+    "skipUnavailableActions",
+    "disableAutomaticPackageResolution",
+    "onlyUsePackageVersionsFromResolvedFile",
+    "skipPackageUpdates",
+    "disablePackageRepositoryCache",
+    "skipPackagePluginValidation",
+    "skipMacroValidation",
+    "skipPackageSignatureValidation",
+    "allowProvisioningUpdates",
+    "allowProvisioningDeviceRegistration",
+    "showBuildTimingSummary",
+];
+
+/// [`check`], for `xcodebuild build-for-testing`: its options, one dash and a whole name, and
+/// build settings, `NAME=value`. Any other word would be an action, and mutastic chooses those. An
+/// option's value is the word after it, unless it's one of those that take none.
+fn check_xcodebuild(words: &[String]) -> Result<(), (usize, String)> {
+    let mut at = 0;
+    while at < words.len() {
+        let here = at;
+        at += 1;
+        let word = &words[here];
+        let Some(option) = word.strip_prefix('-').filter(|name| !name.is_empty()) else {
+            if is_setting(word) {
+                continue;
+            }
+            // It may be the value of the option before it, so it's never said.
+            let name = "a word that isn't an option or a build setting";
+            return refused(here, name, Tool::Xcodebuild, XCODE_COMMAND);
+        };
+        // `-only-testing:Target/Test` is one word.
+        let name = option.split(':').next().unwrap_or(option);
+        if let Some((_, why)) = XCODE_REFUSED.iter().find(|(refused, _)| *refused == name) {
+            return refused(here, &format!("-{name}"), Tool::Xcodebuild, why);
+        }
+        let valued = !option.contains(':') && !XCODE_WITHOUT_VALUE.contains(&name);
+        if valued && words.get(at).is_some_and(|next| !next.starts_with('-')) {
+            at += 1;
+        }
+    }
+    Ok(())
+}
+
+/// A build setting as xcodebuild takes one on its line: `NAME=value`, the name a setting's.
+fn is_setting(word: &str) -> bool {
+    word.split_once('=').is_some_and(|(name, _)| {
+        name.chars()
+            .next()
+            .is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
+            && name
+                .chars()
+                .all(|character| character.is_ascii_alphanumeric() || "_[]=*,".contains(character))
+    })
 }
 
 /// An option's name and the value with it: `--jobs=4`, `-j4`. `None` for any other word. SwiftPM's
@@ -416,6 +564,8 @@ fn random() -> Vec<u8> {
 mod tests {
     use super::*;
 
+    const SWIFT: Option<Tool> = Some(Tool::SwiftBuild);
+
     fn words(line: &str) -> Vec<String> {
         split(line).unwrap_or_default()
     }
@@ -434,23 +584,24 @@ mod tests {
         let file = [("--jobs=2".to_owned(), "mutastic.yaml:3".to_owned())];
         let typed = words("-Xswiftc -DA");
         assert_eq!(
-            chosen(Some(&typed), Some("--jobs=4".into()), Some(&file)).ok(),
+            chosen(Some(&typed), Some("--jobs=4".into()), Some(&file), SWIFT).ok(),
             Some(typed.clone())
         );
         assert_eq!(
             chosen(
                 None,
                 Some("--jobs=4 '-Xswiftc' \"-DB C\"".into()),
-                Some(&file)
+                Some(&file),
+                SWIFT
             )
             .ok(),
             Some(words("--jobs=4 -Xswiftc '-DB C'"))
         );
         assert_eq!(
-            chosen(None, None, Some(&file)).ok(),
+            chosen(None, None, Some(&file), SWIFT).ok(),
             Some(words("--jobs=2"))
         );
-        assert_eq!(chosen(None, None, None).ok(), Some(Vec::new()));
+        assert_eq!(chosen(None, None, None, SWIFT).ok(), Some(Vec::new()));
     }
 
     #[test]
@@ -465,7 +616,7 @@ mod tests {
             ("--build-tests", "--build-tests can't"),
             ("release", "a word that isn't an option can't"),
         ] {
-            let said = chosen(Some(&words(line)), None, None)
+            let said = chosen(Some(&words(line)), None, None, SWIFT)
                 .err()
                 .map(|failure| failure.message)
                 .unwrap_or_default();
@@ -475,12 +626,12 @@ mod tests {
             ("--jobs=2".to_owned(), "mutastic.yaml:3".to_owned()),
             ("-c".to_owned(), "mutastic.yaml:4".to_owned()),
         ];
-        let said = chosen(None, None, Some(&file))
+        let said = chosen(None, None, Some(&file), SWIFT)
             .err()
             .map(|failure| failure.message)
             .unwrap_or_default();
         assert!(said.starts_with("mutastic.yaml:4: -c can't"), "{said}");
-        let said = chosen(None, Some("-c 'release".into()), None)
+        let said = chosen(None, Some("-c 'release".into()), None, SWIFT)
             .err()
             .map(|failure| failure.message)
             .unwrap_or_default();
@@ -496,8 +647,54 @@ mod tests {
             "--traits Postgres,Redis --enable-trait=Metrics",
             "--sanitize address -v",
         ] {
-            assert!(check(&words(line)).is_ok(), "{line}");
+            assert!(check_swift_build(&words(line)).is_ok(), "{line}");
         }
+    }
+
+    #[test]
+    fn an_xcode_project_takes_build_settings_and_xcodebuilds_own_options() {
+        for line in [
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI",
+            "-jobs 2",
+            "-jobs 2 OTHER_SWIFT_FLAGS=-DCI -skipMacroValidation",
+            "-xcconfig CI.xcconfig -allowProvisioningUpdates SWIFT_STRICT_CONCURRENCY=complete",
+            "-IDEPackageSupportUseBuiltinSCM YES",
+        ] {
+            assert!(check_xcodebuild(&words(line)).is_ok(), "{line}");
+        }
+        assert!(check_swift_build(&words("-jobs 2")).is_err());
+    }
+
+    #[test]
+    fn what_fights_how_mutastic_drives_xcodebuild_is_refused_by_name() {
+        for (line, named) in [
+            ("-scheme App", "-scheme can't be passed to xcodebuild"),
+            ("-configuration Release", "-configuration can't"),
+            ("-destination platform=macOS", "-destination can't"),
+            ("-derivedDataPath /tmp/d", "-derivedDataPath can't"),
+            (
+                "-only-testing:AppTests/Pricing",
+                "-only-testing can't be passed to xcodebuild",
+            ),
+            ("-quiet", "-quiet can't"),
+            (
+                "test",
+                "a word that isn't an option or a build setting can't",
+            ),
+            ("-skipMacroValidation clean", "a word that isn't an option"),
+        ] {
+            let said = chosen(Some(&words(line)), None, None, Some(Tool::Xcodebuild))
+                .err()
+                .map(|failure| failure.message)
+                .unwrap_or_default();
+            assert!(said.starts_with(named), "{line}: {said}");
+        }
+    }
+
+    #[test]
+    fn nothing_is_checked_until_the_project_says_what_builds_it() {
+        let typed = words("-jobs 2 SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI");
+        assert_eq!(chosen(Some(&typed), None, None, None).ok(), Some(typed));
     }
 
     #[test]

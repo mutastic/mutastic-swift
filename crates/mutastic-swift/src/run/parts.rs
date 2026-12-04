@@ -23,6 +23,7 @@ use mutastic_core::project::Project;
 use mutastic_core::sites::{Change, Crate, File, Form, Function, Mutant};
 use mutastic_core::twins;
 
+use crate::build::args;
 use crate::build::call::Call;
 use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
@@ -59,54 +60,67 @@ pub struct XcodeArtifact {
 }
 
 impl parts::ProjectReader<Swift> for Parts {
+    /// The project, once the build's arguments are ones the command that builds it takes.
     fn read(&self, dir: &str) -> Result<Project<Swift>, Failure> {
-        let workspace = PathBuf::from(dir);
-        let none = || {
-            Code::NoProject.with(format!(
-                "there's no Package.swift, .xcodeproj or .xcworkspace in {dir}."
-            ))
+        let project = read_project(dir)?;
+        let tool = if project.ext.xcode.is_some() {
+            args::Tool::Xcodebuild
+        } else {
+            args::Tool::SwiftBuild
         };
-        let has_package = workspace.join("Package.swift").is_file();
-        let has_xcode = crate::project::xcode::open(&workspace).is_some();
-        match crate::run::xcode::build_system() {
-            Some(BuildSystem::Xcode) => {
-                return crate::run::xcode::read(dir, &workspace).unwrap_or_else(|| Err(none()));
-            }
-            Some(BuildSystem::SwiftPm) if !has_package => return Err(none()),
-            None if !has_package => {
-                return crate::run::xcode::read(dir, &workspace).unwrap_or_else(|| Err(none()));
-            }
-            _ => {}
-        }
-        let described =
-            package::read(&workspace).map_err(|error| Code::NoProject.with(format!("{error}.")))?;
-        if let Some(chosen) = beside_xcode(dir, &workspace, &described, has_xcode) {
-            return chosen;
-        }
-        let package::Described {
-            name,
-            targets,
-            test_targets,
-            ..
-        } = described;
-        let roots = targets
-            .iter()
-            .flat_map(|target| target.sources.clone())
-            .collect();
-        Ok(Project {
-            given: dir.to_owned(),
-            target: workspace.join(".build"),
-            workspace,
-            package: name,
-            package_dir: PathBuf::new(),
-            roots,
-            ext: Package {
-                targets,
-                tests: test_targets,
-                xcode: None,
-            },
-        })
+        args::check_for(tool)?;
+        Ok(project)
     }
+}
+
+/// A SwiftPM package, or the Xcode project beside or instead of it, as the run uses.
+fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
+    let workspace = PathBuf::from(dir);
+    let none = || {
+        Code::NoProject.with(format!(
+            "there's no Package.swift, .xcodeproj or .xcworkspace in {dir}."
+        ))
+    };
+    let has_package = workspace.join("Package.swift").is_file();
+    let has_xcode = crate::project::xcode::open(&workspace).is_some();
+    match crate::run::xcode::build_system() {
+        Some(BuildSystem::Xcode) => {
+            return crate::run::xcode::read(dir, &workspace).unwrap_or_else(|| Err(none()));
+        }
+        Some(BuildSystem::SwiftPm) if !has_package => return Err(none()),
+        None if !has_package => {
+            return crate::run::xcode::read(dir, &workspace).unwrap_or_else(|| Err(none()));
+        }
+        _ => {}
+    }
+    let described =
+        package::read(&workspace).map_err(|error| Code::NoProject.with(format!("{error}.")))?;
+    if let Some(chosen) = beside_xcode(dir, &workspace, &described, has_xcode) {
+        return chosen;
+    }
+    let package::Described {
+        name,
+        targets,
+        test_targets,
+        ..
+    } = described;
+    let roots = targets
+        .iter()
+        .flat_map(|target| target.sources.clone())
+        .collect();
+    Ok(Project {
+        given: dir.to_owned(),
+        target: workspace.join(".build"),
+        workspace,
+        package: name,
+        package_dir: PathBuf::new(),
+        roots,
+        ext: Package {
+            targets,
+            tests: test_targets,
+            xcode: None,
+        },
+    })
 }
 
 impl parts::SiteFinder<Swift> for Parts {

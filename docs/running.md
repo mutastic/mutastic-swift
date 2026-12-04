@@ -34,6 +34,9 @@ line, for `swift build`:
 mutastic run -- -Xswiftc -DPOSTGRES --traits Redis
 ```
 
+An Xcode project's go to `xcodebuild` instead: build settings and its own options, such as
+`-- SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI -jobs 2`.
+
 `MUTASTIC_BUILD_ARGS` does the same where the command line can't, such as in CI. The tests don't
 get these arguments, and no command mutastic offers repeats them, so a secret goes in the variable
 rather than after `--`. `mutastic.yaml`'s `build:` `args:` keeps them for every run.

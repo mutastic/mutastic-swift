@@ -745,7 +745,8 @@ const ENVIRONMENT: &[Entry] = &[
     },
     Entry {
         name: "MUTASTIC_BUILD_ARGS",
-        meaning: "Arguments for swift build, unless the command line gives some",
+        meaning: "Arguments for swift build, or xcodebuild in an Xcode project, unless the \
+                  command line gives some",
         detail: "Split at spaces, with quotes around an argument that has some: `-Xswiftc \
                  -DPOSTGRES --traits Redis`. The tests don't get them, and no command mutastic \
                  offers repeats them, so a secret goes here rather than after `--`. It replaces \
