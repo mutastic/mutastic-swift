@@ -8,7 +8,7 @@
       "synopsis": "mutastic run [DIR] [OPTIONS]",
       "summary": "Mutate the package and run its tests against each mutant",
       "detail": "DIR is the SwiftPM package's directory, the one with its Package.swift, here unless given. The run passes when the score reaches the threshold, or with --fail-on-new when every mutant no test catches is in the baseline. A full run, one without --only or --at, writes report files, and offers the commands to work on each missed mutant. Its progress goes to stderr, so stdout holds only the result. --shard runs one share of the mutants, for splitting a run across CI jobs, and --from-shards puts the shares back together as the whole run. A package that needs an argument to build, a define or a trait to turn on, say, gets what follows -- on the line, for swift build.",
-      "exits": "0 when the score reaches the threshold, 1 when it doesn't; with --fail-on-new, 0 when every mutant no test catches is in the baseline, 1 when one isn't; with --only or --at, 0 when each mutant named is caught or skipped, as verify judges it, and 1 while one is still missed or not covered.",
+      "exits": "0 when the score reaches the threshold, 1 when it doesn't; with --fail-on-new, 0 when every mutant no test catches is in the baseline, and the score reaches any --threshold given, 1 when not; with --only or --at, 0 when each mutant named is caught or skipped, as verify judges it, and 1 while one is still missed or not covered.",
       "takesMutantId": false,
       "examples": [
         {
@@ -209,6 +209,7 @@
       "options": [
         "--workers",
         "--confirm-catches",
+        "--from-shards",
         "--exclude-tests",
         "--build-system",
         "--scheme",
@@ -331,7 +332,7 @@
       "group": "Running",
       "value": "",
       "choices": [],
-      "help": "Pass when every mutant no test catches is in .mutastic/baseline.yaml, and fail on one that isn't, whatever the score: the threshold isn't applied. For a package whose score can't reach it yet; mutastic baseline writes the file",
+      "help": "Pass when every mutant no test catches is in .mutastic/baseline.yaml, and fail on one that isn't: the threshold isn't applied, unless --threshold is given too, when both must hold. For a package whose score can't reach it yet; mutastic baseline writes the file",
       "commands": [
         "run"
       ],
@@ -515,14 +516,18 @@
       "group": "Running",
       "value": "DIR",
       "choices": [],
-      "help": "Run no mutants: put together the results every share of a split run kept, found anywhere in DIR, as the whole run, with its reports and threshold",
+      "help": "Run no mutants: put together the results every share of a split run kept, found anywhere in DIR, as the whole run, with its reports and threshold; for baseline, the whole run its baseline is taken or pruned from",
       "commands": [
+        "baseline",
         "run"
       ],
       "environment": "",
       "examples": {
+        "baseline": {
+          "commandLine": "mutastic baseline --from-shards=shares"
+        },
         "run": {
-          "commandLine": "mutastic run --from-shards=shares --threshold=70"
+          "commandLine": "mutastic run --from-shards=shares"
         }
       }
     },
