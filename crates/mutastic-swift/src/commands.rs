@@ -24,7 +24,8 @@ const COMMANDS: &[Command] = &[
                  a define or a trait to turn on, say, gets what follows -- on the line, for swift \
                  build.",
         exits: "0 when the score reaches the threshold, 1 when it doesn't; with --fail-on-new, 0 \
-                when every mutant no test catches is in the baseline, 1 when one isn't; with \
+                when every mutant no test catches is in the baseline, and the score reaches any \
+                --threshold given, 1 when not; with \
                 --only or --at, 0 when each mutant named is caught or skipped, as verify judges \
                 it, and 1 while one is still missed or not covered.",
         takes_id: false,
@@ -216,8 +217,9 @@ const OPTIONS: &[CliOption] = &[
         group: "Running",
         choices: &[],
         help: "Pass when every mutant no test catches is in .mutastic/baseline.yaml, and fail on \
-               one that isn't, whatever the score: the threshold isn't applied. For a package whose \
-               score can't reach it yet; mutastic baseline writes the file",
+               one that isn't: the threshold isn't applied, unless --threshold is given too, when \
+               both must hold. For a package whose score can't reach it yet; mutastic baseline \
+               writes the file",
         commands: &["run"],
         environment: "",
         example: "--fail-on-new",
@@ -312,10 +314,11 @@ const OPTIONS: &[CliOption] = &[
         group: "Running",
         choices: &[],
         help: "Run no mutants: put together the results every share of a split run kept, found \
-               anywhere in DIR, as the whole run, with its reports and threshold",
-        commands: &["run"],
+               anywhere in DIR, as the whole run, with its reports and threshold; for baseline, \
+               the whole run its baseline is taken or pruned from",
+        commands: &["run", "baseline"],
         environment: "",
-        example: "--from-shards=shares --threshold=70",
+        example: "--from-shards=shares",
     },
     CliOption {
         name: "no-suggestions",
