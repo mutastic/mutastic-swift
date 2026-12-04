@@ -7,7 +7,7 @@
  [2m22[0m [2m│[0m   }
     [2m│[0m
     [2m=[0m mutant  [1;31m- [0mreturn total - off
-              [32m+ [0m0
+              [32m+ [0mreturn 0
     [2m=[0m operator  mutastic/return-value · https://docs.mutastic.io/swift/operators/returns/#return-value
     [2m=[0m [1;34m[1mnote[0m[0m: tests reach this return, but none fails when it returns [1m0[0m
             [2minputs seen: price = 50, 250; quantity = 1[0m

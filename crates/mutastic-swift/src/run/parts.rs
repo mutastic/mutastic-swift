@@ -354,10 +354,34 @@ fn mutant(operator: &'static str, site: &Site, place: &Place<'_>) -> Mutant {
         skipped: site.arid.clone().or_else(|| site.equivalent.clone()),
         twin_keys: Vec::new(),
     };
+    mutant.claimed = claimed(place.text, site, &mutant);
     // Two operators that make the same arm are twins: a returned comparison made `true` by
     // mutastic/return-value and by mutastic/remove-conditional.
     mutant.twin_keys = vec![twins::code_key(&mutant)];
     mutant
+}
+
+/// The site's own change, when the core's claim, read from the change's words, isn't the edit the
+/// arm makes: a returned value claimed for its whole `return` statement, or an operator written
+/// as its whole expression claimed for the operator alone. The card's `+` line and the report's
+/// replacement are the claim, so they show the code the mutant runs.
+fn claimed(text: &str, site: &Site, mutant: &Mutant) -> Option<(Range<usize>, String)> {
+    if site.shape == Shape::Insert {
+        return None;
+    }
+    let change = site.change.start..site.change.end;
+    let (range, with) = mutant.claim();
+    let from = range.start.min(change.start);
+    let to = range.end.max(change.end);
+    let edited = |range: &Range<usize>, with: &str| -> Option<String> {
+        Some(format!(
+            "{}{with}{}",
+            text.get(from..range.start)?,
+            text.get(range.end..to)?
+        ))
+    };
+    let arms = edited(&change, &site.replacement);
+    (edited(&range, &with) != arms && arms.is_some()).then(|| (change, site.replacement.clone()))
 }
 
 /// The arm's bytes with only the site's change in them.
@@ -1191,6 +1215,31 @@ mod tests {
                 .text
         };
         assert_eq!(written(&numbered), written(&direct));
+    }
+
+    /// The card's `+` line and the report's replacement are the claim: written into the original,
+    /// it gives the arm the switch puts in, `return 0` for a returned value, never a bare `0`.
+    #[test]
+    fn a_mutants_claim_is_the_code_its_arm_puts_in() {
+        let (project, file) = pricing();
+        let mut found = Crate::default();
+        add_file(&mut found, &project, &file, OPERATORS);
+        let text = &found.files[0].text;
+        let mut returns = 0;
+        for mutant in &found.mutants {
+            let (range, with) = mutant.claim();
+            let claimed = format!("{}{with}{}", &text[..range.start], &text[range.end..]);
+            let site = &mutant.site;
+            let armed = format!(
+                "{}{}{}",
+                &text[..site.start],
+                mutant.replacement,
+                &text[site.end..]
+            );
+            assert_eq!(claimed, armed, "{} {}", mutant.id, mutant.operator);
+            returns += usize::from(mutant.operator == "mutastic/return-value");
+        }
+        assert!(returns > 0, "the sample has returned values");
     }
 
     #[test]

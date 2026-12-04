@@ -322,7 +322,7 @@ is less than 250:
  22 │   }
     │
     = mutant  - return total - off
-              + 0
+              + return 0
     = operator  mutastic/return-value · https://docs.mutastic.io/swift/operators/returns/#return-value
     = note: tests reach this return, but none fails when it returns 0
             inputs seen: price = 50, 250; quantity = 1
