@@ -15,6 +15,7 @@ use std::ffi::OsString;
 use std::io::{self, Read};
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use super::printed;
@@ -23,6 +24,11 @@ use super::xcodebuild;
 use crate::build::settle;
 use crate::project::xcode::pbxproj::XcodeVersion;
 use crate::runner::{Outcome, Report};
+
+/// Each display name a result bundle has shown, with its test's identifier: a killed run's bundle
+/// can't be read, and what it printed names a Swift Testing test with a display name by that name
+/// alone.
+static DISPLAY_NAMES: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 
 /// How often a running process is checked on.
 const POLL: Duration = Duration::from_millis(50);
@@ -121,6 +127,7 @@ fn judged(run: &xcodebuild::Run, finished: &Finished) -> io::Result<Report> {
         // No bundle to read: xcodebuild stopped before the tests ran, or they never started.
         return Ok(Report::default());
     };
+    remember(results::display_names(&tests));
     let mut report = results::report(&tests).map_err(io::Error::other)?;
     let counts = Summary::read(&summary).map_err(io::Error::other)?;
     let selected: Vec<String> = run.only.iter().map(xcodebuild::Test::identifier).collect();
@@ -133,29 +140,57 @@ fn judged(run: &xcodebuild::Run, finished: &Finished) -> io::Result<Report> {
     Ok(report)
 }
 
-/// A killed run, from what it printed: each test given that started and never finished timed
-/// out, as it was running when the time ran out.
+/// A killed run, from what it printed: each test given that crashed its process crashed, and each
+/// that started and never finished timed out, as it was running when the time ran out. A crash
+/// is the run's verdict, whatever was still running: the run was killed only for the time the
+/// bundle's restarts took.
 fn timed_out(only: &[xcodebuild::Test], printed: &printed::Printed) -> Report {
-    let results = printed
+    let named = DISPLAY_NAMES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone();
+    let result = |started: &printed::Started, outcome: Outcome| {
+        let test = only.iter().find(|test| {
+            printed_as(test) == started.name
+                || named
+                    .iter()
+                    .any(|(name, id)| *name == started.name && *id == test.identifier())
+        })?;
+        Some(crate::runner::TestResult {
+            test: crate::runner::TestId {
+                library: test.library,
+                id: test.identifier(),
+            },
+            outcome,
+            took: None,
+        })
+    };
+    let crashed: Vec<_> = printed
+        .crashed
+        .iter()
+        .filter_map(|started| result(started, Outcome::Crashed))
+        .collect();
+    let unfinished = printed
         .unfinished
         .iter()
-        .filter_map(|started| {
-            let test = only.iter().find(|test| printed_as(test) == started.name)?;
-            Some(crate::runner::TestResult {
-                test: crate::runner::TestId {
-                    library: test.library,
-                    id: test.identifier(),
-                },
-                outcome: Outcome::TimedOut,
-                took: None,
-            })
-        })
-        .collect();
+        .filter_map(|started| result(started, Outcome::TimedOut));
     Report {
-        results,
+        timed_out: crashed.is_empty(),
+        results: crashed.into_iter().chain(unfinished).collect(),
         ended: false,
-        timed_out: true,
         signal: None,
+    }
+}
+
+/// Keeps the display names a bundle showed, once each.
+fn remember(names: Vec<(String, String)>) {
+    let mut kept = DISPLAY_NAMES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    for name in names {
+        if !kept.contains(&name) {
+            kept.push(name);
+        }
     }
 }
 
@@ -383,6 +418,50 @@ mod tests {
                     "OutcomesTests/OutcomesSwiftTests/hangs()",
                     &Outcome::TimedOut
                 ),
+            ]
+        );
+    }
+
+    /// A test named by its display name that crashes the bundle, as a killed run printed it, is a
+    /// crash, the catch, and the test running after the restart timed out.
+    #[test]
+    fn a_killed_run_names_a_crashed_test_by_its_display_name() {
+        let test = |name: &str| xcodebuild::Test {
+            target: "AppTests".to_owned(),
+            suites: vec!["Ledger".to_owned()],
+            name: name.to_owned(),
+            library: Library::SwiftTesting,
+        };
+        let only = vec![test("paysInFull()"), test("roundsDown()")];
+        remember(vec![
+            (
+                "Pays in full".to_owned(),
+                "AppTests/Ledger/paysInFull()".to_owned(),
+            ),
+            (
+                "Rounds down".to_owned(),
+                "AppTests/Ledger/roundsDown()".to_owned(),
+            ),
+        ]);
+        let printed = printed::read(
+            "\u{25c7} Test \"Pays in full\" started.\n\
+             Fatal error: Index out of range\n\
+             Restarting after unexpected exit, crash, or test timeout; summary will …\n\
+             \u{25c7} Test \"Rounds down\" started.\n",
+            "",
+        );
+        let report = timed_out(&only, &printed);
+        assert!(!report.timed_out && !report.ended);
+        let ids: Vec<(&str, &Outcome)> = report
+            .results
+            .iter()
+            .map(|result| (result.test.id.as_str(), &result.outcome))
+            .collect();
+        assert_eq!(
+            ids,
+            [
+                ("AppTests/Ledger/paysInFull()", &Outcome::Crashed),
+                ("AppTests/Ledger/roundsDown()", &Outcome::TimedOut),
             ]
         );
     }
