@@ -61,6 +61,35 @@ pub fn report(text: &str) -> Result<Report, String> {
 }
 
 /// The test cases under `node`, at any depth, in order.
+/// Each test the bundle names by a display name of its own, as Swift Testing prints it while it
+/// runs: the name, and the test's identifier.
+pub fn display_names(text: &str) -> Vec<(String, String)> {
+    let Ok(tests) = serde_json::from_str::<Value>(text) else {
+        return Vec::new();
+    };
+    let mut named = Vec::new();
+    for node in tests["testNodes"].as_array().into_iter().flatten() {
+        named_in(node, &mut named);
+    }
+    named
+}
+
+fn named_in(node: &Value, named: &mut Vec<(String, String)>) {
+    if node["nodeType"].as_str() == Some("Test Case") {
+        let url = node["nodeIdentifierURL"].as_str().unwrap_or_default();
+        if let (Some(name), Some((Library::SwiftTesting, id))) =
+            (node["name"].as_str(), identified(url))
+            && !id.ends_with(&format!("/{name}"))
+        {
+            named.push((name.to_owned(), id));
+        }
+        return;
+    }
+    for child in node["children"].as_array().into_iter().flatten() {
+        named_in(child, named);
+    }
+}
+
 fn collect(node: &Value, results: &mut Vec<TestResult>) {
     if node["nodeType"].as_str() == Some("Test Case") {
         if let Some(result) = test_case(node) {
@@ -181,6 +210,25 @@ mod tests {
             ))
         );
         assert_eq!(identified("https://example.com/a"), None);
+    }
+
+    #[test]
+    fn a_swift_testing_tests_display_name_is_kept_with_its_identifier() {
+        let text = r#"{"testNodes": [{"nodeType": "Test Plan", "children": [
+            {"nodeType": "Test Case", "name": "Pays in full",
+             "nodeIdentifierURL": "test://com.apple.xcode/App/AppTests/Checkout/paysInFull()"},
+            {"nodeType": "Test Case", "name": "roundsDown()",
+             "nodeIdentifierURL": "test://com.apple.xcode/App/AppTests/Checkout/roundsDown()"},
+            {"nodeType": "Test Case", "name": "testTotals",
+             "nodeIdentifierURL": "test://com.apple.xcode/App/AppTests/CheckoutTests/testTotals"}
+        ]}]}"#;
+        assert_eq!(
+            display_names(text),
+            [(
+                "Pays in full".to_owned(),
+                "AppTests/Checkout/paysInFull()".to_owned()
+            )]
+        );
     }
 
     #[test]

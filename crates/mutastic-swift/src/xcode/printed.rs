@@ -5,8 +5,10 @@
 //!
 //! XCTest says `Test Case '-[Module.Class test]' started.` and then `passed`, `failed` or
 //! `skipped`; Swift Testing says `◇ Test passes() started.` and then `✔ … passed`, `✘ … failed`
-//! or `━ … passed … with 1 known issue`, its test named without its suite. Some of Swift
-//! Testing's lines start with a zero-width space, which is passed over. xcodebuild puts its last
+//! or `━ … passed … with 1 known issue`, its test named without its suite, or by its display
+//! name in quotes, `◇ Test "Pays in full" started.`, when it has one. Some of Swift Testing's
+//! lines start with a zero-width space, which is passed over. A test that crashes its process is
+//! the one running when xcodebuild says it's restarting the bundle. xcodebuild puts its last
 //! word on a failed run, `** TEST EXECUTE FAILED **`, on stderr, and on a run that passed on
 //! stdout.
 
@@ -23,7 +25,7 @@ pub enum Said {
 }
 
 /// A test that started, by its library and its name as it printed it: XCTest's `Class/test`,
-/// Swift Testing's `test()`.
+/// Swift Testing's `test()`, or its display name, without its quotes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Started {
     pub library: Library,
@@ -36,6 +38,8 @@ pub struct Printed {
     /// The tests that started and never said how they went, in the order they started: the one a
     /// killed run was in.
     pub unfinished: Vec<Started>,
+    /// The tests that were running when the bundle crashed, in the order they crashed.
+    pub crashed: Vec<Started>,
     /// How many times the bundle was started again after a crash.
     pub restarts: usize,
     /// xcodebuild's last word, if it had one.
@@ -62,6 +66,8 @@ pub fn read(stdout: &str, stderr: &str) -> Printed {
         let line = line.trim_start_matches('\u{200b}').trim_end();
         if line.starts_with("Restarting after unexpected exit, crash, or test timeout") {
             printed.restarts += 1;
+            // The test that was running is the one the crash ended: it never says so itself.
+            printed.crashed.extend(printed.unfinished.pop());
             continue;
         }
         match line {
@@ -107,9 +113,12 @@ fn swift_testing(line: &str) -> Option<(Started, bool)> {
     let mut characters = line.chars();
     let symbol = characters.next()?;
     let rest = characters.as_str().strip_prefix(" Test ")?;
-    let (name, said) = rest
-        .split_once(") ")
-        .map(|(name, said)| (format!("{name})"), said))?;
+    let (name, said) = match rest.strip_prefix('"') {
+        Some(quoted) => displayed(quoted)?,
+        None => rest
+            .split_once(") ")
+            .map(|(name, said)| (format!("{name})"), said))?,
+    };
     let finished = match symbol {
         '◇' if said.starts_with("started") => false,
         '✔' | '✘' | '━' if said.starts_with("passed") || said.starts_with("failed") => true,
@@ -122,6 +131,16 @@ fn swift_testing(line: &str) -> Option<(Started, bool)> {
         },
         finished,
     ))
+}
+
+/// A display name's line after its opening quote: the name, and what's said of it. The name ends
+/// at the last quote before what a test's line says of it, as a name may hold quotes of its own.
+fn displayed(quoted: &str) -> Option<(String, &str)> {
+    let end = ["\" started", "\" passed", "\" failed"]
+        .iter()
+        .filter_map(|said| quoted.rfind(said))
+        .max()?;
+    Some((quoted[..end].to_owned(), &quoted[end + 2..]))
 }
 
 #[cfg(test)]
@@ -154,6 +173,26 @@ mod tests {
             ]
         );
         assert_eq!(printed.said, None);
+    }
+
+    #[test]
+    fn a_display_name_is_read_and_a_crash_ends_the_test_that_was_running() {
+        let stdout = "\u{25c7} Test \"Pays in full\" started.\n\
+                      \u{2714} Test \"Pays in full\" passed after 0.001 seconds.\n\
+                      \u{25c7} Test \"Says \"hi\" twice\" started.\n\
+                      \u{2718} Test \"Says \"hi\" twice\" recorded an issue at A.swift:3:5: x\n\
+                      Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range\n\
+                      Restarting after unexpected exit, crash, or test timeout; summary will …\n\
+                      \u{25c7} Test run started.\n\
+                      \u{25c7} Test \"Rounds down\" started.\n";
+        let printed = read(stdout, "");
+        let named = |name: &str| Started {
+            library: Library::SwiftTesting,
+            name: name.to_owned(),
+        };
+        assert_eq!(printed.crashed, [named("Says \"hi\" twice")]);
+        assert_eq!(printed.unfinished, [named("Rounds down")]);
+        assert_eq!(printed.restarts, 1);
     }
 
     #[test]
