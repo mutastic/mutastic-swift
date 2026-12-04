@@ -171,7 +171,8 @@ pub struct Run {
     pub destination: Destination,
     /// The tests to run; none for every test the plan has.
     pub only: Vec<Test>,
-    /// Where the run's result bundle goes, for `xcresulttool` to read.
+    /// Where the run's result bundle goes, for `xcresulttool` to read. What else the run writes,
+    /// its logs and its coverage, goes beside it.
     pub result_bundle: PathBuf,
 }
 
@@ -193,6 +194,8 @@ impl Run {
             "never".into(),
             "-resultBundlePath".into(),
             self.result_bundle.clone().into(),
+            "-derivedDataPath".into(),
+            self.derived_data().into(),
         ];
         arguments.extend(
             self.only
@@ -200,6 +203,16 @@ impl Run {
                 .map(|test| format!("-only-testing:{}", test.identifier()).into()),
         );
         arguments
+    }
+
+    /// Where the run's logs and coverage go: beside its result bundle, in mutastic's own folder.
+    /// Without `-derivedDataPath`, Xcode makes a folder for every run in the person's own
+    /// DerivedData, one a mutant, never removed.
+    fn derived_data(&self) -> PathBuf {
+        self.result_bundle
+            .parent()
+            .unwrap_or_else(|| Path::new(""))
+            .join("derived-data")
     }
 }
 
@@ -342,6 +355,8 @@ mod tests {
                 "never",
                 "-resultBundlePath",
                 "R/1.xcresult",
+                "-derivedDataPath",
+                "R/derived-data",
                 "-only-testing:UnitTests/CountriesTests/loadsCountries()",
             ]
         );
