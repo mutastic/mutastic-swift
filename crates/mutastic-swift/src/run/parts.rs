@@ -621,6 +621,8 @@ impl Parts {
             return crate::run::xcode_parts::build(project, found, writes, progress, xcode);
         }
         let copy = project.copy_dir();
+        copy::forget_a_moved_build(&copy)
+            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE])
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         for target in &project.ext.targets {

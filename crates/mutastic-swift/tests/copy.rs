@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use mutastic_swift::project::copy::{copy_package, copy_package_keeping};
+use mutastic_swift::project::copy::{copy_package, copy_package_keeping, forget_a_moved_build};
 use mutastic_swift::scratch::Scratch;
 
 fn fixture() -> PathBuf {
@@ -48,6 +48,29 @@ fn the_c_target_is_kept_and_apple_double_and_the_build_are_left_out() {
     assert!(to.join("Sources/CHelpers/include/helpers.h").is_file());
     assert!(!to.join("Sources/Uses/._Uses.swift").exists());
     assert!(!to.join(".build").exists());
+}
+
+/// A copy's build stays where it was made, and starts afresh once the copy has moved, as a package
+/// moved since, or a `.build` restored under another path, has: Clang's module cache names its own
+/// directory, and refused to build anywhere else. One made before it said where starts afresh too.
+#[test]
+fn a_moved_copys_build_starts_afresh() {
+    let held = held();
+    let first = scratch(&held, "made-here");
+    copy_package(&fixture(), &first).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::create_dir_all(first.join(".build/debug/ModuleCache"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(forget_a_moved_build(&first).unwrap_or_else(|error| panic!("{error}")));
+    std::fs::create_dir_all(first.join(".build/debug/ModuleCache"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(!forget_a_moved_build(&first).unwrap_or_else(|error| panic!("{error}")));
+    assert!(first.join(".build/debug/ModuleCache").is_dir());
+
+    let moved = scratch(&held, "moved-here");
+    std::fs::rename(&first, &moved).unwrap_or_else(|error| panic!("{error}"));
+    assert!(forget_a_moved_build(&moved).unwrap_or_else(|error| panic!("{error}")));
+    assert!(!moved.join(".build/debug").exists());
+    assert!(moved.join("Package.swift").is_file());
 }
 
 #[test]
