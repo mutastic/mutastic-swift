@@ -13,6 +13,11 @@
 //! from the package stays, so its builds stay warm: SwiftPM's and Xcode's own (`.build`,
 //! `.swiftpm`, a `Package.resolved` at the top, `xcuserdata`), and the files a run says it writes
 //! there ([`copy_package_keeping`]), its runtime and its probes.
+//!
+//! A warm build is only good where it was made: Clang's module cache names its own directory, so a
+//! package moved since, or a `.build` a CI cache restores under another path, failed to build with
+//! "was compiled with module cache path". [`forget_a_moved_build`] starts the copy's build afresh
+//! then.
 
 use std::fs;
 use std::io;
@@ -45,6 +50,25 @@ pub fn copy_package_keeping(from: &Path, to: &Path, written: &[&str]) -> io::Res
     };
     copy.directory(from, to, true)?;
     Ok(copy.copied)
+}
+
+/// Where the copy's `.build` keeps the directory it was made in.
+const MADE_IN: &str = ".build/mutastic-made-in";
+
+/// Removes the copy's `.build` when it was made in another directory than `copy`, or when it says
+/// nowhere (a copy older than this, which may have moved); then notes `copy` as where it's made.
+/// Whether it was removed.
+pub fn forget_a_moved_build(copy: &Path) -> io::Result<bool> {
+    let build = copy.join(".build");
+    let here = copy.to_string_lossy().into_owned();
+    let made_in = fs::read_to_string(copy.join(MADE_IN)).ok();
+    let moved = build.exists() && made_in.as_deref() != Some(here.as_str());
+    if moved {
+        fs::remove_dir_all(&build)?;
+    }
+    fs::create_dir_all(&build)?;
+    fs::write(copy.join(MADE_IN), here)?;
+    Ok(moved)
 }
 
 /// The directories a build writes, or a repository keeps, at the package's top.
