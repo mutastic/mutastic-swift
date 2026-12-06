@@ -405,22 +405,39 @@ mod tests {
         assert!(alive.is_empty(), "outlived the run: {alive:?}");
     }
 
-    /// Whether the process `pid` is still there after a few seconds: a killed process whose
-    /// parent is gone is reaped by init, not at once.
+    /// Whether the process `pid` is still running after a few seconds: a killed process whose
+    /// parent is gone is reaped by init, not at once, and in a container whose first process
+    /// reaps nothing it stays a zombie, which is dead but still there.
     #[cfg(unix)]
     fn still_alive(pid: &str) -> bool {
         let deadline = Instant::now() + Duration::from_secs(10);
         loop {
-            let there = Command::new("kill")
-                .args(["-0", pid])
-                .stderr(Stdio::null())
-                .status()
-                .is_ok_and(|status| status.success());
-            if !there || Instant::now() > deadline {
-                return there;
+            let running = running(pid);
+            if !running || Instant::now() > deadline {
+                return running;
             }
             std::thread::sleep(POLL);
         }
+    }
+
+    /// Whether the process `pid` is there and not a zombie: from `/proc` where there is one, and
+    /// otherwise from whether it takes a signal.
+    #[cfg(unix)]
+    fn running(pid: &str) -> bool {
+        let proc = Path::new("/proc");
+        if proc.is_dir() {
+            let Ok(stat) = fs::read_to_string(proc.join(pid).join("stat")) else {
+                return false;
+            };
+            // The state follows the command's name, which is in parentheses and may hold spaces.
+            let state = stat.rsplit_once(") ").map(|(_, rest)| rest.trim_start());
+            return !state.is_some_and(|state| state.starts_with('Z'));
+        }
+        Command::new("kill")
+            .args(["-0", pid])
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
     }
 
     #[test]
