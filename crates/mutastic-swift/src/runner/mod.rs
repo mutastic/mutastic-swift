@@ -6,6 +6,7 @@
 
 pub mod binary;
 pub mod blame;
+pub mod group;
 pub mod origin;
 pub mod swift_testing;
 pub mod xctest;

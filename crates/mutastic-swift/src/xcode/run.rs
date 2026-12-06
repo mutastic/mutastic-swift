@@ -14,7 +14,7 @@
 use std::ffi::OsString;
 use std::io::{self, Read};
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -23,6 +23,7 @@ use super::results::{self, Summary};
 use super::xcodebuild;
 use crate::build::settle;
 use crate::project::xcode::pbxproj::XcodeVersion;
+use crate::runner::group::Group;
 use crate::runner::{Outcome, Report};
 
 /// Each display name a result bundle has shown, with its test's identifier: a killed run's bundle
@@ -95,18 +96,7 @@ pub fn test(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    #[cfg(unix)]
-    std::os::unix::process::CommandExt::process_group(&mut command, 0);
-    let child = command.spawn()?;
-    let watcher = watch(child.id());
-    let finished = finish(child, limit);
-    if let Some(mut watcher) = watcher {
-        // The run is over, so its watcher is no longer needed: it's reaped here, not left a
-        // zombie for each run.
-        let _ = watcher.kill();
-        let _ = watcher.wait();
-    }
-    let finished = finished?;
+    let finished = finish(Group::spawn(&mut command)?, limit)?;
     let report = judged(run, &finished)?;
     Ok(Ran {
         report,
@@ -233,40 +223,20 @@ struct Finished {
 /// hold its pipes, and the run mustn't wait on it.
 const AFTER_A_KILL: Duration = Duration::from_secs(5);
 
-/// A running `xcodebuild`, killed with its group when it's dropped unless it finished: a panic, or
-/// a run stopped by Ctrl-C or a kill, leaves no `xcodebuild` or `xctest` behind.
-struct Running {
-    child: Child,
-    finished: bool,
-}
-
-impl Drop for Running {
-    fn drop(&mut self) {
-        if !self.finished {
-            kill_group(&mut self.child);
-        }
-    }
-}
-
-/// Waits for `child` until `limit`, or until mutastic is told to stop, then kills its process
-/// group: `xcodebuild` and the test process it started.
-fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<Finished> {
-    let stdout = child.stdout.take().map(read_all);
-    let stderr = child.stderr.take().map(read_all);
-    let mut running = Running {
-        child,
-        finished: false,
-    };
+/// Waits for `run` until `limit`, or until mutastic is told to stop, then kills its process
+/// group: `xcodebuild` and the test process it started. A panic, or a run stopped by Ctrl-C or a
+/// kill, leaves no `xcodebuild` or `xctest` behind: the group goes with `run`.
+fn finish(mut run: Group, limit: Option<Duration>) -> io::Result<Finished> {
+    let stdout = run.stdout().map(read_all);
+    let stderr = run.stderr().map(read_all);
     let deadline = limit.map(|limit| Instant::now() + limit);
     let timed_out = loop {
-        if running.child.try_wait()?.is_some() {
-            running.finished = true;
+        if run.try_wait()?.is_some() {
             break false;
         }
         let late = deadline.is_some_and(|deadline| Instant::now() >= deadline);
         if late || tastic_terminal::stopping() {
-            kill_group(&mut running.child);
-            running.finished = true;
+            run.kill();
             break true;
         }
         std::thread::sleep(POLL);
@@ -277,57 +247,6 @@ fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<Finished> {
         stdout: collected(stdout, wait),
         stderr: collected(stderr, wait),
     })
-}
-
-/// What watches a run's process group for mutastic: once mutastic is gone, killed by a signal its
-/// handler re-raises or by SIGKILL, which no code of its own outlives, the group and its children
-/// are killed too. It ends by itself when the group does.
-/// The program `kill`, through `env`: a shell's own `kill` may not take `--` before a group.
-const WATCHER: &str = r#"mutastic=$1; group=$2
-while env kill -0 "$mutastic" 2>/dev/null && env kill -0 -- "-$group" 2>/dev/null; do sleep 1; done
-if ! env kill -0 "$mutastic" 2>/dev/null; then
-  pkill -KILL -P "$group" 2>/dev/null
-  env kill -s KILL -- "-$group" 2>/dev/null
-fi"#;
-
-/// A watcher for the process group `group`, in a group of its own, so a kill of either leaves the
-/// other.
-fn watch(group: u32) -> Option<Child> {
-    watch_for(std::process::id(), group)
-}
-
-/// A watcher for the group `group` on behalf of the process `mutastic`.
-fn watch_for(mutastic: u32, group: u32) -> Option<Child> {
-    let mut watcher = Command::new("sh");
-    watcher
-        .args(["-c", WATCHER, "mutastic-watch"])
-        .arg(mutastic.to_string())
-        .arg(group.to_string())
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    #[cfg(unix)]
-    std::os::unix::process::CommandExt::process_group(&mut watcher, 0);
-    watcher.spawn().ok()
-}
-
-/// SIGKILL for `child`, its children, and every process in its group, then waits for it.
-fn kill_group(child: &mut Child) {
-    let pid = child.id().to_string();
-    let group = format!("-{pid}");
-    let _ = Command::new("pkill")
-        .args(["-KILL", "-P", &pid])
-        .stderr(Stdio::null())
-        .status();
-    let killed = Command::new("kill")
-        .args(["-s", "KILL", "--", &group])
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success());
-    if !killed {
-        let _ = child.kill();
-    }
-    let _ = child.wait();
 }
 
 /// A pipe read on a thread of its own, its bytes sent when it closes.
@@ -464,39 +383,5 @@ mod tests {
                 ("AppTests/Ledger/roundsDown()", &Outcome::TimedOut),
             ]
         );
-    }
-
-    /// Once the process a run belongs to is gone, its watcher kills the run's group: here a
-    /// `sleep` stands in for `xcodebuild`, and a process that ends in a second for mutastic.
-    #[cfg(unix)]
-    #[test]
-    fn a_runs_group_is_killed_once_mutastic_is_gone() {
-        let start = |seconds: &str| {
-            let mut command = Command::new("sleep");
-            command.arg(seconds);
-            std::os::unix::process::CommandExt::process_group(&mut command, 0);
-            command.spawn().unwrap_or_else(|error| panic!("{error}"))
-        };
-        let mut run = start("600");
-        let mut mutastic = start("1");
-        let mut watcher =
-            watch_for(mutastic.id(), run.id()).unwrap_or_else(|| panic!("no watcher"));
-        let _ = mutastic.wait();
-        let deadline = Instant::now() + Duration::from_secs(10);
-        let ended = loop {
-            if let Ok(Some(status)) = run.try_wait() {
-                break Some(status);
-            }
-            if Instant::now() > deadline {
-                break None;
-            }
-            std::thread::sleep(POLL);
-        };
-        let _ = watcher.wait();
-        if ended.is_none() {
-            let _ = run.kill();
-            let _ = run.wait();
-        }
-        assert!(ended.is_some(), "the run's group outlived mutastic");
     }
 }

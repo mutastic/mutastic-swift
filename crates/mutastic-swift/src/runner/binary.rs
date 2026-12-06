@@ -10,12 +10,13 @@
 use std::ffi::OsString;
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 use std::{fs, io};
 
 #[cfg(doc)]
 use super::Outcome;
+use super::group::Group;
 use super::{Library, Report, swift_testing, xctest};
 use crate::xcode::testing_helper::Xcode;
 
@@ -235,11 +236,8 @@ fn swift_testing_run(
         Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
         _ => {}
     }
-    let child = command
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()?;
-    let finished = finish(child, limit)?;
+    command.stdout(Stdio::null()).stderr(Stdio::null());
+    let finished = finish(Group::spawn(&mut command)?, limit)?;
     let timed_out = finished.timed_out;
     let text = match fs::read(stream) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
@@ -261,11 +259,8 @@ fn xctest_run(
     limit: Option<Duration>,
 ) -> io::Result<Report> {
     // Linux's XCTest prints on stdout, and `xcrun xctest` on stderr: both are read.
-    let child = command
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    let finished = finish(child, limit)?;
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let finished = finish(Group::spawn(&mut command)?, limit)?;
     let (timed_out, printed) = (finished.timed_out, finished.printed);
     let mut report = xctest::read_stdout(&String::from_utf8_lossy(&printed));
     named_as_selected(&mut report, selected);
@@ -276,20 +271,21 @@ fn xctest_run(
     Ok(report)
 }
 
-/// Waits for `child`, killing it once `limit` has passed: whether it was killed, and what it
-/// printed, stdout and then stderr. Each is read as it goes, on a thread, so a full pipe never
-/// holds it up.
-fn finish(mut child: Child, limit: Option<Duration>) -> io::Result<Finished> {
-    let stdout = child.stdout.take().map(read_all);
-    let stderr = child.stderr.take().map(read_all);
+/// Waits for `run`, killing its process group once `limit` has passed or mutastic is told to stop:
+/// whether it was killed, and what it printed, stdout and then stderr. Each is read as it goes, on
+/// a thread, so a full pipe never holds it up. The group is killed, not the process alone, as the
+/// test binary starts itself again for an exit test, and a test may start processes of its own.
+fn finish(mut run: Group, limit: Option<Duration>) -> io::Result<Finished> {
+    let stdout = run.stdout().map(read_all);
+    let stderr = run.stderr().map(read_all);
     let deadline = limit.map(|limit| Instant::now() + limit);
     let (timed_out, signal) = loop {
-        if let Some(status) = child.try_wait()? {
+        if let Some(status) = run.try_wait()? {
             break (false, signal_of(status));
         }
-        if deadline.is_some_and(|deadline| Instant::now() >= deadline) {
-            child.kill()?;
-            child.wait()?;
+        let late = deadline.is_some_and(|deadline| Instant::now() >= deadline);
+        if late || tastic_terminal::stopping() {
+            run.kill();
             break (true, None);
         }
         std::thread::sleep(POLL);
@@ -367,6 +363,82 @@ fn escaped(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A run past its limit is killed with what it started: here a script stands in for the test
+    /// binary, starting a `sleep` of its own and writing its process ID down, then sleeping past
+    /// the limit itself. Each library's run is killed, and neither's `sleep` outlives it. The
+    /// script prints nowhere, so a `sleep` left running can't hold the run's pipes open and keep
+    /// this test waiting on it rather than failing.
+    #[cfg(unix)]
+    #[test]
+    fn a_run_past_its_limit_is_killed_with_the_processes_it_started() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let scratch =
+            crate::scratch::Scratch::new("killed-group").unwrap_or_else(|error| panic!("{error}"));
+        let bundle = scratch.path().join("PPackageTests.xctest");
+        let started = scratch.path().join("started");
+        fs::write(
+            &bundle,
+            "#!/bin/sh\nexec >/dev/null 2>&1\nsleep 600 &\necho $! >> \"$STARTED\"\nexec sleep 600\n",
+        )
+        .unwrap_or_else(|error| panic!("{error}"));
+        fs::set_permissions(&bundle, fs::Permissions::from_mode(0o755))
+            .unwrap_or_else(|error| panic!("{error}"));
+        let run = Run {
+            environment: vec![("STARTED".into(), started.clone().into())],
+            limit: Some(Duration::from_secs(2)),
+            ..Run::default()
+        };
+        let report = super::run(&bundle, &run, scratch.path()).unwrap_or_else(|e| panic!("{e}"));
+        let text = fs::read_to_string(&started).unwrap_or_else(|error| panic!("{error}"));
+        let children: Vec<&str> = text.lines().collect();
+        let alive: Vec<&str> = children
+            .iter()
+            .copied()
+            .filter(|child| still_alive(child))
+            .collect();
+        for child in &alive {
+            let _ = Command::new("kill").args(["-s", "KILL", child]).status();
+        }
+        assert!(report.timed_out, "the run wasn't killed: {report:?}");
+        assert_eq!(children.len(), 2, "a sleep for each library's run");
+        assert!(alive.is_empty(), "outlived the run: {alive:?}");
+    }
+
+    /// Whether the process `pid` is still running after a few seconds: a killed process whose
+    /// parent is gone is reaped by init, not at once, and in a container whose first process
+    /// reaps nothing it stays a zombie, which is dead but still there.
+    #[cfg(unix)]
+    fn still_alive(pid: &str) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            let running = running(pid);
+            if !running || Instant::now() > deadline {
+                return running;
+            }
+            std::thread::sleep(POLL);
+        }
+    }
+
+    /// Whether the process `pid` is there and not a zombie: from `/proc` where there is one, and
+    /// otherwise from whether it takes a signal.
+    #[cfg(unix)]
+    fn running(pid: &str) -> bool {
+        let proc = Path::new("/proc");
+        if proc.is_dir() {
+            let Ok(stat) = fs::read_to_string(proc.join(pid).join("stat")) else {
+                return false;
+            };
+            // The state follows the command's name, which is in parentheses and may hold spaces.
+            let state = stat.rsplit_once(") ").map(|(_, rest)| rest.trim_start());
+            return !state.is_some_and(|state| state.starts_with('Z'));
+        }
+        Command::new("kill")
+            .args(["-0", pid])
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
+    }
 
     #[test]
     fn an_id_is_escaped_to_match_only_itself() {
