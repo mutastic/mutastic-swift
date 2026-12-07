@@ -1652,13 +1652,49 @@ fn first_cycle(dir: &Path, shown: &mut BTreeMap<String, String>) {
     assert_eq!(verify.code, Some(0), "{}{}", verify.stdout, verify.stderr);
     shown.insert("test-first/verify".to_owned(), verify.stdout);
     let gated = run(&["gate", "check", "samples/pricing"]);
-    assert_eq!(gated.code, Some(0), "{}{}", gated.stdout, gated.stderr);
+    assert_eq!(
+        gated.code,
+        Some(0),
+        "{}{}{}",
+        gated.stdout,
+        gated.stderr,
+        gate_state(&dir.join("samples/pricing"))
+    );
     shown.insert("test-first-agent/check".to_owned(), said(&gated));
     let again = run(&["run", "samples/pricing", "--since=HEAD"]);
     assert_eq!(again.code, Some(0), "{}{}", again.stdout, again.stderr);
     shown.insert("test-first/again".to_owned(), again.stdout);
     let close = run(&["gate", "close", "samples/pricing"]);
     assert_eq!(close.code, Some(0), "{}{}", close.stdout, close.stderr);
+}
+
+/// What a gate check that failed left in the package's work directory, for mutastic-swift#146: on
+/// Linux CI the first check once saw no test reach any mutant the cycle's run had seen reached, and
+/// it hasn't been seen to since. Whether the copy held the arms and the recording runtime, the
+/// build's age beside its sources', and what each test's coverage file recorded tell a stale build
+/// from a test left out of the coverage pass.
+fn gate_state(package: &Path) -> String {
+    let mut said = String::from("\nwhat the check left, for mutastic-swift#146:\n");
+    for script in [
+        "cat .build/mutastic/gate.properties",
+        "grep -c '__mutastic.on' .build/mutastic/copy/Sources/Pricing/Pricing.swift",
+        "grep -n 'count =' .build/mutastic/copy/Sources/Pricing/__mutastic.swift",
+        "ls -la --full-time .build/mutastic/copy/Sources/Pricing .build/mutastic/copy/.build/debug",
+        "for f in .build/mutastic/coverage/*.cov; do echo \"$f: $(head -c 300 \"$f\")\"; done",
+        "ls -laR .build/mutastic/runs | head -40",
+    ] {
+        let ran = Command::new("sh")
+            .args(["-c", script])
+            .current_dir(package)
+            .output()
+            .unwrap_or_else(|error| panic!("{error}"));
+        said.push_str(&format!(
+            "$ {script}\n{}{}",
+            String::from_utf8_lossy(&ran.stdout),
+            String::from_utf8_lossy(&ran.stderr)
+        ));
+    }
+    said
 }
 
 /// `test-first-refactor.md`: a cycle for each new tier, then the refactor, before and after.
