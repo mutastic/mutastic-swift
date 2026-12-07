@@ -10,6 +10,7 @@
 //! `r <value>`, `x` for a call that answered twice differently, or `p` for one that threw.
 
 use crate::build::call::Call;
+use crate::build::runtime;
 
 /// The probes' file name, in a test target's source directory.
 pub const FILE: &str = "__mutasticProbes.swift";
@@ -31,7 +32,7 @@ pub fn source(modules: &[String], calls: &[(u32, Call)]) -> String {
         .iter()
         .map(|module| format!("@testable import {module}\n"))
         .collect();
-    let mut out = format!("{HEADER}{imports}\n{RUNNER}");
+    let mut out = format!("{HEADER}{imports}\n{}", runtime::gated(RUNNER));
     for (ordinal, call) in calls {
         let arguments: Vec<String> = call
             .passed()
@@ -62,18 +63,20 @@ import Testing
 "#;
 
 /// Reads the candidates, a line each, calls `call` on each, twice when asked, and writes each
-/// answer, flushed at once: a probe the time limit stops has said what it reached.
+/// answer, flushed at once: a probe the time limit stops has said what it reached. Its unsafe
+/// expressions are marked for [`runtime::gated`].
 const RUNNER: &str = r#"private func __mutasticProbe(_ call: ([String]) throws -> String) {
-  guard let input = getenv("MUTASTIC_PROBE"), let output = getenv("MUTASTIC_PROBE_OUT"),
-    let candidates = fopen(input, "r"), let answers = fopen(output, "w")
+  guard let input = {unsafe}getenv("MUTASTIC_PROBE"),
+    let output = {unsafe}getenv("MUTASTIC_PROBE_OUT"),
+    let candidates = {unsafe}fopen(input, "r"), let answers = {unsafe}fopen(output, "w")
   else { return }
   defer {
-    fclose(candidates)
-    fclose(answers)
+    {unsafe}fclose(candidates)
+    {unsafe}fclose(answers)
   }
-  let twice = getenv("MUTASTIC_PROBE_TWICE") != nil
+  let twice = {unsafe}getenv("MUTASTIC_PROBE_TWICE") != nil
   var buffer = [CChar](repeating: 0, count: 4096)
-  while fgets(&buffer, Int32(buffer.count), candidates) != nil {
+  while {unsafe}fgets(&buffer, Int32(buffer.count), candidates) != nil {
     let bytes = buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
     let line = String(decoding: bytes, as: UTF8.self).split(separator: "\n").first.map(String.init) ?? ""
     let values = line.split(separator: " ").map(String.init)
@@ -85,8 +88,8 @@ const RUNNER: &str = r#"private func __mutasticProbe(_ call: ([String]) throws -
     } catch {
       answer = "p"
     }
-    fputs(answer + "\n", answers)
-    fflush(answers)
+    {unsafe}fputs(answer + "\n", answers)
+    {unsafe}fflush(answers)
   }
 }
 "#;
@@ -132,6 +135,8 @@ mod tests {
             ),
             "{source}"
         );
+        assert!(source.contains("  while unsafe fgets("), "{source}");
+        assert!(source.contains("  while fgets("), "{source}");
         assert!(is_probe("PricingTests.__mutasticProbe7()"));
         assert!(!is_probe("PricingTests.bigOrders()"));
     }
