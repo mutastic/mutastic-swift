@@ -170,7 +170,7 @@ fn the_switch_picks_the_live_mutant_and_none_without_one() {
             launcher: binary::Launcher::Direct,
             serial: false,
         };
-        binary::run(&bundle, &run, &scratch).unwrap_or_else(|error| panic!("{error}"))
+        binary::run(&bundle, &run, &copy, &scratch).unwrap_or_else(|error| panic!("{error}"))
     };
     let none = run_with("0");
     assert!(none.started_any() && none.ended, "{none:?}");

@@ -49,6 +49,9 @@ pub struct Artifact {
     pub library: Library,
     /// Where a run of it keeps its event stream.
     pub scratch: PathBuf,
+    /// Where its tests run: the copy's package directory, never the person's own, so what a test
+    /// writes by a relative path lands in the copy, where the core looks for it.
+    pub directory: PathBuf,
     /// For an Xcode project, where its tests run: `bundle` is then the `.xctestrun`.
     pub xcode: Option<XcodeArtifact>,
 }
@@ -657,7 +660,11 @@ impl Parts {
             return Err(no_bundle(project));
         }
         Ok(Built {
-            artifacts: artifacts(&bundles, &project.mutastic_dir().join("runs")),
+            artifacts: artifacts(
+                &bundles,
+                &project.mutastic_dir().join("runs"),
+                &copy.join(&project.package_dir),
+            ),
             rounds: rounds(&settled, started.elapsed()),
             unviable: settled
                 .withdrawn
@@ -785,8 +792,8 @@ pub(crate) fn rounds(settled: &settle::Settled, took: Duration) -> Vec<Round> {
 }
 
 /// Each bundle, once for each library, each with its own scratch directory: `runs/xctest` for the
-/// one bundle, `runs/<bundle>/xctest` for each of several.
-fn artifacts(bundles: &[PathBuf], runs: &Path) -> Vec<Artifact> {
+/// one bundle, `runs/<bundle>/xctest` for each of several. Their tests run in `directory`.
+fn artifacts(bundles: &[PathBuf], runs: &Path, directory: &Path) -> Vec<Artifact> {
     let mut all = Vec::new();
     for bundle in bundles {
         let named = bundle.file_name().filter(|_| bundles.len() > 1);
@@ -801,6 +808,7 @@ fn artifacts(bundles: &[PathBuf], runs: &Path) -> Vec<Artifact> {
                         Library::SwiftTesting => "swift-testing",
                         Library::XCTest => "xctest",
                     }),
+                    directory: directory.to_path_buf(),
                     xcode: None,
                 }),
         );
@@ -1095,7 +1103,7 @@ impl parts::TestRunner for Parts {
         let _ = std::fs::create_dir_all(&scratch);
         let started = Instant::now();
         let ran = outcome(
-            binary::run(&artifact.bundle, &run, &scratch),
+            binary::run(&artifact.bundle, &run, &artifact.directory, &scratch),
             started.elapsed(),
         );
         let _ = std::fs::remove_dir_all(&scratch);
@@ -1202,11 +1210,14 @@ mod tests {
     #[test]
     fn each_runner_runs_each_library_in_a_scratch_of_its_own() {
         let runs = Path::new("/p/.build/mutastic/runs");
+        let copy = Path::new("/p/.build/mutastic/copy");
         let scratches = |bundles: &[&str]| -> Vec<(String, Library, PathBuf)> {
             let bundles: Vec<PathBuf> = bundles.iter().map(PathBuf::from).collect();
-            artifacts(&bundles, runs)
+            artifacts(&bundles, runs, copy)
                 .into_iter()
                 .map(|artifact| {
+                    // Every runner's tests run in the copy (mutastic-swift#183).
+                    assert_eq!(artifact.directory, copy);
                     let name = artifact.bundle.display().to_string();
                     (name, artifact.library, artifact.scratch)
                 })

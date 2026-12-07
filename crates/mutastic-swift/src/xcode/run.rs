@@ -92,6 +92,7 @@ pub fn test(
     let mut command = Command::new("xcodebuild");
     command
         .args(run.arguments())
+        .current_dir(&run.directory)
         .envs(for_tests(environment))
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
