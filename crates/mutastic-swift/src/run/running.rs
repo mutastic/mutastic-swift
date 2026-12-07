@@ -201,7 +201,9 @@ impl Running for Swift {
             },
             None => red::Runner::Package { given },
         };
-        Code::RedBaseline.with(red::message(&tests, &runner, log))
+        // Shown from where mutastic runs, as the other editions show it: the workspace is whole.
+        let log = mutastic_core::report::files::from_here(log);
+        Code::RedBaseline.with(red::message(&tests, &runner, Path::new(&log)))
     }
 
     fn flaky(
