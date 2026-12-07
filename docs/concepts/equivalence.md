@@ -43,7 +43,9 @@ public func direction(_ step: Int) -> Int {
  About this mutant ───────────────────────────────────────────────
     = change    return step > 0 ? 1 : -1 → return step >= 0 ? 1 : -1
                 the code the switch puts in place of the original when this mutant is live
-    = operator  mutastic/boundary: `>` becomes `>=`
+    = operator  mutastic/boundary: `<` becomes `<=`, `>=` becomes `>`, and the other way round. It
+                finds the off-by-one at the edge of a rule, free delivery from 50 say, which tests
+                that only try values far from the edge never notice.
     = id        m5a6a4036: `m` and the first 8 hex digits of its fingerprint, 5a6a40365fcab3bb, a
                 SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
@@ -87,7 +89,9 @@ public func higher(_ first: Int, _ second: Int) -> Int {
  About this mutant ───────────────────────────────────────────────
     = change    first > second ? first : second → first >= second ? first : second
                 the code the switch puts in place of the original when this mutant is live
-    = operator  mutastic/boundary: `>` becomes `>=`
+    = operator  mutastic/boundary: `<` becomes `<=`, `>=` becomes `>`, and the other way round. It
+                finds the off-by-one at the edge of a rule, free delivery from 50 say, which tests
+                that only try values far from the edge never notice.
     = id        m529c0bf8: `m` and the first 8 hex digits of its fingerprint, 529c0bf873ae9221, a
                 SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
@@ -130,7 +134,9 @@ public func hasItems(count: UInt) -> Bool {
  About this mutant ───────────────────────────────────────────────
     = change    count > 0 → count != 0
                 the code the switch puts in place of the original when this mutant is live
-    = operator  mutastic/comparison: `>` becomes `!=`
+    = operator  mutastic/comparison: `<` and `>` become `!=`, `<=` and `>=` become `==`, `==`
+                becomes `<=` and `>=`, and `!=` becomes `<` and `>`: each agrees with the original
+                on one side of the edge, so only a test on the other side tells them apart.
     = id        m15410ef2: `m` and the first 8 hex digits of its fingerprint, 15410ef2b53e0544, a
                 SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
