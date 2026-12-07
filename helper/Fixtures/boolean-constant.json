@@ -7,6 +7,10 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "text",
+        "bold"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -31,6 +35,9 @@
       "base" : "title",
       "bodyOpen" : 192,
       "effects" : [
+
+      ],
+      "inputs" : [
 
       ],
       "isHidden" : false,

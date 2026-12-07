@@ -7,6 +7,9 @@
       "effects" : [
         "throws"
       ],
+      "inputs" : [
+        "text"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -34,6 +37,9 @@
       "bodyOpen" : 283,
       "effects" : [
         "throws"
+      ],
+      "inputs" : [
+        "texts"
       ],
       "isHidden" : false,
       "isPublic" : false,

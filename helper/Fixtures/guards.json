@@ -7,6 +7,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "weight"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -32,6 +35,9 @@
       "bodyOpen" : 738,
       "effects" : [
 
+      ],
+      "inputs" : [
+        "values"
       ],
       "isHidden" : false,
       "isPublic" : false,

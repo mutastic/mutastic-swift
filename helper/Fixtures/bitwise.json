@@ -7,6 +7,10 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "read",
+        "write"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,

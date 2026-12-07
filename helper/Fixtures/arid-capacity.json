@@ -7,6 +7,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "size"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,

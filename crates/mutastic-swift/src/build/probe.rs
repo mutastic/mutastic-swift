@@ -120,6 +120,7 @@ mod tests {
             }),
             body_open: 0,
             returns_at: None,
+            inputs: Vec::new(),
         };
         let call = Call::of(&signature).unwrap_or_else(|| panic!("no call"));
         assert!(call.probed());

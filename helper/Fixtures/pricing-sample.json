@@ -7,6 +7,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "total"
+      ],
       "isHidden" : false,
       "isPublic" : true,
       "isStatic" : false,
@@ -40,6 +43,9 @@
       "bodyOpen" : 549,
       "effects" : [
 
+      ],
+      "inputs" : [
+        "total"
       ],
       "isHidden" : false,
       "isPublic" : true,

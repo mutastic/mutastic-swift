@@ -302,6 +302,7 @@ mod tests {
             owner,
             body_open: 0,
             returns_at: None,
+            inputs: Vec::new(),
         }
     }
 

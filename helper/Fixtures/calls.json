@@ -7,6 +7,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -42,6 +45,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -73,6 +79,9 @@
       "bodyOpen" : 936,
       "effects" : [
 
+      ],
+      "inputs" : [
+        "code"
       ],
       "isHidden" : false,
       "isPublic" : false,
@@ -110,6 +119,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "code"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -145,6 +157,9 @@
       "bodyOpen" : 1193,
       "effects" : [
 
+      ],
+      "inputs" : [
+        "code"
       ],
       "isHidden" : false,
       "isPublic" : false,

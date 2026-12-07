@@ -7,6 +7,10 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "names",
+        "scores"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,

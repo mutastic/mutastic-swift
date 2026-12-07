@@ -7,6 +7,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "member"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -47,6 +50,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -79,6 +85,9 @@
       "base" : "name",
       "bodyOpen" : 537,
       "effects" : [
+
+      ],
+      "inputs" : [
 
       ],
       "isHidden" : false,

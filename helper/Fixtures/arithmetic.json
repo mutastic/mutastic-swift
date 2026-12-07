@@ -7,6 +7,11 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "price",
+        "tax",
+        "count"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -39,6 +44,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "name"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -58,6 +66,9 @@
       "bodyOpen" : 412,
       "effects" : [
 
+      ],
+      "inputs" : [
+        "celsius"
       ],
       "isHidden" : false,
       "isPublic" : false,
