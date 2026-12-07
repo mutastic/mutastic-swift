@@ -9,10 +9,10 @@ The examples install the `mutastic` command with its installer, which fetches th
 first time it meets a Swift project, from 1.5.0 (see [Installing mutastic](install.md)). A SwiftPM
 package runs on Linux or macOS: GitHub's Ubuntu and macOS runners have Swift, and on GitLab the
 jobs run in Swift's own image, which needs `curl` installed for the installer, as do Jenkins'
-stages. An Xcode project runs
-on a Mac, as `xcodebuild` does, so its jobs use GitHub's macOS runners; name its scheme with
-`--scheme` when it has several (see [Xcode projects](concepts/xcode.md)). Everything a run writes
-is under `.build/mutastic/` in the project, an Xcode project's build too.
+stages. An Xcode project runs on a Mac, as `xcodebuild` does, so its jobs use GitHub's macOS
+runners; name its scheme with `--scheme` when it has several (see
+[Xcode projects](concepts/xcode.md)). Everything a run writes is under `.build/mutastic/` in the
+project, an Xcode project's build too.
 
 Actions are pinned to a commit, with the version beside it, as a tag can be moved. A GitLab example
 is jobs to add to `.gitlab-ci.yml`. A Jenkins example is a declarative `Jenkinsfile` for a
