@@ -2,6 +2,10 @@
 // is a whole statement, a local's value, or a condition, so no expression holds two mutants and
 // a compiler error inside one arm names one mutant. Where no arm can stand, the site isn't made:
 // a mutant whose error would land outside every arm can only be blamed by guessing.
+//
+// A call's argument that is a `Bool` by its operator is a condition too, written in place: the
+// statement around it can be hundreds of lines, a SwiftUI `body` one expression, and a copy of it
+// for each mutant left the type checker unable to finish (mutastic-swift#153).
 
 import SwiftSyntax
 
@@ -10,8 +14,10 @@ enum Arms {
   static func arm(for node: Syntax, source: Source) -> Arm? {
     var child = node
     while let parent = child.parent {
-      if let condition = conditionArm(child: child, parent: parent) {
-        return Arm(shape: .condition, span: source.span(condition))
+      let inPlace =
+        conditionArm(child: child, parent: parent) ?? argumentArm(child: child, parent: parent)
+      if let inPlace {
+        return Arm(shape: .condition, span: source.span(inPlace))
       }
       if let item = child.as(CodeBlockItemSyntax.self) {
         let wrapped = wraps(item) && !hidesReturn(item)
@@ -41,6 +47,55 @@ enum Arms {
       return child
     }
     return nil
+  }
+
+  /// `child`, when it's the whole of a call's argument and a `Bool` by its operator: a comparison,
+  /// `&&`, `||` or `!`, as `value: x != nil` is in `.animation(.default, value: x != nil)`. Not in a
+  /// macro's arguments or closures, which a macro may read as code (`#Predicate`), not run.
+  private static func argumentArm(child: Syntax, parent: Syntax) -> Syntax? {
+    guard let argument = parent.as(LabeledExprSyntax.self), argument.expression.id == child.id,
+      let call = argument.parent?.as(LabeledExprListSyntax.self)?.parent,
+      call.is(FunctionCallExprSyntax.self) || call.is(SubscriptCallExprSyntax.self),
+      isBool(child), !inMacro(call)
+    else { return nil }
+    return child
+  }
+
+  /// The operators whose result is a `Bool` wherever they're the standard library's.
+  private static let boolOperators: Set<String> = [
+    "==", "!=", "<", "<=", ">", ">=", "===", "!==", "&&", "||",
+  ]
+
+  /// Whether `node` is a `Bool` by its operator: a comparison, `&&`, `||` or `!`, maybe in
+  /// parentheses.
+  private static func isBool(_ node: Syntax) -> Bool {
+    if let tuple = node.as(TupleExprSyntax.self) {
+      guard tuple.elements.count == 1, let only = tuple.elements.first, only.label == nil else {
+        return false
+      }
+      return isBool(Syntax(only.expression))
+    }
+    if let infix = node.as(InfixOperatorExprSyntax.self) {
+      let binary = infix.operator.as(BinaryOperatorExprSyntax.self)
+      return binary.map { boolOperators.contains($0.operator.text) } ?? false
+    }
+    if let prefix = node.as(PrefixOperatorExprSyntax.self) {
+      return prefix.operator.text == "!"
+    }
+    return false
+  }
+
+  /// Whether `node` is inside a macro's expansion: its arguments or its closures.
+  private static func inMacro(_ node: Syntax) -> Bool {
+    var current: Syntax? = node
+    while let ancestor = current {
+      if ancestor.is(MacroExpansionExprSyntax.self) || ancestor.is(MacroExpansionDeclSyntax.self) {
+        return true
+      }
+      if isBoundary(ancestor) { return false }
+      current = ancestor.parent
+    }
+    return false
   }
 
   /// Whether `owner` is a statement whose conditions decide which way it goes, and may hold a

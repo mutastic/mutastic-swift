@@ -27,8 +27,9 @@ public enum Shape: String, Codable, Sendable {
   case statement
   /// A local `let` or `var`'s value: `let x = if __mutastic.on(7) { E' } else { E }`.
   case initializer
-  /// A condition of an `if`, `guard`, `while` or `repeat`, which is always a `Bool`:
-  /// `(__mutastic.on(7) ? (C') : (C))`. The only place a ternary is written.
+  /// A condition of an `if`, `guard`, `while` or `repeat`, or a call's argument that is a `Bool`
+  /// by its operator, which is always a `Bool`: `(__mutastic.on(7) ? (C') : (C))`. The only place
+  /// a ternary is written.
   case condition
   /// No arm: the replacement is written in place, and holds its own switch as `{n}`.
   case insert

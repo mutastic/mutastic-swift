@@ -86,9 +86,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 469,
-        "shape" : "statement",
-        "start" : 402
+        "end" : 423,
+        "shape" : "condition",
+        "start" : 415
       },
       "caret" : {
         "end" : 423,
@@ -112,9 +112,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 469,
-        "shape" : "statement",
-        "start" : 402
+        "end" : 423,
+        "shape" : "condition",
+        "start" : 415
       },
       "caret" : {
         "end" : 423,
@@ -138,9 +138,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 469,
-        "shape" : "statement",
-        "start" : 402
+        "end" : 423,
+        "shape" : "condition",
+        "start" : 415
       },
       "caret" : {
         "end" : 421,
@@ -164,9 +164,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 469,
-        "shape" : "statement",
-        "start" : 402
+        "end" : 423,
+        "shape" : "condition",
+        "start" : 415
       },
       "caret" : {
         "end" : 421,
@@ -190,9 +190,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 469,
-        "shape" : "statement",
-        "start" : 402
+        "end" : 423,
+        "shape" : "condition",
+        "start" : 415
       },
       "caret" : {
         "end" : 421,
@@ -216,9 +216,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 469,
-        "shape" : "statement",
-        "start" : 402
+        "end" : 423,
+        "shape" : "condition",
+        "start" : 415
       },
       "caret" : {
         "end" : 421,
@@ -242,9 +242,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 469,
-        "shape" : "statement",
-        "start" : 402
+        "end" : 423,
+        "shape" : "condition",
+        "start" : 415
       },
       "caret" : {
         "end" : 421,
@@ -319,9 +319,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 624,
-        "shape" : "statement",
-        "start" : 570
+        "end" : 594,
+        "shape" : "condition",
+        "start" : 583
       },
       "caret" : {
         "end" : 594,
@@ -345,9 +345,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 624,
-        "shape" : "statement",
-        "start" : 570
+        "end" : 594,
+        "shape" : "condition",
+        "start" : 583
       },
       "caret" : {
         "end" : 594,
@@ -371,9 +371,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 624,
-        "shape" : "statement",
-        "start" : 570
+        "end" : 594,
+        "shape" : "condition",
+        "start" : 583
       },
       "caret" : {
         "end" : 592,
@@ -397,9 +397,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 624,
-        "shape" : "statement",
-        "start" : 570
+        "end" : 594,
+        "shape" : "condition",
+        "start" : 583
       },
       "caret" : {
         "end" : 592,
@@ -423,9 +423,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 624,
-        "shape" : "statement",
-        "start" : 570
+        "end" : 594,
+        "shape" : "condition",
+        "start" : 583
       },
       "caret" : {
         "end" : 592,
@@ -449,9 +449,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 624,
-        "shape" : "statement",
-        "start" : 570
+        "end" : 594,
+        "shape" : "condition",
+        "start" : 583
       },
       "caret" : {
         "end" : 592,
@@ -475,9 +475,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 624,
-        "shape" : "statement",
-        "start" : 570
+        "end" : 594,
+        "shape" : "condition",
+        "start" : 583
       },
       "caret" : {
         "end" : 592,
@@ -527,9 +527,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 674,
-        "shape" : "statement",
-        "start" : 629
+        "end" : 673,
+        "shape" : "condition",
+        "start" : 636
       },
       "caret" : {
         "end" : 673,
@@ -553,9 +553,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 674,
-        "shape" : "statement",
-        "start" : 629
+        "end" : 673,
+        "shape" : "condition",
+        "start" : 636
       },
       "caret" : {
         "end" : 673,
@@ -579,9 +579,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 674,
-        "shape" : "statement",
-        "start" : 629
+        "end" : 673,
+        "shape" : "condition",
+        "start" : 636
       },
       "caret" : {
         "end" : 671,
@@ -605,9 +605,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 674,
-        "shape" : "statement",
-        "start" : 629
+        "end" : 673,
+        "shape" : "condition",
+        "start" : 636
       },
       "caret" : {
         "end" : 671,
@@ -631,9 +631,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 674,
-        "shape" : "statement",
-        "start" : 629
+        "end" : 673,
+        "shape" : "condition",
+        "start" : 636
       },
       "caret" : {
         "end" : 671,
@@ -657,9 +657,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 674,
-        "shape" : "statement",
-        "start" : 629
+        "end" : 673,
+        "shape" : "condition",
+        "start" : 636
       },
       "caret" : {
         "end" : 671,
@@ -683,9 +683,9 @@
     {
       "arid" : "arid: only checks a C call's result",
       "arm" : {
-        "end" : 674,
-        "shape" : "statement",
-        "start" : 629
+        "end" : 673,
+        "shape" : "condition",
+        "start" : 636
       },
       "caret" : {
         "end" : 671,
@@ -915,9 +915,9 @@
     },
     {
       "arm" : {
-        "end" : 901,
-        "shape" : "statement",
-        "start" : 861
+        "end" : 884,
+        "shape" : "condition",
+        "start" : 874
       },
       "caret" : {
         "end" : 884,
@@ -940,9 +940,9 @@
     },
     {
       "arm" : {
-        "end" : 901,
-        "shape" : "statement",
-        "start" : 861
+        "end" : 884,
+        "shape" : "condition",
+        "start" : 874
       },
       "caret" : {
         "end" : 884,
@@ -965,9 +965,9 @@
     },
     {
       "arm" : {
-        "end" : 901,
-        "shape" : "statement",
-        "start" : 861
+        "end" : 884,
+        "shape" : "condition",
+        "start" : 874
       },
       "caret" : {
         "end" : 882,
@@ -990,9 +990,9 @@
     },
     {
       "arm" : {
-        "end" : 901,
-        "shape" : "statement",
-        "start" : 861
+        "end" : 884,
+        "shape" : "condition",
+        "start" : 874
       },
       "caret" : {
         "end" : 882,
@@ -1015,9 +1015,9 @@
     },
     {
       "arm" : {
-        "end" : 901,
-        "shape" : "statement",
-        "start" : 861
+        "end" : 884,
+        "shape" : "condition",
+        "start" : 874
       },
       "caret" : {
         "end" : 882,
@@ -1040,9 +1040,9 @@
     },
     {
       "arm" : {
-        "end" : 901,
-        "shape" : "statement",
-        "start" : 861
+        "end" : 884,
+        "shape" : "condition",
+        "start" : 874
       },
       "caret" : {
         "end" : 882,
@@ -1065,9 +1065,9 @@
     },
     {
       "arm" : {
-        "end" : 901,
-        "shape" : "statement",
-        "start" : 861
+        "end" : 884,
+        "shape" : "condition",
+        "start" : 874
       },
       "caret" : {
         "end" : 882,
@@ -1115,9 +1115,9 @@
     },
     {
       "arm" : {
-        "end" : 958,
-        "shape" : "statement",
-        "start" : 935
+        "end" : 957,
+        "shape" : "condition",
+        "start" : 948
       },
       "caret" : {
         "end" : 957,
@@ -1140,9 +1140,9 @@
     },
     {
       "arm" : {
-        "end" : 958,
-        "shape" : "statement",
-        "start" : 935
+        "end" : 957,
+        "shape" : "condition",
+        "start" : 948
       },
       "caret" : {
         "end" : 957,
@@ -1165,9 +1165,9 @@
     },
     {
       "arm" : {
-        "end" : 958,
-        "shape" : "statement",
-        "start" : 935
+        "end" : 957,
+        "shape" : "condition",
+        "start" : 948
       },
       "caret" : {
         "end" : 955,
@@ -1190,9 +1190,9 @@
     },
     {
       "arm" : {
-        "end" : 958,
-        "shape" : "statement",
-        "start" : 935
+        "end" : 957,
+        "shape" : "condition",
+        "start" : 948
       },
       "caret" : {
         "end" : 955,
@@ -1215,9 +1215,9 @@
     },
     {
       "arm" : {
-        "end" : 958,
-        "shape" : "statement",
-        "start" : 935
+        "end" : 957,
+        "shape" : "condition",
+        "start" : 948
       },
       "caret" : {
         "end" : 955,
@@ -1240,9 +1240,9 @@
     },
     {
       "arm" : {
-        "end" : 958,
-        "shape" : "statement",
-        "start" : 935
+        "end" : 957,
+        "shape" : "condition",
+        "start" : 948
       },
       "caret" : {
         "end" : 955,
@@ -1265,9 +1265,9 @@
     },
     {
       "arm" : {
-        "end" : 958,
-        "shape" : "statement",
-        "start" : 935
+        "end" : 957,
+        "shape" : "condition",
+        "start" : 948
       },
       "caret" : {
         "end" : 955,
@@ -1315,9 +1315,9 @@
     },
     {
       "arm" : {
-        "end" : 1009,
-        "shape" : "statement",
-        "start" : 963
+        "end" : 1008,
+        "shape" : "condition",
+        "start" : 976
       },
       "caret" : {
         "end" : 1008,
@@ -1340,9 +1340,9 @@
     },
     {
       "arm" : {
-        "end" : 1009,
-        "shape" : "statement",
-        "start" : 963
+        "end" : 1008,
+        "shape" : "condition",
+        "start" : 976
       },
       "caret" : {
         "end" : 1008,
@@ -1365,9 +1365,9 @@
     },
     {
       "arm" : {
-        "end" : 1009,
-        "shape" : "statement",
-        "start" : 963
+        "end" : 1008,
+        "shape" : "condition",
+        "start" : 976
       },
       "caret" : {
         "end" : 1002,
@@ -1390,9 +1390,9 @@
     },
     {
       "arm" : {
-        "end" : 1009,
-        "shape" : "statement",
-        "start" : 963
+        "end" : 1008,
+        "shape" : "condition",
+        "start" : 976
       },
       "caret" : {
         "end" : 1002,
@@ -1415,9 +1415,9 @@
     },
     {
       "arm" : {
-        "end" : 1009,
-        "shape" : "statement",
-        "start" : 963
+        "end" : 1008,
+        "shape" : "condition",
+        "start" : 976
       },
       "caret" : {
         "end" : 1002,
@@ -1440,9 +1440,9 @@
     },
     {
       "arm" : {
-        "end" : 1009,
-        "shape" : "statement",
-        "start" : 963
+        "end" : 1008,
+        "shape" : "condition",
+        "start" : 976
       },
       "caret" : {
         "end" : 1002,
@@ -1465,9 +1465,9 @@
     },
     {
       "arm" : {
-        "end" : 1009,
-        "shape" : "statement",
-        "start" : 963
+        "end" : 1008,
+        "shape" : "condition",
+        "start" : 976
       },
       "caret" : {
         "end" : 1002,
@@ -1515,9 +1515,9 @@
     },
     {
       "arm" : {
-        "end" : 1080,
-        "shape" : "statement",
-        "start" : 1032
+        "end" : 1079,
+        "shape" : "condition",
+        "start" : 1045
       },
       "caret" : {
         "end" : 1079,
@@ -1540,9 +1540,9 @@
     },
     {
       "arm" : {
-        "end" : 1080,
-        "shape" : "statement",
-        "start" : 1032
+        "end" : 1079,
+        "shape" : "condition",
+        "start" : 1045
       },
       "caret" : {
         "end" : 1079,
@@ -1565,9 +1565,9 @@
     },
     {
       "arm" : {
-        "end" : 1080,
-        "shape" : "statement",
-        "start" : 1032
+        "end" : 1079,
+        "shape" : "condition",
+        "start" : 1045
       },
       "caret" : {
         "end" : 1073,
@@ -1590,9 +1590,9 @@
     },
     {
       "arm" : {
-        "end" : 1080,
-        "shape" : "statement",
-        "start" : 1032
+        "end" : 1079,
+        "shape" : "condition",
+        "start" : 1045
       },
       "caret" : {
         "end" : 1073,
@@ -1615,9 +1615,9 @@
     },
     {
       "arm" : {
-        "end" : 1080,
-        "shape" : "statement",
-        "start" : 1032
+        "end" : 1079,
+        "shape" : "condition",
+        "start" : 1045
       },
       "caret" : {
         "end" : 1073,
@@ -1640,9 +1640,9 @@
     },
     {
       "arm" : {
-        "end" : 1080,
-        "shape" : "statement",
-        "start" : 1032
+        "end" : 1079,
+        "shape" : "condition",
+        "start" : 1045
       },
       "caret" : {
         "end" : 1073,
@@ -1665,9 +1665,9 @@
     },
     {
       "arm" : {
-        "end" : 1080,
-        "shape" : "statement",
-        "start" : 1032
+        "end" : 1079,
+        "shape" : "condition",
+        "start" : 1045
       },
       "caret" : {
         "end" : 1073,
