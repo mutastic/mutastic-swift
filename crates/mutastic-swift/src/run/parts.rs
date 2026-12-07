@@ -73,9 +73,12 @@ impl parts::ProjectReader<Swift> for Parts {
     }
 }
 
-/// A SwiftPM package, or the Xcode project beside or instead of it, as the run uses.
+/// A SwiftPM package, or the Xcode project beside or instead of it, as the run uses. Its workspace
+/// is kept by its whole path, as the other editions keep theirs: SARIF's `%SRCROOT%` is it, or the
+/// repository it's in, and a reader resolves each result's file against that, so `.` would send it
+/// to `/./Sources/…`.
 fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
-    let workspace = PathBuf::from(dir);
+    let workspace = std::path::absolute(dir).unwrap_or_else(|_| PathBuf::from(dir));
     let none = || {
         Code::NoProject.with(format!(
             "there's no Package.swift, .xcodeproj or .xcworkspace in {dir}."
