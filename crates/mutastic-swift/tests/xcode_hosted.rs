@@ -5,6 +5,8 @@
 //! probes written into its test target in the copy.
 #![cfg(target_os = "macos")]
 
+mod common;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -51,7 +53,7 @@ fn run_hosted(name: &str, extra: &[&str]) -> (Vec<Value>, String) {
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode/hosted"),
         &project,
     );
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args([
             "run",
             ".",

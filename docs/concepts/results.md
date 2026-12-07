@@ -40,15 +40,15 @@ mutastic run --format=brief samples/pricing
             inputs seen: 50, 250 (none is 100)
     = id: m86f9a31d · mutastic run --only=m86f9a31d samples/pricing --format=full for the whole card
 
- Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
+ hint: mutastic explain m86f9a31d samples/pricing   (why no test catches it; then mutastic verify m86f9a31d samples/pricing once one does)
 
      Files  0 clean | 1 with misses
    Mutants  ✓ 10 caught · ✗ 1 missed (11)
   Worst at  Pricing.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  14 (33 without coverage selection)
-  Start at  22:28:54
-  Duration  7.5s (setup 36ms, build 7.2s, coverage 23ms, mutants 134ms, checking 22ms, reports 25ms)
+  Start at  04:08:24
+  Duration  22.0s (setup 407ms, build 21.1s, coverage 46ms, mutants 252ms, checking 44ms, reports 73ms)
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.

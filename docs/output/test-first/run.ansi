@@ -43,7 +43,7 @@
    [33m○[0m Sources/Pricing/Pricing.swift:31 loyaltyCredit() [2m(1 mutant)[0m
      [2mtry:[0m [32m#expect(Pricing().loyaltyCredit(total: 0) == 0)[0m
 
-[2m Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing[0m
+[2m hint: mutastic next --since=HEAD samples/pricing   (the 2 missed mutants one at a time, the one most worth a test first)[0m
 
  [2m    Files[0m  [32m[1m0 clean[0m[0m[2m | [0m[1;31m[1m1 with misses[0m[0m
  [2m  Mutants[0m  [32m✓ [1m2 caught[0m[0m[2m · [0m[1;31m✗ [1m2 missed[0m[0m[2m · [0m[33m○ 1 not covered[0m[2m (5)[0m
@@ -51,8 +51,8 @@
  [2m Worst at[0m  Pricing.loyaltyCredit() 2 ✗
  [2m    Build[0m  one build of every mutant, 1 round (build)
  [2mTest runs[0m  4[2m (16 without coverage selection)[0m
- [2m Start at[0m  22:29:04
- [2m Duration[0m  1.2s [2m(setup 32ms, build 987ms, coverage 23ms, mutants 92ms, checking 21ms, reports 24ms)[0m
+ [2m Start at[0m  04:09:33
+ [2m Duration[0m  2.9s [2m(setup 147ms, build 2.4s, coverage 45ms, mutants 186ms, checking 33ms, reports 33ms)[0m
  [2m    Tests[0m  4 on swift 6.3.3 · 4 workers
  [2m  Reports[0m  samples/pricing/.build/mutastic/mutation.json[2m · [0msamples/pricing/.build/mutastic/mutation.html
  [2m    Score[0m  [1;31m[1m40.0%[0m[0m  [41;30;1m FAIL [0m [1;31mBelow the threshold of 80: 2 missed, 1 not covered.[0m[2m  · 50.0% where tests reach[0m

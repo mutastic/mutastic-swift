@@ -1,13 +1,15 @@
 //! The command line as a person meets it: the help, a mistake, and the commands every edition
 //! has, run by the core, each said as the core says it.
 
+mod common;
+
 use std::process::Command;
 
 /// mutastic run with `args` in the pricing sample, a SwiftPM package: its status, stdout and
 /// stderr.
 fn mutastic(args: &[&str]) -> (Option<i32>, String, String) {
     let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(args)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
         .current_dir(pricing)
@@ -54,7 +56,7 @@ fn synsites() -> std::path::PathBuf {
 #[test]
 fn a_missing_site_finder_is_named_with_the_way_to_build_it() {
     let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["mutants"])
         .env("MUTASTIC_SWIFT_SYNSITES", "/nowhere/synsites")
         .current_dir(pricing)
@@ -73,13 +75,65 @@ fn a_missing_site_finder_is_named_with_the_way_to_build_it() {
 }
 
 /// With nothing to do, the help goes to stderr and mutastic exits 2: stdout holds only results.
+/// With nothing to do, what to run first, on stderr, and where the rest is (decision 77); `--help`
+/// starts with the same before the whole reference.
 #[test]
-fn nothing_to_do_is_the_help_on_stderr() {
+fn nothing_to_do_is_where_to_start_on_stderr() {
     let (code, stdout, stderr) = mutastic(&[]);
     assert_eq!(code, Some(2), "{stderr}");
     assert!(stdout.is_empty(), "{stdout}");
-    assert!(stderr.contains("run [DIR] [OPTIONS]"), "{stderr}");
-    assert!(stderr.contains("verify ID... [DIR]"), "{stderr}");
+    assert!(stderr.contains("Start here:"), "{stderr}");
+    assert!(stderr.contains("mutastic run --since=HEAD"), "{stderr}");
+    assert!(stderr.contains("mutastic init --agents"), "{stderr}");
+    assert!(
+        stderr.contains("mutastic --help shows every command"),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("run [DIR] [OPTIONS]"), "{stderr}");
+    let (code, help, stderr) = mutastic(&["--help"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    let start = help.find("Start here:").unwrap_or_else(|| panic!("{help}"));
+    let usage = help.find("Usage:").unwrap_or_else(|| panic!("{help}"));
+    assert!(start < usage, "{help}");
+    assert!(help.contains("run [DIR] [OPTIONS]"), "{help}");
+}
+
+/// `init --agents` prints the notes for a coding agent's instructions on stdout and nothing else,
+/// and `--write` writes them into DIR's AGENTS.md: neither reads a package or needs Swift's tools
+/// (decision 76).
+#[test]
+fn init_prints_the_agents_notes_and_writes_them_when_asked() {
+    let version = env!("CARGO_PKG_VERSION");
+    let (code, stdout, stderr) = mutastic(&["init", "--agents"]);
+    assert_eq!(code, Some(0), "{stderr}");
+    assert!(
+        stdout.starts_with(&format!("<!-- mutastic {version} agent notes")),
+        "{stdout}"
+    );
+    assert!(stdout.contains("mutastic run --since=HEAD"), "{stdout}");
+    assert!(
+        stdout.ends_with("<!-- end of mutastic agent notes -->\n"),
+        "{stdout}"
+    );
+    let dir = std::env::temp_dir().join(format!("mutastic-swift-init-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(dir.join("AGENTS.md"), "# Our agents\n")
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["init", "--agents", "--write"])
+        .current_dir(&dir)
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let written = std::fs::read_to_string(dir.join("AGENTS.md")).unwrap_or_default();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(written.starts_with("# Our agents\n"), "{written}");
+    assert!(written.contains(&stdout), "{written}");
 }
 
 /// The version is the release train's, as the other editions', never the placeholder `0.0.0`
@@ -166,7 +220,7 @@ fn at_takes_the_mutants_on_a_line() {
 fn the_transfers_sample_keeps_its_ids() {
     let transfers =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/transfers");
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["mutants", "--operators=all"])
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
         .current_dir(transfers)
@@ -257,7 +311,7 @@ fn a_build_argument_that_fights_mutastic_is_refused() {
         "{stderr}"
     );
     let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["mutants"])
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
         .env("MUTASTIC_BUILD_ARGS", "--triple x86_64-unknown-linux-musl")
@@ -280,7 +334,7 @@ fn an_xcode_projects_build_arguments_are_xcodebuilds() {
     let hosted =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode/hosted");
     let mutants = |args: &[&str]| {
-        let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        let output = common::mutastic()
             .arg("mutants")
             .args(args)
             .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -329,7 +383,7 @@ fn the_build_gets_what_follows_the_double_dash() {
 fn an_xcode_projects_mutants_are_listed_and_its_scheme_chosen() {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode");
     let list = |dir: &str, extra: &[&str]| {
-        let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        let output = common::mutastic()
             .arg("mutants")
             .arg(dir)
             .args(extra)
@@ -378,7 +432,7 @@ fn configured(config: &str, args: &[&str]) -> (Option<i32>, String, String) {
         .unwrap_or_else(|error| panic!("{error}"));
     std::fs::write(copy.path().join("mutastic.yaml"), config)
         .unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(args)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
         .current_dir(copy.path())
@@ -490,7 +544,7 @@ fn a_swift_older_than_6_is_refused() {
         std::env::var("PATH").unwrap_or_default()
     );
     let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["run", "--format=jsonl"])
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
         .env("PATH", path)

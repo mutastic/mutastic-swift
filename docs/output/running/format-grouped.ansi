@@ -5,15 +5,15 @@
    discount() [1;31m1 missed[0m
      [2m12:14[0m   [1;31m✗[0m no test checks [1mdiscount()[0m at [1mtotal == 100[0m [2mm86f9a31d[0m
 
-[2m Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing[0m
+[2m hint: mutastic explain m86f9a31d samples/pricing   (why no test catches it; then mutastic verify m86f9a31d samples/pricing once one does)[0m
 
  [2m    Files[0m  [32m[1m0 clean[0m[0m[2m | [0m[1;31m[1m1 with misses[0m[0m
  [2m  Mutants[0m  [32m✓ [1m10 caught[0m[0m[2m · [0m[1;31m✗ [1m1 missed[0m[0m[2m (11)[0m
  [2m Worst at[0m  Pricing.discount() 1 ✗
  [2m    Build[0m  one build of every mutant, 1 round (build)
  [2mTest runs[0m  14[2m (33 without coverage selection)[0m
- [2m Start at[0m  22:29:08
- [2m Duration[0m  826ms [2m(setup 28ms, build 592ms, coverage 23ms, mutants 114ms, checking 21ms, reports 23ms)[0m
+ [2m Start at[0m  04:09:13
+ [2m Duration[0m  2.9s [2m(setup 248ms, build 2.1s, coverage 55ms, mutants 318ms, checking 44ms, reports 45ms)[0m
  [2m    Tests[0m  3 on swift 6.3.3 · 4 workers
  [2m  Reports[0m  samples/pricing/.build/mutastic/mutation.json[2m · [0msamples/pricing/.build/mutastic/mutation.html
  [2m    Score[0m  [32m[1m90.9%[0m[0m  [42;30;1m PASS [0m [32m1 missed, above the threshold of 80.[0m

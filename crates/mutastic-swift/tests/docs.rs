@@ -10,6 +10,8 @@
 //! the captures the first run writes), then read the diff.
 #![cfg(any(target_os = "linux", target_os = "macos"))]
 
+mod common;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -86,7 +88,7 @@ fn mutastic(work: &Path, args: &[&str]) -> Ran {
 
 /// [`mutastic`], with the variables `env` sets as well, as `MUTASTIC_ARID=audit mutastic run`.
 fn mutastic_with(work: &Path, args: &[&str], env: &[(&str, &str)]) -> Ran {
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(args)
         .current_dir(work)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -971,7 +973,7 @@ fn forget_last_runs(sample: &Path) {
 /// stderr, where the progress goes.
 fn courier_progress(work: &Path, progress: &str, heartbeat: Option<&str>) -> String {
     forget_last_runs(&work.join("samples/courier"));
-    let mut command = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"));
+    let mut command = common::mutastic();
     command
         .args(["run", "samples/courier", "--workers=1"])
         .arg(format!("--progress={progress}"))
@@ -1569,7 +1571,7 @@ fn page_verifies(page: &str, count: usize, ids: &str) {
 /// no colour, as a hook's output is read by the agent, not a terminal.
 fn hooked(work: &Path, args: &[&str]) -> Ran {
     use std::io::Write as _;
-    let mut child = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let mut child = common::mutastic()
         .args(args)
         .current_dir(work)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
