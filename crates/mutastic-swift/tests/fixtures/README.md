@@ -66,3 +66,11 @@ What `xcodebuild`, `xcresulttool`, `xccov` and `simctl` print, recorded with Xco
 29 Nov 2026: our own `outcomes-xcode` project, Kingfisher, clean-architecture-swiftui on a
 simulator, three projects' listings, and Rectangle's failed build. Its
 [README](xcode-runs/README.md) and each folder's say what made each file.
+
+## swiftui-body/
+
+A SwiftUI view whose `body` is one expression of about 240 lines, as an app's main view can be,
+with `Bool`s passed to its modifiers (`.animation(_:value: x != nil)`, `.disabled(a == nil &&
+!b)`). Written for mutastic-swift#153, from the shape of a private app's view: when each such
+argument's mutants copied the whole `body`, the build took minutes and, on a bigger view, the
+compiler gave up on it. `swiftui.rs` builds it on macOS.

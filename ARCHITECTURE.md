@@ -270,7 +270,7 @@ mutants and an error inside an arm names one. The engine writes them, in `build:
    |---|---|
    | `statement` | `if __mutastic.on(7) { S7 } else if __mutastic.on(8) { S8 } else { S }`, adding no line breaks: one inside a multi-line string's interpolation must be indented as the string is |
    | `initializer` | The same `if`, as the value: `let x = if __mutastic.on(7) { E7 } else { E }` |
-   | `condition` | `(__mutastic.on(7) ? (C7) : (__mutastic.on(8) ? (C8) : (C)))`: the only ternary, and always a `Bool`, so the type checker has nothing to search |
+   | `condition` | `(__mutastic.on(7) ? (C7) : (__mutastic.on(8) ? (C8) : (C)))`: the only ternary, and always a `Bool`, so the type checker has nothing to search. A call's argument that is a `Bool` by its operator (a comparison, `&&`, `||`, `!`), outside a macro, is one too, written in place: a statement arm would copy the whole call chain, a SwiftUI `body` of hundreds of lines, once per mutant |
    | `insert` | No arm: `replacement` is written at `start`, with `{n}` its switch's number. Inside another arm, it goes in that arm's original copy |
 
 4. **Declare the runtime** in each module the build mutates, `@usableFromInline internal`, so that

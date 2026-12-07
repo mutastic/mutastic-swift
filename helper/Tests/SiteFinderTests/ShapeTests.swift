@@ -72,3 +72,43 @@ func armsNestAndNeverOverlap(name: String) throws {
   #expect(Set(OperatorID.all).count == OperatorID.all.count)
   #expect(OperatorID.all.allSatisfy { $0.split(separator: "/").count == 2 })
 }
+
+/// A call's argument that is a `Bool` by its operator is written in place, as a condition is, not
+/// as a copy of the statement around the call: a SwiftUI `body` is one statement of hundreds of
+/// lines, and a copy of it for each such argument left the type checker unable to finish
+/// (mutastic-swift#153). An argument that isn't a `Bool` by its operator keeps the statement, and
+/// so does one inside a macro, which may read its code rather than run it.
+@Test func aBoolArgumentIsAnArmOfItsOwn() {
+  let source = """
+    func f(x: Int?, y: Bool, z: Int) -> Int {
+      g(value: x != nil).h(y && z > 1).k(!y)
+      g(value: z * 2)
+      #m(z > 1)
+      return z
+    }
+    """
+  let bytes = Array(source.utf8)
+  let found = sites(in: source, file: "a.swift")
+  let arms = found.sites.map { site in
+    (
+      site.original, site.arm.shape,
+      String(bytes: bytes[site.arm.start..<site.arm.end], encoding: .utf8) ?? ""
+    )
+  }
+  let inPlace = arms.filter { $0.1 == .condition }.map(\.2)
+  #expect(Set(inPlace) == ["x != nil", "y && z > 1"], "\(arms)")
+  // Every site in the two arguments is armed in place: the comparisons inside them too.
+  let insideThem = ["x != nil", "y && z > 1"].flatMap { argument in
+    let needle = Array(argument.utf8)
+    let start = (0...(bytes.count - needle.count)).first {
+      Array(bytes[$0..<$0 + needle.count]) == needle
+    }
+    return found.sites.filter { site in
+      start.map { $0 <= site.start && site.end <= $0 + needle.count } ?? false
+    }
+  }
+  #expect(insideThem.count >= 3 && insideThem.allSatisfy { $0.arm.shape == .condition })
+  let multiplied = arms.filter { $0.0 == "*" || $0.0 == "z * 2" }
+  #expect(!multiplied.isEmpty && multiplied.allSatisfy { $0.1 == .statement }, "\(arms)")
+  #expect(arms.filter { $0.2.contains("#m") }.allSatisfy { $0.1 == .statement }, "\(arms)")
+}
