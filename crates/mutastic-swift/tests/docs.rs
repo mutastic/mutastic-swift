@@ -1796,11 +1796,10 @@ fn diag_146_gate_check_loop() {
         for lane in 0..3 {
             let failures = &failures;
             scope.spawn(move || {
-                for round in 0..4 {
-                    if !diag_146_once(&format!("{lane}-{round}")) {
-                        failures.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                    }
-                }
+                let failed = (0..4)
+                    .filter(|round| !diag_146_once(&format!("{lane}-{round}")))
+                    .count();
+                failures.fetch_add(failed, std::sync::atomic::Ordering::Relaxed);
             });
         }
     });
