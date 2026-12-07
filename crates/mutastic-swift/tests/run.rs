@@ -61,6 +61,34 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     assert!(sample.join(".build/mutastic/mutation.json").is_file());
 }
 
+/// A package with strict memory safety and every warning an error builds the code mutastic writes
+/// into its copy: the runtime in the library, and the probe that finds a suggested test's values
+/// in the tests.
+#[test]
+fn a_strict_package_builds_what_mutastic_writes_into_it() {
+    let held = Scratch::new("strict").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("strict");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/strict"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=agent"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(
+        said.contains("inputs seen: 50, 200 (none is 100)"),
+        "{said}"
+    );
+    assert!(
+        said.contains("#expect(discount(100) == 10) // today 10 · with this mutant 0"),
+        "{said}"
+    );
+}
+
 /// A run after a source is renamed runs the package as it is now: the copy the last run left
 /// doesn't keep the old file, which would be built beside the new as a second `Pricing`.
 #[test]
