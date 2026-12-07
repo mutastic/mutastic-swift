@@ -1793,10 +1793,10 @@ fn cards_on_mutate() -> BTreeSet<String> {
 fn diag_146_gate_check_loop() {
     let failures = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|scope| {
-        for lane in 0..3 {
+        for lane in 0..4 {
             let failures = &failures;
             scope.spawn(move || {
-                let failed = (0..4)
+                let failed = (0..6)
                     .filter(|round| !diag_146_once(&format!("{lane}-{round}")))
                     .count();
                 failures.fetch_add(failed, std::sync::atomic::Ordering::Relaxed);
