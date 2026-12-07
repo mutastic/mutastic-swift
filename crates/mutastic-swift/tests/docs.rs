@@ -1786,11 +1786,30 @@ fn cards_on_mutate() -> BTreeSet<String> {
     cards
 }
 
-/// Diagnostic for #146, not to merge: the first cycle to its verify, then verify and gate check
-/// again and again, dumping the copy whenever the check says no test reaches the mutants.
+/// Diagnostic for #146, not to merge: the first cycle to its gate check, from `gate open`, again
+/// and again in fresh directories, three at a time, dumping the copy whenever the check says no
+/// test reaches the mutants.
 #[test]
 fn diag_146_gate_check_loop() {
-    let work = work("diag146", &["pricing"]);
+    let failures = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for lane in 0..3 {
+            let failures = &failures;
+            scope.spawn(move || {
+                for round in 0..4 {
+                    if !diag_146_once(&format!("{lane}-{round}")) {
+                        failures.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    }
+                }
+            });
+        }
+    });
+    let failed = failures.load(std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(failed, 0, "DIAG146: {failed} failed checks");
+}
+
+fn diag_146_once(name: &str) -> bool {
+    let work = work(&format!("diag146-{name}"), &["pricing"]);
     let dir = work.path();
     write(&dir.join(".gitignore"), ".build/\n");
     git(dir, &["init", "-q", "-b", "main"]);
@@ -1805,50 +1824,51 @@ fn diag_146_gate_check_loop() {
     take_step(dir, &steps[2]);
     let cycle = run(&["run", "samples/pricing", "--since=HEAD"]);
     let ids = ids_to_verify(&cycle.stdout);
+    let _ = run(&["run", "samples/pricing", "--since=HEAD", "--format=agent"]);
     take_step(dir, &steps[3]);
+    let verify = run(&["verify", &ids, "samples/pricing"]);
+    assert_eq!(verify.code, Some(0), "{}{}", verify.stdout, verify.stderr);
     let pkg = dir.join("samples/pricing");
-    let mut failures = 0;
-    for round in 0..12 {
-        let verify = run(&["verify", &ids, "samples/pricing"]);
-        assert_eq!(verify.code, Some(0), "{}{}", verify.stdout, verify.stderr);
-        let gated = run(&["gate", "check", "samples/pricing"]);
-        if gated.code == Some(0) {
-            eprintln!("DIAG146 round {round}: passed");
-            continue;
-        }
-        failures += 1;
-        eprintln!(
-            "DIAG146 round {round}: FAILED\n{}{}",
-            gated.stdout, gated.stderr
-        );
-        let sh = |script: &str| {
-            let out = Command::new("sh")
-                .args(["-c", script])
-                .current_dir(&pkg)
-                .output()
-                .unwrap_or_else(|error| panic!("{error}"));
-            eprintln!(
-                "DIAG146 $ {script}\n{}{}",
-                String::from_utf8_lossy(&out.stdout),
-                String::from_utf8_lossy(&out.stderr)
-            );
-        };
-        sh(
-            "grep -c '__mutastic' .build/mutastic/copy/Sources/Pricing/Pricing.swift; grep -n 'count =' .build/mutastic/copy/Sources/Pricing/__mutastic.swift",
-        );
-        sh(
-            "ls -la --time-style=full-iso .build/mutastic/copy/Sources/Pricing .build/mutastic/copy/.build/debug | head -40",
-        );
-        sh(
-            "ls -la .build/mutastic/coverage; for f in .build/mutastic/coverage/*.cov; do echo \"== $f\"; head -20 \"$f\"; done",
-        );
-        sh("ls -la .build/mutastic .build/mutastic/runs .build/mutastic/runs/* 2>&1 | head -40");
-        sh("ps -eo pid,pgid,etime,args | grep -v grep | grep -i 'mutastic\\|swift' | head -20");
-        let again = run(&["gate", "check", "samples/pricing"]);
-        eprintln!(
-            "DIAG146 round {round}: check again: {:?}\n{}",
-            again.code, again.stdout
-        );
+    let sh = |script: &str| {
+        let out = Command::new("sh")
+            .args(["-c", script])
+            .current_dir(&pkg)
+            .output()
+            .unwrap_or_else(|error| panic!("{error}"));
+        format!(
+            "DIAG146 {name} $ {script}\n{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        )
+    };
+    let before = sh(
+        "cat .build/mutastic/gate.properties 2>/dev/null; ls -la .build/mutastic; cat .build/mutastic/gate-count.properties 2>/dev/null | head -3",
+    );
+    let gated = run(&["gate", "check", "samples/pricing"]);
+    if gated.code == Some(0) {
+        eprintln!("DIAG146 {name}: passed");
+        return true;
     }
-    assert_eq!(failures, 0, "DIAG146: {failures} failed checks");
+    let mut dump = format!(
+        "DIAG146 {name}: FAILED\n{}{}\n{before}",
+        gated.stdout, gated.stderr
+    );
+    for script in [
+        "grep -c '__mutastic' .build/mutastic/copy/Sources/Pricing/Pricing.swift; grep -n 'count =' .build/mutastic/copy/Sources/Pricing/__mutastic.swift",
+        "grep -n -A8 'loyaltyCredit' .build/mutastic/copy/Sources/Pricing/Pricing.swift | head -30",
+        "ls -la --time-style=full-iso .build/mutastic/copy/Sources/Pricing .build/mutastic/copy/.build/debug | head -40",
+        "ls -la .build/mutastic/coverage; for f in .build/mutastic/coverage/*.cov; do echo \"== $f\"; head -20 \"$f\"; done",
+        "ls -laR .build/mutastic/runs 2>&1 | head -40; cat .build/mutastic/gate.properties",
+        "ps -eo pid,pgid,etime,args | grep -v grep | grep -i 'mutastic\\|swift' | head -20",
+    ] {
+        dump.push_str(&sh(script));
+    }
+    let again = run(&["gate", "check", "samples/pricing"]);
+    dump.push_str(&format!(
+        "DIAG146 {name}: check again: {:?}\n{}",
+        again.code, again.stdout
+    ));
+    // Printed with the panic, so it shows for a test that passes too.
+    println!("{dump}");
+    false
 }
