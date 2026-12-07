@@ -160,9 +160,10 @@ fn operator_page(operator: &str) -> Option<&'static str> {
     })
 }
 
-/// Each operator page's text, as the binary was built with it: `docs/operators/<page>.md`.
-fn page_text(page: &str) -> Option<&'static str> {
-    Some(match page {
+/// Each operator page's text, as the binary was built with it: `docs/operators/<page>.md`; none
+/// for a page there isn't, which has no section to read.
+fn page_text(page: &str) -> &'static str {
+    match page {
         "arguments" => include_str!("../../../../docs/operators/arguments.md"),
         "arithmetic" => include_str!("../../../../docs/operators/arithmetic.md"),
         "calls" => include_str!("../../../../docs/operators/calls.md"),
@@ -171,8 +172,8 @@ fn page_text(page: &str) -> Option<&'static str> {
         "library" => include_str!("../../../../docs/operators/library.md"),
         "options" => include_str!("../../../../docs/operators/options.md"),
         "returns" => include_str!("../../../../docs/operators/returns.md"),
-        _ => return None,
-    })
+        _ => "",
+    }
 }
 
 impl Reporting for Swift {
@@ -198,7 +199,7 @@ impl Reporting for Swift {
     /// What the operator changes, as its section in the docs opens, as the Rust edition's say it;
     /// `None` for one the Swift edition doesn't have.
     fn explanation(operator: &str) -> Option<String> {
-        let page = page_text(operator_page(operator)?)?;
+        let page = page_text(operator_page(operator)?);
         mutastic_core::report::operator_page::explanation(page, operator)
     }
 
