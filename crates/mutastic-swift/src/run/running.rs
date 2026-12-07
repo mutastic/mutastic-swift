@@ -6,7 +6,6 @@
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::time::Duration;
 
 use mutastic_core::engine::{Caught, Running};
 use mutastic_core::failure::{Code, Failure};
@@ -15,7 +14,7 @@ use mutastic_core::parts::{Building, Built, Outcome, SiteFinder, Test, TestRunne
 use mutastic_core::progress::{Builder, Progressing, Terminal};
 use mutastic_core::project::Project;
 use mutastic_core::run::{Flaky, MutantResult};
-use mutastic_core::sites::{Crate, Function, Mutant};
+use mutastic_core::sites::{Crate, Function};
 use mutastic_core::status::Status;
 use serde_json::{Map, Value};
 
@@ -274,16 +273,7 @@ impl Running for Swift {
     /// How a test failed, from what the run said of its first issue: a failed check (`#expect`,
     /// `XCTAssert…`), caught by assertion, or a thrown error, caught by the error, not by an
     /// assertion. Its origin is `assertion` or `unknown` ([`crate::runner::origin`]).
-    fn caught(
-        &self,
-        _: &Artifact,
-        _: &Path,
-        _: &Mutant,
-        name: Option<&str>,
-        output: &str,
-        _: bool,
-        _: Duration,
-    ) -> Caught {
+    fn caught(&self, _: &Path, name: Option<&str>, output: &str) -> Caught {
         let origin = name.map_or("unknown", |name| crate::runner::origin::of(output, name));
         Caught {
             with: name.map_or_else(
