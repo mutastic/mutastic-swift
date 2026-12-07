@@ -654,12 +654,14 @@ impl Parts {
             build_probing(&copy, &project.workspace, &probes)
         })
         .map_err(|stalled| stalled_build(project, &stalled))?;
-        let bundle = binary::bundle_in(&copy.join(".build/debug"))
-            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?
-            .ok_or_else(|| no_bundle(project))?;
+        let bundles = binary::bundles_in(&copy.join(".build/debug"))
+            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
+        if bundles.is_empty() {
+            return Err(no_bundle(project));
+        }
         Ok(Built {
             artifacts: artifacts(
-                &bundle,
+                &bundles,
                 &project.mutastic_dir().join("runs"),
                 &copy.join(&project.package_dir),
             ),
@@ -789,22 +791,29 @@ pub(crate) fn rounds(settled: &settle::Settled, took: Duration) -> Vec<Round> {
         .collect()
 }
 
-/// The bundle, once for each library, each with its own scratch directory, its tests run in
-/// `directory`.
-fn artifacts(bundle: &Path, runs: &Path, directory: &Path) -> Vec<Artifact> {
-    [Library::SwiftTesting, Library::XCTest]
-        .into_iter()
-        .map(|library| Artifact {
-            bundle: bundle.to_path_buf(),
-            library,
-            scratch: runs.join(match library {
-                Library::SwiftTesting => "swift-testing",
-                Library::XCTest => "xctest",
-            }),
-            directory: directory.to_path_buf(),
-            xcode: None,
-        })
-        .collect()
+/// Each bundle, once for each library, each with its own scratch directory: `runs/xctest` for the
+/// one bundle, `runs/<bundle>/xctest` for each of several. Their tests run in `directory`.
+fn artifacts(bundles: &[PathBuf], runs: &Path, directory: &Path) -> Vec<Artifact> {
+    let mut all = Vec::new();
+    for bundle in bundles {
+        let named = bundle.file_name().filter(|_| bundles.len() > 1);
+        let runs = named.map_or_else(|| runs.to_path_buf(), |name| runs.join(name));
+        all.extend(
+            [Library::SwiftTesting, Library::XCTest]
+                .into_iter()
+                .map(|library| Artifact {
+                    bundle: bundle.clone(),
+                    library,
+                    scratch: runs.join(match library {
+                        Library::SwiftTesting => "swift-testing",
+                        Library::XCTest => "xctest",
+                    }),
+                    directory: directory.to_path_buf(),
+                    xcode: None,
+                }),
+        );
+    }
+    all
 }
 
 /// Each file with mutants, its live ones as the writer takes them: the core's mutant back to the
@@ -1194,6 +1203,55 @@ mod tests {
             ext: Package::default(),
         };
         (project, file)
+    }
+
+    /// One bundle's runs keep their places, `runs/xctest`; each of Swift Build's runners gets its
+    /// own, so two runners' event streams never meet.
+    #[test]
+    fn each_runner_runs_each_library_in_a_scratch_of_its_own() {
+        let runs = Path::new("/p/.build/mutastic/runs");
+        let copy = Path::new("/p/.build/mutastic/copy");
+        let scratches = |bundles: &[&str]| -> Vec<(String, Library, PathBuf)> {
+            let bundles: Vec<PathBuf> = bundles.iter().map(PathBuf::from).collect();
+            artifacts(&bundles, runs, copy)
+                .into_iter()
+                .map(|artifact| {
+                    // Every runner's tests run in the copy (mutastic-swift#183).
+                    assert_eq!(artifact.directory, copy);
+                    let name = artifact.bundle.display().to_string();
+                    (name, artifact.library, artifact.scratch)
+                })
+                .collect()
+        };
+        assert_eq!(
+            scratches(&["/d/pPackageTests.xctest"]),
+            [
+                (
+                    "/d/pPackageTests.xctest".to_owned(),
+                    Library::SwiftTesting,
+                    runs.join("swift-testing")
+                ),
+                (
+                    "/d/pPackageTests.xctest".to_owned(),
+                    Library::XCTest,
+                    runs.join("xctest")
+                ),
+            ]
+        );
+        let two = scratches(&["/d/ATests-test-runner", "/d/BTests-test-runner"]);
+        let places: Vec<&Path> = two
+            .iter()
+            .map(|(_, _, scratch)| scratch.as_path())
+            .collect();
+        assert_eq!(
+            places,
+            [
+                runs.join("ATests-test-runner/swift-testing"),
+                runs.join("ATests-test-runner/xctest"),
+                runs.join("BTests-test-runner/swift-testing"),
+                runs.join("BTests-test-runner/xctest"),
+            ]
+        );
     }
 
     #[test]

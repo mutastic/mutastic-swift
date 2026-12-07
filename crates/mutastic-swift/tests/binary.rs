@@ -35,8 +35,9 @@ fn built() -> &'static (PathBuf, PathBuf) {
             .status()
             .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
         assert!(status.success(), "swift build --build-tests failed");
-        let bundle = binary::bundle_in(&package.join(".build/debug"))
+        let bundle = binary::bundles_in(&package.join(".build/debug"))
             .expect("the build directory")
+            .pop()
             .expect("a test bundle");
         (work, bundle)
     })
