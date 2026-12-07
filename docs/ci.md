@@ -17,7 +17,8 @@ project, an Xcode project's build too.
 Actions are pinned to a commit, with the version beside it, as a tag can be moved. A GitLab example
 is jobs to add to `.gitlab-ci.yml`. A Jenkins example is a declarative `Jenkinsfile` for a
 Multibranch Pipeline, whose stages run in a Docker agent (the Docker Pipeline plugin): Swift's
-Ubuntu 24.04 image, `swift:6.3.3-noble`, as the Swift edition's Linux build needs its C library.
+Ubuntu 24.04 image, `swift:6.3.3-noble`. The Swift edition's Linux build runs in any of Swift's
+official images, Debian 12's and Ubuntu 22.04's among them: it needs glibc 2.34 or later.
 
 ## Fail the build on a low score
 
