@@ -3,18 +3,21 @@
 In CI, mutastic is a check like the tests: a score below the bar fails the job. A pull request
 needs only the lines it changed, which is quick; a whole run is for `main`, or at night, and can be
 split across jobs when it takes too long for one. This page has each of those for a SwiftPM
-package and an Xcode project, on GitHub Actions and GitLab CI.
+package and an Xcode project, on GitHub Actions, GitLab CI and Jenkins.
 
 The examples install the `mutastic` command with its installer, which fetches the Swift edition the
 first time it meets a Swift project, from 1.5.0 (see [Installing mutastic](install.md)). A SwiftPM
 package runs on Linux or macOS: GitHub's Ubuntu and macOS runners have Swift, and on GitLab the
-jobs run in Swift's own image, which needs `curl` installed for the installer. An Xcode project runs
-on a Mac, as `xcodebuild` does, so its jobs use GitHub's macOS runners; name its scheme with
-`--scheme` when it has several (see [Xcode projects](concepts/xcode.md)). Everything a run writes
-is under `.build/mutastic/` in the project, an Xcode project's build too.
+jobs run in Swift's own image, which needs `curl` installed for the installer, as do Jenkins'
+stages. An Xcode project runs on a Mac, as `xcodebuild` does, so its jobs use GitHub's macOS
+runners; name its scheme with `--scheme` when it has several (see
+[Xcode projects](concepts/xcode.md)). Everything a run writes is under `.build/mutastic/` in the
+project, an Xcode project's build too.
 
 Actions are pinned to a commit, with the version beside it, as a tag can be moved. A GitLab example
-is jobs to add to `.gitlab-ci.yml`.
+is jobs to add to `.gitlab-ci.yml`. A Jenkins example is a declarative `Jenkinsfile` for a
+Multibranch Pipeline, whose stages run in a Docker agent (the Docker Pipeline plugin): Swift's
+Ubuntu 24.04 image, `swift:6.3.3-noble`, as the Swift edition's Linux build needs its C library.
 
 ## Fail the build on a low score
 
@@ -27,7 +30,8 @@ mutastic run --threshold=70
 `mutastic` exits 0 when the score reaches the threshold and 1 when it doesn't, so the step fails
 with it. The other codes aren't about the score: 2 when mutastic couldn't run, such as an option it
 doesn't know or a directory with no Package.swift, and 3 for tests that fail with no mutant in.
-Each is in [exit codes](reference/commands.md#exit-codes).
+Each is in [exit codes](reference/commands.md#exit-codes). In a Jenkins `sh` step, any code but 0
+fails the stage, and the build with it.
 
 Off a terminal, mutastic prints the `concise` format, a line for each missed mutant, made for logs.
 `--format` or `MUTASTIC_FORMAT` chooses another. Where a score has to hold, `--confirm-catches` runs
@@ -119,6 +123,85 @@ mutants-changed-lines:
     - mutastic run --since=origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME --threshold=80
 ```
 
+On Jenkins, a Multibranch Pipeline builds each pull request as a branch of its own, `PR-1` and so
+on, with `CHANGE_TARGET` naming the branch it goes into, and `when { changeRequest() }` picks the
+stage for it. The checkout is the pull request merged into its target, and whether the target's
+history comes with it depends on how the job discovers pull requests, so the stage fetches it
+under the name the run gives it. On any other branch, the same file runs the whole package, and
+both keep the [reports](#reports-as-artifacts):
+
+```groovy
+pipeline {
+  agent {
+    docker {
+      image 'swift:6.3.3-noble'
+      args '-u root'
+    }
+  }
+  stages {
+    stage('Changed lines') {
+      when { changeRequest() }
+      steps {
+        sh '''
+          apt-get update -qq && apt-get install -y -qq curl
+          git config --global --add safe.directory "$WORKSPACE"
+          git fetch --no-tags origin \
+            "+refs/heads/$CHANGE_TARGET:refs/remotes/origin/$CHANGE_TARGET"
+          curl -fsSL https://mutastic.io/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          mutastic run --since="origin/$CHANGE_TARGET" --threshold=80 \
+            --report=json --report=html --report=sarif
+        '''
+      }
+    }
+    stage('Whole package') {
+      when { not { changeRequest() } }
+      steps {
+        sh '''
+          apt-get update -qq && apt-get install -y -qq curl
+          curl -fsSL https://mutastic.io/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          mutastic run --threshold=70 \
+            --report=json --report=html --report=sarif
+        '''
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: '.build/mutastic/mutation.*',
+        allowEmptyArchive: true
+      recordIssues enabledForFailure: true,
+        tools: [sarif(pattern: '.build/mutastic/mutation.sarif')]
+    }
+  }
+}
+```
+
+Jenkins runs the image as root, `-u root`, so the stage can install `curl`; the checkout is Jenkins'
+own user's, so the stage tells git it's safe. A pull request whose new lines no test reaches fails
+its build:
+
+```text
+[Pipeline] { (Changed lines)
+…
++ git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+…
++ mutastic run --since=origin/main --threshold=80 --report=json --report=html --report=sarif
+…
+   Changed  8 lines in 1 file since origin/main
+…
+     Score  0.0%  [FAIL] Below the threshold of 80: 0 missed, 5 not covered.
+…
+Stage "Whole package" skipped due to earlier failure(s)
+…
+[SARIF] Created analysis result for 5 issues (found 0 new issues, fixed 0 issues)
+…
+ERROR: script returned exit code 1
+…
+Finished: FAILURE
+```
+
 ## Keep the build and the record between runs
 
 mutastic builds a copy of the project in `.build/mutastic/`, and rewrites a file in the copy only
@@ -187,6 +270,18 @@ mutants-whole-package:
       - .build/mutastic/
     when: always
 ```
+
+On Jenkins, a branch's workspace stays on its agent from one build to the next, and the checkout
+leaves `.build/mutastic/` as it was, so with the `Jenkinsfile` above the copy and the record are
+there for the branch's next build. A later build of `main` built its mutants in 713ms, where the
+first took 5.3s, and compared with the last:
+
+```text
+     Score  90.9%  [PASS] 1 missed, above the threshold of 70.  = vs last run (same code)
+```
+
+An agent that starts empty for each build, as a cloud agent may, starts without them. Don't clean
+the workspace between builds, with `cleanWs()` or a checkout that wipes it, for the same reason.
 
 The baseline and the ignores aren't in the cache: they're files in `.mutastic/` to commit, so every
 checkout has them.
@@ -284,6 +379,80 @@ mutation-score:
     - mutastic run --from-shards=.build/mutastic/shares --threshold=70
 ```
 
+On Jenkins, a `matrix` runs the shares side by side, each on an agent of its own, and each stashes
+its folder; the last stage unstashes them all into `shares/`, empty first, and puts them together.
+Each runs as root, as above:
+
+```groovy
+pipeline {
+  agent none
+  stages {
+    stage('Shares') {
+      matrix {
+        axes {
+          axis {
+            name 'SHARE'
+            values '1', '2', '3', '4'
+          }
+        }
+        agent {
+          docker {
+            image 'swift:6.3.3-noble'
+            args '-u root'
+          }
+        }
+        stages {
+          stage('Share') {
+            steps {
+              sh '''
+                apt-get update -qq && apt-get install -y -qq curl
+                curl -fsSL https://mutastic.io/install.sh | sh
+                export PATH="$HOME/.local/bin:$PATH"
+                mutastic run --shard=$SHARE/4 --threshold=0
+              '''
+              dir('.build/mutastic/shares') {
+                stash name: "share-$SHARE", includes: "$SHARE-of-4/**"
+              }
+            }
+          }
+        }
+      }
+    }
+    stage('Mutation score') {
+      agent {
+        docker {
+          image 'swift:6.3.3-noble'
+          args '-u root'
+        }
+      }
+      steps {
+        dir('shares') {
+          deleteDir()
+          unstash 'share-1'
+          unstash 'share-2'
+          unstash 'share-3'
+          unstash 'share-4'
+        }
+        sh '''
+          apt-get update -qq && apt-get install -y -qq curl
+          curl -fsSL https://mutastic.io/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          mutastic run --from-shards=shares --threshold=70
+        '''
+      }
+    }
+  }
+}
+```
+
+```text
++ mutastic run --from-shards=shares --threshold=70
+…
+     Score  90.9%  [PASS] 1 missed, above the threshold of 70.
+…
+Finished: SUCCESS
+```
+
 ## Reports as artifacts
 
 Each full run writes its report files to `.build/mutastic/`, `mutation.json` and `mutation.html`
@@ -315,5 +484,24 @@ mutants:
       - .build/mutastic/mutation.*
 ```
 
+On Jenkins, `post { always { … } }` runs once the stages have, whether they passed or not, and
+`archiveArtifacts` keeps the files with the build. Jenkins serves an archived file under a Content
+Security Policy that blocks the HTML report's scripts and styles, so download `mutation.html` and
+open it from disk. From the `Jenkinsfile` above:
+
+```groovy
+  post {
+    always {
+      archiveArtifacts artifacts: '.build/mutastic/mutation.*',
+        allowEmptyArchive: true
+      recordIssues enabledForFailure: true,
+        tools: [sarif(pattern: '.build/mutastic/mutation.sarif')]
+    }
+  }
+```
+
 `--report=sarif` writes `mutation.sarif` too, for code scanning. `--report` replaces the defaults,
-so name each file you want: `--report=json --report=html --report=sarif`.
+so name each file you want: `--report=json --report=html --report=sarif`. On Jenkins, the Warnings
+NG plugin's `recordIssues` reads it into the build's page: an issue on its line for each mutant
+missed, or reached by no test. Without `enabledForFailure: true` it skips a build that failed,
+which is the one whose misses you want to see.
