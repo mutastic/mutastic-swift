@@ -37,7 +37,7 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 ## Chain nil
 
-`swift/chain-nil`, in `extended` and `all`, not in the defaults or `stronger`. Swift's own. An optional chain whose value is used, `customer?.address?.city`, gives `nil`, as if a link in it were missing.
+`swift/chain-nil`, Swift's own, in `extended` and `all`, not in the defaults or `stronger`. An optional chain whose value is used, `customer?.address?.city`, gives `nil`, as if a link in it were missing.
 
 ## Next
 

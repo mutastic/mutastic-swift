@@ -16,7 +16,9 @@
 [1m About this mutant [0m[2m───────────────────────────────────────────────[0m
     [2m=[0m [1;34m[1mchange  [0m[0m  [1mpthread_mutex_init(lock, nil) == 0 → false[0m
                 [2mthe code the switch puts in place of the original when this mutant is live[0m
-    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/remove-conditional: `pthread_mutex_init(lock, nil) == 0` is always false
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/remove-conditional: A condition is made always `true`, and in another
+                mutant always `false`, so both sides of the decision have to matter to a test. An
+                `if let` or a `guard let` is made never to bind, as if the value were `nil`.
     [2m=[0m [1;34m[1marid    [0m[0m  mutastic:c-results: A `precondition`, an `assert` or a `guard` that fails, of a C
                 call's result against a constant (`err == 0` after `pthread_mutex_init`), and the
                 check itself: no test can make the C library fail.

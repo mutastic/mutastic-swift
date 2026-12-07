@@ -37,7 +37,7 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 ## Try nil
 
-`swift/try-nil`, in `extended` and `all`, not in the defaults or `stronger`. Swift's own. A `try?` whose value is used gives `nil`, as if what it tried had thrown. It asks for a test where the call works, and one where it doesn't.
+`swift/try-nil`, Swift's own, in `extended` and `all`, not in the defaults or `stronger`. A `try?` whose value is used gives `nil`, as if what it tried had thrown. It asks for a test where the call works, and one where it doesn't.
 
 ## Next
 

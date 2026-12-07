@@ -65,7 +65,7 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 ## Remove guard
 
-`swift/remove-guard`, in `extended` and `all`, not in the defaults or `stronger`. Swift's own. A `guard` on a condition is removed, so the code after it runs whatever the condition says. A `guard let` isn't removed, as the code after it uses what it binds: `mutastic/remove-conditional` makes it never bind instead.
+`swift/remove-guard`, Swift's own, in `extended` and `all`, not in the defaults or `stronger`. A `guard` on a condition is removed, so the code after it runs whatever the condition says. A `guard let` isn't removed, as the code after it uses what it binds: `mutastic/remove-conditional` makes it never bind instead.
 
 ## Next
 

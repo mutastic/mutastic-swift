@@ -16,7 +16,8 @@
 [1m About this mutant [0m[2m───────────────────────────────────────────────[0m
     [2m=[0m [1;34m[1mchange  [0m[0m  [1mout.reserveCapacity(names.count * 2) → out.reserveCapacity(names.count / 2)[0m
                 [2mthe code the switch puts in place of the original when this mutant is live[0m
-    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/math: `*` becomes `/`
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/math: `+` becomes `-`, `*` becomes `/`, `&+` becomes `&-`, `+=` becomes
+                `-=`, and the other way round.
     [2m=[0m [1;34m[1marid    [0m[0m  mutastic:capacity: The room a collection or a buffer starts with or makes, and the
                 arithmetic that works it out: `reserveCapacity(_:)`'s argument, a `minimumCapacity:`
                 or `Data(capacity:)`'s. Removing the call itself is counted.
