@@ -1817,7 +1817,10 @@ fn diag_146_gate_check_loop() {
             continue;
         }
         failures += 1;
-        eprintln!("DIAG146 round {round}: FAILED\n{}{}", gated.stdout, gated.stderr);
+        eprintln!(
+            "DIAG146 round {round}: FAILED\n{}{}",
+            gated.stdout, gated.stderr
+        );
         let sh = |script: &str| {
             let out = Command::new("sh")
                 .args(["-c", script])
@@ -1830,13 +1833,22 @@ fn diag_146_gate_check_loop() {
                 String::from_utf8_lossy(&out.stderr)
             );
         };
-        sh("grep -c '__mutastic' .build/mutastic/copy/Sources/Pricing/Pricing.swift; grep -n 'count =' .build/mutastic/copy/Sources/Pricing/__mutastic.swift");
-        sh("ls -la --time-style=full-iso .build/mutastic/copy/Sources/Pricing .build/mutastic/copy/.build/debug | head -40");
-        sh("ls -la .build/mutastic/coverage; for f in .build/mutastic/coverage/*.cov; do echo \"== $f\"; head -20 \"$f\"; done");
+        sh(
+            "grep -c '__mutastic' .build/mutastic/copy/Sources/Pricing/Pricing.swift; grep -n 'count =' .build/mutastic/copy/Sources/Pricing/__mutastic.swift",
+        );
+        sh(
+            "ls -la --time-style=full-iso .build/mutastic/copy/Sources/Pricing .build/mutastic/copy/.build/debug | head -40",
+        );
+        sh(
+            "ls -la .build/mutastic/coverage; for f in .build/mutastic/coverage/*.cov; do echo \"== $f\"; head -20 \"$f\"; done",
+        );
         sh("ls -la .build/mutastic .build/mutastic/runs .build/mutastic/runs/* 2>&1 | head -40");
         sh("ps -eo pid,pgid,etime,args | grep -v grep | grep -i 'mutastic\\|swift' | head -20");
         let again = run(&["gate", "check", "samples/pricing"]);
-        eprintln!("DIAG146 round {round}: check again: {:?}\n{}", again.code, again.stdout);
+        eprintln!(
+            "DIAG146 round {round}: check again: {:?}\n{}",
+            again.code, again.stdout
+        );
     }
     assert_eq!(failures, 0, "DIAG146: {failures} failed checks");
 }
