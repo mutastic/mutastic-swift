@@ -7,7 +7,12 @@
 //! when it panics, and, through a watcher, when mutastic itself is killed.
 //!
 //! A group of its own no longer hears the terminal's Ctrl-C, so whoever waits on a [`Group`] kills
-//! it once [`tastic_terminal::stopping`] says so.
+//! it once [`Group::stopping`] says so, as [`tastic_terminal::stopping`] does after a Ctrl-C.
+//!
+//! A run that ends by itself, its tests passed or failed, may leave processes behind too: a test's
+//! own server or helper, or an exit test's process still starting. So once the process mutastic
+//! started has ended, what's left of its group is killed as well. Its process ID can't name another
+//! group meanwhile: an ID isn't given out again while a group of that number has a process in it.
 //!
 //! The group is killed with the `kill` program rather than a call of mutastic's own: the engine
 //! has no unsafe code, and `std` has no call that kills a group.
@@ -21,11 +26,18 @@ pub struct Group {
     child: Child,
     watcher: Option<Child>,
     finished: bool,
+    stop: Box<dyn Fn() -> bool>,
 }
 
 impl Group {
-    /// Starts `command` as a process group of its own, with a watcher.
+    /// Starts `command` as a process group of its own, with a watcher, to be stopped when
+    /// [`tastic_terminal::stopping`] says so.
     pub fn spawn(command: &mut Command) -> io::Result<Group> {
+        Group::spawn_stopping(command, Box::new(tastic_terminal::stopping))
+    }
+
+    /// The same, to be stopped when `stop` says so.
+    pub fn spawn_stopping(command: &mut Command, stop: Box<dyn Fn() -> bool>) -> io::Result<Group> {
         #[cfg(unix)]
         std::os::unix::process::CommandExt::process_group(command, 0);
         let child = command.spawn()?;
@@ -34,7 +46,13 @@ impl Group {
             child,
             watcher,
             finished: false,
+            stop,
         })
+    }
+
+    /// Whether mutastic is told to stop, so the run is to be killed: after a Ctrl-C.
+    pub fn stopping(&self) -> bool {
+        (self.stop)()
     }
 
     /// The process's stdout, when it was piped, to be read once.
@@ -47,11 +65,13 @@ impl Group {
         self.child.stderr.take()
     }
 
-    /// How the process ended, once it has, without waiting.
+    /// How the process ended, once it has, without waiting. Once it has, whatever is left of its
+    /// group is killed: it outlived the run it belonged to.
     pub fn try_wait(&mut self) -> io::Result<Option<ExitStatus>> {
         let status = self.child.try_wait()?;
-        if status.is_some() {
+        if status.is_some() && !self.finished {
             self.finished = true;
+            kill_left_behind(self.child.id());
         }
         Ok(status)
     }
@@ -107,6 +127,15 @@ fn watch_for(mutastic: u32, group: u32) -> Option<Child> {
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut watcher, 0);
     watcher.spawn().ok()
+}
+
+/// SIGKILL for every process left in the group `group`, whose first process has ended: none, for
+/// most runs, when `kill` finds no such group and says nothing.
+fn kill_left_behind(group: u32) {
+    let _ = Command::new("kill")
+        .args(["-s", "KILL", "--", &format!("-{group}")])
+        .stderr(Stdio::null())
+        .status();
 }
 
 /// SIGKILL for `child`, its children, and every process in its group, then waits for it.
