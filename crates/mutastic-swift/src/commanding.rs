@@ -72,7 +72,7 @@ impl Commanding for Swift {
             files.finished(
                 (&found, project),
                 result,
-                (0, std::time::Duration::ZERO),
+                (0, std::time::Duration::ZERO, 0),
                 progress,
             );
         }
