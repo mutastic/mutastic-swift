@@ -484,6 +484,30 @@ mod tests {
         assert!(alive.is_empty(), "outlived the run: {alive:?}");
     }
 
+    /// Each library's tests run in the directory they're given, the copy's package directory, not
+    /// wherever mutastic runs: a file the script writes by a relative path, named for the library
+    /// that ran, lands there (mutastic-swift#183).
+    #[cfg(unix)]
+    #[test]
+    fn each_librarys_tests_run_in_the_directory_given() {
+        let scratch =
+            crate::scratch::Scratch::new("run-in").unwrap_or_else(|error| panic!("{error}"));
+        let bundle = script(
+            scratch.path(),
+            "if [ \"$1\" = --testing-library ]; then touch swift-testing; else touch xctest; fi\n",
+        );
+        let directory = scratch.path().join("copy");
+        fs::create_dir_all(&directory).unwrap_or_else(|error| panic!("{error}"));
+        let run = Run {
+            limit: Some(Duration::from_secs(60)),
+            ..Run::default()
+        };
+        let _ = unbusy(|| super::run(&bundle, &run, &directory, scratch.path()));
+        for library in ["swift-testing", "xctest"] {
+            assert!(directory.join(library).is_file(), "{library} ran elsewhere");
+        }
+    }
+
     /// A script in `dir` standing in for the test binary, running `body` with its output nowhere,
     /// so a process it leaves can't hold a run's pipes open.
     #[cfg(unix)]
