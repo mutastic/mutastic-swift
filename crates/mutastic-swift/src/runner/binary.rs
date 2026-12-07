@@ -1,7 +1,8 @@
 //! A SwiftPM package's test binary, run directly rather than through `swift test`: SwiftPM's own
 //! start-up costs more than most tests do, and the one build already made the binary. On Linux it's
-//! `.build/debug/<Package>PackageTests.xctest`, an executable that runs XCTest's tests by default
-//! and Swift Testing's with `--testing-library swift-testing`; on macOS it's a bundle that
+//! `.build/debug/<Package>PackageTests.xctest`, or with Swift Build a `<Target>-test-runner` for
+//! each test target ([`bundles_in`]), an executable that runs XCTest's tests by default and Swift
+//! Testing's with `--testing-library swift-testing`; on macOS it's a bundle that
 //! `swiftpm-testing-helper` loads ([`crate::xcode::testing_helper`]).
 //!
 //! Each library is run on its own and read from its own output: Swift Testing's event stream,
@@ -20,21 +21,29 @@ use super::group::Group;
 use super::{Library, Report, swift_testing, xctest};
 use crate::xcode::testing_helper::Xcode;
 
-/// The test binary SwiftPM built for a package, in its build directory (`.build/debug`): the one
-/// `*PackageTests.xctest` there, if there is one.
-pub fn bundle_in(build_directory: &Path) -> io::Result<Option<PathBuf>> {
-    let mut found = None;
+/// The test binaries SwiftPM built for a package, in its build directory (`.build/debug`), none
+/// when it has no test target. SwiftPM's own build system, Swift 6.3's default, builds one for
+/// all its test targets, `<Package>PackageTests.xctest`; Swift Build, 6.4's, one for each,
+/// `<Target>-test-runner`, which takes the same arguments.
+pub fn bundles_in(build_directory: &Path) -> io::Result<Vec<PathBuf>> {
+    let mut package_tests = Vec::new();
+    let mut runners = Vec::new();
     for entry in fs::read_dir(build_directory)? {
         let path = entry?.path();
-        let is_bundle = path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .is_some_and(|name| name.ends_with("PackageTests.xctest"));
-        if is_bundle {
-            found = Some(path);
+        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+            continue;
+        };
+        if name.ends_with("PackageTests.xctest") {
+            package_tests.push(path);
+        } else if name.ends_with("-test-runner") && path.is_file() {
+            runners.push(path);
         }
     }
-    Ok(found)
+    runners.sort();
+    Ok(match package_tests.into_iter().max() {
+        Some(bundle) => vec![bundle],
+        None => runners,
+    })
 }
 
 /// How the test binary is started: on Linux it's an executable, run directly; on macOS it's a
@@ -363,6 +372,84 @@ fn escaped(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A build directory holding `files`, each empty, and `directories`.
+    fn build_directory(
+        name: &str,
+        files: &[&str],
+        directories: &[&str],
+    ) -> crate::scratch::Scratch {
+        let scratch = crate::scratch::Scratch::new(name).unwrap_or_else(|error| panic!("{error}"));
+        for file in files {
+            fs::write(scratch.path().join(file), "").unwrap_or_else(|error| panic!("{error}"));
+        }
+        for directory in directories {
+            fs::create_dir_all(scratch.path().join(directory))
+                .unwrap_or_else(|error| panic!("{error}"));
+        }
+        scratch
+    }
+
+    /// The names of the bundles found in `scratch`.
+    fn found(scratch: &crate::scratch::Scratch) -> Vec<String> {
+        bundles_in(scratch.path())
+            .unwrap_or_else(|error| panic!("{error}"))
+            .iter()
+            .map(|bundle| {
+                bundle
+                    .strip_prefix(scratch.path())
+                    .unwrap()
+                    .display()
+                    .to_string()
+            })
+            .collect()
+    }
+
+    /// Swift 6.3's `.build/debug`, as SwiftPM's own build system leaves it for the pricing sample:
+    /// one bundle for all its test targets.
+    #[test]
+    fn swiftpms_build_system_leaves_one_bundle_for_every_test_target() {
+        let scratch = build_directory(
+            "bundles-native",
+            &[
+                "Pricing.swiftmodule",
+                "pricingPackageDiscoveredTests.swiftmodule",
+            ],
+            &[
+                "pricingPackageTests.xctest",
+                "PricingTests.build",
+                "pricingPackageTests.derived",
+            ],
+        );
+        assert_eq!(found(&scratch), ["pricingPackageTests.xctest"]);
+    }
+
+    /// Swift 6.4's `.build/debug`, as Swift Build leaves it: a runner for each test target, beside
+    /// the library it loads and its resources' bundle; and a directory named as one is no runner.
+    #[test]
+    fn swift_build_leaves_a_runner_for_each_test_target() {
+        let scratch = build_directory(
+            "bundles-swift-build",
+            &[
+                "PricingTests-test-runner",
+                "PricingTests.so",
+                "ShippingTests-test-runner",
+                "ShippingTests.so",
+            ],
+            &["pricing_PricingTests.bundle", "Stale-test-runner"],
+        );
+        assert_eq!(
+            found(&scratch),
+            ["PricingTests-test-runner", "ShippingTests-test-runner"]
+        );
+    }
+
+    /// A package with no test target leaves neither, whichever builds it.
+    #[test]
+    fn a_package_without_tests_leaves_no_bundle() {
+        let scratch = build_directory("bundles-none", &["Pricing.so"], &["Pricing.build"]);
+        assert!(found(&scratch).is_empty());
+    }
 
     /// A run past its limit is killed with what it started: here a script stands in for the test
     /// binary, starting a `sleep` of its own and writing its process ID down, then sleeping past
