@@ -160,6 +160,7 @@ impl<'a> Suggestions<'a> {
             Through::Binary {
                 bundle,
                 scratch,
+                directory,
                 launcher,
             } => {
                 let run = Run {
@@ -177,7 +178,7 @@ impl<'a> Suggestions<'a> {
                 let scratch =
                     scratch.join(format!("probe-{}", RUNS.fetch_add(1, Ordering::Relaxed)));
                 let _ = std::fs::create_dir_all(&scratch);
-                let report = binary::run(bundle, &run, &scratch);
+                let report = binary::run(bundle, &run, directory, &scratch);
                 let _ = std::fs::remove_dir_all(&scratch);
                 report.is_ok_and(|report| report.timed_out)
             }
@@ -194,6 +195,8 @@ enum Through {
     Binary {
         bundle: PathBuf,
         scratch: PathBuf,
+        /// Where the tests run: the copy's package directory.
+        directory: PathBuf,
         launcher: Launcher,
     },
     Xcode {
@@ -218,6 +221,7 @@ fn through_binary(swift: &Swift, built: &Built<Artifact>) -> Option<(Through, Ve
     let through = Through::Binary {
         bundle: artifact.bundle.clone(),
         scratch: artifact.scratch.clone(),
+        directory: artifact.directory.clone(),
         launcher: swift.launcher.clone(),
     };
     Some((through, names))

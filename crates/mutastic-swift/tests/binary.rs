@@ -78,7 +78,7 @@ fn run_within(tests: &[(Library, &str)], limit: Option<Duration>) -> Report {
         launcher: binary::Launcher::here().unwrap_or_else(|error| panic!("{error}")),
         serial: false,
     };
-    binary::run(bundle, &run, &scratch).expect("a run")
+    binary::run(bundle, &run, &scratch, &scratch).expect("a run")
 }
 
 fn outcome<'a>(report: &'a Report, id: &str) -> &'a Outcome {

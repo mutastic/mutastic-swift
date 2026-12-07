@@ -203,6 +203,46 @@ fn a_run_from_the_package_roots_its_sarif_at_the_whole_path() {
     );
 }
 
+/// A test that writes a file by a relative path writes it in mutastic's copy, where the run looks
+/// for what tests write, never in the package it was started from: the run names the file and
+/// runs its mutants on one worker, and the package is left as it was (mutastic-swift#183).
+#[test]
+fn a_test_that_writes_a_file_writes_it_in_the_copy_and_runs_alone() {
+    let held = Scratch::new("run-writes").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let tests = sample.join("Tests/PricingTests/PricingTests.swift");
+    let text = std::fs::read_to_string(&tests).unwrap_or_else(|error| panic!("{error}"));
+    let writing = "@Test func bigOrdersGetTenPercentOff() throws {\n  try \"log\".write(toFile: \"written.db\", atomically: false, encoding: .utf8)\n";
+    let changed = text.replace("@Test func bigOrdersGetTenPercentOff() {\n", writing);
+    assert_ne!(changed, text, "the sample's test to write from");
+    std::fs::write(&tests, changed).unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--threshold=0", "--format=concise", "--workers=2"])
+        .current_dir(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.status.success(), "{said}");
+    assert!(
+        said.contains(
+            "tests write written.db in the working directory, so mutants ran one at a time"
+        ),
+        "{said}"
+    );
+    assert!(
+        sample.join(".build/mutastic/copy/written.db").is_file(),
+        "{said}"
+    );
+    assert!(!sample.join("written.db").exists(), "{said}");
+}
+
 /// `verify` runs only the mutant it names, and fails while no test catches it.
 #[test]
 fn verify_says_a_mutant_no_test_catches_is_still_missed() {

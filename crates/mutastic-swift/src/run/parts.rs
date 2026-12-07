@@ -49,6 +49,9 @@ pub struct Artifact {
     pub library: Library,
     /// Where a run of it keeps its event stream.
     pub scratch: PathBuf,
+    /// Where its tests run: the copy's package directory, never the person's own, so what a test
+    /// writes by a relative path lands in the copy, where the core looks for it.
+    pub directory: PathBuf,
     /// For an Xcode project, where its tests run: `bundle` is then the `.xctestrun`.
     pub xcode: Option<XcodeArtifact>,
 }
@@ -655,7 +658,11 @@ impl Parts {
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?
             .ok_or_else(|| no_bundle(project))?;
         Ok(Built {
-            artifacts: artifacts(&bundle, &project.mutastic_dir().join("runs")),
+            artifacts: artifacts(
+                &bundle,
+                &project.mutastic_dir().join("runs"),
+                &copy.join(&project.package_dir),
+            ),
             rounds: rounds(&settled, started.elapsed()),
             unviable: settled
                 .withdrawn
@@ -782,8 +789,9 @@ pub(crate) fn rounds(settled: &settle::Settled, took: Duration) -> Vec<Round> {
         .collect()
 }
 
-/// The bundle, once for each library, each with its own scratch directory.
-fn artifacts(bundle: &Path, runs: &Path) -> Vec<Artifact> {
+/// The bundle, once for each library, each with its own scratch directory, its tests run in
+/// `directory`.
+fn artifacts(bundle: &Path, runs: &Path, directory: &Path) -> Vec<Artifact> {
     [Library::SwiftTesting, Library::XCTest]
         .into_iter()
         .map(|library| Artifact {
@@ -793,6 +801,7 @@ fn artifacts(bundle: &Path, runs: &Path) -> Vec<Artifact> {
                 Library::SwiftTesting => "swift-testing",
                 Library::XCTest => "xctest",
             }),
+            directory: directory.to_path_buf(),
             xcode: None,
         })
         .collect()
@@ -1085,7 +1094,7 @@ impl parts::TestRunner for Parts {
         let _ = std::fs::create_dir_all(&scratch);
         let started = Instant::now();
         let ran = outcome(
-            binary::run(&artifact.bundle, &run, &scratch),
+            binary::run(&artifact.bundle, &run, &artifact.directory, &scratch),
             started.elapsed(),
         );
         let _ = std::fs::remove_dir_all(&scratch);

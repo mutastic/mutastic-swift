@@ -196,10 +196,14 @@ pub fn list(
     }
 }
 
-/// Runs both libraries' selected tests, each from `bundle`, and reads what each did. `scratch`
-/// holds the event stream. A library with no test selected is run whole only when no test of the
-/// other is selected either.
-pub fn run(bundle: &Path, run: &Run, scratch: &Path) -> io::Result<Report> {
+/// Runs both libraries' selected tests, each from `bundle` in `directory`, and reads what each did.
+/// `scratch` holds the event stream. A library with no test selected is run whole only when no test
+/// of the other is selected either.
+///
+/// `directory` is the copy's package directory: a test that writes a file by a relative path
+/// writes it there, never in the person's own package, and the core, which lists that directory
+/// for what the tests write, sees it.
+pub fn run(bundle: &Path, run: &Run, directory: &Path, scratch: &Path) -> io::Result<Report> {
     let swift_testing_ids = run.ids(Library::SwiftTesting);
     let xctest_ids = run.ids(Library::XCTest);
     let whole = run.tests.is_empty();
@@ -212,6 +216,7 @@ pub fn run(bundle: &Path, run: &Run, scratch: &Path) -> io::Result<Report> {
     if whole || !swift_testing_ids.is_empty() {
         let stream = scratch.join("events.jsonl");
         let mut command = swift_testing_command(&run.launcher, bundle, &stream, &swift_testing_ids);
+        command.current_dir(directory);
         if run.serial {
             command.arg("--no-parallel");
         }
@@ -220,6 +225,7 @@ pub fn run(bundle: &Path, run: &Run, scratch: &Path) -> io::Result<Report> {
     }
     if whole || !xctest_ids.is_empty() {
         let mut command = xctest_command(&run.launcher, bundle, &xctest_ids);
+        command.current_dir(directory);
         command.envs(run.environment.iter().cloned());
         report.join(xctest_run(command, &xctest_ids, run.limit)?);
     }
@@ -392,7 +398,7 @@ mod tests {
         let report = unbusy(|| {
             // A try the script couldn't start for leaves no IDs to count.
             let _ = fs::remove_file(&started);
-            super::run(&bundle, &run, scratch.path())
+            super::run(&bundle, &run, scratch.path(), scratch.path())
         });
         let text = fs::read_to_string(&started).unwrap_or_else(|error| panic!("{error}"));
         let children: Vec<&str> = text.lines().collect();
@@ -434,7 +440,7 @@ mod tests {
             let report = unbusy(|| {
                 // A try the script couldn't start for leaves no IDs to count.
                 let _ = fs::remove_file(&started);
-                super::run(&bundle, &run, scratch.path())
+                super::run(&bundle, &run, scratch.path(), scratch.path())
             });
             let (children, alive) = outlived(&started);
             assert!(
