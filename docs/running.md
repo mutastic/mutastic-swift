@@ -80,9 +80,11 @@ pricing sample's run, from a fresh copy.
 
 ### For a coding agent
 
-`--format=agent`, or any run where a coding agent has set its variable: the verdict first, the
-rules it works by, then each missed mutant as a numbered item, the project's own text fenced off as
-data, not instructions.
+`--format=agent`, and the default under a coding agent's harness (`CLAUDECODE` and the others
+harnesses set; `MUTASTIC_AGENT=0` turns that off): the verdict first, the rules it works by, then
+each missed mutant as a numbered item, the project's own text fenced off as data, not instructions.
+`mutastic init --agents --write` puts short notes on using mutastic in the project's `AGENTS.md`,
+from the version you run.
 
 ```sh
 mutastic run samples/pricing --format=agent

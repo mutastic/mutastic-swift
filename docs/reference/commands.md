@@ -10,6 +10,7 @@ The Swift edition's commands, written from their declarations in `crates/mutasti
 - [`mutastic gate check`](#gate-check): Say whether a gated task is done: its changed lines' mutants caught
 - [`mutastic gate close`](#gate-close): Stop gating a task: forget where it started
 - [`mutastic mutants`](#mutants): List the mutants, without building or running anything
+- [`mutastic init`](#init): Print notes for a coding agent's AGENTS.md or CLAUDE.md, and write them with --write
 - [Environment](#environment) and [exit codes](#exit-codes)
 
 ## run
@@ -21,6 +22,7 @@ Mutate the package and run its tests against each mutant. DIR is the SwiftPM pac
 ```sh
 mutastic run
 mutastic run samples/pricing --threshold=70
+mutastic run --since=HEAD
 mutastic run --since=main
 mutastic run samples/pricing --at=Sources/Pricing/Pricing.swift:12-14
 mutastic run --fail-on-new
@@ -90,6 +92,7 @@ Show the missed mutant most worth a test first, and why. The missed mutants as a
 
 ```sh
 mutastic next
+mutastic next --since=origin/main
 mutastic next --top=5
 mutastic next --format=agent
 ```
@@ -173,6 +176,22 @@ mutastic mutants samples/pricing --at=Sources/Pricing/Pricing.swift:12
 
 **Exit status:** 0 once they're listed.
 
+## init
+
+`mutastic init --agents [DIR]`
+
+Print notes for a coding agent's AGENTS.md or CLAUDE.md, and write them with --write. The notes say how to check only the lines changed, close a miss, look into one and set up CI, for the instructions an agent always loads: AGENTS.md, which most agents read, or CLAUDE.md, Claude Code's. They're printed on stdout and nothing else, so >> AGENTS.md works. --write puts them in DIR's AGENTS.md, or --write=FILE in that file, in place of an older version's where there is one, else at its end. Their first line names the version that wrote them, so a later init tells a stale copy.
+
+```sh
+mutastic init --agents
+mutastic init --agents --write
+mutastic init --agents --write=CLAUDE.md
+```
+
+**Options:** [`--agents`](#--agents), [`--write[=FILE]`](#--write).
+
+**Exit status:** 0 once the notes are printed, written, or found there already.
+
 ## Options
 
 ### `--threshold`
@@ -193,7 +212,7 @@ mutastic run --fail-on-new
 
 ### `--since`
 
-`--since[=REF]`, for [`next`](#next), [`run`](#run). Mutate only the lines changed since the merge-base of HEAD and REF, uncommitted and new files included; the default branch without one. With no mutant on those lines, nothing is built or run.
+`--since[=REF]`, for [`next`](#next), [`run`](#run). The fast way while you work: mutate only the lines changed since the merge-base of HEAD and REF, uncommitted and new files included; the default branch without one. With no mutant on those lines, nothing is built or run.
 
 ```sh
 mutastic next --since=main
@@ -419,6 +438,22 @@ mutastic verify m86f9a31d --progress=counter
 mutastic next --top=5
 ```
 
+### `--agents`
+
+`--agents`, for [`init`](#init). Notes for a coding agent's always-loaded instructions, AGENTS.md or CLAUDE.md.
+
+```sh
+mutastic init --agents
+```
+
+### `--write`
+
+`--write[=FILE]`, for [`init`](#init). Write the notes into DIR's AGENTS.md, or FILE, in place of an older version's; without it they're only printed.
+
+```sh
+mutastic init --agents --write=CLAUDE.md
+```
+
 ### `--reason`
 
 `--reason=WHY`, for [`ignore`](#ignore). Why the mutant isn't worth a test: every ignore says.
@@ -489,7 +524,7 @@ mutastic gate check --hook=claude --tries=5
 ## Environment
 
 - `MUTASTIC_FORMAT`: The format when --format isn't given. For a machine or a CI job that always wants the same format, `concise` say. A format mutastic doesn't have is refused, as the option's is.
-- `MUTASTIC_AGENT=1`: The agent format, for coding agents. Coding agents set it, so mutastic answers in the format they read best, with progress as lines. `MUTASTIC_FORMAT` still wins.
+- `MUTASTIC_AGENT=1`: The agent format, for coding agents; 0 for neither it nor an agent's progress. A coding agent's harness is seen by its own variable (`CLAUDECODE` and the rest), so mutastic answers in the format agents read best, with progress as lines; 1 says so anywhere else. 0 says no agent runs it, where a harness's variable is set but a person reads the output. `--format` and `MUTASTIC_FORMAT` still win.
 - `MUTASTIC_VOCABULARY`: plain or classic, when --vocabulary isn't given. `classic` says killed and survived instead of caught and missed. The JSON report and the event stream always use the standard names. Any other value is refused.
 - `MUTASTIC_PILLS`: Labels: square (the default), rounded (for a Nerd Font) or off. How labels such as MISSED and PASS are drawn. `rounded` needs a terminal font with Nerd Font glyphs; `off` leaves out the coloured blocks and keeps the words. Any other value is refused.
 - `MUTASTIC_ARID=audit`: Run the mutants the arid filters skip, and say what happened. Adds an Arid audit row to the summary: how many of those mutants ran, and how many the tests caught.
@@ -502,8 +537,9 @@ mutastic gate check --hook=claude --tries=5
 - `MUTASTIC_PROGRESS`: auto, bar, counter or none, when --progress isn't given. For a Gradle or Maven build, or a CI job, that always wants the same. Any other value is refused.
 - `MUTASTIC_TERM_PROGRESS`: true or false: whether the terminal's tab shows the run's progress. Unset, it does in Windows Terminal, ConEmu, Ghostty and WezTerm, which say they draw it.
 - `MUTASTIC_HEARTBEAT`: Seconds a log may go without a progress line. 30 unless set. Off a terminal, a line with the phase, its counts and its clock is printed whenever this long has passed since the last. A value that isn't a number above 0 is refused.
+- `MUTASTIC_HINTS=0`: No hints of what to run next. After a run, the `hint:` lines of the summary and the agent format, and `run-finished`'s `hints`, say what to run next, with every value filled in, only where it applies: `explain` for one miss, `next` for several, and after a run of every mutant that took two minutes or more, the `--since` that checks only your branch's or your uncommitted changes, which a progress note names before a long run too. 0 leaves them all out.
 - `CI`: Progress as lines, not redrawn in place. Set to anything but `false` or `0`; as are `TF_BUILD`, `GITHUB_ACTIONS`, `GITLAB_CI`, `BUILDKITE`, `JENKINS_URL`, `TEAMCITY_VERSION` and `CIRCLECI`, since some CI services pretend to be a terminal.
-- `CLAUDECODE`: Progress as lines, for a coding agent. As are `CLAUDE_CODE`, `GEMINI_CLI`, `CODEX_SANDBOX`, `CODEX_THREAD_ID`, `OPENCODE`, `COPILOT_AGENT`, `COPILOT_CLI`, `CURSOR_AGENT`, `REPL_ID`, `JUNIE_DATA`, `GOOSE_PROVIDER` and `AUGMENT_AGENT`, which coding agents set. Only progress changes: the format is still `--format`'s.
+- `CLAUDECODE`: The agent format and progress as lines, for a coding agent. As are `CLAUDE_CODE`, `AI_AGENT`, `GEMINI_CLI`, `CODEX_SANDBOX`, `CODEX_THREAD_ID`, `OPENCODE`, `CURSOR_AGENT`, `COPILOT_AGENT`, `COPILOT_CLI`, `AUGMENT_AGENT` and `JUNIE_DATA`, which coding agents' harnesses set, unless `MUTASTIC_AGENT=0`; `--format` and `MUTASTIC_FORMAT` still win. `REPL_ID` and `GOOSE_PROVIDER`, which can be set where a person types, change only progress.
 - `MUTASTIC_COLUMNS`: The terminal's width, for the Java edition. The JDK can't ask the terminal, so `mutastic` sets it when it runs the Java edition on a terminal, unless it's set already.
 - `MUTASTIC_JAVA_ENGINE`: A Java edition's `bin/mutastic` to run instead, such as one built from its source. Nothing is fetched.
 - `MUTASTIC_JAVA_RELEASES`: Where the Java edition's releases are downloaded from, for a mirror. GitHub's releases of `mutastic/mutastic` unless set.

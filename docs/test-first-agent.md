@@ -38,7 +38,8 @@ in. At the end is a real session on the pricing sample, as it was recorded.
 
 Put this in the project's `AGENTS.md`, which Codex and opencode read. Claude Code reads
 `CLAUDE.md`: put it there, or a line `@AGENTS.md` that brings it in. Or paste it into the prompt
-with the spec.
+with the spec. `mutastic init --agents --write` adds mutastic's own shorter notes beside it, and
+replaces them when a later version's differ.
 
 ```md
 ## Working test-first
