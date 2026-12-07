@@ -389,7 +389,11 @@ mod tests {
             limit: Some(Duration::from_secs(2)),
             ..Run::default()
         };
-        let report = super::run(&bundle, &run, scratch.path()).unwrap_or_else(|e| panic!("{e}"));
+        let report = unbusy(|| {
+            // A try the script couldn't start for leaves no IDs to count.
+            let _ = fs::remove_file(&started);
+            super::run(&bundle, &run, scratch.path())
+        });
         let text = fs::read_to_string(&started).unwrap_or_else(|error| panic!("{error}"));
         let children: Vec<&str> = text.lines().collect();
         let alive: Vec<&str> = children
@@ -427,8 +431,11 @@ mod tests {
                 limit: Some(Duration::from_secs(60)),
                 ..Run::default()
             };
-            let report =
-                super::run(&bundle, &run, scratch.path()).unwrap_or_else(|e| panic!("{e}"));
+            let report = unbusy(|| {
+                // A try the script couldn't start for leaves no IDs to count.
+                let _ = fs::remove_file(&started);
+                super::run(&bundle, &run, scratch.path())
+            });
             let (children, alive) = outlived(&started);
             assert!(
                 !report.timed_out,
@@ -459,8 +466,10 @@ mod tests {
         let mut command = Command::new(&bundle);
         command.env("STARTED", &started);
         let told = started.clone();
-        let group = Group::spawn_stopping(&mut command, Box::new(move || told.exists()))
-            .unwrap_or_else(|error| panic!("{error}"));
+        let group = unbusy(|| {
+            let told = told.clone();
+            Group::spawn_stopping(&mut command, Box::new(move || told.exists()))
+        });
         let finished =
             finish(group, Some(Duration::from_secs(60))).unwrap_or_else(|error| panic!("{error}"));
         let (children, alive) = outlived(&started);
@@ -480,6 +489,23 @@ mod tests {
         fs::set_permissions(&bundle, fs::Permissions::from_mode(0o755))
             .unwrap_or_else(|error| panic!("{error}"));
         bundle
+    }
+
+    /// What `start` gives once it starts: a script just written can't be run while another
+    /// thread's process, forked meanwhile, still has it open to write (`ETXTBSY`, 26 on Linux and
+    /// macOS), which it has only until it runs a program of its own.
+    #[cfg(unix)]
+    fn unbusy<T>(mut start: impl FnMut() -> io::Result<T>) -> T {
+        let mut tries = 0;
+        loop {
+            match start() {
+                Err(error) if error.raw_os_error() == Some(26) && tries < 100 => {
+                    tries += 1;
+                    std::thread::sleep(POLL);
+                }
+                started => return started.unwrap_or_else(|error| panic!("{error}")),
+            }
+        }
     }
 
     /// The process IDs written in `started`, and those of them still running, which are killed
