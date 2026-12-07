@@ -74,15 +74,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        target: [x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
+        distribution: [noble, bookworm]
         include:
           - { target: x86_64-unknown-linux-gnu, system: linux-x86_64, os: ubuntu-latest }
           - { target: aarch64-unknown-linux-gnu, system: linux-arm64, os: ubuntu-24.04-arm }
+          - distribution: noble
+            image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+          - distribution: bookworm
+            image: swift:6.3.3-bookworm@sha256:b9e0e29363c4463ea1726ccc9d9b6a0b37ade2c8794dcec6e2c8fdcf1eef7a99
     container:
-      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+      image: ${{ matrix.image }}
     env:
       VERSION: ${{ needs.published.outputs.version }}
       TARGET: ${{ matrix.target }}
       SYSTEM: ${{ matrix.system }}
+      DISTRIBUTION: ${{ matrix.distribution }}
     steps:
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,7 +106,7 @@ jobs:
       - name: Installed, listing samples/pricing's mutants
         run: |
           sh scripts/installed-check.sh "fetched/mutastic-swift-$VERSION-$SYSTEM.tar.gz"
-          echo "- ✓ $TARGET: fetched, checked against SHA256SUMS, installed, and lists samples/pricing's mutants" >> "$GITHUB_STEP_SUMMARY"
+          echo "- ✓ $TARGET on $DISTRIBUTION: fetched, checked against SHA256SUMS, installed, and lists samples/pricing's mutants" >> "$GITHUB_STEP_SUMMARY"
 
   install-macos:
     needs: published

@@ -13,7 +13,11 @@
 # no release.
 #
 # Linux builds carry the Swift runtime in synsites (--static-swift-stdlib), so it runs whichever
-# Swift the project uses. Intel macOS is built on an Apple silicon runner, for x86_64, and checked
+# Swift the project uses, and are built in the official Swift image with the oldest C library,
+# RHEL UBI 9's glibc 2.34 and GCC 11's libstdc++, so they run on every Linux an official Swift
+# image is: Debian 12 (glibc 2.36), Ubuntu 22.04 and 24.04, Amazon Linux 2023, and UBI 9 itself.
+# Built in Ubuntu 24.04's, 1.5.0 needed glibc 2.39 and didn't start on Debian 12. Each archive is
+# checked on Ubuntu 24.04 and on Debian 12. Intel macOS is built on an Apple silicon runner, for x86_64, and checked
 # on an Intel one. Actions are pinned to a commit, and the Swift image to a digest: a tag can be
 # moved.
 name: Release
@@ -109,8 +113,8 @@ jobs:
           path: target/package/mutastic-swift-*.tar.gz
           if-no-files-found: error
 
-  # Both Linux targets, each on a runner of its own architecture, in the official Swift image as
-  # CI's Linux job.
+  # Both Linux targets, each on a runner of its own architecture, in the official Swift image with
+  # the oldest C library, so what's built runs on the newer ones.
   build-linux:
     needs: version
     runs-on: ${{ matrix.os }}
@@ -121,14 +125,14 @@ jobs:
           - { target: x86_64-unknown-linux-gnu, system: linux-x86_64, os: ubuntu-latest }
           - { target: aarch64-unknown-linux-gnu, system: linux-arm64, os: ubuntu-24.04-arm }
     container:
-      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+      image: swift:6.3.3-rhel-ubi9@sha256:57ca2c1aa96e376102a3dc1005ec0a1d0a07119bff163d122b39d398082f62be
     env:
-      # The image has clang, not gcc: Rust links with it.
+      # Rust links with clang, as the Swift toolchain does.
       CC: clang
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: clang
     steps:
-      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates file > /dev/null
+      - run: dnf install -y -q file > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: toolchain
         run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
@@ -144,6 +148,17 @@ jobs:
           }
       - run: sh scripts/package.sh
       - run: file target/package/mutastic-swift-*/mutastic-swift target/package/mutastic-swift-*/synsites
+      # The newest glibc each binary needs, which is the oldest it starts on: none past UBI 9's.
+      - name: Needs glibc 2.34 at most
+        run: |
+          for binary in target/package/mutastic-swift-*/mutastic-swift target/package/mutastic-swift-*/synsites; do
+            newest=$(objdump -T "$binary" | sed -n 's/.*GLIBC_2\.\([0-9]*\).*/\1/p' | sort -n | tail -n 1)
+            echo "$binary needs glibc 2.$newest"
+            [ "$newest" -le 34 ] || {
+              echo "::error::$binary needs glibc 2.$newest, past UBI 9's 2.34"
+              exit 1
+            }
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}
@@ -176,7 +191,8 @@ jobs:
           if-no-files-found: error
 
   # Each archive as a person gets it, on a machine of its target: checked against SHA256SUMS,
-  # unpacked into a home of its own, and the installed mutastic-swift run on samples/pricing.
+  # unpacked into a home of its own, and the installed mutastic-swift run on samples/pricing, on
+  # Ubuntu 24.04 and on Debian 12, the official Swift images' oldest glibc after UBI 9's.
   install-linux:
     needs: [version, checksums]
     runs-on: ${{ matrix.os }}
@@ -184,11 +200,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        target: [x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
+        distribution: [noble, bookworm]
         include:
           - { target: x86_64-unknown-linux-gnu, system: linux-x86_64, os: ubuntu-latest }
           - { target: aarch64-unknown-linux-gnu, system: linux-arm64, os: ubuntu-24.04-arm }
+          - distribution: noble
+            image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+          - distribution: bookworm
+            image: swift:6.3.3-bookworm@sha256:b9e0e29363c4463ea1726ccc9d9b6a0b37ade2c8794dcec6e2c8fdcf1eef7a99
     container:
-      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+      image: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
