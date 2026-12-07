@@ -3,6 +3,8 @@
 //! run, then each mutant's tests. The sample's tests miss two of its mutants, at the edges.
 #![cfg(any(target_os = "linux", target_os = "macos"))]
 
+mod common;
+
 use mutastic_swift::scratch::Scratch;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -37,7 +39,7 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     let _ = std::fs::remove_dir_all(&sample);
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["run", "--format=concise"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -68,7 +70,7 @@ fn a_run_after_a_source_is_renamed_builds_the_package_as_it_is() {
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
     let run = || {
-        Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+        common::mutastic()
             .args(["run", "--format=concise", "--threshold=0"])
             .arg(&sample)
             .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -110,7 +112,7 @@ fn a_comparison_its_guard_proves_is_skipped_as_equivalent() {
     let guarded = "  public func order(of a: Int, and b: Int) -> Int {\n    guard a != b else { return 0 }\n    return a > b ? 1 : -1\n  }\n}\n";
     std::fs::write(&source, format!("{}{guarded}", &text[..end]))
         .unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["run", "--format=jsonl", "--threshold=0"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -145,7 +147,7 @@ fn a_threshold_above_the_score_fails_the_run() {
     let _ = std::fs::remove_dir_all(&sample);
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["run", "--threshold=95", "--format=agent"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -172,7 +174,7 @@ fn verify_says_a_mutant_no_test_catches_is_still_missed() {
     let _ = std::fs::remove_dir_all(&sample);
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
         .unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["verify", "m86f9a31d"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -198,7 +200,7 @@ fn a_run_leaves_nothing_in_the_temporary_directory() {
         .unwrap_or_else(|error| panic!("{error}"));
     let temporary = held.path().join("tmp");
     std::fs::create_dir_all(&temporary).unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -306,7 +308,7 @@ fn a_one_expression_body_keeps_its_result_with_its_inputs_recorded() {
     let text = std::fs::read_to_string(&tests).unwrap_or_else(|error| panic!("{error}"));
     std::fs::write(&tests, format!("{text}{ONE_EXPRESSION_TESTS}"))
         .unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -402,7 +404,7 @@ fn a_method_of_a_nested_type_is_suggested_on_its_full_name() {
     let text = std::fs::read_to_string(&tests).unwrap_or_else(|error| panic!("{error}"));
     std::fs::write(&tests, format!("{text}{NESTED_TESTS}"))
         .unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())
@@ -448,7 +450,7 @@ fn a_private_function_leaves_the_others_their_suggested_tests() {
         .unwrap_or_else(|| panic!("no end to struct Pricing"));
     std::fs::write(&source, format!("{}{UNREACHABLE}", &text[..end]))
         .unwrap_or_else(|error| panic!("{error}"));
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
         .env("MUTASTIC_SWIFT_SYNSITES", synsites())

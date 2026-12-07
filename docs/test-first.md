@@ -123,7 +123,7 @@ mutastic run samples/pricing --since=HEAD
    ○ Sources/Pricing/Pricing.swift:31 loyaltyCredit() (1 mutant)
      try: #expect(Pricing().loyaltyCredit(total: 0) == 0)
 
- Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
+ hint: mutastic next --since=HEAD samples/pricing   (the 2 missed mutants one at a time, the one most worth a test first)
 
      Files  0 clean | 1 with misses
    Mutants  ✓ 2 caught · ✗ 2 missed · ○ 1 not covered (5)
@@ -131,8 +131,8 @@ mutastic run samples/pricing --since=HEAD
   Worst at  Pricing.loyaltyCredit() 2 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  4 (16 without coverage selection)
-  Start at  22:29:04
-  Duration  1.2s (setup 32ms, build 987ms, coverage 23ms, mutants 92ms, checking 21ms, reports 24ms)
+  Start at  04:09:33
+  Duration  2.9s (setup 147ms, build 2.4s, coverage 45ms, mutants 186ms, checking 33ms, reports 33ms)
      Tests  4 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  40.0%   FAIL  Below the threshold of 80: 2 missed, 1 not covered.  · 50.0% where tests reach

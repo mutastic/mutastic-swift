@@ -194,6 +194,18 @@ mutastic run samples/fastpath
    done when  mutastic verify md350bdfc,md9256de3 samples/fastpath passes
    reproduce  mutastic run --only=md350bdfc,md9256de3 samples/fastpath
    or ignore  mutastic ignore <id> --reason="<why>" samples/fastpath for each of md350bdfc, md9256de3
+
+ hint: mutastic next samples/fastpath   (the 2 missed mutants one at a time, the one most worth a test first)
+
+     Files  0 clean | 1 with misses
+   Mutants  ✓ 7 caught · ✗ 2 missed (9)
+  Worst at  read() 2 ✗
+     Build  one build of every mutant, 1 round (build)
+ Test runs  24 (36 without coverage selection)
+  Start at  04:08:31
+  Duration  14.0s (setup 499ms, build 12.8s, coverage 64ms, mutants 489ms, checking 67ms, reports 0ms)
+     Tests  4 on swift 6.3.3 · 4 workers
+     Score  77.8%   FAIL  Below the threshold of 80: 2 missed, 0 not covered.
 ```
 
 mutastic doesn't skip these on its own: a wrong guess would hide a real bug, if the fast way were

@@ -352,6 +352,10 @@ fn dispatch(arguments: &[String]) -> Result<ExitCode, Said> {
         Prepared::Quiet => return Ok(ExitCode::SUCCESS),
         Prepared::Ready(parsed) => *parsed,
     };
+    // `init` reads no package and builds nothing: it answers wherever the binary runs.
+    if arguments.first().map(String::as_str) == Some("init") {
+        return command::init::<Swift>(&parsed).map_err(Said::from);
+    }
     if !RUNS_HERE {
         return Err(elsewhere(std::env::consts::OS).into());
     }

@@ -19,6 +19,8 @@
     reason = "a helper here asserts as the tests it serves do: a value that isn't there fails the test"
 )]
 
+mod common;
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -205,11 +207,33 @@ fn mine() -> Vec<&'static Value> {
         .as_array()
         .unwrap()
         .iter()
-        .filter(|difference| {
-            difference["each"].as_bool().unwrap_or(false)
-                || difference["editions"].get(EDITION).is_some()
-        })
+        .filter(|difference| claims(difference))
         .collect()
+}
+
+/// Whether this edition claims `difference`: a slot (`each`), or a deviation that names it and
+/// that it hasn't marked `implemented`. One it has implemented is gone for it, as if it didn't
+/// name it, while the entry waits for the docs pin to reach its target.
+fn claims(difference: &Value) -> bool {
+    difference["each"].as_bool().unwrap_or(false)
+        || (difference["editions"].get(EDITION).is_some()
+            && !difference["editions"][EDITION]["implemented"]
+                .as_bool()
+                .unwrap_or(false))
+}
+
+#[test]
+fn a_deviation_this_edition_implemented_is_no_longer_its_own() {
+    let deviation = |swift: Value| serde_json::json!({"editions": {"swift": swift, "rust": {}}});
+    assert!(claims(&deviation(serde_json::json!({"kind": "pending"}))));
+    assert!(claims(&deviation(
+        serde_json::json!({"kind": "pending", "implemented": false})
+    )));
+    assert!(!claims(&deviation(
+        serde_json::json!({"kind": "pending", "implemented": true})
+    )));
+    assert!(!claims(&serde_json::json!({"editions": {"rust": {}}})));
+    assert!(claims(&serde_json::json!({"each": true})));
 }
 
 const FILE: &str = "docs/public/contract/v1.json in mutastic/mutastic";
@@ -355,7 +379,7 @@ fn mutastic(args: &[String], env: &[(String, String)]) -> Run {
     let _one = ONE
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let mut command = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"));
+    let mut command = common::mutastic();
     command.args(args).current_dir(&place().here);
     for (name, _) in std::env::vars() {
         if name.starts_with("MUTASTIC_")

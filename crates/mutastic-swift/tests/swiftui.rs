@@ -5,6 +5,8 @@
 //! withdrew every mutant in it as one that doesn't compile.
 #![cfg(target_os = "macos")]
 
+mod common;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -43,7 +45,7 @@ fn a_swiftui_bodys_mutants_build_in_seconds() {
     )
     .unwrap_or_else(|error| panic!("{error}"));
     let started = Instant::now();
-    let output = Command::new(env!("CARGO_BIN_EXE_mutastic-swift"))
+    let output = common::mutastic()
         .args([
             "run",
             ".",

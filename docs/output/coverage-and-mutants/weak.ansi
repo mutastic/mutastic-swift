@@ -7,15 +7,15 @@
  [1;31m✗[0m Sources/Checkout/Checkout.swift:20 no test checks what [1mreceipt.append("discount \(off)")[0m does in [1mpay()[0m [2mmfb65b39e[0m
  [1;31m✗[0m Sources/Checkout/Checkout.swift:21 no test checks what [1mpay()[0m returns here [2mm2f1dc17a[0m
 
-[2m Next: mutastic verify <id> samples/checkout · mutastic run --only=<id> samples/checkout · mutastic explain <id> samples/checkout[0m
+[2m hint: mutastic next samples/checkout   (the 7 missed mutants one at a time, the one most worth a test first)[0m
 
  [2m    Files[0m  [32m[1m0 clean[0m[0m[2m | [0m[1;31m[1m1 with misses[0m[0m
  [2m  Mutants[0m  [32m✓ [1m3 caught[0m[0m[2m · [0m[1;31m✗ [1m7 missed[0m[0m[2m (10)[0m
  [2m Worst at[0m  Checkout.discount() 4 ✗ · Checkout.pay() 3 ✗
  [2m    Build[0m  one build of every mutant, 1 round (build)
  [2mTest runs[0m  17[2m (20 without coverage selection)[0m
- [2m Start at[0m  22:29:00
- [2m Duration[0m  6.2s [2m(setup 34ms, build 6.0s, coverage 22ms, mutants 115ms, checking 21ms, reports 19ms)[0m
+ [2m Start at[0m  04:08:26
+ [2m Duration[0m  13.2s [2m(setup 429ms, build 12.0s, coverage 97ms, mutants 508ms, checking 52ms, reports 62ms)[0m
  [2m    Tests[0m  2 on swift 6.3.3 · 4 workers
  [2m  Reports[0m  samples/checkout/.build/mutastic/mutation.json[2m · [0msamples/checkout/.build/mutastic/mutation.html
  [2m    Score[0m  [1;31m[1m30.0%[0m[0m  [41;30;1m FAIL [0m [1;31mBelow the threshold of 80: 7 missed, 0 not covered.[0m

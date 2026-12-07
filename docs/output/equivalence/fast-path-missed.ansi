@@ -19,3 +19,15 @@
    [2mdone when [0m mutastic verify md350bdfc,md9256de3 samples/fastpath [2mpasses[0m
    [2mreproduce [0m mutastic run --only=md350bdfc,md9256de3 samples/fastpath
    [2mor ignore [0m mutastic ignore <id> --reason="<why>" samples/fastpath for each of md350bdfc, md9256de3
+
+[2m hint: mutastic next samples/fastpath   (the 2 missed mutants one at a time, the one most worth a test first)[0m
+
+ [2m    Files[0m  [32m[1m0 clean[0m[0m[2m | [0m[1;31m[1m1 with misses[0m[0m
+ [2m  Mutants[0m  [32m✓ [1m7 caught[0m[0m[2m · [0m[1;31m✗ [1m2 missed[0m[0m[2m (9)[0m
+ [2m Worst at[0m  read() 2 ✗
+ [2m    Build[0m  one build of every mutant, 1 round (build)
+ [2mTest runs[0m  24[2m (36 without coverage selection)[0m
+ [2m Start at[0m  04:08:31
+ [2m Duration[0m  14.0s [2m(setup 499ms, build 12.8s, coverage 64ms, mutants 489ms, checking 67ms, reports 0ms)[0m
+ [2m    Tests[0m  4 on swift 6.3.3 · 4 workers
+ [2m    Score[0m  [1;31m[1m77.8%[0m[0m  [41;30;1m FAIL [0m [1;31mBelow the threshold of 80: 2 missed, 0 not covered.[0m

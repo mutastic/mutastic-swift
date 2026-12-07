@@ -65,15 +65,15 @@ against the tests that reach it. One mutant gets past them:
     reproduce  mutastic run --only=m86f9a31d samples/pricing
     or ignore  mutastic ignore m86f9a31d --reason="<why>" samples/pricing
 
- Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
+ hint: mutastic explain m86f9a31d samples/pricing   (why no test catches it; then mutastic verify m86f9a31d samples/pricing once one does)
 
      Files  0 clean | 1 with misses
    Mutants  ✓ 10 caught · ✗ 1 missed (11)
   Worst at  Pricing.discount() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  14 (33 without coverage selection)
-  Start at  22:28:54
-  Duration  7.3s (setup 35ms, build 7.1s, coverage 22ms, mutants 115ms, checking 22ms, reports 23ms)
+  Start at  04:08:27
+  Duration  21.8s (setup 446ms, build 20.8s, coverage 96ms, mutants 286ms, checking 67ms, reports 52ms)
      Tests  3 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  90.9%   PASS  1 missed, above the threshold of 80.

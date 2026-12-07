@@ -98,7 +98,7 @@ mutastic run samples/pricing --since=HEAD
     reproduce  mutastic run --only=m8a0288b4 samples/pricing
     or ignore  mutastic ignore m8a0288b4 --reason="<why>" samples/pricing
 
- Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
+ hint: mutastic explain m8a0288b4 samples/pricing   (why no test catches it; then mutastic verify m8a0288b4 samples/pricing once one does)
 
      Files  0 clean | 1 with misses
    Mutants  ✓ 3 caught · ✗ 1 missed (4)
@@ -106,8 +106,8 @@ mutastic run samples/pricing --since=HEAD
   Worst at  Pricing.loyaltyCredit() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  13 (28 without coverage selection)
-  Start at  22:29:15
-  Duration  1.1s (setup 30ms, build 897ms, coverage 44ms, mutants 70ms, checking 21ms, reports 24ms)
+  Start at  04:10:00
+  Duration  1.7s (setup 101ms, build 1.3s, coverage 74ms, mutants 135ms, checking 35ms, reports 33ms)
      Tests  7 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  75.0%   FAIL  Below the threshold of 80: 1 missed, 0 not covered.
@@ -219,7 +219,7 @@ mutastic run samples/pricing --since=HEAD
     reproduce  mutastic run --only=m8a0288b4 samples/pricing
     or ignore  mutastic ignore m8a0288b4 --reason="<why>" samples/pricing
 
- Next: mutastic verify <id> samples/pricing · mutastic run --only=<id> samples/pricing · mutastic explain <id> samples/pricing
+ hint: mutastic explain m8a0288b4 samples/pricing   (why no test catches it; then mutastic verify m8a0288b4 samples/pricing once one does)
 
      Files  0 clean | 1 with misses
    Mutants  ✓ 3 caught · ✗ 1 missed (4)
@@ -227,8 +227,8 @@ mutastic run samples/pricing --since=HEAD
   Worst at  Pricing.loyaltyCredit() 1 ✗
      Build  one build of every mutant, 1 round (build)
  Test runs  19 (36 without coverage selection)
-  Start at  22:29:21
-  Duration  1.1s (setup 33ms, build 890ms, coverage 64ms, mutants 70ms, checking 21ms, reports 26ms)
+  Start at  04:10:12
+  Duration  2.5s (setup 137ms, build 1.9s, coverage 132ms, mutants 171ms, checking 45ms, reports 49ms)
      Tests  9 on swift 6.3.3 · 4 workers
    Reports  samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
      Score  75.0%   FAIL  Below the threshold of 80: 1 missed, 0 not covered.
