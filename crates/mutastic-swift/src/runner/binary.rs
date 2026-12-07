@@ -284,7 +284,7 @@ fn finish(mut run: Group, limit: Option<Duration>) -> io::Result<Finished> {
             break (false, signal_of(status));
         }
         let late = deadline.is_some_and(|deadline| Instant::now() >= deadline);
-        if late || tastic_terminal::stopping() {
+        if late || run.stopping() {
             run.kill();
             break (true, None);
         }
@@ -389,7 +389,11 @@ mod tests {
             limit: Some(Duration::from_secs(2)),
             ..Run::default()
         };
-        let report = super::run(&bundle, &run, scratch.path()).unwrap_or_else(|e| panic!("{e}"));
+        let report = unbusy(|| {
+            // A try the script couldn't start for leaves no IDs to count.
+            let _ = fs::remove_file(&started);
+            super::run(&bundle, &run, scratch.path())
+        });
         let text = fs::read_to_string(&started).unwrap_or_else(|error| panic!("{error}"));
         let children: Vec<&str> = text.lines().collect();
         let alive: Vec<&str> = children
@@ -403,6 +407,122 @@ mod tests {
         assert!(report.timed_out, "the run wasn't killed: {report:?}");
         assert_eq!(children.len(), 2, "a sleep for each library's run");
         assert!(alive.is_empty(), "outlived the run: {alive:?}");
+    }
+
+    /// A run that ends by itself, its tests passed or failed, leaves none of what it started: here
+    /// the script starts a `sleep` of its own, writes its process ID down, and exits at once, with
+    /// 0 and then with 1. Each library's run ends, and neither's `sleep` outlives it.
+    #[cfg(unix)]
+    #[test]
+    fn a_run_that_ends_leaves_none_of_the_processes_it_started() {
+        for code in ["0", "1"] {
+            let scratch = crate::scratch::Scratch::new("ended-group")
+                .unwrap_or_else(|error| panic!("{error}"));
+            let bundle = script(
+                scratch.path(),
+                "sleep 600 &\necho $! >> \"$STARTED\"\nexit \"$CODE\"\n",
+            );
+            let started = scratch.path().join("started");
+            let run = Run {
+                environment: vec![
+                    ("STARTED".into(), started.clone().into()),
+                    ("CODE".into(), code.into()),
+                ],
+                limit: Some(Duration::from_secs(60)),
+                ..Run::default()
+            };
+            let report = unbusy(|| {
+                // A try the script couldn't start for leaves no IDs to count.
+                let _ = fs::remove_file(&started);
+                super::run(&bundle, &run, scratch.path())
+            });
+            let (children, alive) = outlived(&started);
+            assert!(
+                !report.timed_out,
+                "exit {code}: the run was killed: {report:?}"
+            );
+            assert_eq!(
+                children.len(),
+                2,
+                "exit {code}: a sleep for each library's run"
+            );
+            assert!(alive.is_empty(), "exit {code}: outlived the run: {alive:?}");
+        }
+    }
+
+    /// A run mutastic is told to stop, as a Ctrl-C tells it, is killed with what it started: the
+    /// script starts a `sleep`, writes its process ID down, and sleeps itself; the stop comes once
+    /// the ID is written.
+    #[cfg(unix)]
+    #[test]
+    fn a_stopped_run_is_killed_with_the_processes_it_started() {
+        let scratch =
+            crate::scratch::Scratch::new("stopped-group").unwrap_or_else(|error| panic!("{error}"));
+        let bundle = script(
+            scratch.path(),
+            "sleep 600 &\necho $! >> \"$STARTED.part\"\nmv \"$STARTED.part\" \"$STARTED\"\nexec sleep 600\n",
+        );
+        let started = scratch.path().join("started");
+        let mut command = Command::new(&bundle);
+        command.env("STARTED", &started);
+        let told = started.clone();
+        let group = unbusy(|| {
+            let told = told.clone();
+            Group::spawn_stopping(&mut command, Box::new(move || told.exists()))
+        });
+        let finished =
+            finish(group, Some(Duration::from_secs(60))).unwrap_or_else(|error| panic!("{error}"));
+        let (children, alive) = outlived(&started);
+        assert!(finished.timed_out, "the run wasn't stopped");
+        assert_eq!(children.len(), 1, "the script's sleep");
+        assert!(alive.is_empty(), "outlived the run: {alive:?}");
+    }
+
+    /// A script in `dir` standing in for the test binary, running `body` with its output nowhere,
+    /// so a process it leaves can't hold a run's pipes open.
+    #[cfg(unix)]
+    fn script(dir: &Path, body: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt as _;
+        let bundle = dir.join("PPackageTests.xctest");
+        fs::write(&bundle, format!("#!/bin/sh\nexec >/dev/null 2>&1\n{body}"))
+            .unwrap_or_else(|error| panic!("{error}"));
+        fs::set_permissions(&bundle, fs::Permissions::from_mode(0o755))
+            .unwrap_or_else(|error| panic!("{error}"));
+        bundle
+    }
+
+    /// What `start` gives once it starts: a script just written can't be run while another
+    /// thread's process, forked meanwhile, still has it open to write (`ETXTBSY`, 26 on Linux and
+    /// macOS), which it has only until it runs a program of its own.
+    #[cfg(unix)]
+    fn unbusy<T>(mut start: impl FnMut() -> io::Result<T>) -> T {
+        let mut tries = 0;
+        loop {
+            match start() {
+                Err(error) if error.raw_os_error() == Some(26) && tries < 100 => {
+                    tries += 1;
+                    std::thread::sleep(POLL);
+                }
+                started => return started.unwrap_or_else(|error| panic!("{error}")),
+            }
+        }
+    }
+
+    /// The process IDs written in `started`, and those of them still running, which are killed
+    /// here so a failing test leaves none either.
+    #[cfg(unix)]
+    fn outlived(started: &Path) -> (Vec<String>, Vec<String>) {
+        let text = fs::read_to_string(started).unwrap_or_else(|error| panic!("{error}"));
+        let children: Vec<String> = text.lines().map(str::to_owned).collect();
+        let alive: Vec<String> = children
+            .iter()
+            .filter(|child| still_alive(child))
+            .cloned()
+            .collect();
+        for child in &alive {
+            let _ = Command::new("kill").args(["-s", "KILL", child]).status();
+        }
+        (children, alive)
     }
 
     /// Whether the process `pid` is still running after a few seconds: a killed process whose

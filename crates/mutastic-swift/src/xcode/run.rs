@@ -235,7 +235,7 @@ fn finish(mut run: Group, limit: Option<Duration>) -> io::Result<Finished> {
             break false;
         }
         let late = deadline.is_some_and(|deadline| Instant::now() >= deadline);
-        if late || tastic_terminal::stopping() {
+        if late || run.stopping() {
             run.kill();
             break true;
         }
