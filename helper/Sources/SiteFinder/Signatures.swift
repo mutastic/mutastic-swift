@@ -50,6 +50,9 @@ public struct Signature: Codable, Equatable, Sendable {
   /// Where its body's one expression starts, when the body returns it without a `return`:
   /// `{ total / 10 }`. A recorder goes there, with a `return`, so the expression stays the result.
   public let returnsAt: Int?
+  /// Its parameters a card's fix may name as inputs, by the name the body uses: each that isn't
+  /// `inout` and that the body neither assigns nor binds again (`Inputs`).
+  public let inputs: [String]
 }
 
 enum Signatures {
@@ -121,7 +124,8 @@ private final class FunctionFinder: SyntaxVisitor {
         effects: effects,
         owner: owner(of: Syntax(node)),
         bodyOpen: source.span(body.leftBrace).end,
-        returnsAt: returns == nil ? nil : implicitlyReturned(body).map { source.span($0).start }))
+        returnsAt: returns == nil ? nil : implicitlyReturned(body).map { source.span($0).start },
+        inputs: Inputs.of(node)))
     return .visitChildren
   }
 

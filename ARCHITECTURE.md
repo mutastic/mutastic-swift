@@ -213,7 +213,7 @@ recorder of its inputs and the test a card suggests (`build/sites.rs`'s `Signatu
 
 ```json
 {"name": "Pricing.discount(total:)", "base": "discount", "returns": "Int", "isStatic": false,
- "isPublic": true, "isHidden": false, "effects": [], "bodyOpen": 401,
+ "isPublic": true, "isHidden": false, "effects": [], "bodyOpen": 401, "inputs": ["total"],
  "parameters": [{"label": "total", "name": "total", "type": "Int", "hasDefault": false}],
  "owner": {"kind": "struct", "name": "Pricing",
            "initializers": [[{"label": "freeShippingFrom", "name": "freeShippingFrom",
@@ -231,6 +231,8 @@ recorder of its inputs and the test a card suggests (`build/sites.rs`'s `Signatu
 | `effects` | `async`, `throws`: a call needs `await` or `try` |
 | `owner` | The type it's declared in directly, `kind` and `name` (as a call writes it, `Outer.Inner` for a nested type), with each `initializers`' parameters: a struct's memberwise initializer when it declares none (a `let` with a value isn't a parameter, a `var` with one has a default). None for a function at the top level |
 | `bodyOpen` | The byte after its body's `{` |
+| `returnsAt` | Where its body's one expression starts, when the body gives it back without a `return` |
+| `inputs` | The parameters a boundary card's fix may name as inputs (decision 78), by the name the body uses: each that isn't `inout`, and that the body neither assigns (`x = …`, `x += …`, `x.total = …`, `&x`) nor binds again (`var x = x`, `if let x`, a closure's `x in`) |
 
 The field is new within schema 1: it adds, and changes no field's meaning.
 

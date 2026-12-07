@@ -188,3 +188,35 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(try #require(found["Open.shown(n:)"]).isHidden == false)
   #expect(try #require(found["outer(n:)"]).isHidden == false)
 }
+
+/// Decision 78: a card's fix names `x` as an input only when a test passes it and the body still
+/// has it where it compares it.
+@Test func aFunctionsInputsAreTheParametersItKeeps() throws {
+  let text = """
+    struct Order { var total = 0 }
+    func kept(_ total: Int, limit: Int, order: Order) -> Bool {
+      total > limit && order.total > 3
+    }
+    func changed(a: Int, b: Int, c: [Int], d: Int, e: Int, f: inout Int, g: Order) -> Int {
+      var a = a
+      a += 1
+      if let b = Optional(b), b > 1 { return 1 }
+      let _ = c.map { d in d + 1 }
+      bump(&e)
+      if f > 1 { return 2 }
+      var copy = g
+      copy.total = 1
+      return a > 2 ? 3 : 0
+    }
+    func reassigned(order: Order, other: Order) -> Bool {
+      var order = order
+      order.total = 1
+      return order.total > other.total
+    }
+    func bump(_ x: inout Int) { x += 1 }
+    """
+  let found = signatures(text)
+  #expect(try #require(found["kept(_:limit:order:)"]).inputs == ["total", "limit", "order"])
+  #expect(try #require(found["changed(a:b:c:d:e:f:g:)"]).inputs == ["c", "g"])
+  #expect(try #require(found["reassigned(order:other:)"]).inputs == ["other"])
+}

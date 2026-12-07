@@ -7,6 +7,11 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "paid",
+        "inStock",
+        "preorder"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -39,6 +44,11 @@
       "bodyOpen" : 257,
       "effects" : [
 
+      ],
+      "inputs" : [
+        "a",
+        "b",
+        "c"
       ],
       "isHidden" : false,
       "isPublic" : false,

@@ -7,6 +7,10 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "count",
+        "weight"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,

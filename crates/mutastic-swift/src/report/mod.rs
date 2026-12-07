@@ -229,6 +229,18 @@ impl Reporting for Swift {
         function.name == "main"
     }
 
+    /// Its parameters a test passes and its body keeps, as the site finder reads them from its
+    /// signature (decision 78): none for an initializer, an accessor or a closure, which have
+    /// none, so their fixes say the comparison.
+    fn inputs(function: &Function<Self>) -> Vec<String> {
+        function
+            .ext
+            .signature
+            .as_ref()
+            .map(|signature| signature.inputs.clone())
+            .unwrap_or_default()
+    }
+
     fn crate_name(project: &Project<Self>) -> &str {
         &project.package
     }

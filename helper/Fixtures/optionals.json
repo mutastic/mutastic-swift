@@ -7,6 +7,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+        "fallback"
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -48,6 +51,9 @@
       "effects" : [
 
       ],
+      "inputs" : [
+
+      ],
       "isHidden" : false,
       "isPublic" : false,
       "isStatic" : false,
@@ -82,6 +88,9 @@
       "bodyOpen" : 428,
       "effects" : [
 
+      ],
+      "inputs" : [
+        "text"
       ],
       "isHidden" : false,
       "isPublic" : false,
@@ -121,6 +130,9 @@
       "bodyOpen" : 535,
       "effects" : [
 
+      ],
+      "inputs" : [
+        "other"
       ],
       "isHidden" : false,
       "isPublic" : false,

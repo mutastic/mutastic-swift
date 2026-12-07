@@ -146,6 +146,9 @@ pub struct Signature {
     pub body_open: usize,
     /// Where its body's one expression starts, when the body returns it without a `return`.
     pub returns_at: Option<usize>,
+    /// Its parameters a card's fix may name as inputs (decision 78), by the name the body uses:
+    /// each that isn't `inout` and that the body neither assigns nor binds again.
+    pub inputs: Vec<String>,
 }
 
 impl Signature {
@@ -285,6 +288,16 @@ fn signature(value: &Value) -> Result<Signature, Unreadable> {
         returns_at: value["returnsAt"]
             .as_u64()
             .and_then(|at| usize::try_from(at).ok()),
+        inputs: value["inputs"]
+            .as_array()
+            .map(|inputs| {
+                inputs
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default(),
     })
 }
 
