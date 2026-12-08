@@ -14,10 +14,10 @@ cd mutastic-swift
 just install
 ```
 
-That builds it and puts it in `~/.mutastic/swift-1.5.0/`. From 1.5.0, `mutastic`, the command the
+That builds it and puts it in `~/.mutastic/swift-1.5.1/`. From 1.5.0, `mutastic`, the command the
 other editions install, runs it in any Swift package or Xcode project, and fetches it the first
 time. Until then, run it by its own name: these pages write `mutastic`, as the commands it offers
-do, and `~/.mutastic/swift-1.5.0/mutastic-swift` takes the same words. [Installing
+do, and `~/.mutastic/swift-1.5.1/mutastic-swift` takes the same words. [Installing
 mutastic](install.md) has the details.
 
 ## 2. Run it

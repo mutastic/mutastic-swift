@@ -11,7 +11,7 @@ mutastic run samples/pricing
 
 <!-- output: concepts/run-progress -->
 ```text
-mutastic 1.5.0 · reading the Swift project…
+mutastic 1.5.1 · reading the Swift project…
 building  11 mutants in one build · 4 workers
 built     11 mutants in 7.9s · 1 round (build), none withdrawn
 coverage  3 tests on swift 6.3.3 in 25ms · 11 mutants

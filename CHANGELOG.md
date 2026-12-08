@@ -8,6 +8,173 @@ newest come first.
 What's merged since the last release waits in [`changes/`](changes/), one file for each entry,
 until the next release gathers it here.
 
+## 1.5.1 (2026-12-07)
+
+### Card changes
+
+- **A changed return value's card shows the statement the mutant runs.** A returned value's card
+  showed `+ 0` under `- return total / 10`, as if the mutant were the bare value, and an
+  other-arithmetic mutant's showed its operator's whole expression in place of the operator,
+  `+ return total total % 10 10`. Each now shows the code the mutant puts in, `+ return 0` and
+  `+ return total % 10`. The report's location and replacement, and the event's `original`, are
+  the changed value's too, as the caret already was.
+- **An optional binding's card shows `false`, not mutastic's switch.** The mutant that makes `if
+  let name` never taken showed `+ if let name, !__mutastic.on({n}) {`, the switch the build turns
+  it on with, its number still a template, and so did its report's replacement, its event and
+  `explain`. Each now shows what it is while the mutant is live: `+ if let name, false {`.
+- **A boundary card's fix names an input only where the compared side is one.** It said `test
+  f() with x = v` whatever `x` was, a local or an expression too, as if a test could pass it. It
+  now names an input only when the side is a parameter, or a field reached from one, that isn't
+  `inout` and that the function neither assigns nor binds again (`var x = x`, `if let x`), and the
+  other side a constant; anywhere else it says the comparison: `add a test of f() where x equals
+  v, and assert the result`. The contract's decision 78.
+
+### Additions
+
+- **A coding agent's harness gets the agent format.** With no `--format` or `MUTASTIC_FORMAT`,
+  the format is `agent` when a variable an agent's harness sets is there (`CLAUDECODE`,
+  `CLAUDE_CODE`, `AI_AGENT`, `GEMINI_CLI`, `CODEX_SANDBOX`, `CODEX_THREAD_ID`, `OPENCODE`,
+  `CURSOR_AGENT`, `COPILOT_AGENT`, `COPILOT_CLI`, `AUGMENT_AGENT` or `JUNIE_DATA`), as with
+  `MUTASTIC_AGENT=1`; `MUTASTIC_AGENT=0` says no agent runs it (decision 75).
+- **`mutastic init --agents`.** It prints notes on using mutastic for a coding agent's
+  always-loaded instructions, from the version you run, and `--write` adds them to the project's
+  `AGENTS.md`, or `--write=CLAUDE.md` to Claude Code's, replacing an older version's where there is
+  one ([init](docs/reference/commands.md#init), decision 76).
+- **A run hints at what to run next, with real values, only where it applies.** The fixed `Next:`
+  line of commands to fill in is gone. Instead, a `hint:` line offers `mutastic explain <id> <dir>`
+  after a run with one miss, `mutastic next <dir>` with two or more, and after a run of every
+  mutant that took two minutes or more, `mutastic run --since=<ref> <dir>` with how many of the
+  run's mutants your branch's or your uncommitted changes hold; a progress note names it before a
+  long run too. `next` carries the run's `--since` and `--operators` as typed, and that `run` its
+  `--operators`, so they're of the mutants it made. The agent format ends with the same `hint:`
+  lines, and `run-finished` has them as `hints`. `MUTASTIC_HINTS=0` turns them off (decision 74).
+- **Help starts with what to run.** `mutastic` with no arguments shows a start-here screen, the
+  few commands to begin with and what each is for, not the whole reference, and `--help` opens with
+  the same `Start here:` section. `--since`'s help says it's the fast way while you work, and
+  `run --help` shows `mutastic run --since=HEAD` (decision 77).
+- **Running in CI shows Jenkins too.** Each of its examples has a Jenkins one beside GitHub Actions
+  and GitLab CI: a declarative `Jenkinsfile` for a Multibranch Pipeline in Swift's image, which
+  runs a pull request's changed lines and the whole package on other branches, keeps the build and
+  the record in the workspace, splits a run into shares with `matrix` and `stash`, archives the
+  reports and reads `mutation.sarif` with the Warnings NG plugin, against the target branch's build
+  that `discoverGitReferenceBuild()` finds, so a pull request's new issues are its own
+  (`docs/ci.md`, #178).
+
+### Changes
+
+- **`--fail-on-new` keeps a `--threshold` given with it, and `mutastic baseline --from-shards=DIR`
+  takes or prunes a baseline from a run split into shares**, running no mutant (mutastic decisions
+  72 and 73, with mutastic-rs's core). `--fail-on-new` alone sets the threshold aside as before.
+
+### Fixes
+
+- **The `NotReached` status is read and counted.** The Java edition now calls a mutant whose
+  covering tests all passed without running it `NotReached` (mutastic decision 71), out of the
+  score. This edition doesn't detect it yet, but, through mutastic-rs's core, reads it back, counts
+  it in the summary and `run-finished`'s `notReached`, leaves it out of the score, and writes it to
+  `mutation.json` as `Ignored`.
+- **An Xcode project's build arguments are xcodebuild's.** What follows `--`, or
+  `MUTASTIC_BUILD_ARGS`, was checked as `swift build`'s even for an Xcode project, so a build
+  setting such as `SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI`, or `-jobs 2`, was refused as "a word
+  that isn't an option can't be passed to swift build". They're now checked as `xcodebuild`'s, and
+  one that would choose what mutastic chooses, `-scheme` or `-destination` say, is refused by name.
+- **An Xcode project's test runs stay out of your DerivedData.** Each `test-without-building` a
+  run made had no `-derivedDataPath`, so Xcode made a folder for it in
+  `~/Library/Developer/Xcode/DerivedData`, with its logs and coverage: one for every mutant run,
+  never removed, about 2.5 MB each, so a run of a few thousand mutants filled gigabytes of the
+  disk. Each now writes beside its result bundle in `.build/mutastic`, removed with it, as the
+  build already did.
+- **A mutant that crashes an Xcode project's test with a display name is caught.** Swift Testing
+  prints a test with a display name by that name, `◇ Test "Pays in full" started.`, which wasn't
+  read, so a mutant that crashed such tests, and was killed at its limit while xcodebuild
+  restarted the bundle for each, was `not run: no test started` and left out of the score. The
+  test that crashed is now named, and the mutant caught by it; one still running at the limit
+  timed out.
+- **The progress line says how far the checking phase has got.** It said `checking` and
+  nothing more while each catching test ran again on the unmutated code and, once one turned out to
+  fail on its own, every mutant it reached ran again: a long wait on an Xcode project, where every
+  run is a process of its own. Each is now a step of its own, named and counted, as is running
+  again what a likely flaky test reached.
+- **A package moved since its last run builds.** mutastic keeps its copy's build warm between
+  runs, but Clang's module cache names its own directory, so once the package moved, or a CI cache
+  restored `.build` under another path, the copy's build failed with "was compiled with module
+  cache path". The copy now notes where its build was made, and starts it afresh anywhere else.
+- **A test run killed for its time limit takes the processes it started with it.** On a Swift
+  package, only the test binary mutastic started was killed. Swift Testing starts the binary again
+  for each exit test, and a test may start processes of its own; they were left running, orphaned,
+  and a soak found them still alive four days on. Each run now starts in a process group of its
+  own, as an Xcode project's already did, and the whole group is killed: at the time limit, at
+  Ctrl-C, and when mutastic itself is killed.
+- **A test run that ends by itself leaves none of its processes behind.** A run past its limit was
+  killed with what it started, but one that ended on its own, its tests passed or failed, left any
+  process a test or an exit test started still running. Once the test process ends, what's left of
+  its group is killed too, for a Swift package and an Xcode project alike.
+- **A SwiftUI `body`'s mutants build, rather than being called unviable.** A `Bool` passed to a
+  call, as `.animation(.default, value: item != nil)` or `.disabled(name == nil && !editing)`,
+  had the whole statement around it as its switch, and in a `body` that is the whole view: each
+  such mutant copied it, and a few copies left the compiler "unable to type-check this expression
+  in reasonable time", which withdrew every mutant in the view as not compiling. Such an argument
+  is now switched where it is, as a condition is.
+- **The time left counts each test run's start-up.** It was the tests' own time, scaled from
+  what was done, and a run of millisecond tests inside seconds of `xcodebuild` start-up said
+  thousands of minutes were left a minute in. Each run's start-up, measured from the mutants
+  finished so far, is now counted for every run still to come.
+- **The Linux build starts on Debian 12.** 1.5.0's was built in Swift's Ubuntu 24.04 image and
+  needed glibc 2.39, so it stopped at once in `swift:6.4.3-bookworm`, glibc 2.36, the image the
+  GitLab examples use. It's now built in Swift's RHEL UBI 9 image and needs glibc 2.34, so it runs
+  in every official Swift image: Debian 12, Ubuntu 22.04 and 24.04, Amazon Linux 2023 and UBI 9.
+- **SARIF's `%SRCROOT%` is the package's whole path.** A run from the package's directory, naming
+  none, wrote `file:///./`, so a reader resolving results against it, as Jenkins' Warnings NG
+  does, looked for `/./Sources/…` and couldn't show an issue's source. It's now the repository's
+  root, or the package's where there's none, as an absolute `file:///…/` URI, as the other editions
+  write it.
+- **A package built by Swift 6.4 runs its tests.** Swift 6.4 builds with Swift Build, which leaves
+  a `<Target>-test-runner` for each test target where SwiftPM's own build system left one
+  `<Package>PackageTests.xctest`, so a run stopped saying the package had no test target. Each
+  runner's tests are now run, and a function's suggested test is found through the runner that
+  holds its probe.
+- **A SwiftPM package's tests run in mutastic's copy, not in your package.** Under 1.5.0 the test
+  binary started wherever mutastic did, usually the package itself, so a test that writes a file by
+  a relative path wrote it into your real project, once for each mutant. It now runs in the copy
+  under `.build/mutastic/copy`, as the Rust edition's do. The check for tests that write in the
+  working directory looked at the copy all along, so it now sees those writes too: a run whose
+  tests write a file there names it and runs its mutants on one worker, so some runs that used
+  several workers are slower, and no longer race on a shared file. Xcode projects' tests already
+  ran in a directory of xcodebuild's own.
+- **A package with strict memory safety builds the code mutastic writes into it.** The runtime
+  each mutated module gets, and the probe each test target gets, used the C library's pointers
+  without marking them `unsafe`, so a target with `.strictMemorySafety()` saw a warning for each,
+  and one that treats warnings as errors failed the run with `copy-build-failed`. Each unsafe
+  expression is now marked `unsafe` for Swift 6.2 and later, and left as it was for older Swift.
+- **SARIF rules and `explain` say what the operator does, and SARIF reads as plain text.** A rule's
+  descriptions were "A mutant of mutastic/boundary that no test catches.", and `explain`'s operator
+  line said only the change; both now say what the operator changes, from its section in the docs,
+  as the other editions do. Jenkins' Warnings NG showed a result's message with its Markdown
+  backticks, and GitHub showed the descriptions' too: each `text` is now plain, and a message has
+  no `markdown`, which Warnings NG took before its text. A rule's help was its description again;
+  it is now the link to how to write the test that catches it (#176, #177, #179).
+
+### Internal
+
+- **The docs' captures hold on a machine that runs one worker.** The count of workers and its
+  word are masked together, so `1 worker` on a macOS runner matches `2 workers` where it was
+  recorded.
+- **The nightly runs every night, at 03:37 UTC.** It ran only when started by hand while the
+  engine was to come, so nothing checked the docs' captures on macOS or the installed edition
+  between 30 Nov and 3 Dec; it can still be started by hand.
+- **Every snippet in the docs fits 80 columns, as the docs site checks.** Each operator page's
+  `mutastic mutants` command goes on over lines with ` \`, its operators in more than one
+  `--operators`, and the docs test reads it as one command.
+- **A `samples/transfers` sample, its ids kept.** One function and the tests that catch every
+  mutant of it; a test in `tests/cli.rs` holds its ids.
+- **The contract test checks its `provenance` field.** It must be there and be a sha256.
+- **The events schema's copy says every framework shrinks as built.** `tests/schema/events-v1.json`
+  is copied from mutastic#408, whose `caughtInput` no longer says shrinking is off, and the
+  contract is pinned there. The Swift edition reads no property test's input yet, so nothing it
+  does changes.
+- **Each contract test process works in a directory of its own.** A mutation run starts a process
+  for each test, side by side, and in one shared directory they rebuilt one another's fixture.
+
 ## 1.5.0 (2026-12-02)
 
 ### Card changes
