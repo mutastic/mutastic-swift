@@ -37,7 +37,7 @@ fn the_mutants_that_cant_compile_are_withdrawn_and_the_build_settles() {
         .collect();
     std::fs::write(
         copy.join("Sources/Shapes").join(runtime::FILE),
-        runtime::SOURCE,
+        runtime::empty(),
     )
     .unwrap_or_else(|error| panic!("{error}"));
     let settled = settle::settle(&files, || {

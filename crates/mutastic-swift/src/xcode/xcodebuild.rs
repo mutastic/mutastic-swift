@@ -174,6 +174,9 @@ pub struct Run {
     /// Where the run's result bundle goes, for `xcresulttool` to read. What else the run writes,
     /// its logs and its coverage, goes beside it.
     pub result_bundle: PathBuf,
+    /// Where xcodebuild runs: the copy, never the person's own project, so a test that starts
+    /// where xcodebuild does writes there.
+    pub directory: PathBuf,
 }
 
 impl Run {
@@ -340,6 +343,7 @@ mod tests {
                 library: Library::SwiftTesting,
             }],
             result_bundle: PathBuf::from("R/1.xcresult"),
+            directory: PathBuf::from("copy"),
         };
         assert_eq!(
             words(&run.arguments()),

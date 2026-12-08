@@ -70,11 +70,12 @@ impl Numbers for SwiftNumbers {
     }
 }
 
-/// What finds suggested tests in one run: the probes its build holds, by their function's number.
+/// What finds suggested tests in one run: the probes its build holds, by their function's number,
+/// each with what it runs through.
 pub struct Suggestions<'a> {
     found: &'a Crate<Swift>,
-    through: Through,
-    probes: BTreeMap<u32, String>,
+    throughs: Vec<Through>,
+    probes: BTreeMap<u32, Probe>,
     /// Where the probes' candidates and answers go.
     dir: PathBuf,
 }
@@ -91,15 +92,23 @@ impl<'a> Suggestions<'a> {
         if !options.suggestions {
             return None;
         }
-        let (through, names) = if project.ext.xcode.is_some() {
-            through_xcode(built)?
+        let listed = if project.ext.xcode.is_some() {
+            through_xcode(built).into_iter().collect()
         } else {
-            through_binary(swift, built)?
+            through_binary(swift, built)
         };
-        let probes: BTreeMap<u32, String> = names
-            .into_iter()
-            .filter_map(|name| Some((ordinal_of(&name)?, name)))
-            .collect();
+        let mut throughs = Vec::new();
+        let mut probes = BTreeMap::new();
+        for (through, names) in listed {
+            let numbered = names
+                .into_iter()
+                .filter_map(|name| Some((ordinal_of(&name)?, name)));
+            let at = throughs.len();
+            for (ordinal, name) in numbered {
+                probes.entry(ordinal).or_insert(Probe { name, through: at });
+            }
+            throughs.push(through);
+        }
         if probes.is_empty() {
             return None;
         }
@@ -107,7 +116,7 @@ impl<'a> Suggestions<'a> {
         std::fs::create_dir_all(&dir).ok()?;
         Some(Suggestions {
             found,
-            through,
+            throughs,
             probes,
             dir,
         })
@@ -148,7 +157,7 @@ impl<'a> Suggestions<'a> {
 
     /// Runs `probe` on the candidates at `input`, writing its answers to `output`, with mutant
     /// `active` live or none, calling each twice then; whether it ran out of time.
-    fn run(&self, probe: &str, input: &Path, output: &Path, active: Option<u32>) -> bool {
+    fn run(&self, probe: &Probe, input: &Path, output: &Path, active: Option<u32>) -> bool {
         let _ = std::fs::remove_file(output);
         let mut environment = super::environment(active.unwrap_or(0));
         environment.push((PROBE.into(), input.as_os_str().to_owned()));
@@ -156,16 +165,17 @@ impl<'a> Suggestions<'a> {
         if active.is_none() {
             environment.push((PROBE_TWICE.into(), "1".into()));
         }
-        match &self.through {
+        match &self.throughs[probe.through] {
             Through::Binary {
                 bundle,
                 scratch,
+                directory,
                 launcher,
             } => {
                 let run = Run {
                     tests: vec![TestId {
                         library: Library::SwiftTesting,
-                        id: probe.to_owned(),
+                        id: probe.name.clone(),
                     }],
                     environment,
                     limit: Some(PROBE_TIME),
@@ -177,15 +187,22 @@ impl<'a> Suggestions<'a> {
                 let scratch =
                     scratch.join(format!("probe-{}", RUNS.fetch_add(1, Ordering::Relaxed)));
                 let _ = std::fs::create_dir_all(&scratch);
-                let report = binary::run(bundle, &run, &scratch);
+                let report = binary::run(bundle, &run, directory, &scratch);
                 let _ = std::fs::remove_dir_all(&scratch);
                 report.is_ok_and(|report| report.timed_out)
             }
             Through::Xcode { artifact, xcode } => {
-                xcode_parts::run_probe(artifact, xcode, probe, &environment, PROBE_TIME)
+                xcode_parts::run_probe(artifact, xcode, &probe.name, &environment, PROBE_TIME)
             }
         }
     }
+}
+
+/// A probe test, by its name, and what it runs through, by its place in [`Suggestions`]'
+/// `throughs`.
+struct Probe {
+    name: String,
+    through: usize,
 }
 
 /// What a probe runs through: a SwiftPM package's test binary, or an Xcode project's
@@ -194,6 +211,8 @@ enum Through {
     Binary {
         bundle: PathBuf,
         scratch: PathBuf,
+        /// Where the tests run: the copy's package directory.
+        directory: PathBuf,
         launcher: Launcher,
     },
     Xcode {
@@ -202,25 +221,30 @@ enum Through {
     },
 }
 
-/// A SwiftPM package's Swift Testing binary, and the tests it lists.
-fn through_binary(swift: &Swift, built: &Built<Artifact>) -> Option<(Through, Vec<String>)> {
-    let artifact = built
+/// A SwiftPM package's Swift Testing binaries, one for each test target with Swift Build, and the
+/// tests each lists.
+fn through_binary(swift: &Swift, built: &Built<Artifact>) -> Vec<(Through, Vec<String>)> {
+    built
         .artifacts
         .iter()
-        .find(|artifact| artifact.library == Library::SwiftTesting)?;
-    let names = binary::list(
-        &swift.launcher,
-        &artifact.bundle,
-        artifact.library,
-        &artifact.scratch,
-    )
-    .ok()?;
-    let through = Through::Binary {
-        bundle: artifact.bundle.clone(),
-        scratch: artifact.scratch.clone(),
-        launcher: swift.launcher.clone(),
-    };
-    Some((through, names))
+        .filter(|artifact| artifact.library == Library::SwiftTesting)
+        .filter_map(|artifact| {
+            let names = binary::list(
+                &swift.launcher,
+                &artifact.bundle,
+                artifact.library,
+                &artifact.scratch,
+            )
+            .ok()?;
+            let through = Through::Binary {
+                bundle: artifact.bundle.clone(),
+                scratch: artifact.scratch.clone(),
+                directory: artifact.directory.clone(),
+                launcher: swift.launcher.clone(),
+            };
+            Some((through, names))
+        })
+        .collect()
 }
 
 /// An Xcode project's `.xctestrun`, and the probes the run of every test found in it.

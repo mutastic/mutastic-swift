@@ -154,7 +154,10 @@ fn pinned() -> String {
         String::from_utf8_lossy(&output.stderr)
     );
     let text = String::from_utf8(output.stdout).unwrap();
-    std::fs::write(&kept, &text).unwrap();
+    // Written beside it, then renamed, so a test process side by side never reads half of it.
+    let writing = kept.with_extension(format!("{}.part", std::process::id()));
+    std::fs::write(&writing, &text).unwrap();
+    std::fs::rename(&writing, &kept).unwrap();
     text
 }
 
@@ -318,7 +321,7 @@ struct Place {
 fn place() -> &'static Place {
     static PLACE: OnceLock<Place> = OnceLock::new();
     PLACE.get_or_init(|| {
-        let here = Path::new(env!("CARGO_TARGET_TMPDIR")).join("contract");
+        let here = own_dir().to_path_buf();
         let fixture = own_copy("contract-fixture");
         git(&fixture, &["init", "-q", "-b", "main"]);
         std::fs::write(fixture.join(".gitignore"), ".build/\n").unwrap();
@@ -345,11 +348,41 @@ fn place() -> &'static Place {
     })
 }
 
+/// This process's own directory for the checks. Test processes run side by side, as a mutation
+/// run starts one for each test, and each makes its copies afresh: in one directory, one's `git
+/// init` met another's lock. Each holds a lock on its directory's `.lock` file while it lives, so
+/// a directory whose lock is free is a finished process's, and is removed.
+fn own_dir() -> &'static Path {
+    static OWN: OnceLock<(PathBuf, std::fs::File)> = OnceLock::new();
+    let (dir, _held) = OWN.get_or_init(|| {
+        let all = Path::new(env!("CARGO_TARGET_TMPDIR")).join("contract");
+        std::fs::create_dir_all(&all).unwrap();
+        let name = std::process::id().to_string();
+        let held = std::fs::File::create(all.join(format!("{name}.lock"))).unwrap();
+        held.lock().unwrap();
+        for entry in std::fs::read_dir(&all).unwrap().flatten() {
+            let path = entry.path();
+            let finished = path
+                .extension()
+                .is_some_and(|extension| extension == "lock")
+                && path.file_stem().is_some_and(|stem| stem != name.as_str())
+                && std::fs::File::open(&path).is_ok_and(|file| file.try_lock().is_ok());
+            if finished {
+                let _ = std::fs::remove_dir_all(path.with_extension(""));
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+        let dir = all.join(&name);
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        (dir, held)
+    });
+    dir
+}
+
 /// A fresh copy of the pricing sample, `label`, beside the others under the target directory.
 fn own_copy(label: &str) -> PathBuf {
-    let copy = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join("contract")
-        .join(label);
+    let copy = own_dir().join(label);
     let _ = std::fs::remove_dir_all(&copy);
     mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &copy)
         .unwrap_or_else(|error| panic!("{error}"));
@@ -1711,9 +1744,7 @@ fn explain_shows_the_one_a_twin_is_the_same_as() {
 /// A copy of the twins' copy, its run record with it, so ignoring one changes no other check's.
 fn twins_copy(label: &str) -> PathBuf {
     let (dir, _) = twins();
-    let copy = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join("contract")
-        .join(label);
+    let copy = own_dir().join(label);
     let _ = std::fs::remove_dir_all(&copy);
     let status = Command::new("cp")
         .arg("-R")

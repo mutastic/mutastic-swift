@@ -61,6 +61,34 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     assert!(sample.join(".build/mutastic/mutation.json").is_file());
 }
 
+/// A package with strict memory safety and every warning an error builds the code mutastic writes
+/// into its copy: the runtime in the library, and the probe that finds a suggested test's values
+/// in the tests.
+#[test]
+fn a_strict_package_builds_what_mutastic_writes_into_it() {
+    let held = Scratch::new("strict").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("strict");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/strict"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=agent"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(
+        said.contains("inputs seen: 50, 200 (none is 100)"),
+        "{said}"
+    );
+    assert!(
+        said.contains("#expect(discount(100) == 10) // today 10 · with this mutant 0"),
+        "{said}"
+    );
+}
+
 /// A run after a source is renamed runs the package as it is now: the copy the last run left
 /// doesn't keep the old file, which would be built beside the new as a second `Pricing`.
 #[test]
@@ -164,6 +192,83 @@ fn a_threshold_above_the_score_fails_the_run() {
         said.contains("\n   operator: mutastic/boundary\n"),
         "{said}"
     );
+}
+
+/// A run from the package's directory, naming none, roots SARIF's results at that directory's whole
+/// path, `file:///…/pricing/`, as the other editions do: a reader resolves each result's file
+/// against it, and `file:///./` sent Warnings NG to `/./Sources/…`.
+#[test]
+fn a_run_from_the_package_roots_its_sarif_at_the_whole_path() {
+    let sample_scratch = Scratch::new("run-sarif").unwrap_or_else(|error| panic!("{error}"));
+    let sample = sample_scratch.path().join("pricing");
+    let _ = std::fs::remove_dir_all(&sample);
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--threshold=0", "--format=concise", "--report=sarif"])
+        .current_dir(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let sarif = std::fs::read_to_string(sample.join(".build/mutastic/mutation.sarif"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let sarif: serde_json::Value =
+        serde_json::from_str(&sarif).unwrap_or_else(|error| panic!("{error}"));
+    let root = std::fs::canonicalize(&sample).unwrap_or_else(|error| panic!("{error}"));
+    let run = &sarif["runs"][0];
+    assert_eq!(
+        run["originalUriBaseIds"]["%SRCROOT%"]["uri"],
+        format!("file://{}/", root.display()),
+    );
+    assert_eq!(
+        run["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+        "Sources/Pricing/Pricing.swift",
+    );
+}
+
+/// A test that writes a file by a relative path writes it in mutastic's copy, where the run looks
+/// for what tests write, never in the package it was started from: the run names the file and
+/// runs its mutants on one worker, and the package is left as it was (mutastic-swift#183).
+#[test]
+fn a_test_that_writes_a_file_writes_it_in_the_copy_and_runs_alone() {
+    let held = Scratch::new("run-writes").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let tests = sample.join("Tests/PricingTests/PricingTests.swift");
+    let text = std::fs::read_to_string(&tests).unwrap_or_else(|error| panic!("{error}"));
+    let writing = "@Test func bigOrdersGetTenPercentOff() throws {\n  try \"log\".write(toFile: \"written.db\", atomically: false, encoding: .utf8)\n";
+    let changed = text.replace("@Test func bigOrdersGetTenPercentOff() {\n", writing);
+    assert_ne!(changed, text, "the sample's test to write from");
+    std::fs::write(&tests, changed).unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--threshold=0", "--format=concise", "--workers=2"])
+        .current_dir(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.status.success(), "{said}");
+    assert!(
+        said.contains(
+            "tests write written.db in the working directory, so mutants ran one at a time"
+        ),
+        "{said}"
+    );
+    assert!(
+        sample.join(".build/mutastic/copy/written.db").is_file(),
+        "{said}"
+    );
+    assert!(!sample.join("written.db").exists(), "{said}");
 }
 
 /// `verify` runs only the mutant it names, and fails while no test catches it.

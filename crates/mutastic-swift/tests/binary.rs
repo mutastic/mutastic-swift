@@ -35,8 +35,9 @@ fn built() -> &'static (PathBuf, PathBuf) {
             .status()
             .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
         assert!(status.success(), "swift build --build-tests failed");
-        let bundle = binary::bundle_in(&package.join(".build/debug"))
+        let bundle = binary::bundles_in(&package.join(".build/debug"))
             .expect("the build directory")
+            .pop()
             .expect("a test bundle");
         (work, bundle)
     })
@@ -78,7 +79,7 @@ fn run_within(tests: &[(Library, &str)], limit: Option<Duration>) -> Report {
         launcher: binary::Launcher::here().unwrap_or_else(|error| panic!("{error}")),
         serial: false,
     };
-    binary::run(bundle, &run, &scratch).expect("a run")
+    binary::run(bundle, &run, &scratch, &scratch).expect("a run")
 }
 
 fn outcome<'a>(report: &'a Report, id: &str) -> &'a Outcome {

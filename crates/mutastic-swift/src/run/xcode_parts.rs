@@ -87,6 +87,7 @@ pub fn build(
             bundle: xctestrun,
             library: Library::XCTest,
             scratch: project.mutastic_dir().join("runs").join("xcode"),
+            directory: copy.clone(),
             xcode: Some(XcodeArtifact { destination }),
         }],
         rounds: rounds(&settled, started.elapsed()),
@@ -103,7 +104,7 @@ pub fn build(
 }
 
 /// Where Xcode builds: in mutastic's own folder, never the person's DerivedData, by its whole
-/// path, as xcodebuild runs in the copy and the tests from wherever mutastic does.
+/// path, as xcodebuild runs in the copy.
 fn derived_data(project: &Project<Swift>) -> PathBuf {
     let derived = project.mutastic_dir().join("derived-data");
     std::path::absolute(&derived).unwrap_or(derived)
@@ -282,6 +283,7 @@ pub fn listed(artifact: &Artifact, xcode: &XcodeArtifact) -> Result<Listed, Fail
         destination: xcode.destination.clone(),
         only: Vec::new(),
         result_bundle: artifact.scratch.join("list.xcresult"),
+        directory: artifact.directory.clone(),
     };
     let started = Instant::now();
     let ran = run::test(&run, &crate::run::environment(0), Some(LISTING))
@@ -453,6 +455,7 @@ fn launch(
         destination: xcode.destination.clone(),
         only,
         result_bundle: scratch.join("run.xcresult"),
+        directory: artifact.directory.clone(),
     };
     let _turn = xcode.destination.is_simulator().then(|| {
         ON_THE_SIMULATOR

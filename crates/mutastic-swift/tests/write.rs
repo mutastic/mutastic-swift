@@ -84,7 +84,7 @@ fn every_error_in_a_written_fixture_names_a_mutant() {
     let scratch = scratch_scratch.path().join("write");
     std::fs::create_dir_all(&scratch).unwrap_or_else(|error| panic!("{error}"));
     let runtime_file = scratch.join(runtime::FILE);
-    std::fs::write(&runtime_file, runtime::SOURCE).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(&runtime_file, runtime::empty()).unwrap_or_else(|error| panic!("{error}"));
     let mut names: Vec<String> = std::fs::read_dir(fixtures())
         .unwrap_or_else(|error| panic!("{error}"))
         .filter_map(|entry| {
@@ -147,7 +147,7 @@ fn the_switch_picks_the_live_mutant_and_none_without_one() {
     let module = copy.join("Sources/Pricing");
     std::fs::write(module.join("Pricing.swift"), written(&source, &file).text)
         .unwrap_or_else(|error| panic!("{error}"));
-    std::fs::write(module.join(runtime::FILE), runtime::SOURCE)
+    std::fs::write(module.join(runtime::FILE), runtime::empty())
         .unwrap_or_else(|error| panic!("{error}"));
     let built = Command::new("swift")
         .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
@@ -156,8 +156,9 @@ fn the_switch_picks_the_live_mutant_and_none_without_one() {
         .status()
         .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
     assert!(built.success(), "the copy with every mutant written builds");
-    let bundle = binary::bundle_in(&copy.join(".build/debug"))
+    let bundle = binary::bundles_in(&copy.join(".build/debug"))
         .unwrap_or_else(|error| panic!("{error}"))
+        .pop()
         .unwrap_or_else(|| panic!("no test bundle in {}", copy.display()));
     let run_with = |live: &str| {
         let scratch = copy.join(format!("run-{live}"));
@@ -169,7 +170,7 @@ fn the_switch_picks_the_live_mutant_and_none_without_one() {
             launcher: binary::Launcher::Direct,
             serial: false,
         };
-        binary::run(&bundle, &run, &scratch).unwrap_or_else(|error| panic!("{error}"))
+        binary::run(&bundle, &run, &copy, &scratch).unwrap_or_else(|error| panic!("{error}"))
     };
     let none = run_with("0");
     assert!(none.started_any() && none.ended, "{none:?}");
