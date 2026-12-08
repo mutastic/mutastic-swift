@@ -29,7 +29,7 @@ and puts what's in it in `~/.mutastic/swift-<version>/` (or under `MUTASTIC_HOME
 set):
 
 ```text
-~/.mutastic/swift-1.5.0/
+~/.mutastic/swift-1.5.1/
   mutastic-swift
   synsites
   LICENSE  NOTICE  README.md
@@ -42,12 +42,12 @@ whichever Swift your project uses.
 Check it's there:
 
 ```sh
-~/.mutastic/swift-1.5.0/mutastic-swift --version
+~/.mutastic/swift-1.5.1/mutastic-swift --version
 ```
 
 <!-- output: install/version -->
 ```text
-mutastic-swift 1.5.0
+mutastic-swift 1.5.1
 ```
 
 ## How `mutastic` finds it
@@ -70,7 +70,7 @@ Until then, the released `mutastic` doesn't know a Swift project from any other 
 says there's no project to test. Run the Swift edition by its own name: it takes the same words.
 
 ```sh
-~/.mutastic/swift-1.5.0/mutastic-swift run samples/pricing
+~/.mutastic/swift-1.5.1/mutastic-swift run samples/pricing
 ```
 
 ## Building it without installing

@@ -235,7 +235,7 @@ mutastic run samples/courier --workers=1
 
 <!-- output: running/run-live -->
 ```text
-mutastic 1.5.0 · reading the Swift project…
+mutastic 1.5.1 · reading the Swift project…
 building  13 mutants in one build · 1 worker
 built     13 mutants in 8.7s · 1 round (build), none withdrawn
 coverage  1 test on swift 6.3.3 in 1.5s · 13 mutants
