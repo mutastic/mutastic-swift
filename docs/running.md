@@ -297,7 +297,9 @@ mutastic explain m8dfdbb10 samples/pricing
  About this mutant ───────────────────────────────────────────────
     = change    total >= 100 → false
                 the code the switch puts in place of the original when this mutant is live
-    = operator  mutastic/remove-conditional: `total >= 100` is always false
+    = operator  mutastic/remove-conditional: A condition is made always `true`, and in another
+                mutant always `false`, so both sides of the decision have to matter to a test. An
+                `if let` or a `guard let` is made never to bind, as if the value were `nil`.
     = id        m8dfdbb10: `m` and the first 8 hex digits of its fingerprint, 8dfdbb10097bc09e, a
                 SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves

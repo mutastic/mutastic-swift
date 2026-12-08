@@ -18,7 +18,9 @@
 [1m About this mutant [0m[2m───────────────────────────────────────────────[0m
     [2m=[0m [1;34m[1mchange  [0m[0m  [1mtotal >= 100 → false[0m
                 [2mthe code the switch puts in place of the original when this mutant is live[0m
-    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/remove-conditional: `total >= 100` is always false
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/remove-conditional: A condition is made always `true`, and in another
+                mutant always `false`, so both sides of the decision have to matter to a test. An
+                `if let` or a `guard let` is made never to bind, as if the value were `nil`.
     [2m=[0m [1;34m[1mid      [0m[0m  m8dfdbb10: `m` and the first 8 hex digits of its fingerprint, 8dfdbb10097bc09e, a
                 SHA-256 of the file, function, operator, site and change
                 [2mno line number goes in, so the id stays the same when code above it moves[0m

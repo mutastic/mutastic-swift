@@ -160,6 +160,22 @@ fn operator_page(operator: &str) -> Option<&'static str> {
     })
 }
 
+/// Each operator page's text, as the binary was built with it: `docs/operators/<page>.md`; none
+/// for a page there isn't, which has no section to read.
+fn page_text(page: &str) -> &'static str {
+    match page {
+        "arguments" => include_str!("../../../../docs/operators/arguments.md"),
+        "arithmetic" => include_str!("../../../../docs/operators/arithmetic.md"),
+        "calls" => include_str!("../../../../docs/operators/calls.md"),
+        "conditions" => include_str!("../../../../docs/operators/conditions.md"),
+        "iterators" => include_str!("../../../../docs/operators/iterators.md"),
+        "library" => include_str!("../../../../docs/operators/library.md"),
+        "options" => include_str!("../../../../docs/operators/options.md"),
+        "returns" => include_str!("../../../../docs/operators/returns.md"),
+        _ => "",
+    }
+}
+
 impl Reporting for Swift {
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
     const DOCS: &'static str = "https://docs.mutastic.io/swift/";
@@ -180,8 +196,11 @@ impl Reporting for Swift {
         Some(format!("{}operators/{page}/#{name}", Self::DOCS))
     }
 
-    fn explanation(_: &str) -> Option<String> {
-        None
+    /// What the operator changes, as its section in the docs opens, as the Rust edition's say it;
+    /// `None` for one the Swift edition doesn't have.
+    fn explanation(operator: &str) -> Option<String> {
+        let page = page_text(operator_page(operator)?);
+        mutastic_core::report::operator_page::explanation(page, operator)
     }
 
     fn arid_rule(reason: &str) -> Option<&'static Arid> {
@@ -444,5 +463,27 @@ mod tests {
             Some("https://docs.mutastic.io/swift/operators/options/#chain-nil")
         );
         assert_eq!(Swift::operator_url("rules/log-call"), None);
+    }
+
+    /// Every operator says what it changes, from its section in the docs, as SARIF's rules and
+    /// `explain` give it; a rules file's has nothing there.
+    #[test]
+    fn each_operator_is_explained_as_its_section_opens() {
+        for operator in crate::run::edition::OPERATORS {
+            let explained = Swift::explanation(operator).unwrap_or_default();
+            assert!(
+                explained.ends_with('.') && explained.len() > 8,
+                "{operator}: {explained:?}"
+            );
+        }
+        assert_eq!(
+            Swift::explanation("mutastic/boundary").as_deref(),
+            Some(
+                "`<` becomes `<=`, `>=` becomes `>`, and the other way round. It finds the \
+                 off-by-one at the edge of a rule, free delivery from 50 say, which tests that \
+                 only try values far from the edge never notice."
+            )
+        );
+        assert_eq!(Swift::explanation("rules/log-call"), None);
     }
 }

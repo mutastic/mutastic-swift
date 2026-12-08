@@ -172,6 +172,7 @@ pipeline {
     always {
       archiveArtifacts artifacts: '.build/mutastic/mutation.*',
         allowEmptyArchive: true
+      discoverGitReferenceBuild()
       recordIssues enabledForFailure: true,
         tools: [sarif(pattern: '.build/mutastic/mutation.sarif')]
     }
@@ -495,6 +496,7 @@ open it from disk. From the `Jenkinsfile` above:
     always {
       archiveArtifacts artifacts: '.build/mutastic/mutation.*',
         allowEmptyArchive: true
+      discoverGitReferenceBuild()
       recordIssues enabledForFailure: true,
         tools: [sarif(pattern: '.build/mutastic/mutation.sarif')]
     }
@@ -504,5 +506,8 @@ open it from disk. From the `Jenkinsfile` above:
 `--report=sarif` writes `mutation.sarif` too, for code scanning. `--report` replaces the defaults,
 so name each file you want: `--report=json --report=html --report=sarif`. On Jenkins, the Warnings
 NG plugin's `recordIssues` reads it into the build's page: an issue on its line for each mutant
-missed, or reached by no test. Without `enabledForFailure: true` it skips a build that failed,
-which is the one whose misses you want to see.
+missed, or reached by no test, counting which are new and which were fixed since a reference
+build. The Git Forensics plugin's `discoverGitReferenceBuild()` makes that the target branch's
+build at the commit the change starts from, so a pull request's new issues are the ones it added.
+Without `enabledForFailure: true` it skips a build that failed, which is the one whose misses you
+want to see.

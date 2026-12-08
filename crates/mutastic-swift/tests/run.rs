@@ -271,6 +271,50 @@ fn a_test_that_writes_a_file_writes_it_in_the_copy_and_runs_alone() {
     assert!(!sample.join("written.db").exists(), "{said}");
 }
 
+/// After a run given `--operators`, the `next` hint carries them as typed, so it walks the misses
+/// that run made, not the default operators' (the contract's N109): in the human line and the
+/// agent's, whether the value came after `=` or as the next word.
+#[test]
+fn the_next_hint_carries_the_runs_operators() {
+    let sample_scratch = Scratch::new("run-operators").unwrap_or_else(|error| panic!("{error}"));
+    let sample = sample_scratch.path().join("pricing");
+    let _ = std::fs::remove_dir_all(&sample);
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let run = |args: &[&str]| {
+        let output = common::mutastic()
+            .arg("run")
+            .args(args)
+            .arg("pricing")
+            .current_dir(sample_scratch.path())
+            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .output()
+            .unwrap_or_else(|error| panic!("{error}"));
+        let said = String::from_utf8_lossy(&output.stdout).into_owned();
+        assert!(
+            output.status.success(),
+            "{said}{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        said
+    };
+    let why = "the 2 missed mutants one at a time, the one most worth a test first";
+    let human = run(&["--operators=all", "--format=concise"]);
+    assert!(
+        human.contains(&format!(
+            "\n hint: mutastic next --operators=all pricing   ({why})\n"
+        )),
+        "{human}"
+    );
+    let agent = run(&["--operators", "all", "--format=agent"]);
+    assert!(
+        agent.contains(&format!(
+            "\nhint: `mutastic next --operators=all --format=agent pricing` ({why})\n"
+        )),
+        "{agent}"
+    );
+}
+
 /// `verify` runs only the mutant it names, and fails while no test catches it.
 #[test]
 fn verify_says_a_mutant_no_test_catches_is_still_missed() {

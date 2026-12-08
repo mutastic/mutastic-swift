@@ -82,7 +82,8 @@ rules:
  About this mutant ───────────────────────────────────────────────
     = change    print("saved order \(id + 1)") → print("saved order \(id - 1)")
                 the code the switch puts in place of the original when this mutant is live
-    = operator  mutastic/math: `+` becomes `-`
+    = operator  mutastic/math: `+` becomes `-`, `*` becomes `/`, `&+` becomes `&-`, `+=` becomes
+                `-=`, and the other way round.
     = arid      mutastic:output: A call that only writes output, and the code in its arguments:
                 `print`, `dump`, `NSLog`, `os_log`, or a logger's log method.
                 docs: https://docs.mutastic.io/reference/arid/#output
@@ -146,7 +147,8 @@ rules:
     = change    precondition(sum >= 0, "a total of \(sum - 1)") → precondition(sum >= 0, "a total of
                 \(sum + 1)")
                 the code the switch puts in place of the original when this mutant is live
-    = operator  mutastic/math: `-` becomes `+`
+    = operator  mutastic/math: `+` becomes `-`, `*` becomes `/`, `&+` becomes `&-`, `+=` becomes
+                `-=`, and the other way round.
     = arid      mutastic:messages: The message of `assert`, `precondition`, `assertionFailure`,
                 `preconditionFailure` or `fatalError`, which only a failed check reads.
                 docs: https://docs.mutastic.io/reference/arid/#messages
@@ -210,7 +212,8 @@ rules:
  About this mutant ───────────────────────────────────────────────
     = change    out.reserveCapacity(names.count * 2) → out.reserveCapacity(names.count / 2)
                 the code the switch puts in place of the original when this mutant is live
-    = operator  mutastic/math: `*` becomes `/`
+    = operator  mutastic/math: `+` becomes `-`, `*` becomes `/`, `&+` becomes `&-`, `+=` becomes
+                `-=`, and the other way round.
     = arid      mutastic:capacity: The room a collection or a buffer starts with or makes, and the
                 arithmetic that works it out: `reserveCapacity(_:)`'s argument, a `minimumCapacity:`
                 or `Data(capacity:)`'s. Removing the call itself is counted.
@@ -274,7 +277,9 @@ rules:
  About this mutant ───────────────────────────────────────────────
     = change    pthread_mutex_init(lock, nil) == 0 → false
                 the code the switch puts in place of the original when this mutant is live
-    = operator  mutastic/remove-conditional: `pthread_mutex_init(lock, nil) == 0` is always false
+    = operator  mutastic/remove-conditional: A condition is made always `true`, and in another
+                mutant always `false`, so both sides of the decision have to matter to a test. An
+                `if let` or a `guard let` is made never to bind, as if the value were `nil`.
     = arid      mutastic:c-results: A `precondition`, an `assert` or a `guard` that fails, of a C
                 call's result against a constant (`err == 0` after `pthread_mutex_init`), and the
                 check itself: no test can make the C library fail.

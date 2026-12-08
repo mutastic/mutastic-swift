@@ -16,7 +16,9 @@
 [1m About this mutant [0m[2m───────────────────────────────────────────────[0m
     [2m=[0m [1;34m[1mchange  [0m[0m  [1mcount > 0 → count != 0[0m
                 [2mthe code the switch puts in place of the original when this mutant is live[0m
-    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/comparison: `>` becomes `!=`
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/comparison: `<` and `>` become `!=`, `<=` and `>=` become `==`, `==`
+                becomes `<=` and `>=`, and `!=` becomes `<` and `>`: each agrees with the original
+                on one side of the edge, so only a test on the other side tells them apart.
     [2m=[0m [1;34m[1mid      [0m[0m  m15410ef2: `m` and the first 8 hex digits of its fingerprint, 15410ef2b53e0544, a
                 SHA-256 of the file, function, operator, site and change
                 [2mno line number goes in, so the id stays the same when code above it moves[0m

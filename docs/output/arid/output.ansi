@@ -16,7 +16,8 @@
 [1m About this mutant [0m[2m───────────────────────────────────────────────[0m
     [2m=[0m [1;34m[1mchange  [0m[0m  [1mprint("saved order \(id + 1)") → print("saved order \(id - 1)")[0m
                 [2mthe code the switch puts in place of the original when this mutant is live[0m
-    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/math: `+` becomes `-`
+    [2m=[0m [1;34m[1moperator[0m[0m  mutastic/math: `+` becomes `-`, `*` becomes `/`, `&+` becomes `&-`, `+=` becomes
+                `-=`, and the other way round.
     [2m=[0m [1;34m[1marid    [0m[0m  mutastic:output: A call that only writes output, and the code in its arguments:
                 `print`, `dump`, `NSLog`, `os_log`, or a logger's log method.
                 [2mdocs: https://docs.mutastic.io/reference/arid/#output[0m
