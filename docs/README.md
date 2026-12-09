@@ -5,17 +5,16 @@ change. A change no test notices is a gap: code your tests run but don't check. 
 mutastic shows the line, the change and the tests that ran it, says what a test would need to
 check, and gives the command that proves the gap is closed.
 
-These pages are the Swift edition's. They're written to move into the Swift section of
-[docs.mutastic.io](https://docs.mutastic.io) when the site publishes it, so each page stands alone
-and links to the others by relative path. The Swift edition isn't released yet: it's planned for
-mutastic 1.5.0, and what needs that release says "from 1.5.0".
+These pages are the Swift edition's, for SwiftPM packages and Xcode projects on macOS and Linux.
+They're the Swift section of [docs.mutastic.io](https://docs.mutastic.io) too, so each page stands
+alone and links to the others by relative path.
 
 ## Getting started
 
 - [Getting started](getting-started.md): install it, run it on a package, read the first card,
   write the test, and prove it.
-- [Installing mutastic](install.md): what you need, building and installing it from source, and
-  how `mutastic` finds it.
+- [Installing mutastic](install.md): the installer, what you need, how `mutastic` fetches the
+  Swift edition the first time, and building it from source.
 - [Running on your project](running.md): SwiftPM packages and Xcode projects, Swift Testing and
   XCTest, macOS and Linux, build arguments, and where its files go.
 - [Running in CI](ci.md): fail the build on a low score, check only a pull request's lines, keep

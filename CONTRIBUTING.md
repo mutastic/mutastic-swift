@@ -1,7 +1,8 @@
 # Contributing to mutastic for Swift
 
-The Swift edition isn't released yet: it's being built, and nothing here is promised yet.
-This page is how the work is done, so that it reads the same as in the Rust and Java editions.
+This page is how work on the Swift edition is done, so that it reads the same as in the Rust and
+Java editions. To use mutastic rather than work on it, [Installing mutastic](docs/install.md) is
+the page.
 
 ## Setting up
 
