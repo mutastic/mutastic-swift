@@ -5,20 +5,22 @@ pass and reach every line, and still miss something. Then it closes the gap and 
 
 ## 1. Install it
 
-The Swift edition isn't released yet, so it's built from its source. You need Swift 6.0 or later
-(on macOS, Xcode 16 or later), [rustup](https://rustup.rs) and [just](https://just.systems):
+The installer puts the latest release of `mutastic` in `~/.local/bin`, on macOS or Linux:
+
+```sh
+curl -fsSL https://mutastic.io/install.sh | sh
+```
+
+You need Swift 6.0 or later (on macOS, Xcode 16 or later). The first time `mutastic` runs in a
+Swift package or an Xcode project, it fetches the Swift edition, checked against its release's
+`SHA256SUMS`, and says so. [Installing mutastic](install.md) has the details.
+
+The package this page runs on is in mutastic's repository:
 
 ```sh
 git clone https://github.com/mutastic/mutastic-swift.git
 cd mutastic-swift
-just install
 ```
-
-That builds it and puts it in `~/.mutastic/swift-1.5.1/`. From 1.5.0, `mutastic`, the command the
-other editions install, runs it in any Swift package or Xcode project, and fetches it the first
-time. Until then, run it by its own name: these pages write `mutastic`, as the commands it offers
-do, and `~/.mutastic/swift-1.5.1/mutastic-swift` takes the same words. [Installing
-mutastic](install.md) has the details.
 
 ## 2. Run it
 

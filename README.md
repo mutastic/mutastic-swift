@@ -2,8 +2,18 @@
 
 *Find out whether your tests, or your agent's, actually check anything, in Swift.*
 
-> **Private and pre-release.** This repository is being built and isn't released: nothing here is
-> promised yet, and the command says so when you run it. It becomes public with its first release.
+## Install
+
+On macOS or Linux, with Swift 6.0 or later:
+
+```sh
+curl -fsSL https://mutastic.io/install.sh | sh
+mutastic run
+```
+
+`mutastic run` in a SwiftPM package or an Xcode project fetches the Swift edition the first time,
+checked against its release's `SHA256SUMS`. [Installing mutastic](docs/install.md) has the details,
+and [the docs](https://docs.mutastic.io/swift/) the rest.
 
 ## Why
 
@@ -14,9 +24,9 @@ places, says which input would tell the code apart from the change, and gives a 
 passes once a test does. You, or your agent, can close the gap while still in the code, rather
 than finding it in review.
 
-mutastic already does this for Java and Rust. Swift developers mostly have Xcode apps tested with
-XCTest, as well as SwiftPM packages with Swift Testing, so the Swift edition takes both from its
-first release, on macOS and Linux.
+mutastic does this for Java and Rust too. Swift developers mostly have Xcode apps tested with
+XCTest, as well as SwiftPM packages with Swift Testing, so the Swift edition takes both, on macOS
+and Linux.
 
 ## What this repository is
 
@@ -29,9 +39,9 @@ behind a switch, so a single build holds them all.
   [the Rust edition](https://github.com/mutastic/mutastic-rs).
 - `helper/` is the site finder, a small SwiftPM package over SwiftSyntax, shipped prebuilt.
 - `samples/pricing` is the editions' shared sample, so their cards read side by side.
-- `corpus/corpus.yaml` pins the public projects every release will be checked against.
+- `corpus/corpus.yaml` pins the public projects every release is checked against.
 
-**[The plan](docs/plan.md)** says what the first release has to do, and in what order it's built.
+**[The plan](docs/plan.md)** says what the first release had to do, and in what order it was built.
 [ARCHITECTURE.md](ARCHITECTURE.md) is how it's built, [AGENTS.md](AGENTS.md) the conventions, and
 [CONTRIBUTING.md](CONTRIBUTING.md) how to work on it: `just check` runs everything a pull request
 needs.

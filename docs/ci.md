@@ -6,7 +6,7 @@ split across jobs when it takes too long for one. This page has each of those fo
 package and an Xcode project, on GitHub Actions, GitLab CI and Jenkins.
 
 The examples install the `mutastic` command with its installer, which fetches the Swift edition the
-first time it meets a Swift project, from 1.5.0 (see [Installing mutastic](install.md)). A SwiftPM
+first time it meets a Swift project (see [Installing mutastic](install.md)). A SwiftPM
 package runs on Linux or macOS: GitHub's Ubuntu and macOS runners have Swift, and on GitLab the
 jobs run in Swift's own image, which needs `curl` installed for the installer, as do Jenkins'
 stages. An Xcode project runs on a Mac, as `xcodebuild` does, so its jobs use GitHub's macOS

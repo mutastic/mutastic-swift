@@ -1,8 +1,8 @@
 # Working on mutastic for Swift
 
-mutastic for Swift is the Swift edition of mutastic, a mutation-testing tool, and it isn't
-released yet. Read the [README](README.md) and [the plan](docs/plan.md) for what it will do, and
-[ARCHITECTURE.md](ARCHITECTURE.md) for how it's built. This file is the conventions the code is
+mutastic for Swift is the Swift edition of mutastic, a mutation-testing tool. Read the
+[README](README.md) for what it does, [the plan](docs/plan.md) for what its first release had to
+do, and [ARCHITECTURE.md](ARCHITECTURE.md) for how it's built. This file is the conventions the code is
 held to, and why. Some are enforced by CI; the rest are judgement, written down so they're
 designed around rather than met as a failure in review.
 

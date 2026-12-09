@@ -1,20 +1,79 @@
 # Installing mutastic
 
-The Swift edition runs where your tests run: on macOS and on Linux. It isn't released yet, so
-today you build it from its source and install it with one command. From 1.5.0, the `mutastic`
-command the other editions install runs it for you, and fetches it the first time.
+To find out whether your Swift tests check what they run, you need one command, `mutastic`, the
+same one the Java and Rust editions use. This page installs it, says how it runs the Swift edition
+in a SwiftPM package or an Xcode project, and what that needs.
+
+## Install it
+
+On macOS or Linux:
+
+```sh
+curl -fsSL https://mutastic.io/install.sh | sh
+```
+
+That installs the latest release of `mutastic` for this machine into `~/.local/bin`, checked
+against the release's `SHA256SUMS`. Run it again to update. The installer's own page,
+[Installing mutastic](https://docs.mutastic.io/rust/install/), has what else it does and the
+variables it reads.
+
+There's no Windows build of the Swift edition: it runs on macOS and Linux. On Windows, run it in
+WSL, with the line above. `install.ps1`, Windows' installer, is for Java and Rust projects.
 
 ## What you need
 
-- **Swift 6.0 or later.** On macOS that's Xcode 16 or later, with `xcode-select` pointing at it;
-  on Linux, a toolchain from [swift.org](https://www.swift.org/install/). The site finder
-  needs 6.0 to build, and a checkout's `just run` stops before building with an older one.
-- **To build it from source:** [rustup](https://rustup.rs), which installs the Rust toolchain the
-  repository pins the first time it's used, and [just](https://just.systems) 1.59.0 or later.
+**Swift 6.0 or later**, the one your project builds with. On macOS that's Xcode 16 or later, with
+`xcode-select` pointing at it; on Linux, a toolchain from
+[swift.org](https://www.swift.org/install/). Nothing else: the Swift edition comes built, with
+its site finder beside it.
 
-There's no Windows build: the Swift edition runs on macOS and Linux.
+## The first run
 
-## Build and install it
+In a SwiftPM package or an Xcode project, `mutastic` fetches the Swift edition the first time it
+runs there. Here that's `samples/pricing`, the small package [Getting started](getting-started.md)
+runs it on:
+
+```sh
+mutastic run samples/pricing
+```
+
+It finds a `Package.swift`, an `.xcodeproj` or an `.xcworkspace` in the directory it's given, and
+fetches the Swift edition's release for your machine from
+[its releases](https://github.com/mutastic/mutastic-swift/releases): the newest of its own major
+and minor version, `mutastic-swift-<version>-<os>-<arch>.tar.gz`. It checks the archive against the
+release's `SHA256SUMS`, refuses one that doesn't match, and keeps it in
+`~/.mutastic/swift-<version>/`. It says so, the first time only, then runs it. Here's that first
+run in an empty home, as a script or an agent sees it, without a terminal:
+
+```text
+mutastic: this is a Swift project, so mutastic fetches its Swift edition, 1.5.1, into /Users/you/.mutastic: once
+mutastic 1.5.1 · reading the Swift project…
+building  11 mutants in one build · 4 workers
+built     11 mutants in 6.9s · 1 round (build), none withdrawn
+coverage  3 tests on swift 6.3.3 in 60ms · 11 mutants
+ ❯ [pricing] Sources/Pricing/Pricing.swift (11 mutants | 1 missed) 158ms
+   × discount() :12 >= becomes >
+ran       11 mutants in 167ms · ✓ 10 caught · ✗ 1 missed · ○ 0 not covered · ⏱ 0 timed out
+checked   1 missed mutant in 30ms · a test to write for 1
+mutastic: PASS · score 90.9% (threshold 80) · 1 missed, 0 not covered, 10 caught of 11 mutants
+reports: samples/pricing/.build/mutastic/mutation.json · samples/pricing/.build/mutastic/mutation.html
+```
+
+The missed mutant's card follows, as on every run: [Getting started](getting-started.md) reads it,
+as a terminal shows it.
+From then on it runs the one it kept, with nothing fetched. It hands the edition the command as it
+was typed, so the output and the exit status are the Swift edition's.
+
+Offline, with none kept, it stops and says so, and how to point it at a mirror
+(`MUTASTIC_SWIFT_RELEASES`). `MUTASTIC_HOME` keeps releases somewhere other than `~/.mutastic`.
+
+## Building it from source
+
+For working on the Swift edition itself, or running a change before it's released. You need Swift
+6.0 or later (on macOS, Xcode 16 or later), [rustup](https://rustup.rs), which installs the Rust
+toolchain the repository pins the first time it's used, and [just](https://just.systems) 1.59.0 or
+later. [CONTRIBUTING.md](https://github.com/mutastic/mutastic-swift/blob/main/CONTRIBUTING.md) has
+the rest.
 
 ```sh
 git clone https://github.com/mutastic/mutastic-swift.git
@@ -26,23 +85,19 @@ just install
 command, and `synsites`, the site finder that reads your Swift with SwiftSyntax. It packs them as
 `target/package/mutastic-swift-<version>-<os>-<arch>.tar.gz`, the shape a release's download has,
 and puts what's in it in `~/.mutastic/swift-<version>/` (or under `MUTASTIC_HOME`, when that's
-set):
+set), where `mutastic` runs it as it runs a release:
 
 ```text
-~/.mutastic/swift-1.5.1/
+~/.mutastic/swift-<version>/
   mutastic-swift
   synsites
   LICENSE  NOTICE  README.md
 ```
 
-`mutastic-swift` looks for `synsites` beside itself, following a link to it, so you can link it
-onto your `PATH`. On Linux the site finder is built with the Swift runtime inside it, so it runs
-whichever Swift your project uses.
-
-Check it's there:
+Check the build is the one there:
 
 ```sh
-~/.mutastic/swift-1.5.1/mutastic-swift --version
+~/.mutastic/swift-<version>/mutastic-swift --version
 ```
 
 <!-- output: install/version -->
@@ -50,30 +105,10 @@ Check it's there:
 mutastic-swift 1.5.1
 ```
 
-## How `mutastic` finds it
-
-From 1.5.0, `mutastic`, the command the Java and Rust editions install, decides which edition to
-run from the directory it's given: a `Package.swift`, an `.xcodeproj` or an `.xcworkspace` makes
-it a Swift project, and it runs the Swift edition in `~/.mutastic/swift-<version>/`, the newest of
-its own major and minor version, else the newest there. It hands the edition the command as it was
-typed, so its output and exit status are the edition's. `MUTASTIC_SWIFT_ENGINE` names one to run
-instead, such as one built in a checkout.
-
-Also from 1.5.0, each release of the Swift edition is on
-[its releases page](https://github.com/mutastic/mutastic-swift/releases), tagged `v<version>`:
-an archive for each machine, `mutastic-swift-<version>-<os>-<arch>.tar.gz`, with `SHA256SUMS` beside
-them. When none is installed, `mutastic` fetches the one for your machine the first time it meets
-a Swift project, checks it against `SHA256SUMS`, and unpacks it into
-`~/.mutastic/swift-<version>/`, as it fetches the Java edition.
-
-Until then, the released `mutastic` doesn't know a Swift project from any other directory, and
-says there's no project to test. Run the Swift edition by its own name: it takes the same words.
-
-```sh
-~/.mutastic/swift-1.5.1/mutastic-swift run samples/pricing
-```
-
-## Building it without installing
+`mutastic-swift` looks for `synsites` beside itself, following a link to it. On Linux the site
+finder is built with the Swift runtime inside it, so it runs whichever Swift your project uses.
+`MUTASTIC_SWIFT_ENGINE` names a `mutastic-swift` for `mutastic` to run instead of the one it would
+pick, such as one built in a checkout's `target/release`.
 
 In a checkout, `just run` checks the toolchains, builds the site finder and the engine, and runs
 them on `samples/pricing`, or on the package you name; `just run explain <id>` runs another
