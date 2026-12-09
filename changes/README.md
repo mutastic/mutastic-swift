@@ -50,5 +50,5 @@ sh scripts/test-changelog.sh                   # tests notes and check --for
 ```
 
 CI runs `check` on every pull request, and fails one that edits CHANGELOG.md unless it's a
-release, its subject `chore(release): version X.Y.Z`. The Swift edition's first release is
-numbered as the train it ships on, so all three editions share version numbers.
+release, its subject `chore(release): version X.Y.Z`. The Swift edition's releases are numbered
+as the train they ship on, so every edition shares version numbers.
