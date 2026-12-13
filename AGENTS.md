@@ -73,7 +73,7 @@ and 100 columns, in `.swift-format`).
     Swift, no force unwrap outside tests (`force_unwrapping`); a test uses `#require`.
 12. Never panic or trap on a user's source. Bytes that aren't UTF-8, and AppleDouble `._*` files
     copied from a Mac, are skipped or replaced, not a crash: the spike's finder crashed on both.
-13. Commits follow Conventional Commits and 50/72: `type(scope): subject` in at most 50
+13. Commits follow Conventional Commits and 42/72: `type(scope): subject` in at most 42
     characters, imperative and lower case; a blank line; then a body wrapped at 72 that says why.
     The diff already says what.
 
