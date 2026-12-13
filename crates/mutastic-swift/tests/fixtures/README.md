@@ -13,6 +13,7 @@ Swift Testing's event stream, `swift test --skip-build --event-stream-output-pat
 |---|---|
 | `outcomes-v0.jsonl`, `-v1`, `-v2` | `outcomes/`, a package with a test of each kind, `--skip Crashing`, at each version |
 | `outcomes-crash.jsonl` | `outcomes/`, `--filter Crashing`: a test that traps, so the stream ends with no `runEnded` |
+| `known-issues-v0.jsonl`, `-v1`, `-v2` | `outcomes/`, `--filter KnownIssues`, at each version: tests under `withKnownIssue`, whose issue happens, throws, never happens, or is intermittent. Recorded with Swift 6.3.3 on a Mac on 12 Dec 2026, its paths written as the container's |
 | `swift-log-v0.jsonl` | apple/swift-log at b8b0487e6f78, `--filter InMemoryLogHandlerTests` |
 | `swift-collections-v0.jsonl` | apple/swift-collections at 3b10d15a65b1, `--filter DequeTests`: XCTest and Swift Testing mixed |
 | `swift-nio-v0.jsonl` | apple/swift-nio at 039d70fe6072, `--filter NIOCoreTests.ByteBufferTest`: XCTest alone, so no tests in the stream |

@@ -55,6 +55,30 @@ fn each_outcome_is_read_in_every_version() {
     }
 }
 
+/// A known issue that happens is a pass, as Swift Testing counts it: the test hit the issue it
+/// says it has. One that doesn't happen is a failure, unless it's intermittent.
+#[test]
+fn a_known_issue_is_a_pass_and_one_not_recorded_a_failure() {
+    for version in 0..=2 {
+        let report = read(&format!("known-issues-v{version}.jsonl"));
+        assert!(report.ended, "version {version}");
+        for passed in ["recorded()", "thrown()", "intermittent()"] {
+            assert_eq!(
+                outcome(&report, &format!("OutcomesTests.KnownIssues/{passed}")),
+                &Outcome::Passed,
+                "{passed} in version {version}"
+            );
+        }
+        assert_eq!(
+            outcome(&report, "OutcomesTests.KnownIssues/notRecorded()"),
+            &Outcome::Failed {
+                issues: vec!["Known issue was not recorded".to_owned()]
+            },
+            "version {version}"
+        );
+    }
+}
+
 #[test]
 fn a_suite_is_no_test() {
     let report = read("outcomes-v0.jsonl");

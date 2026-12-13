@@ -115,6 +115,32 @@ fn swift_testing_tests_are_selected_and_read_from_the_stream() {
     ));
 }
 
+/// A test that hits its known issue passed, as Swift Testing counts it, so it can catch a mutant;
+/// one whose known issue never happened failed.
+#[test]
+fn a_known_issue_is_read_as_swift_testing_counts_it() {
+    let report = run(&[
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.KnownIssues/recorded()/KnownIssues.swift:9:4",
+        ),
+        (
+            Library::SwiftTesting,
+            "OutcomesTests.KnownIssues/notRecorded()/KnownIssues.swift:16:4",
+        ),
+    ]);
+    assert!(report.ended);
+    assert_eq!(report.results.len(), 2, "{:?}", report.results);
+    assert_eq!(
+        outcome(&report, "OutcomesTests.KnownIssues/recorded()"),
+        &Outcome::Passed
+    );
+    assert!(matches!(
+        outcome(&report, "OutcomesTests.KnownIssues/notRecorded()"),
+        Outcome::Failed { .. }
+    ));
+}
+
 #[test]
 fn xctest_tests_are_selected_and_read_from_stdout() {
     let report = run(&[

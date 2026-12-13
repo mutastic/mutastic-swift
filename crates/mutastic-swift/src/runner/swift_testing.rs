@@ -6,9 +6,10 @@
 //! A `test` record names a test or a suite before the run. Events then say what happened, by the
 //! test's ID: `runStarted`, `testStarted`, `testSkipped`, `issueRecorded` (with what the issue
 //! says), `testEnded` and `runEnded`. A test with an issue between its start and its end failed;
-//! one without passed. A stream with no `runEnded` is a run that crashed or was killed: one trap
-//! ends the whole process, mid-line sometimes, so a last line that isn't JSON is the crash's, not
-//! an error.
+//! one without passed. A known issue, one `withKnownIssue` expected (`"isKnown": true`), is no
+//! failure: Swift Testing counts its test as passed. A stream with no `runEnded` is a run that
+//! crashed or was killed: one trap ends the whole process, mid-line sometimes, so a last line that
+//! isn't JSON is the crash's, not an error.
 //!
 //! XCTest's tests never reach the stream, however the run is made: a stream from a run of XCTest
 //! alone has only `runStarted` and `runEnded`, so an XCTest result is read from XCTest's own output.
@@ -117,7 +118,7 @@ impl Reading {
                 let reason = first_message(payload).map(skip_reason);
                 self.see(test, Outcome::Skipped { reason });
             }
-            Some("issueRecorded") if self.is_test(test) => {
+            Some("issueRecorded") if self.is_test(test) && !is_known(payload) => {
                 let said = first_message(payload).unwrap_or("an issue").to_owned();
                 self.issues.entry(test.to_owned()).or_default().push(said);
             }
@@ -192,6 +193,13 @@ pub fn listed(stream: &str) -> Vec<String> {
 /// When an event happened, on the stream's monotonic clock: `instant.absolute`, in seconds.
 fn instant(payload: &Value) -> Option<f64> {
     payload["instant"]["absolute"].as_f64()
+}
+
+/// Whether an issue is a known one, recorded inside `withKnownIssue`: Swift Testing counts its
+/// test as passed. A known issue that never happens is an issue of its own, `Known issue was not
+/// recorded`, that isn't known, so that test fails.
+fn is_known(payload: &Value) -> bool {
+    payload["issue"]["isKnown"].as_bool() == Some(true)
 }
 
 /// The first of an event's messages, what Swift Testing prints for it.
