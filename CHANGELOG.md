@@ -8,6 +8,28 @@ newest come first.
 What's merged since the last release waits in [`changes/`](changes/), one file for each entry,
 until the next release gathers it here.
 
+## 1.5.4 (2026-12-12)
+
+A patch for Swift Testing's known issues. The editions share version numbers, and 1.5.2 and 1.5.3
+were the Java and Rust editions' alone, so the Swift edition goes from 1.5.1 to 1.5.4.
+
+### Fixes
+
+- **The docs install the Swift edition as released.** Installing mutastic and Getting started still
+  said the Swift edition wasn't released and had it built from source and run by its path. They now
+  start from `curl -fsSL https://mutastic.io/install.sh | sh`, show the first run fetching the Swift
+  edition, checked against `SHA256SUMS`, and keep building from source for contributors.
+- **A Swift Testing test that hits its known issue passes, as Swift Testing counts it.** A test
+  whose `withKnownIssue` closure recorded its issue was read as failing, so the run stopped before
+  any mutant: the test failed without one, mutastic said, and had to be left out with
+  `exclude-tests`. It now counts as passed and catches mutants like any other test. A known issue
+  that never happens still fails the test, as Swift Testing has it.
+
+### Internal
+
+- **serde moves from 1.0.229, which was yanked, to 1.0.230.** cargo-deny refuses a yanked crate, so
+  its check failed every pull request until the lockfile moved.
+
 ## 1.5.1 (2026-12-07)
 
 ### Card changes
