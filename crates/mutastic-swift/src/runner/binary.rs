@@ -19,7 +19,7 @@ use std::{fs, io};
 use super::Outcome;
 use super::group::Group;
 use super::{Library, Report, swift_testing, xctest};
-use crate::xcode::runtime_names::RuntimeNames;
+use crate::xcode::runtime_names::{self, RuntimeNames};
 use crate::xcode::testing_helper::{self, Xcode};
 
 /// The test binaries SwiftPM built for a package, in its build directory (`.build/debug`), none
@@ -151,7 +151,8 @@ pub fn xctest_command(launcher: &Launcher, bundle: &Path, tests: &[&str]) -> Com
 }
 
 /// A test as a run selects it, `name`, and as it's shown, `display`: the same, but for an XCTest
-/// class on macOS whose runtime name isn't its Swift name ([`RuntimeNames`]).
+/// class on macOS whose runtime name isn't its Swift name ([`RuntimeNames`]), and a private
+/// class's name shown without the context it's private to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Listed {
     pub name: String,
@@ -171,7 +172,8 @@ impl Listed {
 /// when asked to list its tests (`scratch` holds it), and XCTest's `Module.Class/testName`, from
 /// the JSON it dumps: the bundle's own `--dump-tests-json` on Linux, and on macOS
 /// `swiftpm-xctest-helper`'s, as `swift test --list-tests` gets it there. On macOS an XCTest
-/// class declared inside another type, or named with `@objc(…)`, is selected by its runtime name.
+/// class declared inside another type, named with `@objc(…)`, or `private`, is selected by its
+/// runtime name.
 pub fn list(
     launcher: &Launcher,
     bundle: &Path,
@@ -224,13 +226,14 @@ pub fn list(
                     (fs::read(&output).unwrap_or_default(), runtime)
                 }
             };
+            // A test no name selects is left out, as a run of it would run nothing: the run's
+            // note names its class (`run::private_classes`).
             Ok(xctest::listed(&String::from_utf8_lossy(&dumped))
                 .into_iter()
-                .map(|display| Listed {
-                    name: runtime
-                        .selector(&display)
-                        .unwrap_or_else(|| display.clone()),
-                    display,
+                .filter(|listed| !runtime.unselectable(listed))
+                .map(|listed| Listed {
+                    name: runtime.selector(&listed).unwrap_or_else(|| listed.clone()),
+                    display: runtime_names::shown(&listed),
                 })
                 .collect())
         }
