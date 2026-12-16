@@ -235,7 +235,10 @@ fn through_binary(swift: &Swift, built: &Built<Artifact>) -> Vec<(Through, Vec<S
                 artifact.library,
                 &artifact.scratch,
             )
-            .ok()?;
+            .ok()?
+            .into_iter()
+            .map(|listed| listed.name)
+            .collect();
             let through = Through::Binary {
                 bundle: artifact.bundle.clone(),
                 scratch: artifact.scratch.clone(),

@@ -85,6 +85,7 @@ fn an_app_hosted_projects_tests_reach_its_code_from_a_relative_directory() {
     // `shipping(total: 10)` reaches the condition and the `return 5`, not the `return 0`.
     let reached: Vec<&Value> = finished
         .iter()
+        .filter(|event| event["location"]["file"] == "Hosted/Shipping.swift")
         .filter(|event| event["status"] != "NoCoverage")
         .collect();
     assert!(reached.len() >= 3, "{stdout}");
@@ -123,4 +124,22 @@ fn an_xcode_projects_missed_mutant_gets_the_test_that_catches_it() {
     );
     // The probes are mutastic's: never run, counted or shown as the project's tests.
     assert!(!stdout.contains("__mutasticProbe"), "{stdout}");
+}
+
+/// A test in an XCTest class declared inside another reaches and catches its mutants through
+/// `xcodebuild`, run by the runtime name the class's results give it,
+/// `_TtCC11HostedTests12HandlingCase5Inner`: `-only-testing` finds such a class by no other.
+#[test]
+fn a_test_in_a_nested_xctest_class_catches_its_mutants_through_xcodebuild() {
+    let (finished, stdout) = run_hosted("hosted-nested", &["--no-suggestions"]);
+    let handling: Vec<&Value> = finished
+        .iter()
+        .filter(|event| event["location"]["file"] == "Hosted/Handling.swift")
+        .collect();
+    assert!(!handling.is_empty(), "{stdout}");
+    let nested = "HostedTests/_TtCC11HostedTests12HandlingCase5Inner/testAddsThree";
+    for event in handling {
+        assert_eq!(event["status"], "Killed", "{event}");
+        assert_eq!(event["coveredBy"], serde_json::json!([nested]), "{event}");
+    }
 }
