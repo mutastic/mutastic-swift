@@ -913,27 +913,32 @@ pub(crate) fn probes<'a>(project: &'a Project<Swift>, found: &Crate<Swift>) -> V
 }
 
 /// What records `function`'s whole-number arguments at its body's start, `__mutastic.seen(3,
-/// [("total", String(describing: total))]); `, adding no line break; none for a function that
-/// takes none. `String(describing:)` writes any integer type as its digits, which the core reads.
+/// __mutastic.mix(3, total)) { $0.put("total", total) }; `, adding no line break; none for a
+/// function that takes none. The arguments are hashed as numbers, and a call's line is written
+/// only the first time, by the runtime's `put`, which writes any integer type as its digits for
+/// the core to read: recording a call allocates nothing.
 fn recorder(function: &Function<Swift>) -> Option<write::Recorder> {
     if function.numbers.is_empty() {
         return None;
     }
+    let ordinal = function.ordinal;
+    let hash = function
+        .numbers
+        .iter()
+        .fold(ordinal.to_string(), |hash, (name, _)| {
+            format!("__mutastic.mix({hash}, {name})")
+        });
     let values: Vec<String> = function
         .numbers
         .iter()
         .map(|(name, _)| {
             // A name written in backticks, `default`, is recorded without them.
-            format!(
-                "(\"{}\", String(describing: {name}))",
-                name.trim_matches('`')
-            )
+            format!("$0.put(\"{}\", {name})", name.trim_matches('`'))
         })
         .collect();
     let record = format!(
-        "__mutastic.seen({}, [{}]); ",
-        function.ordinal,
-        values.join(", ")
+        "__mutastic.seen({ordinal}, {hash}) {{ {} }}; ",
+        values.join("; ")
     );
     // A body that is one expression returns it without a `return`: a statement before it would
     // leave the body none, so the recorder goes before the expression, and returns it.

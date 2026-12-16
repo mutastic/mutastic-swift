@@ -13,7 +13,9 @@ pub const FILE: &str = "__mutastic.swift";
 /// `h N` there the first time mutant `N` is reached, and `seen` writes `s N name=value…` for each
 /// call of function `N` a recorder is in, flushed at once, so a test that crashes has
 /// said what it reached. Each number's flag is a byte of its own, set without a lock: two threads
-/// that reach one site at once may both write its line, which the reader reads as one.
+/// that reach one site at once may both write its line, which the reader reads as one. A line is
+/// put together on the stack, and a call is known by a hash of its numbers, so recording one
+/// allocates nothing once the process's first record has made the flags.
 pub fn source(mutants: usize) -> String {
     format!("{HEADER}{}", gated(TEMPLATE)).replace("{COUNT}", &(mutants + 1).to_string())
 }
@@ -26,15 +28,20 @@ pub fn empty() -> String {
 /// Where Swift code mutastic writes marks an expression `unsafe`.
 const UNSAFE: &str = "{unsafe}";
 
-/// `marked` twice: for Swift 6.2 and later, each expression [`UNSAFE`] marks marked `unsafe`, so a
-/// target with strict memory safety and warnings as errors builds it; and, for older Swift, which
-/// has no `unsafe` and doesn't parse a branch for a later compiler, unmarked.
+/// Where Swift code mutastic writes marks a type that holds unsafe pointers, but uses them safely,
+/// `@safe`.
+const SAFE: &str = "{safe}";
+
+/// `marked` twice: for Swift 6.2 and later, each expression [`UNSAFE`] marks marked `unsafe`, and
+/// each type [`SAFE`] marks `@safe`, so a target with strict memory safety and warnings as errors
+/// builds it; and, for older Swift, which has neither and doesn't parse a branch for a later
+/// compiler, unmarked.
 pub fn gated(marked: &str) -> String {
     format!(
         "// Swift 6.2's strict memory safety asks for each unsafe expression to say so.\n\
          #if compiler(>=6.2)\n{}#else\n{}#endif\n",
-        marked.replace(UNSAFE, "unsafe "),
-        marked.replace(UNSAFE, "")
+        marked.replace(UNSAFE, "unsafe ").replace(SAFE, "@safe "),
+        marked.replace(UNSAFE, "").replace(SAFE, "")
     )
 }
 
@@ -65,7 +72,20 @@ internal enum __mutastic {
 
   /// Records nothing: a build with no mutants has no coverage pass.
   @usableFromInline
-  internal static func seen(_ n: Int, _ values: @autoclosure () -> [(String, String)]) {}
+  internal static func seen(
+    _ n: Int, _ hash: @autoclosure () -> UInt64, _ values: (inout Line) -> Void
+  ) {}
+
+  /// Nothing, as nothing is recorded.
+  @usableFromInline
+  internal static func mix<T: BinaryInteger>(_ hash: UInt64, _ value: T) -> UInt64 { 0 }
+
+  /// What a recorder writes its arguments to; here, nowhere.
+  @usableFromInline
+  internal struct Line {
+    @usableFromInline
+    internal mutating func put<T: BinaryInteger>(_ name: StaticString, _ value: T) {}
+  }
 
   /// `nil`, typed as `value` is, without working `value` out.
   @usableFromInline
@@ -97,10 +117,61 @@ internal enum __mutastic {
     return {unsafe}made
   }
 
-  /// Writes `text` to `file`, flushed at once, so a test that crashes has said what it reached.
-  static func write(_ text: String, to file: UnsafeMutablePointer<FILE>) {
-    {unsafe}fputs(text, file)
-    {unsafe}fflush(file)
+  /// A line put together in a buffer on the stack, and written to its file as the buffer fills and
+  /// at its end, so writing it allocates nothing.
+  @usableFromInline
+  {safe}internal struct Line {
+    let file: UnsafeMutablePointer<FILE>
+    let bytes: UnsafeMutableBufferPointer<UInt8>
+    var count = 0
+
+    /// Adds ` name=value`, the value as its digits, as `String(describing:)` writes them.
+    @usableFromInline
+    internal mutating func put<T: BinaryInteger>(_ name: StaticString, _ value: T) {
+      byte(32)
+      name.withUTF8Buffer { utf8 in
+        let units = utf8.count
+        for index in 0..<units { byte({unsafe}utf8[index]) }
+      }
+      byte(61)
+      number(value)
+    }
+
+    /// Adds `value`'s digits, after a `-` when it's negative.
+    mutating func number<T: BinaryInteger>(_ value: T) {
+      if value < 0 { byte(45) }
+      let magnitude = UInt64(truncatingIfNeeded: value.magnitude)
+      var place: UInt64 = 1
+      while magnitude / place >= 10 { place *= 10 }
+      repeat {
+        byte(48 + UInt8(magnitude / place % 10))
+        place /= 10
+      } while place > 0
+    }
+
+    mutating func byte(_ byte: UInt8) {
+      let capacity = {unsafe}bytes.count
+      if count == capacity { flush() }
+      {unsafe}bytes[count] = byte
+      count += 1
+    }
+
+    mutating func flush() {
+      {unsafe}fwrite(bytes.baseAddress, 1, count, file)
+      count = 0
+    }
+  }
+
+  /// Writes the line `fill` puts together to `file`, flushed at once, so a test that crashes has
+  /// said what it reached.
+  static func write(to file: UnsafeMutablePointer<FILE>, _ fill: (inout Line) -> Void) {
+    {unsafe}withUnsafeTemporaryAllocation(of: UInt8.self, capacity: 512) { bytes in
+      var line = {unsafe}Line(file: file, bytes: bytes)
+      fill(&line)
+      line.byte(10)
+      line.flush()
+      {unsafe}fflush(file)
+    }
   }
 
   /// Whether each number has been written, a byte each.
@@ -111,7 +182,11 @@ internal enum __mutastic {
   internal static func on(_ n: Int) -> Bool {
     if let file = {unsafe}record, n > 0, n < count, {unsafe}reached[n] == 0 {
       {unsafe}reached[n] = 1
-      {unsafe}write("h \(n)\n", to: file)
+      {unsafe}write(to: file) { line in
+        line.byte(104)
+        line.byte(32)
+        line.number(n)
+      }
     }
     return n == active
   }
@@ -121,32 +196,62 @@ internal enum __mutastic {
   static let kept = 4096
   static let busy = 100_000
 
-  /// The hash of each call's line written, by its hash's slot: a call already written isn't again.
-  nonisolated(unsafe) static let written: UnsafeMutablePointer<Int> = {unsafe}zeros(kept)
+  /// The hash of each call whose line is written, 0 for none, in twice as many slots as lines are
+  /// kept, so the table is never more than half full: a call already written is found by its
+  /// numbers' hash, and isn't written again.
+  static let slots = 2 * kept
+  nonisolated(unsafe) static let written: UnsafeMutablePointer<UInt64> = {unsafe}zeros(slots)
   /// How many calls of a recorder there have been, and how many lines they wrote.
   nonisolated(unsafe) static let calls: UnsafeMutablePointer<Int> = {unsafe}zeros(1)
   nonisolated(unsafe) static let lines: UnsafeMutablePointer<Int> = {unsafe}zeros(1)
 
-  /// While the coverage pass records, function `n`'s whole-number arguments, by their names:
-  /// `s 7 total=50`, once for each different call, up to `kept` lines. `values` is worked out only
-  /// then, so a recorder costs a run that doesn't record one check. Counted without a lock, as
-  /// `reached` is: two threads at once may write a line twice, which the reader reads as one.
+  /// The hash of a call of function `hash` with `value` among its arguments, mixed in turn:
+  /// `mix(mix(7, total), items)`.
   @usableFromInline
-  internal static func seen(_ n: Int, _ values: @autoclosure () -> [(String, String)]) {
+  internal static func mix<T: BinaryInteger>(_ hash: UInt64, _ value: T) -> UInt64 {
+    var mixed = (hash &* 0x9e37_79b9_7f4a_7c15) ^ UInt64(truncatingIfNeeded: value)
+    mixed ^= mixed >> 29
+    mixed = mixed &* 0xbf58_476d_1ce4_e5b9
+    return mixed ^ (mixed >> 32)
+  }
+
+  /// Whether the call with `hash` is met for the first time, keeping it if so.
+  static func first(_ hash: UInt64) -> Bool {
+    let hash = max(hash, 1)
+    var slot = Int(hash % UInt64(slots))
+    for _ in 0..<slots {
+      if {unsafe}written[slot] == hash { return false }
+      if {unsafe}written[slot] == 0 {
+        {unsafe}written[slot] = hash
+        return true
+      }
+      slot = (slot + 1) % slots
+    }
+    return false
+  }
+
+  /// While the coverage pass records, function `n`'s whole-number arguments, by their names:
+  /// `s 7 total=50`, once for each different call, up to `kept` lines. `hash` is worked out only
+  /// then, so a recorder costs a run that doesn't record one check, and `values` writes its line
+  /// only for a call not seen before. Counted without a lock, as `reached` is: two threads at once
+  /// may write a line twice, which the reader reads as one.
+  @usableFromInline
+  internal static func seen(
+    _ n: Int, _ hash: @autoclosure () -> UInt64, _ values: (inout Line) -> Void
+  ) {
     guard let file = {unsafe}record else { return }
     {unsafe}calls.pointee += 1
     if {unsafe}calls.pointee == busy {
-      {unsafe}write("b\n", to: file)
+      {unsafe}write(to: file) { line in line.byte(98) }
     }
-    guard {unsafe}lines.pointee < kept else { return }
-    var line = "s \(n)"
-    for (name, value) in values() { line += " \(name)=\(value)" }
-    let hash = line.hashValue | 1
-    let slot = Int(UInt(bitPattern: hash) % UInt(kept))
-    guard {unsafe}written[slot] != hash else { return }
-    {unsafe}written[slot] = hash
+    guard {unsafe}lines.pointee < kept, first(hash()) else { return }
     {unsafe}lines.pointee += 1
-    {unsafe}write(line + "\n", to: file)
+    {unsafe}write(to: file) { line in
+      line.byte(115)
+      line.byte(32)
+      line.number(n)
+      values(&line)
+    }
   }
 
   /// `nil`, typed as `value` is, without working `value` out.

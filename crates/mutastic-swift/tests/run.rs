@@ -89,6 +89,49 @@ fn a_strict_package_builds_what_mutastic_writes_into_it() {
     );
 }
 
+/// A test that holds a hot path to allocating nothing, counting the objects the Swift runtime
+/// makes, passes in the coverage pass as it does in `swift test`: a recorder hashes a call's
+/// numbers and writes its line from the stack, for a call seen before and a new one alike. So the
+/// run judges the mutants instead of stopping on tests that fail with none in, and the calls are
+/// still the evidence. Before, each call built its line's strings and array first.
+#[test]
+fn recording_a_call_allocates_nothing() {
+    let held = Scratch::new("allocations").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("allocations");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/allocations"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=concise", "--threshold=0"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    let report = std::fs::read_to_string(sample.join(".build/mutastic/mutation.json"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let report: serde_json::Value =
+        serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
+    let theirs: Vec<&serde_json::Value> = report["files"]
+        .as_object()
+        .into_iter()
+        .flat_map(|files| files.values())
+        .filter_map(|file| file["mutants"].as_array())
+        .flatten()
+        .filter(|mutant| mutant["mutastic"]["method"] == "dayOfWeek()")
+        .collect();
+    assert!(!theirs.is_empty(), "no mutant in dayOfWeek: {said}");
+    for mutant in theirs {
+        let seen = mutant["mutastic"]["inputs"]["epochDay"]
+            .as_array()
+            .unwrap_or_else(|| panic!("no inputs seen: {mutant}"));
+        for day in [-1, 0, 1, 2_000, 20_440] {
+            assert!(seen.contains(&serde_json::json!(day)), "{day}: {mutant}");
+        }
+    }
+}
+
 /// A run after a source is renamed runs the package as it is now: the copy the last run left
 /// doesn't keep the old file, which would be built beside the new as a second `Pricing`.
 #[test]
