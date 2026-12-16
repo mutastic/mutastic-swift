@@ -1,7 +1,8 @@
 // Which `#if` branches the build compiles: a branch it doesn't gets no mutants, since a mutant
 // there could never run. The engine gives the target's configuration, as the compiler prints it
 // (`swiftc -frontend -parse -print-static-build-config`), and the modules the target can import;
-// without them the finder assumes the machine it runs on.
+// without them the finder assumes the machine it runs on, and the compiler version the engine
+// read from `swift --version`, since `-print-static-build-config` is Swift 6.3's.
 
 import SwiftIfConfig
 import SwiftSyntax
@@ -45,6 +46,14 @@ public struct Configuration: BuildConfiguration {
       compiler.targetArchitectures = ["x86_64"]
     #endif
     return Configuration(compiler: compiler, importable: modules)
+  }
+
+  /// The numbers a compiler version starts with, as `swift --version` names it: `6.2.4`, or `6.3`
+  /// of a snapshot's `6.3-dev`; `nil` if it has none.
+  public static func compilerVersion(_ named: String) -> VersionTuple? {
+    var numbers = named.prefix { $0.isASCII && ($0.isNumber || $0 == ".") }
+    while numbers.hasSuffix(".") { numbers = numbers.dropLast() }
+    return VersionTuple(parsing: String(numbers))
   }
 
   static let darwinModules: Set<String> = [

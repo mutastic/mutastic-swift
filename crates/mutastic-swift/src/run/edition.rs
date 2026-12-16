@@ -107,6 +107,12 @@ impl Toolchain {
             .output()
             .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
             .unwrap_or_default();
+        Self::said(&said)
+    }
+
+    /// The toolchain `swift --version` names in `said`: `Swift version 6.2.4 (…)`, Apple's
+    /// `Apple Swift version 6.2 (…)`, or a snapshot's `Swift version 6.3-dev (…)`.
+    fn said(said: &str) -> Self {
         let version = said
             .split("Swift version ")
             .nth(1)
@@ -114,6 +120,17 @@ impl Toolchain {
             .unwrap_or_default()
             .to_owned();
         Toolchain { version }
+    }
+
+    /// The compiler's version, for `#if compiler(>=…)`: its numbers, `6.3` of a snapshot's
+    /// `6.3-dev`; `None` when the version couldn't be read.
+    pub fn compiler_version(&self) -> Option<&str> {
+        let end = self
+            .version
+            .find(|character: char| !character.is_ascii_digit() && character != '.')
+            .unwrap_or(self.version.len());
+        let numbers = self.version[..end].trim_end_matches('.');
+        (!numbers.is_empty()).then_some(numbers)
     }
 }
 
@@ -301,6 +318,27 @@ impl Configuring for Swift {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_compiler_version_is_read_from_what_swift_says() {
+        let version = |said: &str| Toolchain::said(said).compiler_version().map(str::to_owned);
+        assert_eq!(
+            version(
+                "Swift version 6.2.4 (swift-6.2.4-RELEASE)\nTarget: x86_64-unknown-linux-gnu\n"
+            ),
+            Some("6.2.4".to_owned())
+        );
+        assert_eq!(
+            version("Apple Swift version 6.2 (swiftlang-6.2.0.19.9 clang-1700.3.19.1)\n"),
+            Some("6.2".to_owned())
+        );
+        assert_eq!(
+            version("Swift version 6.3-dev (LLVM 1a2b3c, Swift 4d5e6f)\n"),
+            Some("6.3".to_owned())
+        );
+        assert_eq!(version("swift: command not found"), None);
+        assert_eq!(version("Swift version dev (LLVM 1a2b3c)"), None);
+    }
 
     #[test]
     fn a_suite_leaves_out_its_tests_with_its_target_or_without() {

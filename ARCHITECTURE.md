@@ -148,7 +148,7 @@ engine writes it in, and the declaration it's in, as JSON. This section is the c
 the two: the engine is built against it, and `helper/Fixtures/` holds an example of every field.
 
 ```sh
-synsites [--build-config FILE] [--can-import MODULE]... FILE...
+synsites [--build-config FILE] [--compiler-version VERSION] [--can-import MODULE]... FILE...
 synsites --declarations FILE...
 ```
 
@@ -157,6 +157,11 @@ It prints one line of JSON per file, in the order given (JSON Lines).
 - `--build-config` is the target's configuration, as `swiftc -frontend -parse
   -print-static-build-config` prints it with the target's flags. It decides which `#if` branches
   are built.
+- `--compiler-version` is the compiler's version as `swift --version` names it, `6.2.4`, and
+  decides `#if compiler(>=…)` when `--build-config` isn't given: Swift 6.2's swiftc can't print
+  its configuration, and the toolchain that builds the project needn't be the one that built
+  `synsites`. The engine gives it on every run. Without it, or with one that doesn't start with a
+  number, the compiler is taken for 6.3.
 - `--can-import` names a module `#if canImport(…)` finds; give one per module.
 - With either given, only the modules named are importable. With neither, the finder assumes the
   machine it runs on and its toolchain's modules.
