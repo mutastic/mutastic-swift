@@ -1,50 +1,30 @@
+import Counting
 import Days
-import Foundation
 import Testing
 
-/// The Swift objects allocated on one thread while it does some work, counted through the Swift
-/// runtime's hook for Instruments, as a project's test that a hot path allocates nothing counts
-/// them. Strings, arrays and boxed closures are all such objects.
+/// The allocations a thread makes while it does some work, counted in front of the C library's
+/// allocator, as a project's test that a hot path allocates nothing counts them.
 enum Allocations {
-  typealias Allocate = @convention(c) (UnsafeRawPointer?, Int, Int) -> UnsafeMutableRawPointer?
-
-  nonisolated(unsafe) static var original: Allocate?
-  nonisolated(unsafe) static var watched: pthread_t?
-  nonisolated(unsafe) static var counted = 0
-
-  /// Whether the hook is in: the runtime calls it for every object once told to.
-  static let hooked: Bool = {
-    guard let process = dlopen(nil, RTLD_NOW),
-      let hook = dlsym(process, "_swift_allocObject"),
-      let swizzling = dlsym(
-        process, "_swift_enableSwizzlingOfAllocationAndRefCountingFunctions_forInstrumentsOnly")
-    else { return false }
-    let slot = hook.assumingMemoryBound(to: Allocate?.self)
-    original = slot.pointee
-    slot.pointee = { metadata, size, alignment in
-      if let watched, pthread_equal(watched, pthread_self()) != 0 {
-        counted += 1
-      }
-      return original?(metadata, size, alignment)
-    }
-    swizzling.assumingMemoryBound(to: Bool.self).pointee = true
-    return true
-  }()
-
-  /// How many objects `work` allocates on this thread.
   static func during(_ work: () -> Void) -> Int {
-    counted = 0
-    watched = pthread_self()
+    counting_start()
     work()
-    watched = nil
-    return counted
+    return counting_stop()
   }
 }
 
 /// One at a time, as the count is the process's.
 @Suite(.serialized) struct HotPath {
-  @Test func callsWithNewValuesAllocateNothing() throws {
-    try #require(Allocations.hooked)
+  /// The count sees an allocation, so none counted means none made.
+  @Test func anArrayIsCounted() {
+    var kept: [Int] = []
+    let allocated = Allocations.during {
+      kept = Array(repeating: 7, count: 64)
+    }
+    #expect(allocated > 0)
+    #expect(kept.count == 64)
+  }
+
+  @Test func callsWithNewValuesAllocateNothing() {
     // The first call made in the process makes the recording's flags, once.
     #expect(dayOfWeek(0) == 3)
     var weekends = 0
@@ -57,8 +37,7 @@ enum Allocations {
     #expect(weekends == 2_858)
   }
 
-  @Test func callsSeenBeforeAllocateNothing() throws {
-    try #require(Allocations.hooked)
+  @Test func callsSeenBeforeAllocateNothing() {
     #expect(dayOfWeek(20_440) == 3)
     var days = 0
     let allocated = Allocations.during {

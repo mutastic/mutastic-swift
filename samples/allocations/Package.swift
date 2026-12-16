@@ -9,6 +9,8 @@ let package = Package(
   name: "allocations",
   targets: [
     .target(name: "Days"),
-    .testTarget(name: "DaysTests", dependencies: ["Days"]),
+    // Counts a thread's allocations, for the tests: C, to stand in front of the allocator.
+    .target(name: "Counting"),
+    .testTarget(name: "DaysTests", dependencies: ["Days", "Counting"]),
   ]
 )
