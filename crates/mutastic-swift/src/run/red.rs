@@ -3,7 +3,8 @@
 //! way past them, for a person or for an agent ([`way_past`]); and the tests it names, read back
 //! for the gate ([`failing_tests`]).
 
-use std::path::Path;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 use mutastic_core::parts::{Outcome, Test};
 use tastic_output::untrusted::{escape, shell_word};
@@ -23,11 +24,13 @@ const AGENT_WAY_PAST: &str = "Find out whether the change or the test is wrong. 
      test out yourself: tell the person, or propose leaving it out under exclude-tests: in \
      mutastic.yaml with its reason, for them to decide.";
 
-/// Where a test is run alone: a SwiftPM package's directory, or an Xcode project's scheme and
-/// the destination its run used.
+/// Where a test is run alone: a SwiftPM package's directory, with the XCTest bundle each of its
+/// test artifacts runs, by the artifact's index, as a path in the package; or an Xcode project's
+/// scheme and the destination its run used.
 pub enum Runner<'a> {
     Package {
         given: &'a str,
+        xctest_bundles: BTreeMap<usize, PathBuf>,
     },
     Xcode {
         given: &'a str,
@@ -40,12 +43,21 @@ impl Runner<'_> {
     /// The command that runs `test` alone, to copy into a shell.
     fn alone(&self, test: &Test) -> String {
         match self {
-            Runner::Package { given } => {
+            Runner::Package {
+                given,
+                xctest_bundles,
+            } => {
                 let package = if *given == "." {
                     String::new()
                 } else {
                     format!(" --package-path {}", shell_word(given))
                 };
+                let by_runtime_name = xctest_bundles
+                    .get(&test.artifact)
+                    .filter(|_| test.name != test.display);
+                if let Some(bundle) = by_runtime_name {
+                    return by_xctest(given, &package, test, bundle);
+                }
                 format!(
                     "swift test{package} --filter {}",
                     shell_word(&filter(&test.display))
@@ -76,6 +88,24 @@ impl Runner<'_> {
             }
         }
     }
+}
+
+/// The command that runs `test`, a test of an XCTest class XCTest selects by its runtime name, on
+/// macOS: one declared inside another type, or named with `@objc(…)`. No `swift test --filter`
+/// selects it, as `swift test` hands XCTest the Swift names its filter matched, and XCTest finds the
+/// class by its runtime name alone; so the package's tests are built, and Apple's `xctest` runs the
+/// test by that name from the `bundle` they're built into, as proptastic's rerun line does.
+fn by_xctest(given: &str, package: &str, test: &Test, bundle: &Path) -> String {
+    let bundle = if given == "." {
+        bundle.to_path_buf()
+    } else {
+        Path::new(given).join(bundle)
+    };
+    format!(
+        "swift build --build-tests{package} && xcrun xctest -XCTest {} {}",
+        shell_word(&test.name),
+        shell_word(&bundle.display().to_string())
+    )
 }
 
 /// `swift test --filter`'s pattern for the test `display`, which it matches as a regular
@@ -257,6 +287,7 @@ mod tests {
             &[(&red, &outcome)],
             &Runner::Package {
                 given: "samples/pricing",
+                xctest_bundles: BTreeMap::new(),
             },
             Path::new("samples/pricing/.build/mutastic/tests.log"),
         );
@@ -319,6 +350,65 @@ mod tests {
         );
     }
 
+    /// On macOS XCTest selects a class declared inside another type only by its runtime name, and
+    /// `swift test --filter` hands it the Swift name: the line that ran it alone once ran nothing
+    /// and passed. Each library's artifact keeps its own index, so a Swift Testing test, whose
+    /// name is its whole id, keeps its `--filter`.
+    #[test]
+    fn a_nested_xctest_class_is_run_alone_by_its_runtime_name() {
+        let nested = Test {
+            artifact: 1,
+            name: "_TtCC9ShopTests13SurchargeCase5Inner/testAddsThree".to_owned(),
+            display: "ShopTests.SurchargeCase.Inner/testAddsThree".to_owned(),
+        };
+        let top = Test {
+            artifact: 1,
+            ..test("ShopTests.SurchargeCase/testNothing")
+        };
+        let swift_testing = Test {
+            artifact: 0,
+            name: "ShopTests.adds()/ShopTests.swift:3:2".to_owned(),
+            display: "ShopTests.adds()".to_owned(),
+        };
+        let bundle = PathBuf::from(".build/debug/ShopPackageTests.xctest");
+        let failed = Outcome::default();
+        let alone = |given| {
+            let said = message(
+                &[
+                    (&nested, &failed),
+                    (&top, &failed),
+                    (&swift_testing, &failed),
+                ],
+                &Runner::Package {
+                    given,
+                    xctest_bundles: BTreeMap::from([(1, bundle.clone())]),
+                },
+                Path::new("tests.log"),
+            );
+            said.lines()
+                .skip_while(|line| !line.ends_with("To run each alone:"))
+                .skip(1)
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            alone("."),
+            [
+                "  swift build --build-tests && xcrun xctest -XCTest \
+                 _TtCC9ShopTests13SurchargeCase5Inner/testAddsThree \
+                 .build/debug/ShopPackageTests.xctest",
+                "  swift test --filter 'ShopTests\\.SurchargeCase/testNothing$'",
+                "  swift test --filter 'ShopTests\\.adds\\(\\)'",
+            ]
+        );
+        assert_eq!(
+            alone("my shop")[0],
+            "  swift build --build-tests --package-path 'my shop' && xcrun xctest -XCTest \
+             _TtCC9ShopTests13SurchargeCase5Inner/testAddsThree \
+             'my shop/.build/debug/ShopPackageTests.xctest'"
+        );
+    }
+
     #[test]
     fn a_red_baselines_tests_are_read_back_for_the_gate() {
         let (a, b) = (test("A.t()"), test("B/testB"));
@@ -328,7 +418,10 @@ mod tests {
         };
         let said = message(
             &[(&a, &timed_out), (&b, &failed("XCTAssertTrue failed", &b))],
-            &Runner::Package { given: "." },
+            &Runner::Package {
+                given: ".",
+                xctest_bundles: BTreeMap::new(),
+            },
             Path::new("tests.log"),
         );
         assert!(said.contains("\nB/testB failed: XCTAssertTrue failed\n"));
