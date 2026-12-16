@@ -649,3 +649,73 @@ fn a_private_function_leaves_the_others_their_suggested_tests() {
         );
     }
 }
+
+#[cfg(target_os = "macos")]
+const HANDLING: &str = r#"
+/// What an order pays to handle: three more than its items.
+public func handling(items: Int) -> Int {
+  return items + 3
+}
+"#;
+
+#[cfg(target_os = "macos")]
+const HANDLING_TESTS: &str = r#"
+import Pricing
+import XCTest
+
+final class HandlingCase: XCTestCase {
+  final class Inner: XCTestCase {
+    func testAddsThree() {
+      XCTAssertEqual(handling(items: 2), 5)
+    }
+  }
+}
+"#;
+
+/// A test in an XCTest class declared inside another reaches and catches its mutants, and is shown
+/// by its Swift name. On macOS it once never ran: XCTest selects such a class by its runtime name,
+/// so every mutant it reached read as one no test reaches. macOS only, as SwiftPM's test discovery
+/// on Linux can't build a package with a nested XCTest class.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_test_in_a_nested_xctest_class_catches_its_mutants() {
+    let held = Scratch::new("nested-xctest").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(sample.join("Sources/Pricing/Handling.swift"), HANDLING)
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(
+        sample.join("Tests/PricingTests/HandlingTests.swift"),
+        HANDLING_TESTS,
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args([
+            "run",
+            "--format=concise",
+            "--threshold=0",
+            "--no-suggestions",
+        ])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    let report = std::fs::read_to_string(sample.join(".build/mutastic/mutation.json"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let report: serde_json::Value =
+        serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
+    let handling = report["files"]["Sources/Pricing/Handling.swift"]["mutants"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no mutant in Handling.swift: {report}"));
+    assert!(!handling.is_empty(), "{report}");
+    let nested = "PricingTests.HandlingCase.Inner/testAddsThree";
+    for mutant in handling {
+        assert_eq!(mutant["status"], "Killed", "{mutant}");
+        assert_eq!(mutant["killedBy"], serde_json::json!([nested]), "{mutant}");
+        assert_eq!(mutant["coveredBy"], serde_json::json!([nested]), "{mutant}");
+    }
+}

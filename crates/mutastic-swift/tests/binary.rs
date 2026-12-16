@@ -270,3 +270,44 @@ fn each_library_runs_at_least_the_test_it_is_given() {
         assert_eq!(passed, 1, "{library:?} in {report:?}");
     }
 }
+
+/// A test in an XCTest class declared inside another type is listed by its Swift name and runs
+/// by the name it's listed under, as one at the top level does. On macOS XCTest finds such a
+/// class only by its runtime name, `_TtCC13OutcomesTests5Outer5Inner`: run by its Swift name,
+/// none of them ran, and every mutant they reach read as one no test reaches. macOS only, as
+/// SwiftPM's test discovery on Linux can't build a package with a nested XCTest class.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_test_in_a_nested_xctest_class_runs_by_its_listed_name() {
+    let (work, bundle) = built();
+    let launcher = binary::Launcher::here().unwrap_or_else(|error| panic!("{error}"));
+    let listed = binary::list(
+        &launcher,
+        bundle,
+        Library::XCTest,
+        &work.join("list-nested"),
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let nested = [
+        "OutcomesTests.Outer/testOuter",
+        "OutcomesTests.Outer.Inner/testInner",
+        "OutcomesTests.Outer.Inner.Deeper/testDeeper",
+        "OutcomesTests.Holder.InStruct/testInStruct",
+        "OutcomesTests.Space.InEnum/testInEnum",
+        "OutcomesTests.Space.InExtension/testInExtension",
+        "OutcomesTests.Café.Crème/testAccented",
+        "OutcomesTests.Renamed/testRenamed",
+        "OutcomesTests.Renamed.Inner/testRenamedInner",
+    ];
+    for display in nested {
+        let test = listed
+            .iter()
+            .find(|test| test.display == display)
+            .unwrap_or_else(|| panic!("{display} isn't listed: {listed:?}"));
+        let report = run(&[(Library::XCTest, test.name.as_str())]);
+        assert!(report.ended, "{display}: {report:?}");
+        assert_eq!(report.results.len(), 1, "{display}: {report:?}");
+        assert_eq!(report.results[0].test.id, test.name, "{display}");
+        assert_eq!(report.results[0].outcome, Outcome::Passed, "{display}");
+    }
+}

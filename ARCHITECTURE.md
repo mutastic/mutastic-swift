@@ -110,7 +110,10 @@ test binary is run directly, the fallback, which names a skip.
 on Linux the `.xctest` executable, once for each library, Swift Testing's tests selected each by a
 `--filter` of its whole ID and XCTest's as one comma-separated argument. On macOS the bundle is
 loaded by `swiftpm-testing-helper`, which `xcode::testing_helper` runs with the platform's
-frameworks, private ones too, on `DYLD_FRAMEWORK_PATH`.
+frameworks, private ones too, on `DYLD_FRAMEWORK_PATH`. There XCTest finds a class by its
+Objective-C runtime name, which for a class declared inside another type, or named with
+`@objc(…)`, isn't the Swift name its listing gives: `xcode::runtime_names` reads those from the
+binary's symbols, and the test is run by that name and shown by its Swift name.
 
 A run that crashed is followed by crash blame, `runner::blame`: each test it left unfinished or
 never reached runs again on its own, and the one that crashes alone is the one that crashed the

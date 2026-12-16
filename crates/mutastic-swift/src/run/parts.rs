@@ -1049,11 +1049,11 @@ impl parts::TestRunner for Parts {
             tests.extend(
                 names
                     .into_iter()
-                    .filter(|name| !probe::is_probe(name))
-                    .map(|name| Test {
+                    .filter(|listed| !probe::is_probe(&listed.name))
+                    .map(|listed| Test {
                         artifact: index,
-                        display: displayed(&name),
-                        name,
+                        display: displayed(&listed.display),
+                        name: listed.name,
                     }),
             );
         }

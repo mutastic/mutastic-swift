@@ -19,7 +19,8 @@ use std::{fs, io};
 use super::Outcome;
 use super::group::Group;
 use super::{Library, Report, swift_testing, xctest};
-use crate::xcode::testing_helper::Xcode;
+use crate::xcode::runtime_names::RuntimeNames;
+use crate::xcode::testing_helper::{self, Xcode};
 
 /// The test binaries SwiftPM built for a package, in its build directory (`.build/debug`), none
 /// when it has no test target. SwiftPM's own build system, Swift 6.3's default, builds one for
@@ -149,16 +150,34 @@ pub fn xctest_command(launcher: &Launcher, bundle: &Path, tests: &[&str]) -> Com
     command
 }
 
-/// Every test of `library` in `bundle`, by the name a run selects it by: Swift Testing's whole IDs,
-/// from the event stream it writes when asked to list its tests (`scratch` holds it), and XCTest's
-/// `Module.Class/testName`, from the JSON it dumps: the bundle's own `--dump-tests-json` on Linux,
-/// and on macOS `swiftpm-xctest-helper`'s, as `swift test --list-tests` gets it there.
+/// A test as a run selects it, `name`, and as it's shown, `display`: the same, but for an XCTest
+/// class on macOS whose runtime name isn't its Swift name ([`RuntimeNames`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Listed {
+    pub name: String,
+    pub display: String,
+}
+
+impl Listed {
+    fn as_named(name: String) -> Self {
+        Listed {
+            display: name.clone(),
+            name,
+        }
+    }
+}
+
+/// Every test of `library` in `bundle`: Swift Testing's whole IDs, from the event stream it writes
+/// when asked to list its tests (`scratch` holds it), and XCTest's `Module.Class/testName`, from
+/// the JSON it dumps: the bundle's own `--dump-tests-json` on Linux, and on macOS
+/// `swiftpm-xctest-helper`'s, as `swift test --list-tests` gets it there. On macOS an XCTest
+/// class declared inside another type, or named with `@objc(…)`, is selected by its runtime name.
 pub fn list(
     launcher: &Launcher,
     bundle: &Path,
     library: Library,
     scratch: &Path,
-) -> io::Result<Vec<String>> {
+) -> io::Result<Vec<Listed>> {
     fs::create_dir_all(scratch)?;
     match library {
         Library::SwiftTesting => {
@@ -177,16 +196,20 @@ pub fn list(
                 .stderr(Stdio::null())
                 .status()?;
             let text = fs::read_to_string(&stream).unwrap_or_default();
-            Ok(swift_testing::listed(&text))
+            Ok(swift_testing::listed(&text)
+                .into_iter()
+                .map(Listed::as_named)
+                .collect())
         }
         Library::XCTest => {
-            let dumped = match launcher {
+            let (dumped, runtime) = match launcher {
                 Launcher::Direct => {
-                    Command::new(bundle)
+                    let dumped = Command::new(bundle)
                         .arg("--dump-tests-json")
                         .stderr(Stdio::null())
                         .output()?
-                        .stdout
+                        .stdout;
+                    (dumped, RuntimeNames::default())
                 }
                 Launcher::Helper(xcode) => {
                     let output = scratch.join("xctests.json");
@@ -197,10 +220,19 @@ pub fn list(
                         .stdout(Stdio::null())
                         .stderr(Stdio::null())
                         .status()?;
-                    fs::read(&output).unwrap_or_default()
+                    let runtime = RuntimeNames::read(&testing_helper::executable(bundle))?;
+                    (fs::read(&output).unwrap_or_default(), runtime)
                 }
             };
-            Ok(xctest::listed(&String::from_utf8_lossy(&dumped)))
+            Ok(xctest::listed(&String::from_utf8_lossy(&dumped))
+                .into_iter()
+                .map(|display| Listed {
+                    name: runtime
+                        .selector(&display)
+                        .unwrap_or_else(|| display.clone()),
+                    display,
+                })
+                .collect())
         }
     }
 }
