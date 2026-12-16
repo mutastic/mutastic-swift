@@ -274,7 +274,9 @@ fn each_library_runs_at_least_the_test_it_is_given() {
 /// A test in an XCTest class declared inside another type is listed by its Swift name and runs
 /// by the name it's listed under, as one at the top level does. On macOS XCTest finds such a
 /// class only by its runtime name, `_TtCC13OutcomesTests5Outer5Inner`: run by its Swift name,
-/// none of them ran, and every mutant they reach read as one no test reaches.
+/// none of them ran, and every mutant they reach read as one no test reaches. macOS only, as
+/// SwiftPM's test discovery on Linux can't build a package with a nested XCTest class.
+#[cfg(target_os = "macos")]
 #[test]
 fn a_test_in_a_nested_xctest_class_runs_by_its_listed_name() {
     let (work, bundle) = built();
@@ -286,7 +288,7 @@ fn a_test_in_a_nested_xctest_class_runs_by_its_listed_name() {
         &work.join("list-nested"),
     )
     .unwrap_or_else(|error| panic!("{error}"));
-    let mut nested = vec![
+    let nested = [
         "OutcomesTests.Outer/testOuter",
         "OutcomesTests.Outer.Inner/testInner",
         "OutcomesTests.Outer.Inner.Deeper/testDeeper",
@@ -294,13 +296,9 @@ fn a_test_in_a_nested_xctest_class_runs_by_its_listed_name() {
         "OutcomesTests.Space.InEnum/testInEnum",
         "OutcomesTests.Space.InExtension/testInExtension",
         "OutcomesTests.Café.Crème/testAccented",
+        "OutcomesTests.Renamed/testRenamed",
+        "OutcomesTests.Renamed.Inner/testRenamedInner",
     ];
-    if cfg!(target_os = "macos") {
-        nested.extend([
-            "OutcomesTests.Renamed/testRenamed",
-            "OutcomesTests.Renamed.Inner/testRenamedInner",
-        ]);
-    }
     for display in nested {
         let test = listed
             .iter()

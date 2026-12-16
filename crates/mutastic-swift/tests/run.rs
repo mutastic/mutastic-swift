@@ -650,6 +650,7 @@ fn a_private_function_leaves_the_others_their_suggested_tests() {
     }
 }
 
+#[cfg(target_os = "macos")]
 const HANDLING: &str = r#"
 /// What an order pays to handle: three more than its items.
 public func handling(items: Int) -> Int {
@@ -657,6 +658,7 @@ public func handling(items: Int) -> Int {
 }
 "#;
 
+#[cfg(target_os = "macos")]
 const HANDLING_TESTS: &str = r#"
 import Pricing
 import XCTest
@@ -672,7 +674,9 @@ final class HandlingCase: XCTestCase {
 
 /// A test in an XCTest class declared inside another reaches and catches its mutants, and is shown
 /// by its Swift name. On macOS it once never ran: XCTest selects such a class by its runtime name,
-/// so every mutant it reached read as one no test reaches.
+/// so every mutant it reached read as one no test reaches. macOS only, as SwiftPM's test discovery
+/// on Linux can't build a package with a nested XCTest class.
+#[cfg(target_os = "macos")]
 #[test]
 fn a_test_in_a_nested_xctest_class_catches_its_mutants() {
     let held = Scratch::new("nested-xctest").unwrap_or_else(|error| panic!("{error}"));
