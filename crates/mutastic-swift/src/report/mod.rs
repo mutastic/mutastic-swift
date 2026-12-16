@@ -291,6 +291,7 @@ impl Reporting for Swift {
         suggestion: &Suggestion,
         id: Option<&str>,
         _: Option<&Named>,
+        _: &[String],
     ) -> Option<SuggestedTest> {
         let call = called(function)?;
         let place = function.ext.tests.as_ref()?;
