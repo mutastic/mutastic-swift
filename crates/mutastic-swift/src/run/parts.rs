@@ -131,7 +131,13 @@ fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
 
 impl parts::SiteFinder<Swift> for Parts {
     fn find(&self, project: &Project<Swift>, operators: &[&str]) -> Crate<Swift> {
-        let Ok(output) = Command::new(&self.synsites)
+        let mut command = Command::new(&self.synsites);
+        // The compiler that builds the project decides `#if compiler(>=…)`, not the one that
+        // built the site finder.
+        if let Some(version) = Toolchain::here().compiler_version() {
+            command.args(["--compiler-version", version]);
+        }
+        let Ok(output) = command
             .args(&project.roots)
             .current_dir(&project.workspace)
             .output()

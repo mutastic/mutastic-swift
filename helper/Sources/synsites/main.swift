@@ -1,10 +1,11 @@
-// synsites [--build-config FILE] [--can-import MODULE]... FILE...
+// synsites [--build-config FILE] [--compiler-version VERSION] [--can-import MODULE]... FILE...
 // synsites --declarations FILE...
 //
 // Prints each file's sites as one line of JSON on stdout, in the order the files are given (JSON
 // Lines; ARCHITECTURE.md has the schema). --build-config is the target's configuration as
 // `swiftc -frontend -parse -print-static-build-config` prints it; each --can-import names a module
-// `#if canImport(…)` finds. Without them, the machine it runs on. A file that can't be read is a
+// `#if canImport(…)` finds. Without them, the machine it runs on, built by the compiler
+// --compiler-version names (`6.2.4`, as `swift --version` says it). A file that can't be read is a
 // line that says so: one bad file never stops the rest.
 //
 // With --declarations, it prints each file's function declarations instead, one line of JSON per
@@ -21,7 +22,8 @@ func fail(_ message: String) -> Never {
 }
 
 let usage =
-  "usage: synsites [--build-config FILE] [--can-import MODULE]... FILE...\n"
+  "usage: synsites [--build-config FILE] [--compiler-version VERSION] [--can-import MODULE]..."
+  + " FILE...\n"
   + "       synsites --declarations FILE..."
 var configuration = Configuration.host
 var files: [String] = []
@@ -41,6 +43,14 @@ while let argument = arguments.popFirst() {
       configured = true
     } catch {
       fail("\(path) isn't a build configuration swiftc printed: \(error)")
+    }
+  case "--compiler-version":
+    guard let named = arguments.popFirst() else {
+      fail("--compiler-version needs a version\n\(usage)")
+    }
+    // A configuration swiftc printed has its own; one that can't be read leaves the host's.
+    if !configured, let version = Configuration.compilerVersion(named) {
+      configuration.compiler.compilerVersion = version
     }
   case "--can-import":
     guard let module = arguments.popFirst() else { fail("--can-import needs a module\n\(usage)") }

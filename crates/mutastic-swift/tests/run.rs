@@ -719,3 +719,70 @@ fn a_test_in_a_nested_xctest_class_catches_its_mutants() {
         assert_eq!(mutant["coveredBy"], serde_json::json!([nested]), "{mutant}");
     }
 }
+
+/// One function in two branches, each what one compiler builds.
+const SURCHARGE: &str = r#"
+#if compiler(>=6.3)
+  /// What an order pays to handle, as Swift 6.3 and later build it.
+  public func surcharge(items: Int) -> Int {
+    return items + 3
+  }
+#else
+  /// What an order pays to handle, as Swift 6.2 and earlier build it.
+  public func surcharge(items: Int) -> Int {
+    return items + 3
+  }
+#endif
+"#;
+
+const SURCHARGE_TESTS: &str = r#"
+import Pricing
+import Testing
+
+@Test func aSurchargeIsThreeMoreThanTheItems() {
+  #expect(surcharge(items: 2) == 5)
+}
+"#;
+
+/// The mutants of code under `#if compiler(>=…)` are in the branch the project's compiler builds,
+/// and its tests catch them. They were once always in the 6.3 branch, whichever Swift built the
+/// project, so on Swift 6.2 no test reached them and the branch it built had none.
+#[test]
+fn the_mutants_under_if_compiler_are_in_the_branch_that_is_built() {
+    let held = Scratch::new("compiler-branch").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(sample.join("Sources/Pricing/Surcharge.swift"), SURCHARGE)
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(
+        sample.join("Tests/PricingTests/SurchargeTests.swift"),
+        SURCHARGE_TESTS,
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args([
+            "run",
+            "--format=concise",
+            "--threshold=0",
+            "--no-suggestions",
+        ])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    let report = std::fs::read_to_string(sample.join(".build/mutastic/mutation.json"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let report: serde_json::Value =
+        serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
+    let surcharge = report["files"]["Sources/Pricing/Surcharge.swift"]["mutants"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no mutant in Surcharge.swift: {report}"));
+    assert!(!surcharge.is_empty(), "{report}");
+    for mutant in surcharge {
+        assert_eq!(mutant["status"], "Killed", "{mutant}");
+    }
+}
