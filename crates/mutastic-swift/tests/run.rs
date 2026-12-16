@@ -650,7 +650,6 @@ fn a_private_function_leaves_the_others_their_suggested_tests() {
     }
 }
 
-#[cfg(target_os = "macos")]
 const HANDLING: &str = r#"
 /// What an order pays to handle: three more than its items.
 public func handling(items: Int) -> Int {
@@ -784,5 +783,129 @@ fn the_mutants_under_if_compiler_are_in_the_branch_that_is_built() {
     assert!(!surcharge.is_empty(), "{report}");
     for mutant in surcharge {
         assert_eq!(mutant["status"], "Killed", "{mutant}");
+    }
+}
+
+const HANDLING_PRIVATE: &str = r#"
+import Pricing
+import XCTest
+
+private final class HandlingCase: XCTestCase {
+  func testAddsThree() {
+    XCTAssertEqual(handling(items: 2), 5)
+  }
+}
+
+private final class Twin: XCTestCase {
+  func testTwin() {}
+}
+"#;
+
+#[cfg(target_os = "macos")]
+const TWIN: &str = r#"
+import XCTest
+
+private final class Twin: XCTestCase {
+  func testTwin() {}
+}
+"#;
+
+/// A test in a private XCTest class reaches and catches its mutants, and is shown by a name that's
+/// the same from run to run. On macOS it once never ran: it was selected by a name with an address
+/// that moves from run to run, so every mutant it reached read as one no test reaches. Two private
+/// classes by one name can't be told apart: the run says so. macOS only: SwiftPM's test discovery
+/// on Linux skips a private XCTest class, which the run's note says there.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_test_in_a_private_xctest_class_catches_its_mutants() {
+    let held = Scratch::new("private-xctest").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let tests = sample.join("Tests/PricingTests");
+    for (file, text) in [
+        (sample.join("Sources/Pricing/Handling.swift"), HANDLING),
+        (tests.join("HandlingTests.swift"), HANDLING_PRIVATE),
+        (tests.join("TwinTests.swift"), TWIN),
+    ] {
+        std::fs::write(file, text).unwrap_or_else(|error| panic!("{error}"));
+    }
+    let output = common::mutastic()
+        .args([
+            "run",
+            "--format=concise",
+            "--threshold=0",
+            "--no-suggestions",
+        ])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(
+        errors.contains(
+            "note: mutastic runs no test of PricingTests.Twin: 2 files declare a private XCTest \
+             class by that name, and a run can't tell them apart \
+             (Tests/PricingTests/HandlingTests.swift, Tests/PricingTests/TwinTests.swift)"
+        ),
+        "{errors}"
+    );
+    let report = std::fs::read_to_string(sample.join(".build/mutastic/mutation.json"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let report: serde_json::Value =
+        serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
+    let handling = report["files"]["Sources/Pricing/Handling.swift"]["mutants"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no mutant in Handling.swift: {report}"));
+    assert!(!handling.is_empty(), "{report}");
+    let private = "PricingTests.HandlingCase/testAddsThree";
+    for mutant in handling {
+        assert_eq!(mutant["status"], "Killed", "{mutant}");
+        assert_eq!(mutant["killedBy"], serde_json::json!([private]), "{mutant}");
+    }
+}
+
+/// On Linux SwiftPM's test discovery skips a private XCTest class, so neither `swift test` nor
+/// mutastic runs its tests there: the run ends with a line naming each such class and its file.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_private_xctest_class_is_named_on_linux() {
+    let held = Scratch::new("private-linux").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    for (file, text) in [
+        (sample.join("Sources/Pricing/Handling.swift"), HANDLING),
+        (
+            sample.join("Tests/PricingTests/HandlingTests.swift"),
+            HANDLING_PRIVATE,
+        ),
+    ] {
+        std::fs::write(file, text).unwrap_or_else(|error| panic!("{error}"));
+    }
+    let output = common::mutastic()
+        .args([
+            "run",
+            "--format=concise",
+            "--threshold=0",
+            "--no-suggestions",
+        ])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    for class in ["HandlingCase", "Twin"] {
+        assert!(
+            errors.contains(&format!(
+                "note: swift test never runs PricingTests.{class} on Linux: SwiftPM's test \
+                 discovery skips a private XCTest class (Tests/PricingTests/HandlingTests.swift)"
+            )),
+            "{errors}"
+        );
     }
 }

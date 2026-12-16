@@ -6,6 +6,7 @@
 
 pub mod edition;
 pub mod parts;
+pub mod private_classes;
 pub mod red;
 pub mod running;
 pub mod squeeze;

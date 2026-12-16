@@ -113,7 +113,12 @@ loaded by `swiftpm-testing-helper`, which `xcode::testing_helper` runs with the 
 frameworks, private ones too, on `DYLD_FRAMEWORK_PATH`. There XCTest finds a class by its
 Objective-C runtime name, which for a class declared inside another type, or named with
 `@objc(…)`, isn't the Swift name its listing gives: `xcode::runtime_names` reads those from the
-binary's symbols, and the test is run by that name and shown by its Swift name.
+binary's symbols, and the test is run by that name and shown by its Swift name. A `private` or
+`fileprivate` class is listed with the address of the context it's private to, which moves from
+run to run; it's run by its runtime name, which has its file's discriminator, and shown without
+the address. Two private classes of a module with one name can't be told apart, so neither runs.
+On Linux SwiftPM's test discovery skips a private class, so `swift test` never runs it there.
+`run::private_classes` reads such classes from the test sources for the note a run ends with.
 
 A run that crashed is followed by crash blame, `runner::blame`: each test it left unfinished or
 never reached runs again on its own, and the one that crashes alone is the one that crashed the

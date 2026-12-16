@@ -311,3 +311,44 @@ fn a_test_in_a_nested_xctest_class_runs_by_its_listed_name() {
         assert_eq!(report.results[0].outcome, Outcome::Passed, "{display}");
     }
 }
+
+/// A test in a private XCTest class is listed with a name that's the same from run to run, and
+/// runs by the name it's listed under. The listing gives such a class with the address of the
+/// context it's private to, which moves from run to run, so selected by it none of them ran, and
+/// every mutant they reach read as one no test reaches. Two private classes by one name in two
+/// files can't be told apart, so neither is listed. macOS only, as SwiftPM's test discovery on
+/// Linux skips a private XCTest class.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_test_in_a_private_xctest_class_runs_by_its_listed_name() {
+    let (work, bundle) = built();
+    let launcher = binary::Launcher::here().unwrap_or_else(|error| panic!("{error}"));
+    let listed = binary::list(
+        &launcher,
+        bundle,
+        Library::XCTest,
+        &work.join("list-private"),
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let private = [
+        "OutcomesTests.Hidden/testHidden",
+        "OutcomesTests.FileHidden/testFileHidden",
+        "OutcomesTests.Keeper/testKeeper",
+        "OutcomesTests.Keeper.Kept/testKept",
+    ];
+    for display in private {
+        let test = listed
+            .iter()
+            .find(|test| test.display == display)
+            .unwrap_or_else(|| panic!("{display} isn't listed: {listed:?}"));
+        let report = run(&[(Library::XCTest, test.name.as_str())]);
+        assert_eq!(report.results.len(), 1, "{display}: {report:?}");
+        assert_eq!(report.results[0].test.id, test.name, "{display}");
+        assert_eq!(report.results[0].outcome, Outcome::Passed, "{display}");
+    }
+    let unstable: Vec<_> = listed
+        .iter()
+        .filter(|test| test.display.contains("unknown context") || test.display.contains("Twin"))
+        .collect();
+    assert!(unstable.is_empty(), "{unstable:?}");
+}

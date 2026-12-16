@@ -5,11 +5,18 @@
 //! Swift name, `OutcomesTests.Outer.Inner`, which `xcrun xctest -XCTest` doesn't find: selected
 //! by it, the class's tests never ran, and every mutant they reach read as one no test reaches.
 //!
+//! A `private` or `fileprivate` class is listed with the address of the context it's private to,
+//! `OutcomesTests.(unknown context at $10119b70c).Hidden`, which moves from run to run, and known
+//! to XCTest by a runtime name with its file's discriminator, `_TtC13OutcomesTestsP33_…6Hidden`,
+//! which doesn't. It's shown as `OutcomesTests.Hidden` and run by that runtime name, unless two
+//! files of a module each have a private class by that name: then which is which can't be told,
+//! and neither is run.
+//!
 //! The runtime names are the binary's own: a class's Objective-C symbol, `_OBJC_CLASS_$_<name>`,
 //! is at the address of its Swift type metadata, `$s…CN`, whose demangled form is its Swift name.
 //! `xcrun nm` lists both, and `xcrun swift-demangle` reads the second.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, Write as _};
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -20,12 +27,18 @@ const CLASS_SYMBOL: &str = "_OBJC_CLASS_$_";
 /// What `swift-demangle` writes before a type metadata symbol's type.
 const METADATA_FOR: &str = "type metadata for ";
 
+/// What a listing writes before the address of the context a private class is private to.
+const UNKNOWN_CONTEXT: &str = "(unknown context at $";
+
 /// Each XCTest class whose runtime name isn't the Swift name the listing gives it: Swift name to
 /// runtime name. A class at a module's top level, which XCTest knows by its Swift name, isn't in
-/// it.
+/// it. A private class is in `by_private_name`, by its Swift name without the context it's
+/// private to, unless another class has that name too: then it's in `ambiguous`.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct RuntimeNames {
     by_swift_name: HashMap<String, String>,
+    by_private_name: HashMap<String, String>,
+    ambiguous: HashSet<String>,
 }
 
 /// A class the binary defines: its Swift type metadata symbol, `$s13OutcomesTests5OuterC5InnerCN`,
@@ -63,8 +76,26 @@ impl RuntimeNames {
     /// given: `_TtCC6Module5Outer5Inner/testName`.
     pub fn selector(&self, test: &str) -> Option<String> {
         let (class, method) = test.rsplit_once('/')?;
-        let runtime = self.by_swift_name.get(class)?;
+        let runtime = if class.contains(UNKNOWN_CONTEXT) {
+            self.by_private_name.get(&shown(class))?
+        } else {
+            self.by_swift_name.get(class)?
+        };
         Some(format!("{runtime}/{method}"))
+    }
+
+    /// Whether `test`, as listed, is one no name selects: in a private class whose runtime name
+    /// wasn't read, or one that shares its Swift name with another private class of its module.
+    pub fn unselectable(&self, test: &str) -> bool {
+        test.contains(UNKNOWN_CONTEXT) && self.selector(test).is_none()
+    }
+
+    /// The private classes that share their Swift name with another of their module's, by that
+    /// name, `OutcomesTests.Hidden`, in order.
+    pub fn ambiguous(&self) -> Vec<&str> {
+        let mut names: Vec<&str> = self.ambiguous.iter().map(String::as_str).collect();
+        names.sort_unstable();
+        names
     }
 }
 
@@ -134,16 +165,84 @@ pub fn classes(nm: &str) -> Vec<Class> {
 /// symbol, in the same order: `type metadata for OutcomesTests.Outer.Inner`. A class XCTest knows
 /// by its Swift name is left out.
 pub fn named(classes: &[Class], demangled: &str) -> RuntimeNames {
-    let by_swift_name = classes
+    let read: Vec<(&Class, &str)> = classes
         .iter()
         .zip(demangled.lines())
-        .filter_map(|(class, line)| {
-            let swift_name = line.trim().strip_prefix(METADATA_FOR)?;
-            (printed(&class.runtime) != swift_name)
-                .then(|| (swift_name.to_owned(), class.runtime.clone()))
-        })
+        .filter_map(|(class, line)| Some((class, line.trim().strip_prefix(METADATA_FOR)?)))
         .collect();
-    RuntimeNames { by_swift_name }
+    let public: HashSet<&str> = read
+        .iter()
+        .filter(|(_, name)| !name.contains('('))
+        .map(|(_, name)| *name)
+        .collect();
+    let mut names = RuntimeNames::default();
+    for (class, demangled) in read {
+        if !demangled.contains('(') {
+            if printed(&class.runtime) != demangled {
+                names
+                    .by_swift_name
+                    .insert(demangled.to_owned(), class.runtime.clone());
+            }
+            continue;
+        }
+        let swift_name = without_discriminators(demangled);
+        if names.ambiguous.contains(&swift_name) {
+            continue;
+        }
+        if public.contains(swift_name.as_str())
+            || names.by_private_name.remove(&swift_name).is_some()
+        {
+            names.ambiguous.insert(swift_name);
+            continue;
+        }
+        names
+            .by_private_name
+            .insert(swift_name, class.runtime.clone());
+    }
+    names
+}
+
+/// A test as it's shown: as listed, but a private class's name without the context it's private
+/// to, whose address moves from run to run. `M.(unknown context at $10119b70c).Hidden/testA` is
+/// shown as `M.Hidden/testA`.
+pub fn shown(test: &str) -> String {
+    let mut shown = String::with_capacity(test.len());
+    let mut rest = test;
+    while let Some(at) = rest.find(UNKNOWN_CONTEXT) {
+        shown.push_str(&rest[..at]);
+        let after = &rest[at + UNKNOWN_CONTEXT.len()..];
+        match after.find(").") {
+            Some(end) => rest = &after[end + 2..],
+            None => {
+                rest = &rest[at..];
+                break;
+            }
+        }
+    }
+    shown.push_str(rest);
+    shown
+}
+
+/// A demangled type's name without the discriminators of the private types in it:
+/// `M.Outer.(Inner in _A844C314)` is `M.Outer.Inner`.
+fn without_discriminators(demangled: &str) -> String {
+    let mut name = String::with_capacity(demangled.len());
+    let mut rest = demangled;
+    while let Some(open) = rest.find('(') {
+        name.push_str(&rest[..open]);
+        let inside = &rest[open + 1..];
+        let Some((private, after)) = inside
+            .split_once(')')
+            .and_then(|(within, after)| Some((within.split_once(" in _")?.0, after)))
+        else {
+            rest = &rest[open..];
+            break;
+        };
+        name.push_str(private);
+        rest = after;
+    }
+    name.push_str(rest);
+    name
 }
 
 /// The name XCTest prints a class by: `Module.Class` for a class at a module's top level,
@@ -196,6 +295,62 @@ mod tests {
                 runtime: "_TtCC13OutcomesTests5Outer5Inner".to_owned(),
             }]
         );
+    }
+
+    /// A private class is listed with the address of the context it's private to, which moves
+    /// from run to run: it's shown without it, and selected by its runtime name, which is the
+    /// same from run to run.
+    #[test]
+    fn a_private_class_is_shown_by_a_stable_name_and_selected_by_its_runtime_name() {
+        let class = |metadata: &str, runtime: &str| Class {
+            metadata: metadata.to_owned(),
+            runtime: runtime.to_owned(),
+        };
+        let names = named(
+            &[
+                class("$s1M6Hidden33_A844LLCN", "_TtC1MP33_A8446Hidden"),
+                class(
+                    "$s1M5OuterC5Inner33_A844LLCN",
+                    "_TtCC1M5OuterP33_A8445Inner",
+                ),
+                class("$s1M4Same33_A844LLCN", "_TtC1MP33_A8444Same"),
+                class("$s1M4Same33_B911LLCN", "_TtC1MP33_B9114Same"),
+                class("$s1M4BothCN", "_TtC1M4Both"),
+                class("$s1M4Both33_A844LLCN", "_TtC1MP33_A8444Both"),
+            ],
+            "type metadata for M.(Hidden in _A844)\n\
+             type metadata for M.Outer.(Inner in _A844)\n\
+             type metadata for M.(Same in _A844)\n\
+             type metadata for M.(Same in _B911)\n\
+             type metadata for M.Both\n\
+             type metadata for M.(Both in _A844)\n",
+        );
+        let hidden = "M.(unknown context at $10119b70c).Hidden/testA";
+        assert_eq!(shown(hidden), "M.Hidden/testA");
+        assert_eq!(
+            names.selector(hidden).as_deref(),
+            Some("_TtC1MP33_A8446Hidden/testA")
+        );
+        assert!(!names.unselectable(hidden));
+        let inner = "M.Outer.(unknown context at $10119b7a8).Inner/testB";
+        assert_eq!(shown(inner), "M.Outer.Inner/testB");
+        assert_eq!(
+            names.selector(inner).as_deref(),
+            Some("_TtCC1M5OuterP33_A8445Inner/testB")
+        );
+        let same = "M.(unknown context at $1011).Same/testC";
+        assert_eq!(names.selector(same), None);
+        assert!(names.unselectable(same));
+        assert_eq!(names.ambiguous(), ["M.Both", "M.Same"]);
+        assert_eq!(names.selector("M.Both/testE"), None);
+        assert!(names.unselectable("M.(unknown context at $1).Both/testE"));
+        assert!(!names.unselectable("M.Visible/testD"));
+        assert_eq!(shown("M.Visible/testD"), "M.Visible/testD");
+        assert_eq!(
+            shown("M.(unknown context at $1"),
+            "M.(unknown context at $1"
+        );
+        assert_eq!(without_discriminators("M.(odd)"), "M.(odd)");
     }
 
     #[test]
