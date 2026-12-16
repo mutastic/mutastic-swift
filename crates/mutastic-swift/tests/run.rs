@@ -786,3 +786,72 @@ fn the_mutants_under_if_compiler_are_in_the_branch_that_is_built() {
         assert_eq!(mutant["status"], "Killed", "{mutant}");
     }
 }
+
+#[cfg(target_os = "macos")]
+const HANDLING_FAILS: &str = r#"
+import Pricing
+import XCTest
+
+final class HandlingCase: XCTestCase {
+  final class Inner: XCTestCase {
+    func testAddsFour() {
+      XCTAssertEqual(handling(items: 2), 6)
+    }
+  }
+}
+"#;
+
+/// A red baseline's test in a nested XCTest class is given a command that runs it alone. On
+/// macOS XCTest selects such a class by its runtime name alone, and `swift test --filter` hands it
+/// the Swift name, so the command once ran no test and passed. macOS only, as SwiftPM's test
+/// discovery on Linux can't build a package with a nested XCTest class.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_failing_test_in_a_nested_xctest_class_is_given_a_command_that_runs_it() {
+    let held = Scratch::new("nested-red").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(sample.join("Sources/Pricing/Handling.swift"), HANDLING)
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(
+        sample.join("Tests/PricingTests/HandlingTests.swift"),
+        HANDLING_FAILS,
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=concise"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.status.code(), Some(3), "{said}");
+    let alone = said
+        .lines()
+        .find(|line| line.trim_start().starts_with("swift build --build-tests"))
+        .unwrap_or_else(|| panic!("no command runs it alone: {said}"));
+    assert!(
+        alone
+            .contains("xcrun xctest -XCTest _TtCC12PricingTests12HandlingCase5Inner/testAddsFour "),
+        "{alone}"
+    );
+    let ran = Command::new("sh")
+        .args(["-c", alone])
+        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let ran = format!(
+        "{}{}",
+        String::from_utf8_lossy(&ran.stdout),
+        String::from_utf8_lossy(&ran.stderr)
+    );
+    assert!(
+        ran.contains("Executed 1 test, with 1 failure"),
+        "{alone}\n{ran}"
+    );
+}

@@ -199,7 +199,10 @@ impl Running for Swift {
                 xcode,
                 destination: &artifact.destination,
             },
-            None => red::Runner::Package { given },
+            None => red::Runner::Package {
+                given,
+                xctest_bundles: xctest_bundles(failing),
+            },
         };
         // Shown from where mutastic runs, as the other editions show it: the workspace is whole.
         let log = mutastic_core::report::files::from_here(log);
@@ -310,6 +313,25 @@ impl Running for Swift {
     fn run_ext(&self, toolchain: String, _: Option<&()>, (): &()) -> Toolchain {
         Toolchain { version: toolchain }
     }
+}
+
+/// The XCTest bundle each failing test's artifact runs, by the artifact's index, as a path in the
+/// package: `.build/debug/ShopPackageTests.xctest`. Swift Testing's artifacts and Swift Build's
+/// `-test-runner`s, which `xcrun xctest` doesn't load, aren't in it.
+fn xctest_bundles(
+    failing: &[(&Artifact, &Test, &Outcome)],
+) -> std::collections::BTreeMap<usize, std::path::PathBuf> {
+    failing
+        .iter()
+        .filter(|(artifact, _, _)| {
+            artifact.library == Library::XCTest
+                && artifact.bundle.extension().is_some_and(|e| e == "xctest")
+        })
+        .filter_map(|(artifact, test, _)| {
+            let bundle = artifact.bundle.strip_prefix(&artifact.directory).ok()?;
+            Some((test.artifact, bundle.to_path_buf()))
+        })
+        .collect()
 }
 
 #[cfg(test)]
