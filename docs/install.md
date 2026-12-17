@@ -46,8 +46,8 @@ release's `SHA256SUMS`, refuses one that doesn't match, and keeps it in
 run in an empty home, as a script or an agent sees it, without a terminal:
 
 ```text
-mutastic: this is a Swift project, so mutastic fetches its Swift edition, 1.5.4, into /Users/you/.mutastic: once
-mutastic 1.5.4 · reading the Swift project…
+mutastic: this is a Swift project, so mutastic fetches its Swift edition, 1.5.5, into /Users/you/.mutastic: once
+mutastic 1.5.5 · reading the Swift project…
 building  11 mutants in one build · 4 workers
 built     11 mutants in 6.9s · 1 round (build), none withdrawn
 coverage  3 tests on swift 6.3.3 in 60ms · 11 mutants
@@ -102,7 +102,7 @@ Check the build is the one there:
 
 <!-- output: install/version -->
 ```text
-mutastic-swift 1.5.4
+mutastic-swift 1.5.5
 ```
 
 `mutastic-swift` looks for `synsites` beside itself, following a link to it. On Linux the site
