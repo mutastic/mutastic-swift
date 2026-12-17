@@ -29,8 +29,13 @@ enum Allocations {
     #expect(dayOfWeek(0) == 3)
     var weekends = 0
     let allocated = Allocations.during {
-      for epochDay in 1...10_000 where isWeekend(epochDay) {
-        weekends += 1
+      // A `while` loop: on macOS a debug build's `for` over a range allocates as it steps.
+      var epochDay = 1
+      while epochDay <= 10_000 {
+        if isWeekend(epochDay) {
+          weekends += 1
+        }
+        epochDay += 1
       }
     }
     #expect(allocated == 0)
@@ -41,8 +46,10 @@ enum Allocations {
     #expect(dayOfWeek(20_440) == 3)
     var days = 0
     let allocated = Allocations.during {
-      for _ in 1...1_000 {
+      var call = 0
+      while call < 1_000 {
         days += dayOfWeek(20_440)
+        call += 1
       }
     }
     #expect(allocated == 0)

@@ -131,7 +131,12 @@ internal enum __mutastic {
       byte(32)
       name.withUTF8Buffer { utf8 in
         let units = utf8.count
-        for index in 0..<units { byte({unsafe}utf8[index]) }
+        // `while`, not `for` over a range: on macOS a debug build's range allocates as it steps.
+        var index = 0
+        while index < units {
+          byte({unsafe}utf8[index])
+          index += 1
+        }
       }
       byte(61)
       number(value)
@@ -219,13 +224,16 @@ internal enum __mutastic {
   static func first(_ hash: UInt64) -> Bool {
     let hash = max(hash, 1)
     var slot = Int(hash % UInt64(slots))
-    for _ in 0..<slots {
+    // `while`, not `for` over a range, as `Line.put` steps.
+    var tried = 0
+    while tried < slots {
       if {unsafe}written[slot] == hash { return false }
       if {unsafe}written[slot] == 0 {
         {unsafe}written[slot] = hash
         return true
       }
       slot = (slot + 1) % slots
+      tried += 1
     }
     return false
   }
