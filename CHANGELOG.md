@@ -8,6 +8,45 @@ newest come first.
 What's merged since the last release waits in [`changes/`](changes/), one file for each entry,
 until the next release gathers it here.
 
+## 1.5.5 (2026-12-17)
+
+A patch for Swift 6.2's `#if compiler(>=…)` branches, XCTest classes on macOS that mutastic
+selected by the wrong name, and recording that allocated in the code under test.
+
+### Fixes
+
+- **A test in an XCTest class declared inside another type runs on macOS.** XCTest on macOS finds
+  such a class only by its Objective-C runtime name, `_TtCC9ShopTests13SurchargeCase5Inner`, and
+  mutastic selected it by its Swift name, `ShopTests.SurchargeCase.Inner`, so in a SwiftPM package
+  its tests never ran and every mutant they reach read as one no test reaches. The same held for a
+  class named with `@objc(…)`. The test now runs by its runtime name and is still shown by its
+  Swift name. Xcode projects already ran it.
+- **Code under `#if compiler(>=…)` is mutated in the branch the project's Swift builds.** The site
+  finder took every toolchain for Swift 6.3, so on Swift 6.2 a `#if compiler(>=6.3)` branch got
+  mutants that no test could reach, and the `#else` branch that was built got none. It now decides
+  by the version `swift --version` names.
+- **A red baseline's test in a nested XCTest class gets a command that runs it on macOS.** XCTest
+  there selects a class declared inside another type, or named with `@objc(…)`, only by its
+  runtime name, and `swift test --filter` hands it the Swift name, so the command ran no test and
+  passed. The command now builds the tests and runs the test with `xcrun xctest -XCTest
+  '<runtime class>/<test>' <bundle>`, as proptastic's rerun line does.
+- **A test in a `private` or `fileprivate` XCTest class runs on macOS.** XCTest's listing names
+  such a class with an address that changes from run to run,
+  `ShopTests.(unknown context at $10119b70c).Hidden`, so mutastic selected nothing and every mutant
+  its tests reach read as one no test reaches. The test now runs by the class's runtime name and
+  is shown as `ShopTests.Hidden/testHidden`. A project with private XCTest classes will see more
+  mutants covered and its score change. Two private classes of one module with the same name
+  can't be told apart, so neither runs, and the run ends with a note naming them. On Linux
+  SwiftPM's test discovery skips a private XCTest class, so `swift test` never runs it there; the
+  run ends with a note naming each one.
+- **Recording a call allocates nothing in the code under test.** A test holding a hot path to no
+  allocations failed in the coverage pass, and the run stopped saying it fails without any mutant:
+  every call a recorder was in built its arguments' strings, an array of them and its line before
+  checking whether it had been seen, until 4,096 lines were written. A call is now known by a hash
+  of its numbers, and only a new one's line is written, from a buffer on the stack. The lines
+  written, and so the inputs seen, are the same. The process's first record still makes the
+  recording's flags, once.
+
 ## 1.5.4 (2026-12-12)
 
 A patch for Swift Testing's known issues. The editions share version numbers, and 1.5.2 and 1.5.3
