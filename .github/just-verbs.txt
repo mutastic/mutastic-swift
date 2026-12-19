@@ -6,6 +6,7 @@ check
 ci
 clippy
 contract
+docs-check
 fmt
 install
 justfile-check

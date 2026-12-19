@@ -94,6 +94,12 @@ audit:
 contract:
     cargo test --locked --test contract
 
+# Checks the README, CONTRIBUTING, the changelog and the files every edition has, against the
+# contract's docs requirements at its newest pin
+[group('contract')]
+docs-check:
+    sh scripts/docs-check.sh
+
 # Pins the contract at a mutastic commit or branch, main by default, for this pull request
 [group('contract')]
 pin-contract SLUG *REF:

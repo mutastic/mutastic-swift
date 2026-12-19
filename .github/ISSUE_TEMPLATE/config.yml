@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://docs.mutastic.io/swift/
+    about: Installing, running on a package or an Xcode project, and every command and option.
+  - name: Report a security problem
+    url: https://github.com/mutastic/mutastic-swift/security/advisories/new
+    about: Privately, rather than in a public issue.

@@ -1,0 +1,52 @@
+name: Bug report
+description: mutastic did something wrong, or something it shouldn't.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what it printed, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mutastic version
+      description: "`mutastic --version`, or the commit you built it from"
+      placeholder: "1.5.5"
+    validations:
+      required: true
+  - type: input
+    id: swift
+    attributes:
+      label: Swift version
+      description: "`swift --version` in the project you ran it on, and `xcodebuild -version` for an Xcode project"
+      placeholder: "Swift version 6.3.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: project
+    attributes:
+      label: What you ran it on
+      options:
+        - A SwiftPM package
+        - An Xcode project or workspace
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system
+      placeholder: "macOS 26 on Apple silicon"
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The command and its output. `--format=agent` is the most compact to paste.
+      render: text
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: A project that shows it
+      description: A link to a small package or project, or the code and test, if you can share one.
