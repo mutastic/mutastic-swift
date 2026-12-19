@@ -63,7 +63,9 @@ jobs:
           esac
           echo "mutastic-swift $version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: The notes, from CHANGELOG.md
+      # release-notes/X.Y.Z.md, then a link to CHANGELOG.md's section (RELEASING.md, "Release
+      # notes"): a tag without them stops here, before anything is built.
+      - name: The notes, from release-notes/
         if: startsWith(github.ref, 'refs/tags/v')
         run: sh scripts/changelog.sh notes "${GITHUB_REF_NAME#v}"
 
