@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use mutastic for Swift in your work, please cite it like this."
+type: software
+title: "mutastic for Swift"
+abstract: "The Swift edition of mutastic: mutation testing for SwiftPM and Xcode projects that finds out whether your tests, or your agent's, actually check anything."
+authors:
+  - family-names: Corbin
+    given-names: Brian
+repository-code: "https://github.com/mutastic/mutastic-swift"
+url: "https://mutastic.io"
+license: Apache-2.0
+keywords:
+  - mutation testing
+  - software testing
+  - swift
+references:
+  - type: software
+    title: mutastic
+    abstract: "Mutation testing that finds out whether your tests, or your agent's, actually check anything."
+    authors:
+      - family-names: Corbin
+        given-names: Brian
+    repository-code: "https://github.com/mutastic/mutastic"
+    url: "https://mutastic.io"
+    license: Apache-2.0

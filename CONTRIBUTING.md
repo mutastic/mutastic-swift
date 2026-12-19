@@ -4,6 +4,19 @@ This page is how work on the Swift edition is done, so that it reads the same as
 Java editions. To use mutastic rather than work on it, [Installing mutastic](docs/install.md) is
 the page.
 
+## Reporting a bug or asking for something
+
+Open an [issue](https://github.com/mutastic/mutastic-swift/issues/new/choose). For a bug, the form
+asks for what helps most: `mutastic --version`, `swift --version` (and `xcodebuild -version` for an
+Xcode project), whether it was a package or an Xcode project, the command and what it printed. A
+small package or project that shows the problem is best of all.
+
+For a security problem, don't open an issue: see [SECURITY.md](SECURITY.md).
+
+Everyone taking part in issues, pull requests and discussions agrees to the
+[Code of Conduct](CODE_OF_CONDUCT.md). To report a breach of it, see its
+[Enforcement](CODE_OF_CONDUCT.md#enforcement) section.
+
 ## Setting up
 
 You need:
@@ -48,6 +61,8 @@ the work can still be done without it.
 | `check` | `lint` and `test`: everything a pull request needs |
 | `ci` | What CI runs |
 | `audit` | The Rust dependencies' advisories, licences and sources, with cargo-deny |
+| `contract` | This edition against the editions' contract at its newest pin |
+| `docs-check` | The README, CONTRIBUTING, the changelog and the files every edition has, against the contract's docs requirements |
 | `sanitize address`, `sanitize thread` | The helper's tests under AddressSanitizer or ThreadSanitizer |
 | `changelog-check`, `changelog-preview` | The changelog's entries checked, and the next release's section |
 | `merge` | Merges a pull request, its message checked first |
@@ -70,6 +85,51 @@ people and agents type these words, so none goes or comes unseen.
   one a project's tests may handle themselves: swift-service-lifecycle's take it as the signal to
   shut down gracefully, and a mutant that breaks shutdown then runs until it's killed another way.
   mutastic's own runs kill with SIGKILL.
+
+## Keeping the editions level
+
+The Swift, Rust and Java editions are held to one contract, `mutastic.contract/v1`, kept in the Java
+repository at
+[`docs/public/contract/v1.json`](https://github.com/mutastic/mutastic/blob/main/docs/public/contract/v1.json).
+It holds what every edition must agree on (the command line, error codes and exit codes, help's
+layout, the summary's rows, the agent format's lines, the events' and mutation.json's key paths,
+the schemas by hash, and what each edition's docs owe), each edition's binding, `editions.swift`
+for this one, and a `differences` list: each way an edition differs, as `engine` (with a reason),
+`dated` (with an `until`) or `pending` (with an issue and a target).
+[Keeping the editions level](https://github.com/mutastic/mutastic/blob/main/CONTRIBUTING.md#keeping-the-editions-level)
+in the Java repository says how it works.
+
+- **The check** is `crates/mutastic-swift/tests/contract.rs` (`just contract`). It runs the built
+  binary on a copy of `samples/pricing`, and fails on any difference the contract doesn't record
+  for `swift`, and on a recorded one that has gone ("now matches").
+- **The docs** are checked by `just docs-check` (`scripts/docs-check.sh`): the files every edition
+  has, the README's headings, links and output, these headings, and the latest release in the
+  changelog. It runs the contract's own check, fetched at the pin.
+- **The pin.** Both read the contract at a commit of the Java repository: the newest pin in
+  [`contract/pins`](contract/pins), one file to a pull request, so no two conflict
+  ([contract/README.md](contract/README.md)). `MUTASTIC_CONTRACT=<file> just contract` checks
+  against a working copy instead, while a contract change is being written.
+- **Adding an option, or closing a gap:** change the contract in a mutastic pull request first
+  (the option, or `swift` taken out of its pending entry), then pin that merge commit in the pull
+  request that changes mutastic-swift: `just pin-contract <slug>` adds its pin, and `just contract`
+  runs the check.
+
+## The corpus
+
+The samples hold the shapes we thought of; the bugs that matter turn up in the ones people write.
+[corpus/corpus.yaml](corpus/corpus.yaml) pins the public Swift projects mutastic is checked
+against, SwiftPM packages and Xcode projects, each at a commit, with what each covers that the
+others don't and what a run on it should end with: a score, or the refusal it names. Each was
+surveyed, building and running its own tests on macOS and Linux, before the engine existed, and
+the recorded runs of some are fixtures under `crates/mutastic-swift/tests/fixtures/`.
+
+- **The run isn't built yet:** the nightly's corpus job (`.github/workflows/nightly.yml`) only
+  lists the projects it will take, each with its `expect`.
+- **Adding a project:** pick one for a shape the others don't cover, and say which in `shapes`. Pin
+  a commit, the whole hash, a release's where there is one. The header of corpus.yaml says what
+  each field means.
+- **Corpus projects are other people's code:** they're cloned, built and run in GitHub Actions
+  only. Never name a private project in the repository, a commit or a pull request.
 
 ## Pull requests
 
