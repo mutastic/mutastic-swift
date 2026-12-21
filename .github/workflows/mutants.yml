@@ -1,0 +1,123 @@
+# mutastic on the edition's own engine, crates/mutastic-swift, which is Rust: no change to it
+# merges with a mutant on its lines that its tests miss and that wasn't missed before. The crate
+# keeps a baseline of the mutants its tests missed when it was taken, in
+# crates/mutastic-swift/.mutastic/baseline.yaml, and the gate is that no miss is new:
+#
+# - A pull request, or a merge queue entry, mutates only the lines it changed and fails on a miss
+#   that isn't in the baseline (`--since` with `--fail-on-new`). A change with no mutant on its
+#   lines builds nothing and passes.
+# - By hand, `gh workflow run mutants.yml`, every mutant runs, split into shares as mutastic-rs's
+#   own run is, and the last job writes the baseline again from them (`mutastic baseline
+#   --from-shards`, or with `-f prune=true`, `--prune`), as an artifact to commit.
+#
+# A new miss is fixed with a test, or for a case that can't happen, `mutastic ignore` with a
+# reason, which is Brian's to accept. The baseline is never rewritten to take a miss in.
+#
+# The mutastic that judges is a release, installed by its installer at the version below, not one
+# built from the change: the engine here is Rust, so the Rust edition (mutastic-rs) mutates it, and
+# the Swift edition a pull request builds never judges itself. Move it forward on purpose, as a
+# newer mutastic may find what an older one didn't. One mutant runs at a time: the tests run
+# mutastic-swift on the samples and fixtures in place, with TMPDIR set to Cargo's own, so two
+# mutants at once could meet in the same folder. The jobs run in the Swift image CI's Linux job
+# pins, with Rust on top. Actions and the image are pinned to a digest: a tag can be moved.
+name: Mutants
+
+on:
+  pull_request:
+  # The merge queue: each pull request merged with main and those ahead of it, before it lands.
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+    inputs:
+      prune:
+        description: "Drop the baseline's mutants that are caught now, rather than take it anew"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  MUTASTIC_NATIVE_VERSION: 1.5.4
+  CRATE: crates/mutastic-swift
+
+# A pull request's new push cancels the run for its last one, which no one will read. Every other
+# run has a group of its own, so a run of the merge queue or by hand is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The lines a pull request or a merge queue entry changed.
+  mutants:
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    env:
+      # The image has clang, not gcc: Rust links with it.
+      CC: clang
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+    steps:
+      # Git first, so the checkout is a repository with history for --since to diff against.
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl git zstd > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: |
+          curl -fsSL https://mutastic.io/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: mutastic run "$CRATE" --edition=rust --since="$BASE" --fail-on-new --workers=1
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || format('origin/{0}', github.base_ref) }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: success() || failure()
+        with:
+          name: mutation-report-${{ github.run_attempt }}
+          path: target/mutastic/mutation.*
+          if-no-files-found: ignore
+
+  # PROBE (removed before review): how many mutants, and how long a share takes, on main's code.
+  probe:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    container:
+      image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+    env:
+      CC: clang
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl git zstd > /dev/null
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: |
+          curl -fsSL https://mutastic.io/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: mutastic mutants "$CRATE" --edition=rust > mutants.txt; tail -5 mutants.txt; wc -l mutants.txt
+      - run: nproc; free -m; df -h /
+      - run: time mutastic run "$CRATE" --edition=rust --shard=1/100 --threshold=0 --workers=1 --format=concise --progress=counter
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: probe
+          path: |
+            mutants.txt
+            target/mutastic/shares/
