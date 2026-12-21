@@ -8,7 +8,9 @@
 #   lines builds nothing and passes.
 # - By hand, `gh workflow run mutants.yml`, every mutant runs, split into shares as mutastic-rs's
 #   own run is, and the last job writes the baseline again from them (`mutastic baseline
-#   --from-shards`, or with `-f prune=true`, `--prune`), as an artifact to commit.
+#   --from-shards`, or with `-f prune=true`, `--prune`), as an artifact to commit. With
+#   `-f shares-from=<run id>`, it takes them from an earlier run's shares instead, for a last job
+#   that failed after hours of shares had passed.
 #
 # A new miss is fixed with a test, or for a case that can't happen, `mutastic ignore` with a
 # reason, which is Brian's to accept. The baseline is never rewritten to take a miss in.
@@ -40,6 +42,10 @@ on:
         description: "Drop the baseline's mutants that are caught now, rather than take it anew"
         type: boolean
         default: false
+      shares-from:
+        description: "The id of an earlier run whose shares to take the baseline from, rather than run them again"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -132,12 +138,13 @@ jobs:
       - run: /opt/mutastic/bin/mutastic --version
 
   # Every mutant, by hand, in shares, as mutastic-rs's own run is: one run is over 3,000
-  # mutants at about 40 seconds each, and each share pays the coverage pass again (24 minutes,
-  # 21 Dec 2026). 48 shares of about 64 mutants each finish in about 70 minutes, far inside
-  # GitHub's six hours, so a share with a slow stretch still fits. Twelve run at once, leaving the
-  # account's other jobs room.
+  # mutants, and each share pays the coverage pass again (about 20 minutes). 48 shares of about
+  # 64 mutants each took 35 to 70 minutes on 21 Dec 2026, far inside GitHub's six hours, so a
+  # share with a slow stretch still fits. Twelve run at once, leaving the account's other jobs
+  # room.
   share:
     needs: tool
+    if: inputs.shares-from == ''
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -180,10 +187,18 @@ jobs:
           retention-days: 7
 
   # The shares put together: the baseline taken from them, or pruned, as an artifact to commit.
+  # mutastic reads the package with cargo, so the toolchain is here too.
   baseline:
-    needs: share
+    needs: [tool, share]
+    if: >-
+      !cancelled() && needs.tool.result == 'success' && (needs.share.result == 'success'
+      || (needs.share.result == 'skipped' && inputs.shares-from != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      # To download an earlier run's shares.
+      actions: read
     container:
       image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
       options: --init
@@ -191,10 +206,17 @@ jobs:
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl git zstd > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 16 Oct 2026
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: share-*
           path: shares
+          run-id: ${{ inputs.shares-from || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /opt/mutastic
