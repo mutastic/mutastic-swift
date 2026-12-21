@@ -54,6 +54,12 @@ git commit -m "chore: take a mutastic baseline"
 Then CI runs with `--fail-on-new`. Without a baseline, it stops with exit code 2.
 `mutastic baseline --prune` drops the baseline's mutants that tests catch now.
 
+A mutant whose tests ran out of time counts as caught, but on a faster machine the same mutant may
+finish with no test failing. So the baseline also keeps the mutants that timed out when it was
+taken, under `timeouts:`, and `--fail-on-new` doesn't fail on one of them missed now. It says it
+after the verdict instead, `; 1 timed out in the baseline and is missed now: …`. `--prune` leaves
+that list as it is: delete the file and take the baseline again to renew it.
+
 ```sh
 mutastic run --fail-on-new
 ```
