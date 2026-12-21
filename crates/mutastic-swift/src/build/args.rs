@@ -27,7 +27,7 @@ static WORDS: OnceLock<Vec<String>> = OnceLock::new();
 /// The line split at its first `--`: mutastic's own, and the build's, if there is one.
 pub fn split_line(args: &[String]) -> (Vec<String>, Option<Vec<String>>) {
     match args.iter().position(|arg| arg == "--") {
-        Some(at) => (args[..at].to_vec(), Some(args[at + 1..].to_vec())),
+        Some(dash) => (args[..dash].to_vec(), Some(args[dash + 1..].to_vec())),
         None => (args.to_vec(), None),
     }
 }

@@ -269,7 +269,7 @@ fn crashed(files: &[Mutated], number: u32, signal: &str, round: usize) -> Withdr
     let site = files.iter().find_map(|file| {
         file.sites
             .iter()
-            .find(|(each, _)| number == *each)
+            .find(|(each, _)| *each == number)
             .map(|(_, site)| (file, site))
     });
     let (file, line, column) = site.map_or((PathBuf::new(), 0, 0), |(file, site)| {
