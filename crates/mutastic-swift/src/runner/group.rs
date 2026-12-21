@@ -89,9 +89,10 @@ impl Drop for Group {
             kill_group(&mut self.child);
         }
         if let Some(watcher) = &mut self.watcher {
-            // The run is over, so its watcher is no longer needed: it's reaped here, not left a
-            // zombie for each run.
-            let _ = watcher.kill();
+            // The run is over, so its watcher is told so, ends by itself, and is reaped here. It
+            // isn't killed: a killed shell leaves whatever it was running to the system's first
+            // process, which in a container is often `tail` and reaps nothing.
+            done(watcher);
             let _ = watcher.wait();
         }
     }
@@ -99,34 +100,43 @@ impl Drop for Group {
 
 /// What watches a run's process group for mutastic: once mutastic is gone, killed by a signal its
 /// handler re-raises or by SIGKILL, which no code of its own outlives, the group and its children
-/// are killed too. It ends by itself when the group does.
+/// are killed too. It waits on its stdin, a pipe only mutastic writes to: `done` there when the run
+/// is over ends it, and the pipe closing without one means mutastic is gone, as the system closes
+/// a process's pipes however it ends.
+///
+/// It starts no process while it waits. It polled once with `sleep 1`, and the `sleep` running when
+/// the watcher was killed outlived it: in a container whose first process reaps nothing, every run
+/// left one behind, over 8,000 in half an hour of mutants, until no process could start.
 /// The program `kill`, through `env`: a shell's own `kill` may not take `--` before a group.
-const WATCHER: &str = r#"mutastic=$1; group=$2
-while env kill -0 "$mutastic" 2>/dev/null && env kill -0 -- "-$group" 2>/dev/null; do sleep 1; done
-if ! env kill -0 "$mutastic" 2>/dev/null; then
-  pkill -KILL -P "$group" 2>/dev/null
-  env kill -s KILL -- "-$group" 2>/dev/null
-fi"#;
+const WATCHER: &str = r#"group=$1
+if read -r said && [ "$said" = done ]; then exit 0; fi
+pkill -KILL -P "$group" 2>/dev/null
+env kill -s KILL -- "-$group" 2>/dev/null
+exit 0"#;
+
+/// What a run's [`Group`] says to its watcher once the run is over.
+const DONE: &[u8] = b"done\n";
 
 /// A watcher for the process group `group`, in a group of its own, so a kill of either leaves the
-/// other.
+/// other. Mutastic holds its stdin; nothing else does, as `std` opens every pipe to close on exec.
 fn watch(group: u32) -> Option<Child> {
-    watch_for(std::process::id(), group)
-}
-
-/// A watcher for the group `group` on behalf of the process `mutastic`.
-fn watch_for(mutastic: u32, group: u32) -> Option<Child> {
     let mut watcher = Command::new("sh");
     watcher
         .args(["-c", WATCHER, "mutastic-watch"])
-        .arg(mutastic.to_string())
         .arg(group.to_string())
-        .stdin(Stdio::null())
+        .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut watcher, 0);
     watcher.spawn().ok()
+}
+
+/// Tells a watcher the run is over, and closes its stdin, so it ends without killing the group.
+fn done(watcher: &mut Child) {
+    if let Some(mut said) = watcher.stdin.take() {
+        let _ = std::io::Write::write_all(&mut said, DONE);
+    }
 }
 
 /// SIGKILL for every process left in the group `group`, whose first process has ended: none, for
@@ -162,37 +172,87 @@ mod tests {
     use super::*;
     use std::time::{Duration, Instant};
 
-    /// Once the process a run belongs to is gone, its watcher kills the run's group: here a
-    /// `sleep` stands in for the test process, and a process that ends in a second for mutastic.
+    /// A `sleep` in a process group of its own, standing in for a run's test process.
+    fn run_of(seconds: &str) -> Child {
+        let mut command = Command::new("sleep");
+        command.arg(seconds);
+        #[cfg(unix)]
+        std::os::unix::process::CommandExt::process_group(&mut command, 0);
+        command.spawn().unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    /// How `child` ended, once it has, waiting at most `limit`.
+    fn ended_within(child: &mut Child, limit: Duration) -> Option<ExitStatus> {
+        let deadline = Instant::now() + limit;
+        loop {
+            if let Ok(Some(status)) = child.try_wait() {
+                return Some(status);
+            }
+            if Instant::now() > deadline {
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+
+    /// The processes whose parent is `parent`, from `ps`.
+    fn children_of(parent: u32) -> Vec<u32> {
+        let listed = Command::new("ps")
+            .args(["-A", "-o", "pid=,ppid="])
+            .output()
+            .unwrap_or_else(|error| panic!("ps: {error}"));
+        String::from_utf8_lossy(&listed.stdout)
+            .lines()
+            .filter_map(|line| {
+                let mut words = line.split_whitespace();
+                let pid: u32 = words.next()?.parse().ok()?;
+                let ppid: u32 = words.next()?.parse().ok()?;
+                (ppid == parent).then_some(pid)
+            })
+            .collect()
+    }
+
+    /// Once the process a run belongs to is gone, which closes the watcher's stdin with nothing
+    /// said, its watcher kills the run's group: here a `sleep` stands in for the test process.
     #[cfg(unix)]
     #[test]
     fn a_runs_group_is_killed_once_mutastic_is_gone() {
-        let start = |seconds: &str| {
-            let mut command = Command::new("sleep");
-            command.arg(seconds);
-            std::os::unix::process::CommandExt::process_group(&mut command, 0);
-            command.spawn().unwrap_or_else(|error| panic!("{error}"))
-        };
-        let mut run = start("600");
-        let mut mutastic = start("1");
-        let mut watcher =
-            watch_for(mutastic.id(), run.id()).unwrap_or_else(|| panic!("no watcher"));
-        let _ = mutastic.wait();
-        let deadline = Instant::now() + Duration::from_secs(10);
-        let ended = loop {
-            if let Ok(Some(status)) = run.try_wait() {
-                break Some(status);
-            }
-            if Instant::now() > deadline {
-                break None;
-            }
-            std::thread::sleep(Duration::from_millis(50));
-        };
+        let mut run = run_of("600");
+        let mut watcher = watch(run.id()).unwrap_or_else(|| panic!("no watcher"));
+        drop(watcher.stdin.take());
+        let ended = ended_within(&mut run, Duration::from_secs(10));
         let _ = watcher.wait();
         if ended.is_none() {
             let _ = run.kill();
             let _ = run.wait();
         }
         assert!(ended.is_some(), "the run's group outlived mutastic");
+    }
+
+    /// A watcher starts no process while it waits, so a kill of it, or of mutastic, leaves none
+    /// to the system; told the run is over, it ends by itself and leaves the group alone.
+    #[cfg(unix)]
+    #[test]
+    fn a_watcher_waits_with_no_process_of_its_own_and_ends_when_told() {
+        let mut run = run_of("600");
+        let mut watcher = watch(run.id()).unwrap_or_else(|| panic!("no watcher"));
+        // Long enough for a watcher that polled to be in one of its polls.
+        std::thread::sleep(Duration::from_millis(1500));
+        let started = children_of(watcher.id());
+        done(&mut watcher);
+        let ended = ended_within(&mut watcher, Duration::from_secs(10));
+        let run_alive = run.try_wait().ok().flatten().is_none();
+        let _ = run.kill();
+        let _ = run.wait();
+        if ended.is_none() {
+            let _ = watcher.kill();
+            let _ = watcher.wait();
+        }
+        assert_eq!(started, Vec::<u32>::new(), "the watcher's own processes");
+        assert!(
+            ended.is_some_and(|status| status.success()),
+            "the watcher didn't end when told: {ended:?}"
+        );
+        assert!(run_alive, "the watcher killed a run that was over");
     }
 }
