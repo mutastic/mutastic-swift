@@ -86,11 +86,19 @@ jobs:
           path: target/mutastic/mutation.*
           if-no-files-found: ignore
 
-  # PROBE (removed before review): how many mutants, and how long a share takes, on main's code.
-  probe:
-    if: github.event_name == 'pull_request'
+  # Every mutant, by hand, in shares: one run is over 3,000 mutants, about 17 hours of tests on
+  # one machine, and each share pays the coverage pass again (24 minutes, 21 Dec 2026), so 12
+  # shares of about 260 each take under two hours apiece. Six run at once, leaving the account's
+  # other jobs room, as mutastic-rs's own run does.
+  share:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' && github.head_ref == 'ci/mutants-on-prs'
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     container:
       image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
     env:
@@ -100,7 +108,8 @@ jobs:
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl git zstd > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          # Main's code, while this pull request takes the first baseline.
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - id: toolchain
         run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
@@ -111,14 +120,45 @@ jobs:
       - run: |
           curl -fsSL https://mutastic.io/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - run: |
-          start=$(date +%s)
-          mutastic run "$CRATE" --edition=rust --shard=1/64 --threshold=0 --workers=1 --format=concise --progress=counter
-          echo "share took $(($(date +%s) - start))s"
+      - run: mutastic run "$CRATE" --edition=rust --shard="$SHARE"/12 --threshold=0 --workers=1 --format=concise --progress=counter
+        env:
+          SHARE: ${{ matrix.share }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: success() || failure()
         with:
-          name: probe
-          path: |
-            mutants.txt
-            target/mutastic/shares/
+          name: share-${{ matrix.share }}
+          path: target/mutastic/shares/
+          if-no-files-found: error
+          retention-days: 7
+
+  # The shares put together: the baseline taken from them, or pruned, as an artifact to commit.
+  baseline:
+    needs: share
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: share-*
+          path: shares
+      - run: |
+          curl -fsSL https://mutastic.io/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: |
+          if [ "$PRUNE" = true ]; then
+            mutastic baseline "$CRATE" --edition=rust --from-shards=shares --prune
+          else
+            rm -f "$CRATE/.mutastic/baseline.yaml"
+            mutastic baseline "$CRATE" --edition=rust --from-shards=shares
+          fi
+        env:
+          PRUNE: ${{ inputs.prune }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: baseline
+          path: ${{ env.CRATE }}/.mutastic/baseline.yaml
+          include-hidden-files: true
+          if-no-files-found: error
