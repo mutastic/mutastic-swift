@@ -1,0 +1,3245 @@
+# The mutants this project missed when its baseline was taken, written by `mutastic baseline`.
+# Commit it. A miss that isn't here is new: the gate holds only new misses. As tests
+# catch these, `mutastic baseline --prune` drops them; it never takes in new misses.
+operators: defaults
+baseline:
+  - id: m5577823c
+    at: 'at::candidates, line 50'
+    change: '`.filter(|file| file.is_file())` is left out'
+  - id: m9477c4c5
+    at: 'at::candidates, line 43'
+    change: '`path.is_absolute()` is always false'
+  - id: mcaf2880e
+    at: 'at::candidates, line 52'
+    change: '`.filter(|file| seen.insert(file.clone()))` is left out'
+  - id: m2316bae4
+    at: 'at::file, line 99'
+    change: '`sources.is_empty()` is always false'
+  - id: m79184117
+    at: 'at::nearest, line 194'
+    change: '`by_distance.sort_unstable();` is removed'
+  - id: mb081c23e
+    at: 'at::nearest, line 192'
+    change: '`by_distance.sort_by_key(|&line| (distance(line), line));` is removed'
+  - id: mb14599e3
+    at: 'at::nearest, line 190'
+    change: '`min` becomes `max`'
+  - id: mea5c828c
+    at: 'at::none, line 175'
+    change: '`nearest.len() == 1` is always false'
+  - id: m9c6d858a
+    at: 'at::on, line 144'
+    change: '`lines.at.from <= last` is always true'
+  - id: m08e4714e
+    at: 'at::span, line 120'
+    change: '`min` becomes `max`'
+  - id: m13d53705
+    at: 'at::span, line 113'
+    change: '`file.path == mutant.file` is always false'
+  - id: m29c8759d
+    at: 'at::span, line 118'
+    change: '`min` becomes `max`'
+  - id: m423bf02e
+    at: 'at::span, line 113'
+    change: '`let Some(file) = found.files.iter().find(|file| file.path == mutant.file)` is always false'
+  - id: m951b8747
+    at: 'at::span, line 121'
+    change: '`max` becomes `min`'
+  - id: mcf244308
+    at: 'at::span, line 113'
+    change: '`file.path == mutant.file` is always true'
+  - id: m12c5aee2
+    at: 'build::args::check_swift_build, line 312'
+    change: '`WITH_VALUE.contains(&name.as_str())` is always true'
+  - id: m08fda7fd
+    at: 'build::args::check_xcodebuild, line 412'
+    change: '`starts_with` becomes `ends_with`'
+  - id: mee3d390e
+    at: 'build::args::check_xcodebuild, line 412'
+    change: '`words.get(at).is_some_and(|next| !next.starts_with(''-''))` is always true'
+  - id: mf19d0960
+    at: 'build::args::conditions, line 457'
+    change: 'returns `String::new()` instead'
+  - id: m3b17517d
+    at: 'build::args::ending, line 137'
+    change: 'returns `String::new()` instead'
+  - id: ma8aabb8a
+    at: 'build::args::for_count, line 126'
+    change: 'returns `String::new()` instead'
+  - id: m7dcf7bc2
+    at: 'build::args::from_gate, line 116'
+    change: '`given.is_empty()` is always true'
+  - id: md897d5d4
+    at: 'build::args::from_gate, line 121'
+    change: '`let _ = WORDS.set(words);` is removed'
+  - id: m106317e1
+    at: 'build::args::is_setting, line 427'
+    change: '`all` becomes `any`'
+  - id: m318a473a
+    at: 'build::args::is_setting, line 424'
+    change: '`first == ''_''` is always false'
+  - id: m691ff98b
+    at: 'build::args::is_setting, line 424'
+    change: '`first == ''_''` is always true'
+  - id: m743b1fb6
+    at: 'build::args::is_setting, line 425'
+    change: '`&&` becomes `||`'
+  - id: med891c46
+    at: 'build::args::key, line 494'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m1d50797e
+    at: 'build::args::key_of, line 502'
+    change: '`?` becomes `.unwrap()`'
+  - id: m6a79e242
+    at: 'build::args::key_of, line 506'
+    change: '`message.push(0);` is removed'
+  - id: m2372e83a
+    at: 'build::args::option, line 443'
+    change: '`short.starts_with(''X'')` is always false'
+  - id: m26456dc7
+    at: 'build::args::option, line 443'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m35b2ecf7
+    at: 'build::args::option, line 442'
+    change: '`&&` becomes `||`'
+  - id: m5376e630
+    at: 'build::args::option, line 446'
+    change: '`?` becomes `.unwrap()`'
+  - id: mac4064a3
+    at: 'build::args::option, line 442'
+    change: '`starts_with` becomes `ends_with`'
+  - id: mc3ce16b3
+    at: 'build::args::option, line 447'
+    change: '`["j", "c"].contains(&letter.as_str())` is always true'
+  - id: m51afc2e5
+    at: 'build::args::random, line 556'
+    change: '`std::io::Read::read_exact(&mut source, &mut bytes).is_ok()` is always true'
+  - id: m6bb8539b
+    at: 'build::args::random, line 551'
+    change: '`hasher.update(seeded.finish().to_le_bytes());` is removed'
+  - id: m7934bc0d
+    at: 'build::args::random, line 556'
+    change: '`std::io::Read::read_exact(&mut source, &mut bytes).is_ok()` is always false'
+  - id: mc7a466c4
+    at: 'build::args::random, line 550'
+    change: '`seeded.write_u64(turn);` is removed'
+  - id: md5ba9aa9
+    at: 'build::args::random, line 548'
+    change: '`..` becomes `..=`'
+  - id: mde598b17
+    at: 'build::args::random, line 560'
+    change: 'returns `Vec::new()` instead'
+  - id: me499a9a5
+    at: 'build::args::random, line 557'
+    change: '`hasher.update(bytes);` is removed'
+  - id: m05a280a9
+    at: 'build::args::secret, line 540'
+    change: '`?` becomes `.unwrap()`'
+  - id: m2112625c
+    at: 'build::args::secret, line 534'
+    change: '`std::fs::create_dir_all(work)?;` is removed'
+  - id: m30ec25a1
+    at: 'build::args::secret, line 540'
+    change: '`?` becomes `.unwrap()`'
+  - id: m67510a4e
+    at: 'build::args::secret, line 530'
+    change: '`kept.len() == 32` is always true'
+  - id: m9d78cc37
+    at: 'build::args::secret, line 534'
+    change: '`?` becomes `.unwrap()`'
+  - id: m25c84c30
+    at: 'build::args::settle, line 63'
+    change: '`?` becomes `.unwrap()`'
+  - id: m56c26097
+    at: 'build::args::shell, line 153'
+    change: '`word.is_empty()` is always false'
+  - id: m93d4fc7b
+    at: 'build::args::split, line 203'
+    change: '`word.get_or_insert_with(String::new);` is removed'
+  - id: m1ec83482
+    at: 'build::args::with_ending, line 163'
+    change: '`ending.is_empty()` is always false'
+  - id: mb19cef6d
+    at: 'build::args::with_ending, line 163'
+    change: '`ending.is_empty()` is always true'
+  - id: mb02a7506
+    at: 'build::call::Call::of, line 67'
+    change: '`effect == "throws"` is always true'
+  - id: m38ca3f50
+    at: 'build::call::Call::probed, line 91'
+    change: '`returns == "Bool"` is always true'
+  - id: m39b69339
+    at: 'build::call::Call::probed, line 87'
+    change: 'returns `true` instead'
+  - id: mb38b98fa
+    at: 'build::call::Call::probed, line 91'
+    change: '`returns == "Bool"` is always false'
+  - id: mdb90c52d
+    at: 'build::call::Call::probed, line 88'
+    change: '`&&` becomes `||`'
+  - id: m016cab3b
+    at: 'build::call::by_values, line 240'
+    change: '`name.push_str("Result");` is removed'
+  - id: mee3da5aa
+    at: 'build::call::by_values, line 239'
+    change: '`passed.is_empty()` is always false'
+  - id: mbec2bf64
+    at: 'build::call::free_name, line 273'
+    change: '`+=` becomes `-=`'
+  - id: m4068825c
+    at: 'build::call::number, line 260'
+    change: 'returns `String::new()` instead'
+  - id: mcd4f33e1
+    at: 'build::call::number, line 259'
+    change: '`value < 0` is always false'
+  - id: md10b58ae
+    at: 'build::call::number, line 259'
+    change: '`<` becomes `<=`'
+  - id: ma8b07874
+    at: 'build::call::where_it_sits, line 214'
+    change: '`*value == 0` is always true'
+  - id: mfb89aaa9
+    at: 'build::call::where_it_sits, line 217'
+    change: '`capitalized(&edge.parameter) == parameter` is always true'
+  - id: m64a50b69
+    at: 'build::crash::at_place, line 50'
+    change: '`?` becomes `.unwrap()`'
+  - id: m671a7fa9
+    at: 'build::crash::at_place, line 51'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7f4857bf
+    at: 'build::crash::at_place, line 51'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc2d02585
+    at: 'build::crash::at_place, line 50'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc90e840e
+    at: 'build::crash::at_place, line 48'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf44cd0f6
+    at: 'build::crash::at_place, line 52'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4a4a8457
+    at: 'build::crash::compiling, line 37'
+    change: '`named.contains(&place)` is always false'
+  - id: m9e7a0541
+    at: 'build::crash::quoted_file, line 62'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma1c96363
+    at: 'build::settle::<Diagnostic as fmt::Display>::fmt, line 53'
+    change: 'returns `Ok(())` instead'
+  - id: m0c64ce60
+    at: 'build::settle::<Stalled as fmt::Display>::fmt, line 134'
+    change: 'returns `Ok(())` instead'
+  - id: m421628d4
+    at: 'build::settle::<Stalled as fmt::Display>::fmt, line 139'
+    change: 'returns `Ok(())` instead'
+  - id: ma02ee27e
+    at: 'build::settle::<Stalled as fmt::Display>::fmt, line 138'
+    change: 'returns `Ok(())` instead'
+  - id: mc165f5fe
+    at: 'build::settle::<Stalled as fmt::Display>::fmt, line 136'
+    change: 'returns `Ok(())` instead'
+  - id: md6dd3021
+    at: 'build::settle::<Stalled as fmt::Display>::fmt, line 137'
+    change: 'returns `Ok(())` instead'
+  - id: m4f4e92ce
+    at: 'build::settle::around, line 361'
+    change: '`-` becomes `+`'
+  - id: m7edecd11
+    at: 'build::settle::around, line 361'
+    change: '`min_by_key` becomes `max_by_key`'
+  - id: m092d6ad6
+    at: 'build::settle::bisect, line 256'
+    change: '`?` becomes `.unwrap()`'
+  - id: m17a0e179
+    at: 'build::settle::bisect, line 251'
+    change: 'returns `Ok(0)` instead'
+  - id: m6b2a1cce
+    at: 'build::settle::bisect, line 258'
+    change: '`still_crashes` is always false'
+  - id: m7f25fab3
+    at: 'build::settle::bisect, line 255'
+    change: '`?` becomes `.unwrap()`'
+  - id: maffe6fff
+    at: 'build::settle::bisect, line 250'
+    change: '`>=` becomes `>`'
+  - id: mf40c28ce
+    at: 'build::settle::bisect, line 257'
+    change: '`&&` becomes `||`'
+  - id: mffc0964c
+    at: 'build::settle::bisect, line 250'
+    change: '`settled.rounds >= MOST_ROUNDS` is always false'
+  - id: m33bdf8c6
+    at: 'build::settle::crashed, line 272'
+    change: '`*each == number` is always true'
+  - id: mb8fbf373
+    at: 'build::settle::crashed, line 272'
+    change: '`*each == number` is always false'
+  - id: m65726ba9
+    at: 'build::settle::diagnostic, line 443'
+    change: '`?` becomes `.unwrap()`'
+  - id: m716469cc
+    at: 'build::settle::diagnostic, line 442'
+    change: '`?` becomes `.unwrap()`'
+  - id: m90cd520f
+    at: 'build::settle::diagnostic, line 442'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb8441016
+    at: 'build::settle::diagnostic, line 443'
+    change: '`?` becomes `.unwrap()`'
+  - id: mbdc1e627
+    at: 'build::settle::diagnostic, line 444'
+    change: '`?` becomes `.unwrap()`'
+  - id: m68a32b0d
+    at: 'build::settle::offset, line 412'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7d3cbf2a
+    at: 'build::settle::offset, line 412'
+    change: '`?` becomes `.unwrap()`'
+  - id: m06ab2284
+    at: 'build::settle::same_file, line 421'
+    change: '`path == named` is always true'
+  - id: m0f1ed80d
+    at: 'build::settle::same_file, line 421'
+    change: '`path == named` is always false'
+  - id: m3672fb07
+    at: 'build::settle::same_file, line 419'
+    change: '`path == named` is always true'
+  - id: m70ad2e0c
+    at: 'build::settle::same_file, line 419'
+    change: 'returns `true` instead'
+  - id: m82258fdf
+    at: 'build::settle::same_file, line 420'
+    change: '`||` becomes `&&`'
+  - id: mcff0d3a0
+    at: 'build::settle::same_file, line 419'
+    change: '`path == named` is always false'
+  - id: m40c6ee50
+    at: 'build::settle::settle, line 162'
+    change: '`?` becomes `.unwrap()`'
+  - id: m40d914ee
+    at: 'build::settle::settle, line 187'
+    change: '`?` becomes `.unwrap()`'
+  - id: m5eaec04a
+    at: 'build::settle::settle, line 160'
+    change: '`<` becomes `<=`'
+  - id: mbd52cc7c
+    at: 'build::settle::settle, line 160'
+    change: '`settled.rounds < MOST_ROUNDS` is always true'
+  - id: m140ee8a8
+    at: 'build::settle::suspects, line 226'
+    change: '`suspects.extend(mutants.iter().map(|(number, _)| *number));` is removed'
+  - id: m199f563c
+    at: 'build::settle::suspects, line 222'
+    change: '`.filter(|(_, scope)| place.line.is_some_and(|line| lines.holds(*scope, line)))` is left out'
+  - id: m3b5a3221
+    at: 'build::settle::suspects, line 228'
+    change: '`suspects.extend(in_declaration);` is removed'
+  - id: m57c89c25
+    at: 'build::settle::suspects, line 225'
+    change: '`in_declaration.is_empty()` is always false'
+  - id: ma5a952fc
+    at: 'build::settle::suspects, line 215'
+    change: '`let Some(file) = files.iter().find(|file| same_file(&file.path, &place.file))` is always false'
+  - id: mb94fdfbb
+    at: 'build::settle::suspects, line 225'
+    change: '`in_declaration.is_empty()` is always true'
+  - id: mbd2f078c
+    at: 'build::settle::suspects, line 231'
+    change: '`suspects.is_empty()` is always true'
+  - id: mde0cb3d6
+    at: 'build::settle::tail, line 456'
+    change: 'returns `String::new()` instead'
+  - id: m32eb5d61
+    at: 'build::settle::write_live, line 311'
+    change: '`?` becomes `.unwrap()`'
+  - id: m87cd5cbb
+    at: 'build::settle::write_live, line 310'
+    change: '`std::fs::read_to_string(&file.path).ok().as_deref() != Some(written.text.as_str())` is always true'
+  - id: ma8205e15
+    at: 'build::settle::write_live, line 309'
+    change: '`?` becomes `.unwrap()`'
+  - id: m417c4f63
+    at: 'build::sites::<Unreadable as fmt::Display>::fmt, line 204'
+    change: 'returns `Ok(())` instead'
+  - id: mabdbe35f
+    at: 'build::sites::<Unreadable as fmt::Display>::fmt, line 199'
+    change: 'returns `Ok(())` instead'
+  - id: mbbb35885
+    at: 'build::sites::<Unreadable as fmt::Display>::fmt, line 197'
+    change: 'returns `Ok(())` instead'
+  - id: mc1f4ca7a
+    at: 'build::sites::<Unreadable as fmt::Display>::fmt, line 203'
+    change: 'returns `Ok(())` instead'
+  - id: meeba580f
+    at: 'build::sites::Span::holds, line 24'
+    change: '`self.start <= other.start` is always true'
+  - id: m1765a80e
+    at: 'build::sites::parameters, line 313'
+    change: '`?` becomes `.unwrap()`'
+  - id: m18d31349
+    at: 'build::sites::parameters, line 306'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: me13ebc7d
+    at: 'build::sites::parameters, line 312'
+    change: '`?` becomes `.unwrap()`'
+  - id: me993dbe7
+    at: 'build::sites::read, line 216'
+    change: '`.filter(|line| !line.trim().is_empty())` is left out'
+  - id: m9566200d
+    at: 'build::sites::read_file, line 224'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma06f592b
+    at: 'build::sites::read_file, line 241'
+    change: '`?` becomes `.unwrap()`'
+  - id: md162ba21
+    at: 'build::sites::read_file, line 236'
+    change: '`?` becomes `.unwrap()`'
+  - id: me02faf51
+    at: 'build::sites::read_file, line 237'
+    change: '`skipped.is_some()` is always true'
+  - id: mfbc34c50
+    at: 'build::sites::read_file, line 248'
+    change: '`?` becomes `.unwrap()`'
+  - id: m035a6f6e
+    at: 'build::sites::signature, line 270'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0eca3e17
+    at: 'build::sites::signature, line 258'
+    change: '`?` becomes `.unwrap()`'
+  - id: m32ba5c95
+    at: 'build::sites::signature, line 269'
+    change: '`?` becomes `.unwrap()`'
+  - id: m44790ac0
+    at: 'build::sites::signature, line 263'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4637f35a
+    at: 'build::sites::signature, line 287'
+    change: '`?` becomes `.unwrap()`'
+  - id: madb813ed
+    at: 'build::sites::signature, line 259'
+    change: '`?` becomes `.unwrap()`'
+  - id: me5d9ce9a
+    at: 'build::sites::signature, line 271'
+    change: '`?` becomes `.unwrap()`'
+  - id: m07dd8456
+    at: 'build::sites::site, line 334'
+    change: '`?` becomes `.unwrap()`'
+  - id: m1687a9b0
+    at: 'build::sites::site, line 324'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3670e4cb
+    at: 'build::sites::site, line 332'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3dcafd5b
+    at: 'build::sites::site, line 335'
+    change: '`?` becomes `.unwrap()`'
+  - id: m779965be
+    at: 'build::sites::site, line 327'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8b6ee35a
+    at: 'build::sites::site, line 342'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma869ec47
+    at: 'build::sites::site, line 328'
+    change: '`?` becomes `.unwrap()`'
+  - id: mbafb0715
+    at: 'build::sites::site, line 325'
+    change: '`?` becomes `.unwrap()`'
+  - id: md44f4da2
+    at: 'build::sites::site, line 331'
+    change: '`?` becomes `.unwrap()`'
+  - id: me165f8b5
+    at: 'build::sites::site, line 329'
+    change: '`?` becomes `.unwrap()`'
+  - id: mfb0783c7
+    at: 'build::sites::site, line 336'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0db2df13
+    at: 'build::sites::span, line 380'
+    change: '`start <= end` is always true'
+  - id: m4a9bb794
+    at: 'build::write::<Unwritable as fmt::Display>::fmt, line 45'
+    change: 'returns `Ok(())` instead'
+  - id: m5bed0bbf
+    at: 'build::write::<Unwritable as fmt::Display>::fmt, line 39'
+    change: 'returns `Ok(())` instead'
+  - id: mda161f8a
+    at: 'build::write::<Unwritable as fmt::Display>::fmt, line 47'
+    change: 'returns `Ok(())` instead'
+  - id: m546ab4f7
+    at: 'build::write::Writing<''_, ''_>::arm, line 334'
+    change: '`?` becomes `.unwrap()`'
+  - id: md50697f7
+    at: 'build::write::Writing<''_, ''_>::arm, line 327'
+    change: '`?` becomes `.unwrap()`'
+  - id: meec6d27f
+    at: 'build::write::Writing<''_, ''_>::arm, line 332'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3159078d
+    at: 'build::write::Writing<''_, ''_>::gap, line 309'
+    change: '`<=` becomes `<`'
+  - id: m89b1f07f
+    at: 'build::write::Writing<''_, ''_>::gap, line 313'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8ecb81d6
+    at: 'build::write::Writing<''_, ''_>::gap, line 320'
+    change: '`?` becomes `.unwrap()`'
+  - id: m9b8fb116
+    at: 'build::write::Writing<''_, ''_>::gap, line 311'
+    change: '`here.sort_by_key(|insert| insert.at);` is removed'
+  - id: m4cc1ce55
+    at: 'build::write::Writing<''_, ''_>::region, line 268'
+    change: '`?` becomes `.unwrap()`'
+  - id: maff2a0c6
+    at: 'build::write::Writing<''_, ''_>::region, line 285'
+    change: '`?` becomes `.unwrap()`'
+  - id: m12f55937
+    at: 'build::write::Written::arm_at, line 90'
+    change: '`<` becomes `<=`'
+  - id: m3fc7f885
+    at: 'build::write::Written::arm_at, line 91'
+    change: '`min_by_key` becomes `max_by_key`'
+  - id: m5cca6792
+    at: 'build::write::Written::arm_at, line 90'
+    change: '`<=` becomes `<`'
+  - id: mb6c6444b
+    at: 'build::write::Written::arm_at, line 91'
+    change: '`-` becomes `+`'
+  - id: m07a6e2a5
+    at: 'build::write::Written::mutant_at, line 82'
+    change: '`-` becomes `+`'
+  - id: m0db0e923
+    at: 'build::write::Written::mutant_at, line 81'
+    change: '`<` becomes `<=`'
+  - id: m6435d80c
+    at: 'build::write::Written::mutant_at, line 82'
+    change: '`min_by_key` becomes `max_by_key`'
+  - id: m411df82f
+    at: 'build::write::arms, line 213'
+    change: '`<` becomes `<=`'
+  - id: m86047cb0
+    at: 'build::write::arms, line 197'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: md4fb454f
+    at: 'build::write::arms, line 196'
+    change: '`site.arm.holds(site.change)` is always true'
+  - id: m6d18aa2b
+    at: 'build::write::innermost, line 245'
+    change: '`<` becomes `<=`'
+  - id: m150d6bbc
+    at: 'cli::<Swift as Parsing>::own, line 42'
+    change: 'returns `None` instead'
+  - id: m5fde156f
+    at: 'cli::<Swift as Parsing>::own, line 39'
+    change: '`crate::run::xcode::scheme(value);` is removed'
+  - id: m1239720d
+    at: 'cli::<Swift as Parsing>::project_dir, line 92'
+    change: '`is_project(dir)` is always true'
+  - id: m4df3be55
+    at: 'cli::<Swift as Parsing>::project_dir, line 92'
+    change: '`is_project(dir)` is always false'
+  - id: m583bc638
+    at: 'cli::<Swift as Parsing>::project_dir, line 95'
+    change: 'returns `None` instead'
+  - id: m2bda2cf6
+    at: 'cli::Line<''_>::on, line 143'
+    change: '`dir.starts_with(''<'')` is always true'
+  - id: m1a272e74
+    at: 'cli::beside, line 200'
+    change: '`typed.starts_with("./")` is always false'
+  - id: m2b4d5a81
+    at: 'cli::beside, line 195'
+    change: '`starts_with` becomes `ends_with`'
+  - id: ma0a18de1
+    at: 'cli::beside, line 188'
+    change: '`trim_end_matches` becomes `trim_start_matches`'
+  - id: mae632913
+    at: 'cli::beside, line 191'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb1e35296
+    at: 'cli::beside, line 200'
+    change: '`starts_with` becomes `ends_with`'
+  - id: mb872fc2a
+    at: 'cli::beside, line 197'
+    change: '`folders.sort();` is removed'
+  - id: mef2ce2d6
+    at: 'cli::beside, line 188'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma4543819
+    at: 'cli::dispatch, line 359'
+    change: '`RUNS_HERE` is always true'
+  - id: m6362b9cd
+    at: 'cli::enclosing, line 107'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0f245c21
+    at: 'cli::main, line 279'
+    change: '`strip_prefix` becomes `strip_suffix`'
+  - id: m6214aa50
+    at: 'cli::main, line 279'
+    change: '`trim_end` becomes `trim_start`'
+  - id: m686c3dc9
+    at: 'cli::main, line 294'
+    change: '`said.code == Code::RedBaseline` is always true'
+  - id: m744a7e57
+    at: 'cli::main, line 285'
+    change: '`code.name() == failure.code` is always false'
+  - id: mdac698b2
+    at: 'cli::main, line 285'
+    change: '`code.name() == failure.code` is always true'
+  - id: mf4412a65
+    at: 'cli::main, line 298'
+    change: '`run_failed(&arguments, &said, status);` is removed'
+  - id: m0eb27ddb
+    at: 'cli::missing, line 160'
+    change: '`path.is_absolute()` is always false'
+  - id: m792e2544
+    at: 'cli::no_project, line 244'
+    change: '`typed == "."` is always false'
+  - id: m98d77ec3
+    at: 'cli::parent_typed, line 180'
+    change: 'returns `""` instead'
+  - id: me5bfaf88
+    at: 'cli::parent_typed, line 179'
+    change: '`trim_end_matches` becomes `trim_start_matches`'
+  - id: m418c6b16
+    at: 'cli::project_there, line 225'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m7887c32a
+    at: 'cli::project_there, line 215'
+    change: '`?` becomes `.unwrap()`'
+  - id: m841ca372
+    at: 'cli::project_there, line 225'
+    change: '`typed.starts_with("./")` is always false'
+  - id: mc24d8653
+    at: 'cli::project_there, line 214'
+    change: '`?` becomes `.unwrap()`'
+  - id: me4c75815
+    at: 'cli::project_there, line 220'
+    change: '`project.join("Package.swift").is_file()` is always true'
+  - id: m116715f7
+    at: 'cli::run_failed, line 308'
+    change: '`cli::streams_events(arguments)` is always true'
+  - id: m9cecbdcc
+    at: 'cli::shown, line 117'
+    change: '`Path::new(typed).is_absolute()` is always false'
+  - id: m5e6d93d5
+    at: 'commanding::<Swift as Commanding>::build_key, line 112'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m0a5055ea
+    at: 'commanding::<Swift as Commanding>::code, line 37'
+    change: '`path.file_name() == Some("Package.swift".as_ref())` is always false'
+  - id: m1aa15562
+    at: 'commanding::<Swift as Commanding>::code, line 38'
+    change: '`path.extension() == Some("swift".as_ref())` is always true'
+  - id: ma6a566a9
+    at: 'commanding::<Swift as Commanding>::code, line 37'
+    change: '`path.file_name() == Some("Package.swift".as_ref())` is always true'
+  - id: m345e4d1e
+    at: 'commanding::<Swift as Commanding>::code_under_test, line 148'
+    change: '`hasher.update(text.as_bytes());` is removed'
+  - id: m3e8671a9
+    at: 'commanding::<Swift as Commanding>::code_under_test, line 145'
+    change: '`hasher.update(path.as_bytes());` is removed'
+  - id: m63673f1e
+    at: 'commanding::<Swift as Commanding>::code_under_test, line 150'
+    change: 'returns `String::new()` instead'
+  - id: mb45773a6
+    at: 'commanding::<Swift as Commanding>::code_under_test, line 142'
+    change: '`files.sort_unstable();` is removed'
+  - id: mb81d815a
+    at: 'commanding::<Swift as Commanding>::code_under_test, line 146'
+    change: '`hasher.update([0u8]);` is removed'
+  - id: mbe708f3a
+    at: 'commanding::<Swift as Commanding>::code_under_test, line 147'
+    change: '`hasher.update((text.len() as u64).to_le_bytes());` is removed'
+  - id: mc879e277
+    at: 'commanding::<Swift as Commanding>::ending, line 117'
+    change: 'returns `String::new()` instead'
+  - id: m16a32d21
+    at: 'commanding::<Swift as Commanding>::failing_tests, line 155'
+    change: 'returns `None` instead'
+  - id: m3f03a26d
+    at: 'commanding::<Swift as Commanding>::listed_tests, line 159'
+    change: 'returns `Vec::new()` instead'
+  - id: m0faf4ed5
+    at: 'commanding::<Swift as Commanding>::share_code, line 48'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m64a063da
+    at: 'commanding::<Swift as Commanding>::share_code, line 47'
+    change: '`conditions.is_empty()` is always true'
+  - id: m8c0b2b98
+    at: 'commanding::<Swift as Commanding>::share_code, line 47'
+    change: '`conditions.is_empty()` is always false'
+  - id: mdf11ccd0
+    at: 'commanding::<Swift as Commanding>::share_code, line 45'
+    change: '`?` becomes `.unwrap()`'
+  - id: me4e82796
+    at: 'commanding::<Swift as Commanding>::share_code, line 50'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m26b62a9a
+    at: 'commanding::<Swift as Commanding>::tool, line 123'
+    change: 'returns `String::new()` instead'
+  - id: m6de79ad0
+    at: 'commanding::<Swift as Commanding>::tool, line 124'
+    change: 'returns `String::new()` instead'
+  - id: m347870ab
+    at: 'commanding::<Swift as Commanding>::whole_run, line 72'
+    change: '`files.finished( (&found, project), result, (0, std::time::Duration::ZERO, 0), progress, );` is removed'
+  - id: m57384efb
+    at: 'commanding::<Swift as Commanding>::whole_run, line 63'
+    change: '`?` becomes `.unwrap()`'
+  - id: m6f5b893a
+    at: 'commanding::<Swift as Commanding>::whole_run, line 61'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma63ad0d4
+    at: 'commanding::<Swift as Commanding>::whole_run, line 62'
+    change: '`?` becomes `.unwrap()`'
+  - id: mcde48937
+    at: 'commanding::<Swift as Commanding>::whole_run, line 65'
+    change: '`progress(Step::FromShares { summary: &summary, mutants: results.len(), });` is removed'
+  - id: md50e830f
+    at: 'commanding::<Swift as Commanding>::whole_run, line 61'
+    change: '`shares.of(project, code)?;` is removed'
+  - id: m9287fc61
+    at: 'commanding::<Swift as Counting>::environment, line 237'
+    change: 'returns `Vec::new()` instead'
+  - id: maf1d80a8
+    at: 'commanding::<Swift as Counting>::in_count, line 244'
+    change: '`crate::build::args::from_gate();` is removed'
+  - id: m104f7255
+    at: 'commanding::<Swift as TestCode>::marked, line 202'
+    change: '`+` becomes `-`'
+  - id: m9932e1c2
+    at: 'commanding::<Swift as TestCode>::marked, line 203'
+    change: '`min` becomes `max`'
+  - id: m35241fbc
+    at: 'commanding::<Swift as TestCode>::tests, line 179'
+    change: '`*character == ''_''` is always false'
+  - id: m628bc674
+    at: 'commanding::<Swift as TestCode>::tests, line 185'
+    change: '`trim_start` becomes `trim_end`'
+  - id: m9564593b
+    at: 'commanding::<Swift as TestCode>::tests, line 181'
+    change: '`..` becomes `..=`'
+  - id: mbd207a62
+    at: 'commanding::<Swift as TestCode>::tests, line 187'
+    change: '`name.is_empty()` is always false'
+  - id: me5adcd28
+    at: 'commanding::<Swift as TestCode>::tests, line 186'
+    change: '`ends_with` becomes `starts_with`'
+  - id: m0984be16
+    at: 'commanding::body, line 225'
+    change: '`..=` becomes `..`'
+  - id: m11cc3801
+    at: 'commanding::body, line 224'
+    change: '`depth == 0` is always true'
+  - id: m36df2048
+    at: 'commanding::body, line 215'
+    change: '`let Some(open) = source[at..].find(''{'').map(|open| at + open)` is always false'
+  - id: m4f1b4abf
+    at: 'commanding::body, line 231'
+    change: 'returns `""` instead'
+  - id: m6fd10c13
+    at: 'commanding::body, line 223'
+    change: '`-=` becomes `+=`'
+  - id: m843a0b44
+    at: 'commanding::body, line 225'
+    change: 'returns `""` instead'
+  - id: maa13156d
+    at: 'commands::<Swift as Declaring>::value_meant, line 883'
+    change: 'returns `String::new()` instead'
+  - id: m621a6094
+    at: 'project::copy::Copy<''_>::directory, line 109'
+    change: '`?` becomes `.unwrap()`'
+  - id: m435fb052
+    at: 'project::copy::Copy<''_>::remove_what_the_package_lacks, line 142'
+    change: '`?` becomes `.unwrap()`'
+  - id: m6a61caa2
+    at: 'project::copy::Copy<''_>::remove_what_the_package_lacks, line 139'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma27a5c4e
+    at: 'project::copy::Copy<''_>::remove_what_the_package_lacks, line 140'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0c3a3ed6
+    at: 'project::copy::copy_link, line 172'
+    change: '`?` becomes `.unwrap()`'
+  - id: m11277e31
+    at: 'project::copy::copy_link, line 164'
+    change: '`fs::read_link(to).is_ok_and(|existing| existing == points_to)` is always false'
+  - id: m655f9658
+    at: 'project::copy::copy_link, line 169'
+    change: 'returns `Ok(())` instead'
+  - id: m7277f57c
+    at: 'project::copy::copy_link, line 165'
+    change: '`+=` becomes `-=`'
+  - id: m88ac366b
+    at: 'project::copy::copy_link, line 163'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8f62e1d8
+    at: 'project::copy::copy_link, line 169'
+    change: '`error.kind() != io::ErrorKind::NotFound` is always false'
+  - id: mb8346661
+    at: 'project::copy::copy_link, line 173'
+    change: '`+=` becomes `-=`'
+  - id: mee4c9a07
+    at: 'project::copy::copy_link, line 164'
+    change: '`existing == points_to` is always false'
+  - id: mf166b8b5
+    at: 'project::copy::copy_link, line 164'
+    change: '`existing == points_to` is always true'
+  - id: m09f902d2
+    at: 'project::copy::forget_a_moved_build, line 70'
+    change: '`?` becomes `.unwrap()`'
+  - id: m29335568
+    at: 'project::copy::forget_a_moved_build, line 67'
+    change: '`?` becomes `.unwrap()`'
+  - id: me2d9c4be
+    at: 'project::copy::forget_a_moved_build, line 69'
+    change: '`?` becomes `.unwrap()`'
+  - id: m648b5f64
+    at: 'project::package::Described::ios_only, line 84'
+    change: '`any` becomes `all`'
+  - id: m70e536c7
+    at: 'project::package::read, line 37'
+    change: '`?` becomes `.unwrap()`'
+  - id: m756e20ec
+    at: 'project::package::read, line 42'
+    change: '`output.status.success()` is always true'
+  - id: mc1bb255d
+    at: 'project::package::read, line 41'
+    change: '`?` becomes `.unwrap()`'
+  - id: me3a01858
+    at: 'project::package::read, line 49'
+    change: '`?` becomes `.unwrap()`'
+  - id: m1a33e3a8
+    at: 'project::package::swift_targets, line 121'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4bd71ab0
+    at: 'project::package::swift_targets, line 128'
+    change: '`?` becomes `.unwrap()`'
+  - id: m5bb40d31
+    at: 'project::package::swift_targets, line 119'
+    change: '`?` becomes `.unwrap()`'
+  - id: me283fe2b
+    at: 'project::package::tested, line 106'
+    change: '`kind == "test"` is always true'
+  - id: m2fa0dd47
+    at: 'project::package::tools_tmp, line 30'
+    change: 'returns `Ok(std::path::PathBuf::new())` instead'
+  - id: me4b55590
+    at: 'project::package::tools_tmp, line 29'
+    change: '`?` becomes `.unwrap()`'
+  - id: m15a474f0
+    at: 'project::xcode::Xcode::holder, line 181'
+    change: '`extension == "xcodeproj"` is always false'
+  - id: m876ae647
+    at: 'project::xcode::Xcode::holder, line 181'
+    change: '`||` becomes `&&`'
+  - id: mb8150ee7
+    at: 'project::xcode::Xcode::holder, line 181'
+    change: '`extension == "xcodeproj"` is always true'
+  - id: me30bdfe9
+    at: 'project::xcode::Xcode::holder, line 178'
+    change: '`?` becomes `.unwrap()`'
+  - id: me4e791c5
+    at: 'project::xcode::Xcode::holder, line 181'
+    change: '`extension == "xcworkspace"` is always false'
+  - id: mf01cf9c3
+    at: 'project::xcode::Xcode::holder, line 181'
+    change: '`extension == "xcworkspace"` is always true'
+  - id: mb71fbc67
+    at: 'project::xcode::Xcode::platform, line 279'
+    change: '`.filter(|platform| platform.runs_tests())` is left out'
+  - id: m1a3de1a0
+    at: 'project::xcode::Xcode::read, line 110'
+    change: '`schemes.extend(shared_schemes(opened)?);` is removed'
+  - id: m42e9fcee
+    at: 'project::xcode::Xcode::read, line 89'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4f4d3427
+    at: 'project::xcode::Xcode::read, line 109'
+    change: '`is_workspace` is always false'
+  - id: m5edcafc7
+    at: 'project::xcode::Xcode::read, line 110'
+    change: '`?` becomes `.unwrap()`'
+  - id: m6df133d6
+    at: 'project::xcode::Xcode::read, line 90'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc82977ee
+    at: 'project::xcode::Xcode::read, line 105'
+    change: '`?` becomes `.unwrap()`'
+  - id: md705510b
+    at: 'project::xcode::Xcode::read, line 106'
+    change: '`?` becomes `.unwrap()`'
+  - id: me1728f42
+    at: 'project::xcode::Xcode::read, line 112'
+    change: '`?` becomes `.unwrap()`'
+  - id: m177e64ac
+    at: 'project::xcode::Xcode::saved_by, line 206'
+    change: '`max` becomes `min`'
+  - id: mef7d0908
+    at: 'project::xcode::Xcode::target, line 191'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3f62cbca
+    at: 'project::xcode::Xcode::tested, line 295'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7ea256e0
+    at: 'project::xcode::Xcode::tested, line 300'
+    change: '`.filter(|(project, target)| seen.insert((project.to_path_buf(), target.id.clone())))` is left out'
+  - id: mb7c8bd80
+    at: 'project::xcode::Xcode::tested, line 295'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf1abf4ad
+    at: 'project::xcode::Xcode::tested, line 294'
+    change: '`?` becomes `.unwrap()`'
+  - id: m77cb01ab
+    at: 'project::xcode::Xcode::tests, line 134'
+    change: '`stem == name` is always true'
+  - id: m85809e40
+    at: 'project::xcode::Xcode::tests, line 134'
+    change: '`stem == name` is always false'
+  - id: mcb3de0fc
+    at: 'project::xcode::Xcode::tests, line 149'
+    change: '`?` becomes `.unwrap()`'
+  - id: mdfb22d41
+    at: 'project::xcode::Xcode::tests, line 164'
+    change: '`?` becomes `.unwrap()`'
+  - id: me36db7af
+    at: 'project::xcode::Xcode::tests, line 145'
+    change: '`.filter(|entry| entry.enabled)` is left out'
+  - id: m3e7b1ac1
+    at: 'project::xcode::named, line 397'
+    change: 'returns `String::new()` instead'
+  - id: md827b768
+    at: 'project::xcode::normal, line 383'
+    change: '`out.push("..");` is removed'
+  - id: m33df023f
+    at: 'project::xcode::open, line 25'
+    change: '`?` becomes `.unwrap()`'
+  - id: m9a8fcea5
+    at: 'project::xcode::open, line 27'
+    change: '`entries.sort();` is removed'
+  - id: mf82fc523
+    at: 'project::xcode::pbxproj::<Platform as fmt::Display>::fmt, line 54'
+    change: 'returns `Ok(())` instead'
+  - id: m3af7d6f6
+    at: 'project::xcode::pbxproj::Platform::deployment_setting, line 42'
+    change: 'returns `""` instead'
+  - id: m44eeb8e7
+    at: 'project::xcode::pbxproj::Platform::deployment_setting, line 40'
+    change: 'returns `""` instead'
+  - id: mca9315c0
+    at: 'project::xcode::pbxproj::Platform::deployment_setting, line 41'
+    change: 'returns `""` instead'
+  - id: md6d728dd
+    at: 'project::xcode::pbxproj::Platform::deployment_setting, line 39'
+    change: 'returns `""` instead'
+  - id: m061326ba
+    at: 'project::xcode::pbxproj::Project::read, line 259'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb3188836
+    at: 'project::xcode::pbxproj::Project::read, line 251'
+    change: '`?` becomes `.unwrap()`'
+  - id: mdab599cf
+    at: 'project::xcode::pbxproj::Project::read, line 255'
+    change: '`?` becomes `.unwrap()`'
+  - id: m10b82dcf
+    at: 'project::xcode::pbxproj::Reading<''a>::configuration, line 383'
+    change: '`?` becomes `.unwrap()`'
+  - id: m53b70d79
+    at: 'project::xcode::pbxproj::Reading<''a>::configuration, line 383'
+    change: '`?` becomes `.unwrap()`'
+  - id: m845d0809
+    at: 'project::xcode::pbxproj::Reading<''a>::configuration, line 391'
+    change: '`configuration.str("name") == Some("Debug")` is always false'
+  - id: mb581c34d
+    at: 'project::xcode::pbxproj::Reading<''a>::configuration, line 391'
+    change: '`configuration.str("name") == Some("Debug")` is always true'
+  - id: m1882656d
+    at: 'project::xcode::pbxproj::Reading<''a>::configured, line 369'
+    change: '`?` becomes `.unwrap()`'
+  - id: m6dae0538
+    at: 'project::xcode::pbxproj::Reading<''a>::configured, line 368'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf368256c
+    at: 'project::xcode::pbxproj::Reading<''a>::configured, line 361'
+    change: 'returns `BTreeMap::new()` instead'
+  - id: m87e1fe17
+    at: 'project::xcode::pbxproj::Reading<''a>::depended_on, line 526'
+    change: '`?` becomes `.unwrap()`'
+  - id: maff5db41
+    at: 'project::xcode::pbxproj::Reading<''a>::depended_on, line 526'
+    change: '`?` becomes `.unwrap()`'
+  - id: mee53e1e2
+    at: 'project::xcode::pbxproj::Reading<''a>::depended_on, line 528'
+    change: '`?` becomes `.unwrap()`'
+  - id: m5160276e
+    at: 'project::xcode::pbxproj::Reading<''a>::exceptions, line 495'
+    change: '`?` becomes `.unwrap()`'
+  - id: m9d7b35bd
+    at: 'project::xcode::pbxproj::Reading<''a>::exceptions, line 511'
+    change: '`.filter(|(is_own, _)| *is_own)` is left out'
+  - id: ma5ef0cc9
+    at: 'project::xcode::pbxproj::Reading<''a>::exceptions, line 493'
+    change: '`.filter(|(_, group)| group.str("isa") == Some("PBXFileSystemSynchronizedRootGroup"))` is left out'
+  - id: mae2d9ce5
+    at: 'project::xcode::pbxproj::Reading<''a>::exceptions, line 493'
+    change: '`group.str("isa") == Some("PBXFileSystemSynchronizedRootGroup")` is always true'
+  - id: m101ab6ea
+    at: 'project::xcode::pbxproj::Reading<''a>::new, line 323'
+    change: '`?` becomes `.unwrap()`'
+  - id: m651cdaea
+    at: 'project::xcode::pbxproj::Reading<''a>::new, line 323'
+    change: '`?` becomes `.unwrap()`'
+  - id: m49310aae
+    at: 'project::xcode::pbxproj::Reading<''a>::packages, line 544'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7d93f09b
+    at: 'project::xcode::pbxproj::Reading<''a>::packages, line 547'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8b1d70d9
+    at: 'project::xcode::pbxproj::Reading<''a>::packages, line 542'
+    change: '`?` becomes `.unwrap()`'
+  - id: m140062e0
+    at: 'project::xcode::pbxproj::Reading<''a>::path_of, line 335'
+    change: '`?` becomes `.unwrap()`'
+  - id: m53eaf787
+    at: 'project::xcode::pbxproj::Reading<''a>::path_of, line 345'
+    change: 'returns `None` instead'
+  - id: ma5a77e26
+    at: 'project::xcode::pbxproj::Reading<''a>::path_of, line 345'
+    change: '`?` becomes `.unwrap()`'
+  - id: m42213e16
+    at: 'project::xcode::pbxproj::Reading<''a>::sources, line 474'
+    change: '`.filter(|path| is_swift(path))` is left out'
+  - id: m67392487
+    at: 'project::xcode::pbxproj::Reading<''a>::sources, line 470'
+    change: '`phase.str("isa") == Some("PBXSourcesBuildPhase")` is always true'
+  - id: m78d2d5c7
+    at: 'project::xcode::pbxproj::Reading<''a>::sources, line 470'
+    change: '`.filter(|phase| phase.str("isa") == Some("PBXSourcesBuildPhase"))` is left out'
+  - id: mf9d0d682
+    at: 'project::xcode::pbxproj::Reading<''a>::sources, line 472'
+    change: '`?` becomes `.unwrap()`'
+  - id: m2cc0bc15
+    at: 'project::xcode::pbxproj::Reading<''a>::target, line 402'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8418705b
+    at: 'project::xcode::pbxproj::Reading<''a>::target, line 420'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc25b1886
+    at: 'project::xcode::pbxproj::Reading<''a>::target, line 423'
+    change: '`?` becomes `.unwrap()`'
+  - id: m376e73b4
+    at: 'project::xcode::pbxproj::Reading<''a>::tested, line 455'
+    change: '`?` becomes `.unwrap()`'
+  - id: m659253a6
+    at: 'project::xcode::pbxproj::Reading<''a>::tested, line 455'
+    change: '`*n == name` is always true'
+  - id: mfc6e406e
+    at: 'project::xcode::pbxproj::Reading<''a>::tested, line 455'
+    change: '`*n == name` is always false'
+  - id: m21945213
+    at: 'project::xcode::pbxproj::Sources::files, line 207'
+    change: '`&&` becomes `||`'
+  - id: m0402bd0c
+    at: 'project::xcode::pbxproj::XcodeVersion::of_upgrade_check, line 111'
+    change: '`?` becomes `.unwrap()`'
+  - id: m18ae5ee8
+    at: 'project::xcode::pbxproj::XcodeVersion::of_xcodebuild, line 125'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb3e2bf46
+    at: 'project::xcode::pbxproj::XcodeVersion::of_xcodebuild, line 121'
+    change: '`?` becomes `.unwrap()`'
+  - id: mfb1b2370
+    at: 'project::xcode::pbxproj::XcodeVersion::of_xcodebuild, line 125'
+    change: '`?` becomes `.unwrap()`'
+  - id: m5c418296
+    at: 'project::xcode::pbxproj::host, line 632'
+    change: '`strip_suffix` becomes `strip_prefix`'
+  - id: m869f16a7
+    at: 'project::xcode::pbxproj::host, line 633'
+    change: 'returns `None` instead'
+  - id: mc76e8dd5
+    at: 'project::xcode::pbxproj::host, line 635'
+    change: '`**name == app` is always true'
+  - id: me53c84b3
+    at: 'project::xcode::pbxproj::host, line 632'
+    change: '`?` becomes `.unwrap()`'
+  - id: mfcc945b2
+    at: 'project::xcode::pbxproj::host, line 635'
+    change: '`**name == app` is always false'
+  - id: mca300a4e
+    at: 'project::xcode::pbxproj::is_swift, line 214'
+    change: '`extension == "swift"` is always true'
+  - id: mf713480c
+    at: 'project::xcode::pbxproj::is_swift, line 213'
+    change: 'returns `true` instead'
+  - id: m6bd69d48
+    at: 'project::xcode::pbxproj::module_name, line 614'
+    change: '`c == ''_''` is always false'
+  - id: m78b7bcb6
+    at: 'project::xcode::pbxproj::walk, line 224'
+    change: '`starts_with` becomes `ends_with`'
+  - id: maea92d44
+    at: 'project::xcode::pbxproj::walk, line 224'
+    change: '`name.to_string_lossy().starts_with(''.'')` is always false'
+  - id: m3a9000aa
+    at: 'project::xcode::plan::Plan::read, line 38'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3c6b7d1e
+    at: 'project::xcode::plan::Plan::read, line 37'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4f9b0fcf
+    at: 'project::xcode::plan::Plan::read, line 36'
+    change: '`?` becomes `.unwrap()`'
+  - id: m851f829c
+    at: 'project::xcode::plan::Plan::read, line 27'
+    change: '`?` becomes `.unwrap()`'
+  - id: m83115390
+    at: 'project::xcode::plans, line 328'
+    change: '`plans.contains_key(&file)` is always false'
+  - id: mf667de32
+    at: 'project::xcode::plans, line 334'
+    change: '`?` becomes `.unwrap()`'
+  - id: mcb3de399
+    at: 'project::xcode::plist::<Error as std::fmt::Display>::fmt, line 69'
+    change: 'returns `Ok(())` instead'
+  - id: m1469e05b
+    at: 'project::xcode::plist::Reader<''_>::array, line 199'
+    change: '`?` becomes `.unwrap()`'
+  - id: m24c97dd5
+    at: 'project::xcode::plist::Reader<''_>::data, line 219'
+    change: '`byte.is_ascii_whitespace()` is always true'
+  - id: m6e430aad
+    at: 'project::xcode::plist::Reader<''_>::data, line 224'
+    change: '`digits.len() % 2 == 1` is always false'
+  - id: mae080f0e
+    at: 'project::xcode::plist::Reader<''_>::dictionary, line 180'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc2a1ecb4
+    at: 'project::xcode::plist::Reader<''_>::dictionary, line 183'
+    change: '`?` becomes `.unwrap()`'
+  - id: mfb7f7bfd
+    at: 'project::xcode::plist::Reader<''_>::dictionary, line 185'
+    change: '`?` becomes `.unwrap()`'
+  - id: m63e3af8d
+    at: 'project::xcode::plist::Reader<''_>::expect, line 154'
+    change: 'returns `Ok(())` instead'
+  - id: m82245667
+    at: 'project::xcode::plist::Reader<''_>::expect, line 150'
+    change: '`self.peek() == Some(byte)` is always true'
+  - id: mf3e1418a
+    at: 'project::xcode::plist::Reader<''_>::octal, line 138'
+    change: '`..` becomes `..=`'
+  - id: m06254b0c
+    at: 'project::xcode::plist::Reader<''_>::quoted, line 282'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4a31047a
+    at: 'project::xcode::plist::Reader<''_>::quoted, line 254'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m7b3001ec
+    at: 'project::xcode::plist::Reader<''_>::quoted, line 248'
+    change: 'returns `Ok(String::new())` instead'
+  - id: mfa7dc23e
+    at: 'project::xcode::plist::Reader<''_>::quoted, line 265'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m89fe711f
+    at: 'project::xcode::plist::Value::get, line 43'
+    change: '`?` becomes `.unwrap()`'
+  - id: m1d3a2b39
+    at: 'project::xcode::scheme::Scheme::default_plan, line 110'
+    change: '`self.plans.len() == 1` is always false'
+  - id: m6295598f
+    at: 'project::xcode::scheme::Scheme::default_plan, line 110'
+    change: '`self.plans.len() == 1` is always true'
+  - id: m6a3a081c
+    at: 'project::xcode::scheme::Scheme::read, line 73'
+    change: '`plan.attribute("default") == Some("YES")` is always true'
+  - id: m76de9fc3
+    at: 'project::xcode::scheme::Scheme::read, line 53'
+    change: '`?` becomes `.unwrap()`'
+  - id: me42087de
+    at: 'project::xcode::scheme::Scheme::read, line 72'
+    change: '`?` becomes `.unwrap()`'
+  - id: meb65e394
+    at: 'project::xcode::scheme::Scheme::read, line 85'
+    change: '`?` becomes `.unwrap()`'
+  - id: m341a3560
+    at: 'project::xcode::scheme::reference, line 118'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb829ce2c
+    at: 'project::xcode::scheme::reference, line 116'
+    change: '`?` becomes `.unwrap()`'
+  - id: m09550691
+    at: 'project::xcode::scheme::testable, line 137'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8145be3a
+    at: 'project::xcode::scheme::testable, line 135'
+    change: '`element.attribute("useTestSelectionWhitelist") == Some("YES")` is always true'
+  - id: m86d9ec8b
+    at: 'project::xcode::scheme::testable, line 140'
+    change: '`selected` is always true'
+  - id: m02da3656
+    at: 'project::xcode::shared_schemes, line 360'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3299807e
+    at: 'project::xcode::shared_schemes, line 350'
+    change: '`files.sort();` is removed'
+  - id: m99883508
+    at: 'project::xcode::shared_schemes, line 359'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc1ee79fc
+    at: 'project::xcode::shared_schemes, line 348'
+    change: '`e == "xcscheme"` is always true'
+  - id: mc79fc805
+    at: 'project::xcode::shared_schemes, line 347'
+    change: '`?` becomes `.unwrap()`'
+  - id: m6bd727ef
+    at: 'project::xcode::workspace::located, line 47'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7e558980
+    at: 'project::xcode::workspace::located, line 51'
+    change: 'returns `None` instead'
+  - id: m1ba649bb
+    at: 'project::xcode::workspace::projects, line 12'
+    change: '`root.name != "Workspace"` is always false'
+  - id: m929e42db
+    at: 'project::xcode::workspace::projects, line 13'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: me2123316
+    at: 'project::xcode::workspace::projects, line 11'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7d1f46b1
+    at: 'project::xcode::xcconfig::apply_at, line 44'
+    change: '`key.contains(''['')` is always false'
+  - id: m972cc702
+    at: 'project::xcode::xcconfig::apply_at, line 27'
+    change: '`>` becomes `>=`'
+  - id: ma98ebd5d
+    at: 'project::xcode::xcconfig::apply_at, line 44'
+    change: '`key.is_empty()` is always false'
+  - id: mb293497a
+    at: 'project::xcode::xcconfig::apply_at, line 44'
+    change: '`||` becomes `&&`'
+  - id: m1155cac2
+    at: 'project::xcode::xcconfig::include, line 59'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3c87ab43
+    at: 'project::xcode::xcconfig::include, line 56'
+    change: '`strip_prefix` becomes `strip_suffix`'
+  - id: m54223856
+    at: 'project::xcode::xcconfig::include, line 59'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb3f58006
+    at: 'project::xcode::xml::Element::children_named, line 28'
+    change: '`child.name == name` is always true'
+  - id: mf6d0bf12
+    at: 'project::xcode::xml::Element::descendants, line 35'
+    change: '`child.name == name` is always true'
+  - id: m1ed06c9a
+    at: 'project::xcode::xml::Reader<''_>::attribute, line 178'
+    change: '`self.rest().starts_with(''='')` is always true'
+  - id: m383d328f
+    at: 'project::xcode::xml::Reader<''_>::attribute, line 187'
+    change: '`*c == ''\''''` is always true'
+  - id: mc4d56303
+    at: 'project::xcode::xml::Reader<''_>::attribute, line 187'
+    change: '`*c == ''"''` is always true'
+  - id: me032077b
+    at: 'project::xcode::xml::Reader<''_>::attribute, line 174'
+    change: '`name.is_empty()` is always false'
+  - id: me4178880
+    at: 'project::xcode::xml::Reader<''_>::attribute, line 193'
+    change: '`?` becomes `.unwrap()`'
+  - id: m32c525b7
+    at: 'project::xcode::xml::Reader<''_>::close, line 159'
+    change: '`closing != name` is always false'
+  - id: m335f87e7
+    at: 'project::xcode::xml::Reader<''_>::close, line 162'
+    change: '`self.skip_space();` is removed'
+  - id: mb81703f6
+    at: 'project::xcode::xml::Reader<''_>::close, line 160'
+    change: 'returns `Ok(())` instead'
+  - id: m12b9b6e4
+    at: 'project::xcode::xml::Reader<''_>::element, line 143'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m468f6890
+    at: 'project::xcode::xml::Reader<''_>::element, line 146'
+    change: '`?` becomes `.unwrap()`'
+  - id: m72428da0
+    at: 'project::xcode::xml::Reader<''_>::element, line 127'
+    change: '`+=` becomes `-=`'
+  - id: m7b2154b3
+    at: 'project::xcode::xml::Reader<''_>::element, line 131'
+    change: '`+=` becomes `-=`'
+  - id: m85685dc4
+    at: 'project::xcode::xml::Reader<''_>::element, line 113'
+    change: '`self.rest().starts_with(''<'')` is always true'
+  - id: m8be23f65
+    at: 'project::xcode::xml::Reader<''_>::element, line 147'
+    change: '`self.rest().is_empty()` is always false'
+  - id: mb23acb40
+    at: 'project::xcode::xml::Reader<''_>::element, line 144'
+    change: '`?` becomes `.unwrap()`'
+  - id: mbb78a78e
+    at: 'project::xcode::xml::Reader<''_>::element, line 121'
+    change: '`element.name.is_empty()` is always false'
+  - id: mc084c6d3
+    at: 'project::xcode::xml::Reader<''_>::element, line 143'
+    change: '`self.rest().starts_with("<!--")` is always false'
+  - id: me17a4b7a
+    at: 'project::xcode::xml::Reader<''_>::element, line 144'
+    change: '`self.past("-->")?;` is removed'
+  - id: m276938b3
+    at: 'project::xcode::xml::Reader<''_>::error, line 67'
+    change: '`+` becomes `-`'
+  - id: mc86529b1
+    at: 'project::xcode::xml::Reader<''_>::error, line 68'
+    change: 'returns `String::new()` instead'
+  - id: m1003f017
+    at: 'project::xcode::xml::Reader<''_>::misc, line 82'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m1934f022
+    at: 'project::xcode::xml::Reader<''_>::misc, line 84'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m5147a659
+    at: 'project::xcode::xml::Reader<''_>::misc, line 82'
+    change: '`self.rest().starts_with("<!--")` is always false'
+  - id: mc04dc0b7
+    at: 'project::xcode::xml::Reader<''_>::misc, line 84'
+    change: '`self.rest().starts_with("<!")` is always false'
+  - id: mcb4d113b
+    at: 'project::xcode::xml::Reader<''_>::misc, line 83'
+    change: '`?` becomes `.unwrap()`'
+  - id: mde903f1f
+    at: 'project::xcode::xml::Reader<''_>::misc, line 85'
+    change: '`self.past(">")?;` is removed'
+  - id: mede3feb4
+    at: 'project::xcode::xml::Reader<''_>::misc, line 81'
+    change: '`?` becomes `.unwrap()`'
+  - id: mfdf3b1d8
+    at: 'project::xcode::xml::Reader<''_>::misc, line 85'
+    change: '`?` becomes `.unwrap()`'
+  - id: m82bbd7fb
+    at: 'project::xcode::xml::Reader<''_>::past, line 97'
+    change: '`?` becomes `.unwrap()`'
+  - id: m5dcce4d3
+    at: 'project::xcode::xml::parse, line 47'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb44e05a3
+    at: 'project::xcode::xml::parse, line 49'
+    change: '`?` becomes `.unwrap()`'
+  - id: m5224cf93
+    at: 'project::xcode::xml::unescaped, line 230'
+    change: '`rest = &rest[1..];` is removed'
+  - id: m644f828e
+    at: 'project::xcode::xml::unescaped, line 218'
+    change: '`strip_prefix` becomes `strip_suffix`'
+  - id: m76f4ad44
+    at: 'project::xcode::xml::unescaped, line 229'
+    change: '`out.push(''&'');` is removed'
+  - id: m1e74c66c
+    at: 'report::<Swift as Reporting>::call_shape, line 347'
+    change: '`?` becomes `.unwrap()`'
+  - id: m886fa2fd
+    at: 'report::<Swift as Reporting>::crate_name, line 264'
+    change: 'returns `""` instead'
+  - id: m4b93941a
+    at: 'report::<Swift as Reporting>::is_main, line 248'
+    change: 'returns `false` instead'
+  - id: m31e05035
+    at: 'report::<Swift as Reporting>::operator_url, line 195'
+    change: '`?` becomes `.unwrap()`'
+  - id: m334e687b
+    at: 'report::<Swift as Reporting>::prior, line 244'
+    change: '`DECIDING.contains(&operator)` is always false'
+  - id: m57b684dc
+    at: 'report::<Swift as Reporting>::prior, line 244'
+    change: '`DECIDING.contains(&operator)` is always true'
+  - id: m8a522c00
+    at: 'report::<Swift as Reporting>::prior, line 244'
+    change: 'returns `0` instead'
+  - id: mb71eb4e9
+    at: 'report::<Swift as Reporting>::prior, line 244'
+    change: 'returns `0` instead'
+  - id: m67fca8ea
+    at: 'report::<Swift as Reporting>::starting_call, line 343'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc7f9c84b
+    at: 'report::<Swift as Reporting>::starting_point, line 338'
+    change: '`?` becomes `.unwrap()`'
+  - id: m598ecf6c
+    at: 'report::<Swift as Reporting>::suggested_test, line 297'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma01686c2
+    at: 'report::<Swift as Reporting>::suggested_test, line 296'
+    change: '`?` becomes `.unwrap()`'
+  - id: m63243292
+    at: 'report::<SwiftIdioms as Idioms>::near_unsafe, line 115'
+    change: 'returns `String::new()` instead'
+  - id: m4a1494e4
+    at: 'report::called, line 387'
+    change: '`?` becomes `.unwrap()`'
+  - id: m5be1e9d3
+    at: 'report::imports_testing, line 381'
+    change: '`pair[0] == "import"` is always true'
+  - id: me6f06fc4
+    at: 'report::imports_testing, line 376'
+    change: '`trim_start` becomes `trim_end`'
+  - id: m188dc9ca
+    at: 'report::places::Places<''a>::place, line 45'
+    change: '`?` becomes `.unwrap()`'
+  - id: m421093c7
+    at: 'report::places::Places<''a>::place, line 47'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7edc3fd3
+    at: 'report::places::Places<''a>::place, line 47'
+    change: 'returns `None` instead'
+  - id: mac425557
+    at: 'report::places::add, line 93'
+    change: '`file["schema"].as_u64() != Some(SCHEMA)` is always false'
+  - id: m09af3cec
+    at: 'report::places::declared_as, line 56'
+    change: '`test.is_empty()` is always false'
+  - id: m2a0b4392
+    at: 'report::places::declared_as, line 56'
+    change: '`module.is_empty()` is always false'
+  - id: m83c6b1fc
+    at: 'report::places::declared_as, line 56'
+    change: '`||` becomes `&&`'
+  - id: mc4a7eae2
+    at: 'report::places::index, line 70'
+    change: '`target.sources.is_empty()` is always true'
+  - id: md2bdcefa
+    at: 'report::places::index, line 70'
+    change: '`target.sources.is_empty()` is always false'
+  - id: mfa8435a3
+    at: 'run::edition::Toolchain::compiler_version, line 132'
+    change: '`trim_end_matches` becomes `trim_start_matches`'
+  - id: m3059dd8e
+    at: 'run::edition::Toolchain::new_enough, line 92'
+    change: '`?` becomes `.unwrap()`'
+  - id: mcfa36d15
+    at: 'run::edition::Toolchain::new_enough, line 93'
+    change: '`?` becomes `.unwrap()`'
+  - id: m733ebf7e
+    at: 'run::edition::beside, line 54'
+    change: '`?` becomes `.unwrap()`'
+  - id: m2f482801
+    at: 'run::edition::listed, line 143'
+    change: '`named.pop();` is removed'
+  - id: m4fb0da65
+    at: 'run::edition::listed, line 144'
+    change: '`named.push(module);` is removed'
+  - id: mc2ee689d
+    at: 'run::edition::listed, line 147'
+    change: '`.filter(|name| !name.is_empty())` is left out'
+  - id: m70470929
+    at: 'run::edition::synsites, line 44'
+    change: 'returns `PathBuf::new()` instead'
+  - id: mdd71f66f
+    at: 'run::parts::<Parts as parts::SiteFinder<Swift>>::find, line 138'
+    change: '`command.args(["--compiler-version", version]);` is removed'
+  - id: mec810e7e
+    at: 'run::parts::<Parts as parts::SiteFinder<Swift>>::find, line 154'
+    change: '`twins::mark(&mut found.mutants, DEFAULTS, STRONGER);` is removed'
+  - id: m1984ee9c
+    at: 'run::parts::<Parts as parts::TestRunner>::list, line 1048'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: m9eceafb8
+    at: 'run::parts::<Parts as parts::TestRunner>::list, line 1044'
+    change: '`let Some((artifact, xcode)) = artifacts .first() .and_then(|artifact| Some((artifact, artifact.xcode.as_ref()?)))` is always false'
+  - id: maa418f86
+    at: 'run::parts::<Parts as parts::TestRunner>::list, line 1058'
+    change: '`?` becomes `.unwrap()`'
+  - id: m1f504a58
+    at: 'run::parts::<Parts as parts::TestRunner>::run, line 1120'
+    change: '`let _ = std::fs::remove_dir_all(&scratch);` is removed'
+  - id: m694219d4
+    at: 'run::parts::<Parts as parts::TestRunner>::run, line 1098'
+    change: '`.filter(|test| !test.starts_with("--"))` is left out'
+  - id: m1fbdefd3
+    at: 'run::parts::Parts::build_recording, line 636'
+    change: '`copy::forget_a_moved_build(&copy) .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;` is removed'
+  - id: m2acfd858
+    at: 'run::parts::Parts::build_recording, line 679'
+    change: '`-` becomes `+`'
+  - id: m5593e616
+    at: 'run::parts::Parts::build_recording, line 665'
+    change: '`bundles.is_empty()` is always false'
+  - id: m74addedd
+    at: 'run::parts::Parts::build_recording, line 639'
+    change: '`?` becomes `.unwrap()`'
+  - id: m822edf5f
+    at: 'run::parts::Parts::build_recording, line 645'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb60938c0
+    at: 'run::parts::Parts::build_recording, line 637'
+    change: '`?` becomes `.unwrap()`'
+  - id: mbe06aac4
+    at: 'run::parts::Parts::build_recording, line 654'
+    change: '`progress(Building { step: "build", round, units: files.len(), last: "", });` is removed'
+  - id: mc3edbdda
+    at: 'run::parts::Parts::build_recording, line 664'
+    change: '`?` becomes `.unwrap()`'
+  - id: me72f5bf5
+    at: 'run::parts::Parts::build_recording, line 649'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf6c8fdb1
+    at: 'run::parts::add_file, line 172'
+    change: '`inactive > 0` is always false'
+  - id: m18e3a17d
+    at: 'run::parts::as_site, line 978'
+    change: '`mutant.caret.end <= closure.end` is always false'
+  - id: m314d4762
+    at: 'run::parts::as_site, line 978'
+    change: '`closure.start <= mutant.caret.start` is always false'
+  - id: m52f7a526
+    at: 'run::parts::as_site, line 978'
+    change: '`<=` becomes `<`'
+  - id: m7e42e937
+    at: 'run::parts::as_site, line 978'
+    change: '`closure.start <= mutant.caret.start` is always true'
+  - id: m9ad29a72
+    at: 'run::parts::as_site, line 978'
+    change: '`.filter(|closure| closure.start <= mutant.caret.start && mutant.caret.end <= closure.end)` is left out'
+  - id: mad1f84f4
+    at: 'run::parts::as_site, line 978'
+    change: '`&&` becomes `||`'
+  - id: mb5fb9e9a
+    at: 'run::parts::as_site, line 978'
+    change: '`mutant.caret.end <= closure.end` is always true'
+  - id: md7772e7a
+    at: 'run::parts::as_site, line 979'
+    change: '`-` becomes `+`'
+  - id: mde113217
+    at: 'run::parts::as_site, line 978'
+    change: '`<=` becomes `<`'
+  - id: m069bb8a5
+    at: 'run::parts::beside_xcode, line 704'
+    change: '`described.tests == 0` is always true'
+  - id: m1136b64a
+    at: 'run::parts::beside_xcode, line 704'
+    change: '`described.ios_only()` is always false'
+  - id: m3a890fc2
+    at: 'run::parts::beside_xcode, line 698'
+    change: '`has_xcode` is always false'
+  - id: m48a4320b
+    at: 'run::parts::beside_xcode, line 707'
+    change: 'returns `None` instead'
+  - id: m4d497b5d
+    at: 'run::parts::beside_xcode, line 705'
+    change: 'returns `None` instead'
+  - id: m65485cb0
+    at: 'run::parts::beside_xcode, line 700'
+    change: '`crate::run::xcode::has_tests(workspace)` is always true'
+  - id: m9c670b01
+    at: 'run::parts::beside_xcode, line 698'
+    change: '`has_xcode` is always true'
+  - id: maa51dbb3
+    at: 'run::parts::beside_xcode, line 700'
+    change: '`crate::run::xcode::has_tests(workspace)` is always false'
+  - id: mbb116b6d
+    at: 'run::parts::beside_xcode, line 704'
+    change: '`||` becomes `&&`'
+  - id: mbceb2316
+    at: 'run::parts::beside_xcode, line 699'
+    change: '`crate::run::xcode::build_system().is_some()` is always true'
+  - id: mbdfd9b65
+    at: 'run::parts::beside_xcode, line 704'
+    change: '`described.ios_only()` is always true'
+  - id: mc208356a
+    at: 'run::parts::beside_xcode, line 699'
+    change: '`crate::run::xcode::build_system().is_some()` is always false'
+  - id: me7e6a0f6
+    at: 'run::parts::beside_xcode, line 704'
+    change: '`described.tests == 0` is always false'
+  - id: mf98d6ae5
+    at: 'run::parts::beside_xcode, line 699'
+    change: '`||` becomes `&&`'
+  - id: mff760a26
+    at: 'run::parts::beside_xcode, line 700'
+    change: '`||` becomes `&&`'
+  - id: m2bd4afc5
+    at: 'run::parts::build_copy, line 1025'
+    change: '`?` becomes `.unwrap()`'
+  - id: mcdcd48f8
+    at: 'run::parts::build_copy, line 1029'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7bd81144
+    at: 'run::parts::build_probing, line 1014'
+    change: '`built.output.contains(probe::FILE)` is always true'
+  - id: m9a650d43
+    at: 'run::parts::build_probing, line 1018'
+    change: '`let _ = std::fs::remove_file(file);` is removed'
+  - id: mad366c1a
+    at: 'run::parts::build_probing, line 1013'
+    change: '`?` becomes `.unwrap()`'
+  - id: mbcbb87a5
+    at: 'run::parts::build_probing, line 1014'
+    change: '`built.output.contains(probe::FILE)` is always false'
+  - id: md1dae90e
+    at: 'run::parts::build_probing, line 1014'
+    change: '`built.passed` is always true'
+  - id: m172b4454
+    at: 'run::parts::change, line 427'
+    change: '`before.starts_with(''!'')` is always true'
+  - id: m2252d57b
+    at: 'run::parts::change, line 427'
+    change: '`before.starts_with(''!'')` is always false'
+  - id: m4af24577
+    at: 'run::parts::change, line 427'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m62f9c5de
+    at: 'run::parts::change, line 427'
+    change: '`||` becomes `&&`'
+  - id: m7c95a456
+    at: 'run::parts::change, line 427'
+    change: '`after.starts_with(''!'')` is always true'
+  - id: m9f9e59f1
+    at: 'run::parts::change, line 427'
+    change: '`starts_with` becomes `ends_with`'
+  - id: md6d5ece1
+    at: 'run::parts::claimed, line 401'
+    change: '`edited(&range, &with) != arms` is always true'
+  - id: mf102868e
+    at: 'run::parts::claimed, line 401'
+    change: '`&&` becomes `||`'
+  - id: m34f31bdf
+    at: 'run::parts::comparison_sides, line 489'
+    change: '`condition.contains("||")` is always false'
+  - id: mee2b9fe9
+    at: 'run::parts::comparison_sides, line 495'
+    change: '`&&` becomes `||`'
+  - id: mb03ed57d
+    at: 'run::parts::differs, line 460'
+    change: 'returns `String::new()` instead'
+  - id: mb1295991
+    at: 'run::parts::differs, line 459'
+    change: 'returns `String::new()` instead'
+  - id: m54804759
+    at: 'run::parts::function_for, line 264'
+    change: '`closures.contains(&range)` is always false'
+  - id: m8c46c096
+    at: 'run::parts::function_for, line 265'
+    change: '`closures.push(range);` is removed'
+  - id: mbc7b90fe
+    at: 'run::parts::function_for, line 261'
+    change: '`let Some(closure) = site.closure` is always false'
+  - id: mbdafe314
+    at: 'run::parts::function_for, line 228'
+    change: '`function.file == path` is always true'
+  - id: mf2cc7730
+    at: 'run::parts::function_for, line 264'
+    change: '`closures.contains(&range)` is always true'
+  - id: m2964fec3
+    at: 'run::parts::left_side, line 520'
+    change: '`-=` becomes `+=`'
+  - id: m30081d2e
+    at: 'run::parts::left_side, line 514'
+    change: '`in_string = character != ''"'';` is removed'
+  - id: m5dc92ea7
+    at: 'run::parts::left_side, line 520'
+    change: '`depth > 0` is always false'
+  - id: m6b6a4492
+    at: 'run::parts::left_side, line 513'
+    change: '`in_string` is always false'
+  - id: m7d2161cd
+    at: 'run::parts::left_side, line 512'
+    change: '`.rev()` is left out'
+  - id: m93a02013
+    at: 'run::parts::left_side, line 523'
+    change: '`depth == 0` is always true'
+  - id: maecf6c82
+    at: 'run::parts::left_side, line 514'
+    change: '`character != ''"''` is always true'
+  - id: mc346ce62
+    at: 'run::parts::operands, line 472'
+    change: '`site.operator == "mutastic/remove-conditional"` is always true'
+  - id: m172ad37b
+    at: 'run::parts::outcome, line 1177'
+    change: '`crashed` is always false'
+  - id: m3c8f42a6
+    at: 'run::parts::outcome, line 1154'
+    change: '`.filter(|result| !matches!(result.outcome, TestOutcome::Skipped { .. }))` is left out'
+  - id: m5336356f
+    at: 'run::parts::outcome, line 1175'
+    change: '`>` becomes `>=`'
+  - id: mb9e8a6e6
+    at: 'run::parts::outcome, line 1175'
+    change: '`started > 0` is always true'
+  - id: mc600cda1
+    at: 'run::parts::outcome, line 1175'
+    change: '`started > 0` is always false'
+  - id: m0e243b06
+    at: 'run::parts::probes, line 898'
+    change: '`.filter(|function| probed.insert(function.ordinal))` is left out'
+  - id: m3dda2f27
+    at: 'run::parts::probes, line 897'
+    change: '`.filter(|function| modules.contains(&function.module))` is left out'
+  - id: m67935316
+    at: 'run::parts::probes, line 885'
+    change: '`.filter(|module| { project .ext .targets .iter() .any(|mutated| &mutated.name == *module) })` is left out'
+  - id: me363eecf
+    at: 'run::parts::probes, line 890'
+    change: '`&mutated.name == *module` is always true'
+  - id: me79ed22e
+    at: 'run::parts::probes, line 890'
+    change: '`any` becomes `all`'
+  - id: mf55406d3
+    at: 'run::parts::probes, line 904'
+    change: '`calls.is_empty()` is always false'
+  - id: m55e61821
+    at: 'run::parts::read_project, line 96'
+    change: '`has_package` is always true'
+  - id: m83c7bd1f
+    at: 'run::parts::read_project, line 104'
+    change: '`let Some(chosen) = beside_xcode(dir, &workspace, &described, has_xcode)` is always false'
+  - id: mf06f1ae2
+    at: 'run::parts::read_project, line 96'
+    change: '`has_package` is always false'
+  - id: m2e9e035f
+    at: 'run::parts::right_side, line 538'
+    change: '`in_string` is always false'
+  - id: m5a0d94a8
+    at: 'run::parts::right_side, line 548'
+    change: '`saturating_sub` becomes `saturating_add`'
+  - id: m7e13b78d
+    at: 'run::parts::right_side, line 542'
+    change: '`any` becomes `all`'
+  - id: m9b0dbfc2
+    at: 'run::parts::right_side, line 543'
+    change: 'returns `""` instead'
+  - id: mbfe564f2
+    at: 'run::parts::right_side, line 542'
+    change: '`starts_with` becomes `ends_with`'
+  - id: mc41bc2d8
+    at: 'run::parts::right_side, line 539'
+    change: '`character != ''"''` is always false'
+  - id: mcc4d569a
+    at: 'run::parts::right_side, line 542'
+    change: '`depth == 0` is always true'
+  - id: mcf4139e2
+    at: 'run::parts::right_side, line 538'
+    change: '`in_string` is always true'
+  - id: md0baf773
+    at: 'run::parts::right_side, line 539'
+    change: '`in_string = character != ''"'';` is removed'
+  - id: me630f804
+    at: 'run::parts::right_side, line 542'
+    change: '`depth == 0` is always false'
+  - id: mf1fbbc88
+    at: 'run::parts::right_side, line 539'
+    change: '`character != ''"''` is always true'
+  - id: mfa4fd81b
+    at: 'run::parts::right_side, line 542'
+    change: '`RIGHT_EDGES.iter().any(|edge| after[at..].starts_with(edge))` is always false'
+  - id: m9f2ddd5f
+    at: 'run::parts::rounds, line 783'
+    change: '`w.round == round` is always true'
+  - id: ma89fd0bb
+    at: 'run::parts::rounds, line 786'
+    change: '`round == settled.rounds` is always false'
+  - id: mb34d3d2c
+    at: 'run::parts::rounds, line 793'
+    change: '`w.blamed == settle::Blamed::InItsScope` is always true'
+  - id: mc40b0da1
+    at: 'run::parts::rounds, line 786'
+    change: '`round == settled.rounds` is always true'
+  - id: mdb034ac7
+    at: 'run::parts::rounds, line 793'
+    change: '`w.blamed == settle::Blamed::InItsScope` is always false'
+  - id: mf427b13a
+    at: 'run::parts::rounds, line 783'
+    change: '`w.round == round` is always false'
+  - id: m4bd7ba0e
+    at: 'run::parts::stalled_build, line 741'
+    change: '`cfg!(target_os = "linux")` is always false'
+  - id: m538fe383
+    at: 'run::parts::stalled_build, line 741'
+    change: '`cfg!(target_os = "linux")` is always true'
+  - id: mb6a8a3a7
+    at: 'run::parts::stalled_build, line 738'
+    change: '`let Some(module) = missing` is always false'
+  - id: m0e5ce7a1
+    at: 'run::parts::test_place, line 281'
+    change: '`min` becomes `max`'
+  - id: m14eab2c5
+    at: 'run::parts::test_place, line 281'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3376b108
+    at: 'run::parts::without_runtime, line 562'
+    change: '`out.push_str(&rest[..at]);` is removed'
+  - id: mb9ea97cc
+    at: 'run::parts::without_runtime, line 575'
+    change: 'returns `String::new()` instead'
+  - id: me5160601
+    at: 'run::parts::without_runtime, line 574'
+    change: '`out.push_str(&rest[at..]);` is removed'
+  - id: mbd0088cc
+    at: 'run::parts::write_probes, line 862'
+    change: '`?` becomes `.unwrap()`'
+  - id: mcd249556
+    at: 'run::parts::write_probes, line 865'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: mf8d39dd5
+    at: 'run::parts::write_probes, line 863'
+    change: '`written.push(file);` is removed'
+  - id: m02268960
+    at: 'run::private_classes::declaration, line 197'
+    change: '`&&` becomes `||`'
+  - id: m2207307d
+    at: 'run::private_classes::declaration, line 198'
+    change: '`c == ''_''` is always false'
+  - id: m3103c03e
+    at: 'run::private_classes::declaration, line 195'
+    change: '`words[at] == "class"` is always true'
+  - id: m44a97406
+    at: 'run::private_classes::declaration, line 189'
+    change: '`?` becomes `.unwrap()`'
+  - id: m59b92431
+    at: 'run::private_classes::declaration, line 196'
+    change: '`&&` becomes `||`'
+  - id: m88264f73
+    at: 'run::private_classes::declaration, line 178'
+    change: '`before .iter() .all(|word| modifiers.contains(word) || word.starts_with(''@''))` is always true'
+  - id: mb8ff30f9
+    at: 'run::private_classes::declaration, line 188'
+    change: '`c == ''_''` is always true'
+  - id: mb938c137
+    at: 'run::private_classes::declaration, line 161'
+    change: '`c == ''{''` is always false'
+  - id: mb998a653
+    at: 'run::private_classes::declaration, line 204'
+    change: '`words[at] == "extension"` is always false'
+  - id: mbf6272a6
+    at: 'run::private_classes::declaration, line 198'
+    change: '`c == ''.''` is always false'
+  - id: mc829da13
+    at: 'run::private_classes::declaration, line 190'
+    change: '`["func", "var", "let", "subscript", "init"].contains(&name)` is always false'
+  - id: mce938d96
+    at: 'run::private_classes::declaration, line 180'
+    change: '`starts_with` becomes `ends_with`'
+  - id: md0af5b60
+    at: 'run::private_classes::declaration, line 180'
+    change: '`all` becomes `any`'
+  - id: meecbcad6
+    at: 'run::private_classes::declaration, line 188'
+    change: '`c == ''_''` is always false'
+  - id: mf77a533c
+    at: 'run::private_classes::declaration, line 196'
+    change: '`trim_start` becomes `trim_end`'
+  - id: mf8f64c1a
+    at: 'run::private_classes::declaration, line 184'
+    change: '`?` becomes `.unwrap()`'
+  - id: me620fd9e
+    at: 'run::private_classes::declared, line 120'
+    change: '`.rev()` is left out'
+  - id: mb83db4d5
+    at: 'run::private_classes::note, line 30'
+    change: '`project.ext.xcode.is_some()` is always false'
+  - id: m176634c4
+    at: 'run::red::Runner<''_>::alone, line 76'
+    change: '`opened.extension().is_some_and(|e| e == "xcworkspace")` is always false'
+  - id: m5baa78f5
+    at: 'run::red::Runner<''_>::alone, line 76'
+    change: '`e == "xcworkspace"` is always false'
+  - id: m9a3c5b0c
+    at: 'run::red::Runner<''_>::alone, line 71'
+    change: '`*given == "."` is always true'
+  - id: m3a6689f9
+    at: 'run::red::failing_tests, line 238'
+    change: '`?` becomes `.unwrap()`'
+  - id: m46221a34
+    at: 'run::red::failing_tests, line 234'
+    change: '`?` becomes `.unwrap()`'
+  - id: m72d55d1b
+    at: 'run::red::failing_tests, line 231'
+    change: '`?` becomes `.unwrap()`'
+  - id: m2be90bf4
+    at: 'run::red::issue, line 188'
+    change: '`rest.starts_with(''/'')` is always true'
+  - id: m950279d7
+    at: 'run::red::issue, line 185'
+    change: '`?` becomes `.unwrap()`'
+  - id: m75df60c7
+    at: 'run::red::listed, line 252'
+    change: '`.filter(|test| !test.is_empty())` is left out'
+  - id: mb0ee1962
+    at: 'run::red::message, line 139'
+    change: '`outcome.failure.as_deref() == Some("crash")` is always false'
+  - id: m63894575
+    at: 'run::red::way_past, line 221'
+    change: '`max` becomes `min`'
+  - id: mdf52baae
+    at: 'run::red::way_past, line 224'
+    change: 'returns `String::new()` instead'
+  - id: m409c49b7
+    at: 'run::running::<Swift as Running>::caught, line 288'
+    change: '`origin == "assertion"` is always false'
+  - id: m5a6b5c5d
+    at: 'run::running::<Swift as Running>::names, line 136'
+    change: '`let Some((artifact, xcode)) = artifacts .first() .and_then(|artifact| Some((artifact, artifact.xcode.as_ref()?)))` is always false'
+  - id: m6e058153
+    at: 'run::running::<Swift as Running>::names, line 140'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc74907e6
+    at: 'run::running::<Swift as Running>::names, line 147'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc1b8deaf
+    at: 'run::running::<Swift as Running>::rank, line 240'
+    change: 'returns `1` instead'
+  - id: mf118242c
+    at: 'run::running::<Swift as Running>::rank, line 241'
+    change: 'returns `0` instead'
+  - id: mbbfb7ab0
+    at: 'run::running::<Swift as Running>::rule_paths, line 128'
+    change: 'returns `Vec::new()` instead'
+  - id: m26333166
+    at: 'run::running::<Swift as Running>::test_threads, line 234'
+    change: 'returns `0` instead'
+  - id: mb43169b1
+    at: 'run::running::<Tty as Terminal>::asked, line 58'
+    change: 'returns `false` instead'
+  - id: m07c71f78
+    at: 'run::running::<Tty as Terminal>::listen_for_signals, line 52'
+    change: '`tastic_terminal::listen_for_signals();` is removed'
+  - id: m565e2fd4
+    at: 'run::running::<Tty as Terminal>::listening, line 43'
+    change: 'returns `false` instead'
+  - id: m08a086dc
+    at: 'run::running::<Tty as Terminal>::stopping, line 55'
+    change: 'returns `false` instead'
+  - id: m3e9aa6f5
+    at: 'run::running::<Tty as Terminal>::stopping, line 55'
+    change: 'returns `true` instead'
+  - id: m96021f40
+    at: 'run::running::<Tty as Terminal>::tab_progress, line 46'
+    change: 'returns `true` instead'
+  - id: mb4212f2e
+    at: 'run::running::<Tty as Terminal>::tab_progress, line 46'
+    change: 'returns `false` instead'
+  - id: m6534e199
+    at: 'run::running::<Tty as Terminal>::tab_shown, line 49'
+    change: '`tastic_terminal::tab_shown(shown);` is removed'
+  - id: md864673d
+    at: 'run::running::<Tty as Terminal>::width, line 61'
+    change: 'returns `None` instead'
+  - id: m1f197d01
+    at: 'run::running::xctest_bundles, line 328'
+    change: '`e == "xctest"` is always true'
+  - id: m45ef4ca9
+    at: 'run::running::xctest_bundles, line 327'
+    change: '`artifact.library == Library::XCTest` is always false'
+  - id: m51aad83b
+    at: 'run::running::xctest_bundles, line 328'
+    change: '`e == "xctest"` is always false'
+  - id: m8b61d304
+    at: 'run::running::xctest_bundles, line 324'
+    change: 'returns `std::collections::BTreeMap::new()` instead'
+  - id: me4d8e435
+    at: 'run::running::xctest_bundles, line 331'
+    change: '`?` becomes `.unwrap()`'
+  - id: m31be351a
+    at: 'run::squeeze::closes, line 151'
+    change: '`<=` becomes `<`'
+  - id: m8612c8db
+    at: 'run::squeeze::closes, line 145'
+    change: '`open.regex` is always false'
+  - id: md67e936c
+    at: 'run::squeeze::closes, line 152'
+    change: '`all` becomes `any`'
+  - id: m2af9ea01
+    at: 'run::squeeze::escape, line 136'
+    change: '`&&` becomes `||`'
+  - id: m61e0d310
+    at: 'run::squeeze::escape, line 136'
+    change: '`chars[after] == ''(''` is always true'
+  - id: m79cfb424
+    at: 'run::squeeze::escape, line 131'
+    change: '`*c == ''#''` is always true'
+  - id: m7ab87c9b
+    at: 'run::squeeze::escape, line 128'
+    change: '`open.regex` is always false'
+  - id: mb81e4298
+    at: 'run::squeeze::escape, line 128'
+    change: '`open.regex` is always true'
+  - id: mc1522b25
+    at: 'run::squeeze::escape, line 131'
+    change: '`*c == ''#''` is always false'
+  - id: mf02227aa
+    at: 'run::squeeze::escape, line 136'
+    change: '`open.regex` is always false'
+  - id: m5624226f
+    at: 'run::squeeze::interpolation, line 171'
+    change: '`depth == 0` is always true'
+  - id: md649a0c8
+    at: 'run::squeeze::interpolation, line 162'
+    change: '`let Some(open) = literal_open(chars, i)` is always false'
+  - id: m3ff303b3
+    at: 'run::squeeze::literal, line 106'
+    change: '`open.regex` is always true'
+  - id: m5b0a3ea2
+    at: 'run::squeeze::literal, line 106'
+    change: '`open.regex` is always false'
+  - id: m2e50d4bf
+    at: 'run::squeeze::literal_open, line 85'
+    change: '`>` becomes `>=`'
+  - id: m564d5288
+    at: 'run::squeeze::literal_open, line 95'
+    change: '`+` becomes `-`'
+  - id: mc7a9e19b
+    at: 'run::squeeze::literal_open, line 85'
+    change: '`hashes > 0` is always true'
+  - id: me14fa6d2
+    at: 'run::squeeze::literal_open, line 95'
+    change: '`starts_with` becomes `ends_with`'
+  - id: mebd2679f
+    at: 'run::squeeze::literal_open, line 98'
+    change: '`three` is always false'
+  - id: m8c04a662
+    at: 'run::squeeze::squeezed, line 19'
+    change: '`out.is_empty()` is always false'
+  - id: md1cc0e17
+    at: 'run::squeeze::trivia, line 43'
+    change: '`*c == ''\n''` is always false'
+  - id: m9d0a12e2
+    at: 'run::suggest::<SwiftNumbers as Numbers>::literal, line 50'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb454c01f
+    at: 'run::suggest::<SwiftNumbers as Numbers>::literal, line 49'
+    change: '`?` becomes `.unwrap()`'
+  - id: me64f3768
+    at: 'run::suggest::<SwiftNumbers as Numbers>::literal, line 51'
+    change: '`?` becomes `.unwrap()`'
+  - id: meabdcaa6
+    at: 'run::suggest::<SwiftNumbers as Numbers>::literal, line 43'
+    change: '`strip_prefix` becomes `strip_suffix`'
+  - id: m0788abf5
+    at: 'run::suggest::Suggestions<''a>::new, line 112'
+    change: '`probes.is_empty()` is always false'
+  - id: m806ea17e
+    at: 'run::suggest::Suggestions<''a>::new, line 92'
+    change: '`options.suggestions` is always true'
+  - id: mce000941
+    at: 'run::suggest::Suggestions<''a>::new, line 116'
+    change: '`?` becomes `.unwrap()`'
+  - id: mdbfc4769
+    at: 'run::suggest::Suggestions<''a>::new, line 95'
+    change: '`project.ext.xcode.is_some()` is always false'
+  - id: m2302ae06
+    at: 'run::suggest::Suggestions<''a>::run, line 165'
+    change: '`active.is_none()` is always true'
+  - id: m625e3bf5
+    at: 'run::suggest::Suggestions<''a>::run, line 166'
+    change: '`environment.push((PROBE_TWICE.into(), "1".into()));` is removed'
+  - id: ma15bef42
+    at: 'run::suggest::Suggestions<''a>::run, line 165'
+    change: '`active.is_none()` is always false'
+  - id: ma905d3a4
+    at: 'run::suggest::Suggestions<''a>::run, line 192'
+    change: 'returns `false` instead'
+  - id: mcdfcc397
+    at: 'run::suggest::Suggestions<''a>::run, line 195'
+    change: 'returns `true` instead'
+  - id: md65b56d3
+    at: 'run::suggest::Suggestions<''a>::run, line 195'
+    change: 'returns `false` instead'
+  - id: mdc249550
+    at: 'run::suggest::Suggestions<''a>::run, line 191'
+    change: '`let _ = std::fs::remove_dir_all(&scratch);` is removed'
+  - id: mec5d6c4e
+    at: 'run::suggest::Suggestions<''a>::run, line 192'
+    change: 'returns `true` instead'
+  - id: mf6e14e3e
+    at: 'run::suggest::Suggestions<''a>::run, line 161'
+    change: '`let _ = std::fs::remove_file(output);` is removed'
+  - id: m6d259710
+    at: 'run::suggest::Suggestions<''a>::suggest, line 134'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7c43563b
+    at: 'run::suggest::Suggestions<''a>::suggest, line 134'
+    change: '`?` becomes `.unwrap()`'
+  - id: m896c120b
+    at: 'run::suggest::Suggestions<''a>::suggest, line 128'
+    change: '`matches!(result.status, Status::Survived | Status::NoCoverage)` is always true'
+  - id: ma9d3d885
+    at: 'run::suggest::Suggestions<''a>::suggest, line 144'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb321b68c
+    at: 'run::suggest::Suggestions<''a>::suggest, line 146'
+    change: '`?` becomes `.unwrap()`'
+  - id: m11529a41
+    at: 'run::suggest::ordinal_of, line 267'
+    change: '`probe::is_probe(name)` is always true'
+  - id: m45930e16
+    at: 'run::suggest::ordinal_of, line 271'
+    change: '`?` becomes `.unwrap()`'
+  - id: md69d5ac2
+    at: 'run::suggest::ordinal_of, line 270'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0a67d8f9
+    at: 'run::suggest::through_binary, line 238'
+    change: '`?` becomes `.unwrap()`'
+  - id: m45739737
+    at: 'run::suggest::through_binary, line 230'
+    change: '`.filter(|artifact| artifact.library == Library::SwiftTesting)` is left out'
+  - id: madf63ae0
+    at: 'run::suggest::through_binary, line 230'
+    change: '`artifact.library == Library::SwiftTesting` is always true'
+  - id: m04441fd5
+    at: 'run::suggest::through_xcode, line 255'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3c108d25
+    at: 'run::suggest::through_xcode, line 257'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb9cf9b7b
+    at: 'run::suggest::through_xcode, line 262'
+    change: 'returns `None` instead'
+  - id: me3db8635
+    at: 'run::suggest::through_xcode, line 256'
+    change: '`?` becomes `.unwrap()`'
+  - id: md839c821
+    at: 'run::tools_here, line 46'
+    change: 'returns `Ok(())` instead'
+  - id: m50bc86df
+    at: 'run::xcode::XcodeRun::module, line 134'
+    change: '`target == name` is always false'
+  - id: ma5deacc5
+    at: 'run::xcode::XcodeRun::module, line 134'
+    change: '`target == name` is always true'
+  - id: m126dc5e1
+    at: 'run::xcode::asked, line 81'
+    change: 'returns `None` instead'
+  - id: me629bdbe
+    at: 'run::xcode::both, line 63'
+    change: '`?` becomes `.unwrap()`'
+  - id: mdf857bce
+    at: 'run::xcode::build_system, line 43'
+    change: 'returns `None` instead'
+  - id: m1c3050f5
+    at: 'run::xcode::has_tests, line 55'
+    change: 'returns `true` instead'
+  - id: m5bc5c619
+    at: 'run::xcode::has_tests, line 52'
+    change: 'returns `true` instead'
+  - id: ma3f1bb5e
+    at: 'run::xcode::has_tests, line 57'
+    change: 'returns `true` instead'
+  - id: mb8698157
+    at: 'run::xcode::has_tests, line 57'
+    change: 'returns `false` instead'
+  - id: mf2794d19
+    at: 'run::xcode::has_tests, line 51'
+    change: '`let Some(opened) = xcode::open(workspace)` is always false'
+  - id: m2a10d78d
+    at: 'run::xcode::read, line 145'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0e103da7
+    at: 'run::xcode::read_opened, line 162'
+    change: '`.filter(|target| !target.sources.is_empty())` is left out'
+  - id: mdaf590f7
+    at: 'run::xcode::read_opened, line 150'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4d9c9ddc
+    at: 'run::xcode::scheme, line 76'
+    change: '`let _ = SCHEME.set(name.to_owned());` is removed'
+  - id: m1f9ad304
+    at: 'run::xcode::set_build_system, line 37'
+    change: '`let _ = BUILD_SYSTEM.set(chosen);` is removed'
+  - id: mf7477534
+    at: 'run::xcode::set_build_system, line 32'
+    change: 'returns `Ok(())` instead'
+  - id: m6cb66665
+    at: 'run::xcode::test_targets, line 233'
+    change: '`?` becomes `.unwrap()`'
+  - id: m73e83f66
+    at: 'run::xcode::test_targets, line 243'
+    change: '`.filter(|target| !target.sources.is_empty())` is left out'
+  - id: m76d8a90f
+    at: 'run::xcode::test_targets, line 232'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb7e0a5f0
+    at: 'run::xcode::test_targets, line 233'
+    change: '`?` becomes `.unwrap()`'
+  - id: m6b63b7e6
+    at: 'run::xcode::unchosen_failure, line 277'
+    change: '`candidates.is_empty()` is always false'
+  - id: mee8a78f0
+    at: 'run::xcode::unchosen_failure, line 277'
+    change: '`candidates.is_empty()` is always true'
+  - id: m596a492d
+    at: 'run::xcode_parts::Probed::failed_in, line 157'
+    change: '`any` becomes `all`'
+  - id: m04c592dc
+    at: 'run::xcode_parts::batch, line 622'
+    change: '`ran.report.timed_out` is always true'
+  - id: m0e87fb29
+    at: 'run::xcode_parts::batch, line 610'
+    change: '`let _ = std::fs::create_dir_all(&artifact.scratch);` is removed'
+  - id: m12ac6e75
+    at: 'run::xcode_parts::batch, line 643'
+    change: '`ran.report.results.is_empty()` is always true'
+  - id: m226b07ef
+    at: 'run::xcode_parts::batch, line 601'
+    change: '`took.len() < 2` is always true'
+  - id: m28d49605
+    at: 'run::xcode_parts::batch, line 611'
+    change: '`let _ = std::fs::remove_file(&record);` is removed'
+  - id: m4d43dae9
+    at: 'run::xcode_parts::batch, line 623'
+    change: '`ran.report.results.is_empty()` is always true'
+  - id: m4e9f1ee8
+    at: 'run::xcode_parts::batch, line 616'
+    change: '`max` becomes `min`'
+  - id: m5c548a07
+    at: 'run::xcode_parts::batch, line 616'
+    change: '`*` becomes `/`'
+  - id: m66db340b
+    at: 'run::xcode_parts::batch, line 613'
+    change: '`environment.push(("MUTASTIC_RECORD".into(), record.as_os_str().to_owned()));` is removed'
+  - id: m79e9f8be
+    at: 'run::xcode_parts::batch, line 627'
+    change: '`log_batch( artifact, &format!( "{class}\t{} tests\t{:.1}s of {:.1}s for the tests + {:.1}s to launch\t{said}", took.len(), started.elapsed().as_secs_f64(), limit.as_secs_f64(), allowance().as_secs_f64() ), );` is removed'
+  - id: m92308ea3
+    at: 'run::xcode_parts::batch, line 639'
+    change: '`/` becomes `*`'
+  - id: m988973b9
+    at: 'run::xcode_parts::batch, line 623'
+    change: '`ran.report.results.is_empty()` is always false'
+  - id: m9b8e99f5
+    at: 'run::xcode_parts::batch, line 640'
+    change: '`batch(artifact, xcode, class, first, tests);` is removed'
+  - id: ma1fb0bcc
+    at: 'run::xcode_parts::batch, line 653'
+    change: '`tests.push((result.test.id, served));` is removed'
+  - id: ma84247f9
+    at: 'run::xcode_parts::batch, line 622'
+    change: '`ran.report.timed_out` is always false'
+  - id: mb5b406fb
+    at: 'run::xcode_parts::batch, line 638'
+    change: '`ran.report.timed_out` is always true'
+  - id: mbc0903e9
+    at: 'run::xcode_parts::batch, line 601'
+    change: '`took.len() < 2` is always false'
+  - id: mbcd2a2c1
+    at: 'run::xcode_parts::batch, line 638'
+    change: '`ran.report.timed_out` is always false'
+  - id: mceca58be
+    at: 'run::xcode_parts::batch, line 601'
+    change: '`<` becomes `<=`'
+  - id: md494d305
+    at: 'run::xcode_parts::batch, line 641'
+    change: '`batch(artifact, xcode, class, second, tests);` is removed'
+  - id: md6c5cd79
+    at: 'run::xcode_parts::batch, line 643'
+    change: '`ran.report.results.is_empty()` is always false'
+  - id: me76164c1
+    at: 'run::xcode_parts::batch, line 620'
+    change: '`let _ = std::fs::remove_file(&record);` is removed'
+  - id: m04816433
+    at: 'run::xcode_parts::build, line 46'
+    change: '`copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE]) .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;` is removed'
+  - id: m05df5e45
+    at: 'run::xcode_parts::build, line 72'
+    change: '`built.passed` is always true'
+  - id: m31a6a8f9
+    at: 'run::xcode_parts::build, line 47'
+    change: '`?` becomes `.unwrap()`'
+  - id: m46bf5a80
+    at: 'run::xcode_parts::build, line 50'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4b6e2b96
+    at: 'run::xcode_parts::build, line 72'
+    change: '`any` becomes `all`'
+  - id: m4eaad0de
+    at: 'run::xcode_parts::build, line 72'
+    change: '`probes.iter().any(|probe| probe.failed_in(&built.output))` is always true'
+  - id: m55dde4bf
+    at: 'run::xcode_parts::build, line 84'
+    change: '`?` becomes `.unwrap()`'
+  - id: m607865f6
+    at: 'run::xcode_parts::build, line 65'
+    change: '`progress(Building { step: "build-for-testing", round, units: project.ext.targets.len(), last: "", });` is removed'
+  - id: m6b0eb1b9
+    at: 'run::xcode_parts::build, line 81'
+    change: '`?` becomes `.unwrap()`'
+  - id: m72889fb3
+    at: 'run::xcode_parts::build, line 77'
+    change: '`std::fs::write(&probe.path, &probe.original)?;` is removed'
+  - id: m893220e3
+    at: 'run::xcode_parts::build, line 64'
+    change: '`+=` becomes `-=`'
+  - id: m9fb3a978
+    at: 'run::xcode_parts::build, line 77'
+    change: '`?` becomes `.unwrap()`'
+  - id: mbb35507b
+    at: 'run::xcode_parts::build, line 71'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc7f43292
+    at: 'run::xcode_parts::build, line 51'
+    change: '`?` becomes `.unwrap()`'
+  - id: mcff869d7
+    at: 'run::xcode_parts::build, line 98'
+    change: '`-` becomes `+`'
+  - id: mda8f3fe0
+    at: 'run::xcode_parts::build, line 72'
+    change: '`||` becomes `&&`'
+  - id: mdfa265b2
+    at: 'run::xcode_parts::build, line 72'
+    change: '`probes.iter().any(|probe| probe.failed_in(&built.output))` is always false'
+  - id: me12e2cc2
+    at: 'run::xcode_parts::build, line 49'
+    change: '`with_runtime(project, found, &copy, &mut files)?;` is removed'
+  - id: meb40dd55
+    at: 'run::xcode_parts::build, line 72'
+    change: '`built.passed` is always false'
+  - id: mff154439
+    at: 'run::xcode_parts::build, line 49'
+    change: '`?` becomes `.unwrap()`'
+  - id: m77c28629
+    at: 'run::xcode_parts::class_run, line 585'
+    change: '`batch(artifact, xcode, class, &took, &mut tests);` is removed'
+  - id: m862957be
+    at: 'run::xcode_parts::class_run, line 580'
+    change: '`starts_with` becomes `ends_with`'
+  - id: mc1a09b21
+    at: 'run::xcode_parts::class_run, line 580'
+    change: '`.filter(|(id, _)| id.starts_with(&prefix))` is left out'
+  - id: mdc876b3a
+    at: 'run::xcode_parts::derived_data, line 110'
+    change: 'returns `PathBuf::new()` instead'
+  - id: m0dfcc89a
+    at: 'run::xcode_parts::destination, line 217'
+    change: '`?` becomes `.unwrap()`'
+  - id: m55d086d1
+    at: 'run::xcode_parts::destination, line 210'
+    change: '`?` becomes `.unwrap()`'
+  - id: med33a906
+    at: 'run::xcode_parts::failed_build, line 232'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0cec81ec
+    at: 'run::xcode_parts::from_its_class, line 536'
+    change: '`let Some((_, cell)) = classes.iter().find(|(name, _)| *name == key)` is always false'
+  - id: m1dc35dad
+    at: 'run::xcode_parts::from_its_class, line 545'
+    change: '`id == test` is always false'
+  - id: m22921714
+    at: 'run::xcode_parts::from_its_class, line 567'
+    change: 'returns `None` instead'
+  - id: m286f6a33
+    at: 'run::xcode_parts::from_its_class, line 545'
+    change: '`?` becomes `.unwrap()`'
+  - id: m2ad79f87
+    at: 'run::xcode_parts::from_its_class, line 530'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3a56dd7f
+    at: 'run::xcode_parts::from_its_class, line 554'
+    change: '`let Some(file) = file` is always false'
+  - id: m82e45a48
+    at: 'run::xcode_parts::from_its_class, line 555'
+    change: '`?` becomes `.unwrap()`'
+  - id: mae9c3704
+    at: 'run::xcode_parts::from_its_class, line 536'
+    change: '`*name == key` is always false'
+  - id: mb75003e5
+    at: 'run::xcode_parts::from_its_class, line 551'
+    change: '`first` is always true'
+  - id: mb97937a9
+    at: 'run::xcode_parts::from_its_class, line 536'
+    change: '`*name == key` is always true'
+  - id: mc6596154
+    at: 'run::xcode_parts::from_its_class, line 555'
+    change: '`std::fs::write(file, served.reached.as_str()).ok()?;` is removed'
+  - id: md58c4950
+    at: 'run::xcode_parts::from_its_class, line 545'
+    change: '`id == test` is always true'
+  - id: mebb1f281
+    at: 'run::xcode_parts::from_its_class, line 551'
+    change: '`first` is always false'
+  - id: mebdc6e6e
+    at: 'run::xcode_parts::from_its_class, line 540'
+    change: '`classes.push((key, cell.clone()));` is removed'
+  - id: m51603f5c
+    at: 'run::xcode_parts::judge, line 486'
+    change: '`result.outcome == crate::runner::Outcome::Crashed` is always true'
+  - id: m9932475b
+    at: 'run::xcode_parts::judge, line 486'
+    change: '`any` becomes `all`'
+  - id: md46d3d24
+    at: 'run::xcode_parts::judge, line 489'
+    change: '`crashed` is always false'
+  - id: md616a4bf
+    at: 'run::xcode_parts::judge, line 486'
+    change: '`result.outcome == crate::runner::Outcome::Crashed` is always false'
+  - id: mdcd91e4c
+    at: 'run::xcode_parts::judge, line 489'
+    change: '`crashed` is always true'
+  - id: m03627152
+    at: 'run::xcode_parts::launch, line 452'
+    change: '`let _ = std::fs::create_dir_all(&scratch);` is removed'
+  - id: m63b64bc8
+    at: 'run::xcode_parts::launch, line 466'
+    change: '`let _ = std::fs::remove_dir_all(&scratch);` is removed'
+  - id: m8b6ab86d
+    at: 'run::xcode_parts::launch, line 465'
+    change: '`+` becomes `-`'
+  - id: m06779740
+    at: 'run::xcode_parts::list, line 338'
+    change: '`listed.run.is_empty()` is always true'
+  - id: m6570fa06
+    at: 'run::xcode_parts::list, line 337'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8d402da9
+    at: 'run::xcode_parts::list, line 339'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: me2525a59
+    at: 'run::xcode_parts::list, line 344'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: mf1aed995
+    at: 'run::xcode_parts::list, line 338'
+    change: '`listed.run.is_empty()` is always false'
+  - id: m029990d3
+    at: 'run::xcode_parts::listed, line 290'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0d007355
+    at: 'run::xcode_parts::listed, line 309'
+    change: '`launched_in(started.elapsed().saturating_sub(tests_took(&ran.report)));` is removed'
+  - id: m219b7ccb
+    at: 'run::xcode_parts::listed, line 291'
+    change: '`ran.report.timed_out` is always true'
+  - id: m3df74513
+    at: 'run::xcode_parts::listed, line 277'
+    change: '`*path == artifact.bundle` is always true'
+  - id: m42ccc60e
+    at: 'run::xcode_parts::listed, line 277'
+    change: '`let Some((_, listed)) = cache.iter().find(|(path, _)| *path == artifact.bundle)` is always false'
+  - id: m7b6a414b
+    at: 'run::xcode_parts::listed, line 280'
+    change: '`let _ = std::fs::create_dir_all(&artifact.scratch);` is removed'
+  - id: m7babc02f
+    at: 'run::xcode_parts::listed, line 291'
+    change: '`ran.report.timed_out` is always false'
+  - id: m852c6f42
+    at: 'run::xcode_parts::listed, line 327'
+    change: '`cache.push((artifact.bundle.clone(), listed.clone()));` is removed'
+  - id: ma41c87c8
+    at: 'run::xcode_parts::listed, line 277'
+    change: '`*path == artifact.bundle` is always false'
+  - id: mff629aac
+    at: 'run::xcode_parts::listed, line 309'
+    change: '`saturating_sub` becomes `saturating_add`'
+  - id: m0f265917
+    at: 'run::xcode_parts::run, line 398'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m185708e3
+    at: 'run::xcode_parts::run, line 406'
+    change: '`let Some(served) = served` is always false'
+  - id: m6f693a8d
+    at: 'run::xcode_parts::run, line 398'
+    change: '`.filter(|test| !test.starts_with("--"))` is left out'
+  - id: mecf97635
+    at: 'run::xcode_parts::run, line 416'
+    change: '`environment.push(("MUTASTIC_RECORD".into(), file.as_os_str().to_owned()));` is removed'
+  - id: m3ea40c4e
+    at: 'run::xcode_parts::run_probe, line 436'
+    change: 'returns `true` instead'
+  - id: md08f0f3b
+    at: 'run::xcode_parts::run_probe, line 433'
+    change: '`let Some(only) = selected(test)` is always false'
+  - id: me99a0a09
+    at: 'run::xcode_parts::run_probe, line 436'
+    change: 'returns `false` instead'
+  - id: medc37488
+    at: 'run::xcode_parts::run_probe, line 434'
+    change: 'returns `true` instead'
+  - id: m0b64706f
+    at: 'run::xcode_parts::said, line 677'
+    change: 'returns `String::new()` instead'
+  - id: m5346bdd8
+    at: 'run::xcode_parts::selected, line 694'
+    change: '`?` becomes `.unwrap()`'
+  - id: m007c7b74
+    at: 'run::xcode_parts::with_probes, line 183'
+    change: '`?` becomes `.unwrap()`'
+  - id: m2f65d057
+    at: 'run::xcode_parts::with_probes, line 189'
+    change: '`?` becomes `.unwrap()`'
+  - id: m33c9e700
+    at: 'run::xcode_parts::with_probes, line 196'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: m40c8aee5
+    at: 'run::xcode_parts::with_probes, line 190'
+    change: '`probed.push(Probed { path, original, shown: crate::run::shown_path(first), });` is removed'
+  - id: m80a812cd
+    at: 'run::xcode_parts::with_probes, line 188'
+    change: '`std::fs::write(&path, format!("{original}{block}")) .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;` is removed'
+  - id: mc9fd1e3d
+    at: 'run::xcode_parts::with_probes, line 172'
+    change: '`let Some(first) = probes.target.sources.first()` is always false'
+  - id: m5fccd4ce
+    at: 'run::xcode_parts::with_runtime, line 126'
+    change: '`let Some(file) = files.iter_mut().find(|file| file.path == path)` is always false'
+  - id: m79cb4f97
+    at: 'run::xcode_parts::with_runtime, line 122'
+    change: '`let Some(first) = target.sources.first()` is always false'
+  - id: m8a326000
+    at: 'run::xcode_parts::with_runtime, line 132'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb2de5f51
+    at: 'run::xcode_parts::with_runtime, line 126'
+    change: '`file.path == path` is always true'
+  - id: md79dc725
+    at: 'run::xcode_parts::with_runtime, line 127'
+    change: '`file.source.push_str(&block);` is removed'
+  - id: mdd7b8e4d
+    at: 'run::xcode_parts::with_runtime, line 126'
+    change: '`file.path == path` is always false'
+  - id: mf2de16db
+    at: 'run::xcode_parts::with_runtime, line 133'
+    change: '`files.push(Mutated { path, source: text + &block, sites: Vec::new(), recorders: Vec::new(), });` is removed'
+  - id: m5a346693
+    at: 'run::xcode_parts::xctestrun_in, line 250'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m8580752b
+    at: 'run::xcode_parts::xctestrun_in, line 250'
+    change: '`ends_with` becomes `starts_with`'
+  - id: m85c56e16
+    at: 'run::xcode_parts::xctestrun_in, line 246'
+    change: 'returns `None` instead'
+  - id: m9399a3f8
+    at: 'run::xcode_parts::xctestrun_in, line 250'
+    change: '`&&` becomes `||`'
+  - id: m999214c6
+    at: 'run::xcode_parts::xctestrun_in, line 252'
+    change: '`max_by_key` becomes `min_by_key`'
+  - id: maeffae31
+    at: 'run::xcode_parts::xctestrun_in, line 245'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0cb352d7
+    at: 'runner::Report::mark_timed_out, line 98'
+    change: '`result.outcome == Outcome::Unfinished` is always true'
+  - id: m1c4c19f8
+    at: 'runner::Report::unfinished, line 122'
+    change: '`result.outcome == Outcome::Unfinished` is always true'
+  - id: m9f892f20
+    at: 'runner::binary::Launcher::here, line 64'
+    change: '`cfg!(target_os = "macos")` is always false'
+  - id: m2bbfc044
+    at: 'runner::binary::Run::ids, line 107'
+    change: '`test.library == library` is always true'
+  - id: meedb739f
+    at: 'runner::binary::Run::ids, line 107'
+    change: '`.filter(|test| test.library == library)` is left out'
+  - id: m05af7e3c
+    at: 'runner::binary::bundles_in, line 33'
+    change: '`?` becomes `.unwrap()`'
+  - id: mca1858ca
+    at: 'runner::binary::bundles_in, line 32'
+    change: '`?` becomes `.unwrap()`'
+  - id: mfbb42996
+    at: 'runner::binary::bundles_in, line 44'
+    change: '`max` becomes `min`'
+  - id: m7ccbd6e8
+    at: 'runner::binary::finish, line 336'
+    change: '`>=` becomes `>`'
+  - id: mcaa1619b
+    at: 'runner::binary::finish, line 333'
+    change: '`?` becomes `.unwrap()`'
+  - id: m1905ed76
+    at: 'runner::binary::list, line 188'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: m2828c16b
+    at: 'runner::binary::list, line 199'
+    change: '`?` becomes `.unwrap()`'
+  - id: m80209971
+    at: 'runner::binary::list, line 218'
+    change: '`xcode .xctest_helper() .arg(bundle) .arg(&output) .stdout(Stdio::null()) .stderr(Stdio::null()) .status()?;` is removed'
+  - id: m97761e1b
+    at: 'runner::binary::list, line 231'
+    change: 'returns `Ok(Vec::new())` instead'
+  - id: m9895bdff
+    at: 'runner::binary::list, line 212'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma9c4973c
+    at: 'runner::binary::list, line 225'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf355e081
+    at: 'runner::binary::list, line 183'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf6495fa0
+    at: 'runner::binary::list, line 224'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf7ca5566
+    at: 'runner::binary::list, line 188'
+    change: '`error.kind() != io::ErrorKind::NotFound` is always false'
+  - id: mffa0fc4d
+    at: 'runner::binary::list, line 233'
+    change: '`.filter(|listed| !runtime.unselectable(listed))` is left out'
+  - id: m8292c394
+    at: 'runner::binary::run, line 274'
+    change: '`?` becomes `.unwrap()`'
+  - id: m989091bf
+    at: 'runner::binary::run, line 265'
+    change: '`command.arg("--no-parallel");` is removed'
+  - id: mbe48d7c5
+    at: 'runner::binary::run, line 264'
+    change: '`run.serial` is always true'
+  - id: mc3fad69d
+    at: 'runner::binary::run, line 268'
+    change: '`?` becomes `.unwrap()`'
+  - id: md887e1a7
+    at: 'runner::binary::run, line 264'
+    change: '`run.serial` is always false'
+  - id: m2558bf92
+    at: 'runner::binary::swift_testing_run, line 298'
+    change: '`?` becomes `.unwrap()`'
+  - id: m47860106
+    at: 'runner::binary::swift_testing_run, line 294'
+    change: '`error.kind() == io::ErrorKind::NotFound` is always true'
+  - id: m922d2f2b
+    at: 'runner::binary::swift_testing_run, line 286'
+    change: '`error.kind() != io::ErrorKind::NotFound` is always false'
+  - id: mc3765a7c
+    at: 'runner::binary::swift_testing_run, line 290'
+    change: '`?` becomes `.unwrap()`'
+  - id: mdb80e274
+    at: 'runner::binary::swift_testing_run, line 290'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma3f76219
+    at: 'runner::binary::xctest_command, line 144'
+    change: '`tests.is_empty()` is always false'
+  - id: mde4d8556
+    at: 'runner::binary::xctest_command, line 139'
+    change: '`tests.is_empty()` is always false'
+  - id: m826c5c0e
+    at: 'runner::binary::xctest_run, line 313'
+    change: '`?` becomes `.unwrap()`'
+  - id: mce614cdd
+    at: 'runner::binary::xctest_run, line 313'
+    change: '`?` becomes `.unwrap()`'
+  - id: m27eb1096
+    at: 'runner::blame::alone, line 61'
+    change: '`&result.test == test` is always true'
+  - id: m5c108eab
+    at: 'runner::blame::alone, line 63'
+    change: '`&&` becomes `||`'
+  - id: m9e3ddff3
+    at: 'runner::blame::alone, line 63'
+    change: '`report.crashed()` is always true'
+  - id: me39340d9
+    at: 'runner::blame::alone, line 63'
+    change: '`result.outcome == Outcome::Unfinished` is always true'
+  - id: mcef214d9
+    at: 'runner::blame::blame, line 48'
+    change: '`?` becomes `.unwrap()`'
+  - id: m231e3c9e
+    at: 'runner::group::<Group as Drop>::drop, line 95'
+    change: '`done(watcher);` is removed'
+  - id: m51a4cc5a
+    at: 'runner::group::<Group as Drop>::drop, line 89'
+    change: '`kill_group(&mut self.child);` is removed'
+  - id: mc093584f
+    at: 'runner::group::<Group as Drop>::drop, line 96'
+    change: '`let _ = watcher.wait();` is removed'
+  - id: mf2e76349
+    at: 'runner::group::<Group as Drop>::drop, line 88'
+    change: '`self.finished` is always true'
+  - id: mfdbf7cc6
+    at: 'runner::group::<Group as Drop>::drop, line 88'
+    change: '`self.finished` is always false'
+  - id: mca1d75c1
+    at: 'runner::group::Group::spawn_stopping, line 43'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb59c72d3
+    at: 'runner::group::Group::stderr, line 65'
+    change: 'returns `None` instead'
+  - id: m40994bf3
+    at: 'runner::group::Group::try_wait, line 72'
+    change: '`self.finished` is always true'
+  - id: m52731941
+    at: 'runner::group::Group::try_wait, line 71'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8c514220
+    at: 'runner::group::Group::try_wait, line 72'
+    change: '`self.finished` is always false'
+  - id: mdb7c08bd
+    at: 'runner::group::Group::try_wait, line 72'
+    change: '`status.is_some()` is always false'
+  - id: m075053cf
+    at: 'runner::group::kill_group, line 167'
+    change: '`let _ = child.wait();` is removed'
+  - id: m103d0156
+    at: 'runner::group::kill_group, line 155'
+    change: '`let _ = Command::new("pkill") .args(["-KILL", "-P", &pid]) .stderr(Stdio::null()) .status();` is removed'
+  - id: m51814889
+    at: 'runner::group::kill_group, line 165'
+    change: '`let _ = child.kill();` is removed'
+  - id: maab33810
+    at: 'runner::group::kill_group, line 164'
+    change: '`killed` is always false'
+  - id: mb941b8f1
+    at: 'runner::group::kill_group, line 164'
+    change: '`killed` is always true'
+  - id: mb85f9975
+    at: 'runner::origin::caught_with, line 66'
+    change: 'returns `String::new()` instead'
+  - id: mb2e92132
+    at: 'runner::origin::classify, line 23'
+    change: '`&&` becomes `||`'
+  - id: mfd9387d2
+    at: 'runner::origin::classify, line 24'
+    change: '`issue == "failed"` is always false'
+  - id: m1a1aef7d
+    at: 'runner::swift_testing::<Unreadable as fmt::Display>::fmt, line 43'
+    change: 'returns `Ok(())` instead'
+  - id: m9daa4fd3
+    at: 'runner::swift_testing::Reading::event, line 117'
+    change: '`self.is_test(test)` is always true'
+  - id: mb57e86ee
+    at: 'runner::swift_testing::Reading::event, line 121'
+    change: '`self.is_test(test)` is always true'
+  - id: m5a746cd1
+    at: 'runner::swift_testing::Reading::is_test, line 145'
+    change: '`&&` becomes `||`'
+  - id: m818b9d92
+    at: 'runner::swift_testing::Reading::is_test, line 145'
+    change: '`&&` becomes `||`'
+  - id: m267f92a4
+    at: 'runner::swift_testing::Reading::take, line 97'
+    change: '`payload["kind"].as_str() == Some("suite")` is always false'
+  - id: m3fac7694
+    at: 'runner::swift_testing::Reading::take, line 98'
+    change: '`let Some(id) = payload["id"].as_str()` is always false'
+  - id: mccfcdaca
+    at: 'runner::swift_testing::Reading::take, line 100'
+    change: '`self.suites.insert(id.to_owned());` is removed'
+  - id: m838da348
+    at: 'runner::swift_testing::first_message, line 207'
+    change: '`?` becomes `.unwrap()`'
+  - id: maa3e45f8
+    at: 'runner::swift_testing::listed, line 187'
+    change: '`record["kind"].as_str() == Some("test")` is always true'
+  - id: mb25d6e2d
+    at: 'runner::swift_testing::listed, line 187'
+    change: '`.filter(|record| record["kind"].as_str() == Some("test"))` is left out'
+  - id: m27d0994c
+    at: 'runner::xctest::StdoutReading::case, line 238'
+    change: '`self.issues.clear();` is removed'
+  - id: mebcec6bf
+    at: 'runner::xctest::StdoutReading::case, line 245'
+    change: '`said.starts_with("failed")` is always true'
+  - id: m0f84337a
+    at: 'runner::xctest::StdoutReading::suite, line 224'
+    change: '`self.suites == 0` is always true'
+  - id: m2b0c82c6
+    at: 'runner::xctest::StdoutReading::suite, line 220'
+    change: '`starts_with` becomes `ends_with`'
+  - id: m5c7a291b
+    at: 'runner::xctest::StdoutReading::suite, line 220'
+    change: '`said.starts_with("started")` is always false'
+  - id: mba80a973
+    at: 'runner::xctest::StdoutReading::suite, line 222'
+    change: '`said.starts_with("failed")` is always true'
+  - id: mcdfc4e54
+    at: 'runner::xctest::StdoutReading::suite, line 222'
+    change: '`said.starts_with("passed")` is always true'
+  - id: m3c4d35d9
+    at: 'runner::xctest::attribute, line 107'
+    change: '`?` becomes `.unwrap()`'
+  - id: m521dac91
+    at: 'runner::xctest::attribute, line 113'
+    change: '`trim_start` becomes `trim_end`'
+  - id: m78318df6
+    at: 'runner::xctest::attribute, line 114'
+    change: '`?` becomes `.unwrap()`'
+  - id: m89f45619
+    at: 'runner::xctest::attribute, line 116'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb1b4c8df
+    at: 'runner::xctest::attribute, line 111'
+    change: '`trim_start` becomes `trim_end`'
+  - id: m84aa0591
+    at: 'runner::xctest::decode, line 131'
+    change: 'returns `String::new()` instead'
+  - id: mc449c8f3
+    at: 'runner::xctest::decode, line 130'
+    change: '`out.push_str(entity);` is removed'
+  - id: m227091f1
+    at: 'runner::xctest::element_attribute, line 99'
+    change: '`?` becomes `.unwrap()`'
+  - id: m32808128
+    at: 'runner::xctest::element_attribute, line 100'
+    change: '`..` becomes `..=`'
+  - id: m643bbbc9
+    at: 'runner::xctest::element_attribute, line 98'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3887d272
+    at: 'runner::xctest::entity_text, line 150'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3f483409
+    at: 'runner::xctest::entity_text, line 150'
+    change: '`?` becomes `.unwrap()`'
+  - id: m48751b2f
+    at: 'runner::xctest::entity_text, line 149'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4a7a60cd
+    at: 'runner::xctest::entity_text, line 145'
+    change: 'returns `None` instead'
+  - id: m5a993dd1
+    at: 'runner::xctest::entity_text, line 148'
+    change: '`strip_prefix` becomes `strip_suffix`'
+  - id: m613cc9df
+    at: 'runner::xctest::entity_text, line 146'
+    change: 'returns `None` instead'
+  - id: ma268abd1
+    at: 'runner::xctest::entity_text, line 147'
+    change: 'returns `None` instead'
+  - id: ma1942f88
+    at: 'runner::xctest::issue_of, line 319'
+    change: '`?` becomes `.unwrap()`'
+  - id: me018df84
+    at: 'runner::xctest::issue_of, line 318'
+    change: '`?` becomes `.unwrap()`'
+  - id: m303e5729
+    at: 'runner::xctest::leaves, line 177'
+    change: '`name.is_empty()` is always false'
+  - id: m59ccf9c4
+    at: 'runner::xctest::leaves, line 177'
+    change: '`parent.is_empty()` is always false'
+  - id: mbbdad765
+    at: 'runner::xctest::leaves, line 177'
+    change: '`&&` becomes `||`'
+  - id: m03e57cff
+    at: 'runner::xctest::printed_time, line 297'
+    change: '`&&` becomes `||`'
+  - id: m047340e7
+    at: 'runner::xctest::printed_time, line 297'
+    change: '`seconds >= 0.0` is always true'
+  - id: m2b58e8e7
+    at: 'runner::xctest::printed_time, line 296'
+    change: '`?` becomes `.unwrap()`'
+  - id: m57e2f8b1
+    at: 'runner::xctest::printed_time, line 295'
+    change: '`?` becomes `.unwrap()`'
+  - id: mcac7c509
+    at: 'runner::xctest::printed_time, line 297'
+    change: '`>=` becomes `>`'
+  - id: mf307441d
+    at: 'runner::xctest::printed_time, line 294'
+    change: '`?` becomes `.unwrap()`'
+  - id: m086e1d2d
+    at: 'runner::xctest::read_xunit, line 45'
+    change: '`*seconds >= 0.0` is always true'
+  - id: m09f859de
+    at: 'runner::xctest::read_xunit, line 45'
+    change: '`>=` becomes `>`'
+  - id: m10276dd7
+    at: 'runner::xctest::read_xunit, line 33'
+    change: '`ends_with` becomes `starts_with`'
+  - id: m11345ecc
+    at: 'runner::xctest::read_xunit, line 39'
+    change: '`+` becomes `-`'
+  - id: m390f39a5
+    at: 'runner::xctest::read_xunit, line 45'
+    change: '`&&` becomes `||`'
+  - id: m424a9e26
+    at: 'runner::xctest::read_xunit, line 33'
+    change: '`trim_end` becomes `trim_start`'
+  - id: m61ee3eab
+    at: 'runner::xctest::read_xunit, line 32'
+    change: '`..` becomes `..=`'
+  - id: mbfd1865e
+    at: 'runner::xctest::read_xunit, line 45'
+    change: '`*seconds >= 0.0` is always false'
+  - id: mcb8a51e3
+    at: 'runner::xctest::read_xunit, line 38'
+    change: '`+` becomes `-`'
+  - id: mcf36e7f5
+    at: 'runner::xctest::read_xunit, line 33'
+    change: '`attributes.trim_end().ends_with(''/'')` is always false'
+  - id: mea23dc26
+    at: 'runner::xctest::read_xunit, line 34'
+    change: '`+` becomes `-`'
+  - id: mfaada2e5
+    at: 'runner::xctest::test_id, line 310'
+    change: 'returns `String::new()` instead'
+  - id: m52a5f68f
+    at: 'runner::xctest::xunit_outcome, line 85'
+    change: '`trim_start_matches` becomes `trim_end_matches`'
+  - id: mc91ba124
+    at: 'runner::xctest::xunit_outcome, line 75'
+    change: '`body.contains("<skipped")` is always false'
+  - id: m49416b34
+    at: 'runner::xctest::xunit_test, line 65'
+    change: '`?` becomes `.unwrap()`'
+  - id: m7f55b908
+    at: 'runner::xctest::xunit_test, line 66'
+    change: '`?` becomes `.unwrap()`'
+  - id: m93cfe4a9
+    at: 'scratch::Scratch::in_dir, line 29'
+    change: '`let _ = std::fs::remove_dir_all(&path);` is removed'
+  - id: mb053ae08
+    at: 'scratch::Scratch::in_dir, line 30'
+    change: '`?` becomes `.unwrap()`'
+  - id: m4a99995a
+    at: 'xcode::printed::Printed::saw, line 56'
+    change: '`*s == started` is always true'
+  - id: m212e4eb0
+    at: 'xcode::printed::displayed, line 142'
+    change: '`max` becomes `min`'
+  - id: m4a0cc34f
+    at: 'xcode::printed::read, line 66'
+    change: '`trim_start_matches` becomes `trim_end_matches`'
+  - id: m8c7f729e
+    at: 'xcode::printed::read, line 66'
+    change: '`trim_end` becomes `trim_start`'
+  - id: m51e336c3
+    at: 'xcode::printed::swift_testing, line 124'
+    change: '`said.starts_with("failed")` is always true'
+  - id: m71e8f12f
+    at: 'xcode::printed::swift_testing, line 124'
+    change: '`said.starts_with("passed")` is always true'
+  - id: m94060cf2
+    at: 'xcode::printed::swift_testing, line 124'
+    change: '`starts_with` becomes `ends_with`'
+  - id: mc6c46298
+    at: 'xcode::printed::swift_testing, line 123'
+    change: '`said.starts_with("started")` is always true'
+  - id: mf01bd65a
+    at: 'xcode::printed::swift_testing, line 124'
+    change: '`said.starts_with("failed")` is always false'
+  - id: m1a0528a4
+    at: 'xcode::printed::xctest, line 93'
+    change: '`?` becomes `.unwrap()`'
+  - id: m3ee6c84d
+    at: 'xcode::printed::xctest, line 98'
+    change: '`said.starts_with("started")` is always true'
+  - id: m97a82e20
+    at: 'xcode::printed::xctest, line 92'
+    change: '`?` becomes `.unwrap()`'
+  - id: md35e8bda
+    at: 'xcode::printed::xctest, line 98'
+    change: '`finished` is always true'
+  - id: m9a1761fa
+    at: 'xcode::results::Summary::read, line 37'
+    change: '`?` becomes `.unwrap()`'
+  - id: mcf22bf33
+    at: 'xcode::results::Summary::read, line 34'
+    change: '`?` becomes `.unwrap()`'
+  - id: m53915527
+    at: 'xcode::results::identified, line 139'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc17497d6
+    at: 'xcode::results::identified, line 140'
+    change: '`?` becomes `.unwrap()`'
+  - id: me21e5d81
+    at: 'xcode::results::identified, line 141'
+    change: '`?` becomes `.unwrap()`'
+  - id: m08e25e18
+    at: 'xcode::results::ran, line 169'
+    change: '`selected.is_empty()` is always false'
+  - id: m100c9582
+    at: 'xcode::results::ran, line 179'
+    change: '`&result.test.id == *id` is always true'
+  - id: m7d9adc23
+    at: 'xcode::results::report, line 50'
+    change: '`?` becomes `.unwrap()`'
+  - id: mb5927e39
+    at: 'xcode::results::report, line 49'
+    change: '`?` becomes `.unwrap()`'
+  - id: m0fa0fdae
+    at: 'xcode::results::test_case, line 129'
+    change: '`&&` becomes `||`'
+  - id: m10012edd
+    at: 'xcode::results::test_case, line 116'
+    change: '`?` becomes `.unwrap()`'
+  - id: m29dc8a52
+    at: 'xcode::results::test_case, line 112'
+    change: '`.filter(|child| child["nodeType"].as_str() == Some("Failure Message"))` is left out'
+  - id: m36fdfd51
+    at: 'xcode::results::test_case, line 106'
+    change: '`?` becomes `.unwrap()`'
+  - id: m48b38340
+    at: 'xcode::results::test_case, line 129'
+    change: '`>=` becomes `>`'
+  - id: m9bc96a0f
+    at: 'xcode::results::test_case, line 129'
+    change: '`*seconds >= 0.0` is always true'
+  - id: md8ebfb85
+    at: 'xcode::results::test_case, line 107'
+    change: '`?` becomes `.unwrap()`'
+  - id: md9f3f007
+    at: 'xcode::results::test_case, line 112'
+    change: '`child["nodeType"].as_str() == Some("Failure Message")` is always true'
+  - id: mfca07776
+    at: 'xcode::results::test_case, line 121'
+    change: '`any` becomes `all`'
+  - id: m8905b75e
+    at: 'xcode::run::build, line 58'
+    change: '`?` becomes `.unwrap()`'
+  - id: m21d9a9ae
+    at: 'xcode::run::collected, line 266'
+    change: '`let Some(reader) = reader` is always false'
+  - id: m878fb8f5
+    at: 'xcode::run::collected, line 273'
+    change: 'returns `String::new()` instead'
+  - id: m0e021310
+    at: 'xcode::run::finish, line 239'
+    change: '`||` becomes `&&`'
+  - id: m129fdc88
+    at: 'xcode::run::finish, line 238'
+    change: '`Instant::now() >= deadline` is always true'
+  - id: m2dad26e6
+    at: 'xcode::run::finish, line 245'
+    change: '`timed_out` is always false'
+  - id: m36d0fa97
+    at: 'xcode::run::finish, line 240'
+    change: '`run.kill();` is removed'
+  - id: m37efc120
+    at: 'xcode::run::finish, line 239'
+    change: '`late` is always true'
+  - id: m3a9bf37a
+    at: 'xcode::run::finish, line 235'
+    change: '`run.try_wait()?.is_some()` is always false'
+  - id: m5663f966
+    at: 'xcode::run::finish, line 239'
+    change: '`run.stopping()` is always false'
+  - id: m912c87c1
+    at: 'xcode::run::finish, line 235'
+    change: '`?` becomes `.unwrap()`'
+  - id: m96612d81
+    at: 'xcode::run::finish, line 238'
+    change: '`Instant::now() >= deadline` is always false'
+  - id: m9e8b391c
+    at: 'xcode::run::finish, line 239'
+    change: '`late` is always false'
+  - id: ma2c1e7ef
+    at: 'xcode::run::finish, line 235'
+    change: '`run.try_wait()?.is_some()` is always true'
+  - id: ma4ed2fb9
+    at: 'xcode::run::finish, line 245'
+    change: '`timed_out` is always true'
+  - id: mc301f347
+    at: 'xcode::run::finish, line 238'
+    change: '`>=` becomes `>`'
+  - id: mddb1e005
+    at: 'xcode::run::finish, line 239'
+    change: '`run.stopping()` is always true'
+  - id: mf1569ab4
+    at: 'xcode::run::finish, line 233'
+    change: '`+` becomes `-`'
+  - id: m4a43a2f2
+    at: 'xcode::run::installed, line 71'
+    change: '`?` becomes `.unwrap()`'
+  - id: mc94c6501
+    at: 'xcode::run::installed, line 72'
+    change: 'returns `None` instead'
+  - id: m0f2f97f9
+    at: 'xcode::run::judged, line 125'
+    change: '`results::ran(&counts, &report, &selected).is_err()` is always false'
+  - id: m1523a11a
+    at: 'xcode::run::judged, line 121'
+    change: '`remember(results::display_names(&tests));` is removed'
+  - id: m35b23dce
+    at: 'xcode::run::judged, line 123'
+    change: '`?` becomes `.unwrap()`'
+  - id: m53585a24
+    at: 'xcode::run::judged, line 112'
+    change: '`finished.timed_out` is always false'
+  - id: m68edb543
+    at: 'xcode::run::judged, line 122'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8f6f3026
+    at: 'xcode::run::judged, line 112'
+    change: '`finished.timed_out` is always true'
+  - id: mb99a87c1
+    at: 'xcode::run::judged, line 125'
+    change: '`results::ran(&counts, &report, &selected).is_err()` is always true'
+  - id: m4b8460fe
+    at: 'xcode::run::printed_as, line 196'
+    change: 'returns `String::new()` instead'
+  - id: m881e5ba2
+    at: 'xcode::run::printed_as, line 196'
+    change: '`ends_with` becomes `starts_with`'
+  - id: mebaf27a7
+    at: 'xcode::run::printed_as, line 196'
+    change: '`test.name.ends_with('')'')` is always false'
+  - id: m05c91fd2
+    at: 'xcode::run::read_all, line 256'
+    change: '`std::thread::spawn(move || { let mut bytes = Vec::new(); let _ = pipe.read_to_end(&mut bytes); let _ = send.send(bytes); });` is removed'
+  - id: m403b1cb0
+    at: 'xcode::run::read_all, line 259'
+    change: '`let _ = send.send(bytes);` is removed'
+  - id: mb06b68e5
+    at: 'xcode::run::read_all, line 258'
+    change: '`let _ = pipe.read_to_end(&mut bytes);` is removed'
+  - id: m496f3a4a
+    at: 'xcode::run::remember, line 182'
+    change: '`kept.contains(&name)` is always false'
+  - id: m0bbd3594
+    at: 'xcode::run::test, line 91'
+    change: '`let _ = std::fs::remove_dir_all(&run.result_bundle);` is removed'
+  - id: m4d99e63f
+    at: 'xcode::run::test, line 100'
+    change: '`?` becomes `.unwrap()`'
+  - id: m71581aba
+    at: 'xcode::run::test, line 101'
+    change: '`?` becomes `.unwrap()`'
+  - id: ma999bd2f
+    at: 'xcode::run::test, line 93'
+    change: '`command .args(run.arguments()) .current_dir(&run.directory) .envs(for_tests(environment)) .stdin(Stdio::null()) .stdout(Stdio::piped()) .stderr(Stdio::piped());` is removed'
+  - id: me098e7cb
+    at: 'xcode::run::test, line 100'
+    change: '`?` becomes `.unwrap()`'
+  - id: m833a3449
+    at: 'xcode::run::timed_out, line 149'
+    change: '`?` becomes `.unwrap()`'
+  - id: m799f7b41
+    at: 'xcode::run::tool, line 210'
+    change: 'returns `None` instead'
+  - id: m9cf5e455
+    at: 'xcode::run::tool, line 209'
+    change: '`?` becomes `.unwrap()`'
+  - id: m03e65b86
+    at: 'xcode::runtime_names::RuntimeNames::read, line 61'
+    change: '`symbols.status.success()` is always false'
+  - id: m16507edf
+    at: 'xcode::runtime_names::RuntimeNames::read, line 68'
+    change: '`classes.is_empty()` is always true'
+  - id: m8ca2e836
+    at: 'xcode::runtime_names::RuntimeNames::read, line 71'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8d4e885a
+    at: 'xcode::runtime_names::RuntimeNames::read, line 60'
+    change: '`?` becomes `.unwrap()`'
+  - id: m95784622
+    at: 'xcode::runtime_names::RuntimeNames::read, line 68'
+    change: '`classes.is_empty()` is always false'
+  - id: ma98ed76d
+    at: 'xcode::runtime_names::RuntimeNames::read, line 61'
+    change: '`symbols.status.success()` is always true'
+  - id: m8a0a11dc
+    at: 'xcode::runtime_names::RuntimeNames::selector, line 78'
+    change: '`?` becomes `.unwrap()`'
+  - id: m106d552f
+    at: 'xcode::runtime_names::classes, line 142'
+    change: '`||` becomes `&&`'
+  - id: m628c029f
+    at: 'xcode::runtime_names::classes, line 142'
+    change: '`kind == "U"` is always false'
+  - id: m85693670
+    at: 'xcode::runtime_names::classes, line 142'
+    change: '`address.trim().is_empty()` is always false'
+  - id: m97162c32
+    at: 'xcode::runtime_names::classes, line 148'
+    change: '`metadata.ends_with("CN")` is always true'
+  - id: me6a7fb6a
+    at: 'xcode::runtime_names::classes, line 158'
+    change: '`?` becomes `.unwrap()`'
+  - id: m1d965bc4
+    at: 'xcode::runtime_names::demangle, line 125'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m41f4c1c7
+    at: 'xcode::runtime_names::demangle, line 124'
+    change: '`output.status.success()` is always true'
+  - id: m42605d45
+    at: 'xcode::runtime_names::demangle, line 109'
+    change: '`?` becomes `.unwrap()`'
+  - id: m475c5a0b
+    at: 'xcode::runtime_names::demangle, line 127'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m50ee78c8
+    at: 'xcode::runtime_names::demangle, line 124'
+    change: '`output.status.success()` is always false'
+  - id: mad2e11c8
+    at: 'xcode::runtime_names::demangle, line 120'
+    change: '`?` becomes `.unwrap()`'
+  - id: mae461b8d
+    at: 'xcode::runtime_names::demangle, line 117'
+    change: '`let _ = stdin.write_all(input.as_bytes());` is removed'
+  - id: mb990a0d9
+    at: 'xcode::runtime_names::demangle, line 122'
+    change: '`let _ = writer.join();` is removed'
+  - id: mee257d34
+    at: 'xcode::runtime_names::demangle, line 121'
+    change: '`let Some(writer) = writer` is always false'
+  - id: m88ec2c35
+    at: 'xcode::runtime_names::identifier, line 262'
+    change: '`?` becomes `.unwrap()`'
+  - id: m027376ab
+    at: 'xcode::runtime_names::named, line 189'
+    change: '`names.ambiguous.contains(&swift_name)` is always false'
+  - id: m2b4e4c1f
+    at: 'xcode::runtime_names::named, line 175'
+    change: '`.filter(|(_, name)| !name.contains(''(''))` is left out'
+  - id: ma029307c
+    at: 'xcode::runtime_names::named, line 171'
+    change: '`?` becomes `.unwrap()`'
+  - id: m5317b734
+    at: 'xcode::simulators::choose, line 28'
+    change: '`.filter(|device| device["isAvailable"].as_bool() != Some(false))` is left out'
+  - id: m57c19ea1
+    at: 'xcode::simulators::choose, line 38'
+    change: '`?` becomes `.unwrap()`'
+  - id: m60f328f3
+    at: 'xcode::simulators::choose, line 40'
+    change: '`?` becomes `.unwrap()`'
+  - id: m8b62b9a6
+    at: 'xcode::simulators::choose, line 41'
+    change: '`?` becomes `.unwrap()`'
+  - id: m9d2e201f
+    at: 'xcode::simulators::choose, line 28'
+    change: '`device["isAvailable"].as_bool() != Some(false)` is always true'
+  - id: mca7f9aeb
+    at: 'xcode::simulators::choose, line 19'
+    change: '`?` becomes `.unwrap()`'
+  - id: mdd315c09
+    at: 'xcode::simulators::choose, line 18'
+    change: '`?` becomes `.unwrap()`'
+  - id: me2b0b1b2
+    at: 'xcode::simulators::choose, line 22'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf03c77be
+    at: 'xcode::simulators::ios_version, line 53'
+    change: '`?` becomes `.unwrap()`'
+  - id: m1f808f8a
+    at: 'xcode::testing_helper::Xcode::locate, line 41'
+    change: '`platform.is_dir()` is always false'
+  - id: m47a47ebf
+    at: 'xcode::testing_helper::Xcode::locate, line 39'
+    change: '`?` becomes `.unwrap()`'
+  - id: m6d51658f
+    at: 'xcode::testing_helper::Xcode::locate, line 41'
+    change: '`platform.is_dir()` is always true'
+  - id: m256729d1
+    at: 'xcode::testing_helper::Xcode::xctest_helper, line 68'
+    change: '`command.envs(self.environment());` is removed'
+  - id: m5729ca48
+    at: 'xcode::testing_helper::selected_developer_directory, line 117'
+    change: '`output.status.success()` is always false'
+  - id: m6af1286d
+    at: 'xcode::testing_helper::selected_developer_directory, line 118'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m86a200d7
+    at: 'xcode::testing_helper::selected_developer_directory, line 123'
+    change: 'returns `Ok(String::new())` instead'
+  - id: m8fc9f316
+    at: 'xcode::testing_helper::selected_developer_directory, line 116'
+    change: '`?` becomes `.unwrap()`'
+  - id: mf1a52fb4
+    at: 'xcode::testing_helper::selected_developer_directory, line 117'
+    change: '`output.status.success()` is always true'
+  - id: m07b62e76
+    at: 'xcode::xcodebuild::Container::at, line 78'
+    change: '`e == "xcworkspace"` is always true'
+  - id: m37cb4133
+    at: 'xcode::xcodebuild::Container::at, line 78'
+    change: '`path.extension().is_some_and(|e| e == "xcworkspace")` is always true'
+  - id: m4b8ceb05
+    at: 'xcode::xcodebuild::Destination::is_simulator, line 64'
+    change: 'returns `true` instead'
