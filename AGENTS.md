@@ -105,6 +105,10 @@ and 100 columns, in `.swift-format`).
   optionals, `guard`, `if let`, `switch`, `try?` and result builders.
 - **Check claims against real projects,** not only the samples: `corpus/corpus.yaml` pins the
   public ones. Never name a private project in the repository, a commit or a pull request.
+- **No new miss on a pull request's lines.** CI's `mutants` job runs a released mutastic on the
+  engine's changed lines against `crates/mutastic-swift/.mutastic/baseline.yaml`. Fix a new miss
+  with a test; the baseline is never rewritten to take one in. Main's required checks are in
+  `scripts/protect-main.sh`: rename a required job there too, or no pull request can merge.
 - **The changelog is files until a release.** An entry is `changes/<section>/<slug>.md`, the entry
   exactly as `CHANGELOG.md` will show it ([changes/README.md](changes/README.md)); never edit
   `CHANGELOG.md` outside a `chore(release)` commit.
