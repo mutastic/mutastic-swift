@@ -124,6 +124,9 @@ jobs:
     timeout-minutes: 30
     container:
       image: swift:6.3.3-noble@sha256:4f42306306fe7e5a773a8d47d7e2a24dc3a975d1feb77996297ecfd7c329b1e9
+      # An init as the first process, which reaps what a test leaves: the runner starts the
+      # container on `tail -f /dev/null`, which reaps nothing, and orphans pile up as zombies.
+      options: --init
     env:
       # The image has clang, not gcc: Rust links with it.
       CC: clang
