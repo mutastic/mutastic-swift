@@ -113,7 +113,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: |
           start=$(date +%s)
-          mutastic run "$CRATE" --edition=rust --shard=1/100 --threshold=0 --workers=1 --format=concise --progress=counter
+          mutastic run "$CRATE" --edition=rust --shard=1/64 --threshold=0 --workers=1 --format=concise --progress=counter
           echo "share took $(($(date +%s) - start))s"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
