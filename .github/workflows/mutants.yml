@@ -111,9 +111,10 @@ jobs:
       - run: |
           curl -fsSL https://mutastic.io/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - run: mutastic mutants "$CRATE" --edition=rust > mutants.txt; tail -5 mutants.txt; wc -l mutants.txt
-      - run: nproc; free -m; df -h /
-      - run: time mutastic run "$CRATE" --edition=rust --shard=1/100 --threshold=0 --workers=1 --format=concise --progress=counter
+      - run: |
+          start=$(date +%s)
+          mutastic run "$CRATE" --edition=rust --shard=1/100 --threshold=0 --workers=1 --format=concise --progress=counter
+          echo "share took $(($(date +%s) - start))s"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
