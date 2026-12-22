@@ -35,17 +35,25 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 `mutastic/math`, in the defaults. `+` becomes `-`, `*` becomes `/`, `&+` becomes `&-`, `+=` becomes `-=`, and the other way round.
 
+**The test that catches it:** one whose values give another answer under the other operator: here, a line of 3 at 4 costs 12, where `/` gives 1. A quantity of 1 doesn't tell `*` from `/`.
+
 ## Other arithmetic
 
 `mutastic/other-arithmetic`, in `stronger`. Each of `+`, `-`, `*`, `/` and `%` becomes each of the others that `mutastic/math` doesn't make, and the same for their compound forms; `%` isn't made on a floating-point value, which has none.
+
+**The test that catches it:** the same kind of test, with values that tell every operator apart: a line of 3 at 4 costs 12, where `+` gives 7, `-` gives 1 and `%` gives 1. A line of 2 at 2 doesn't, as `2 + 2` is 4 too.
 
 ## Remove negation
 
 `mutastic/remove-negation`, in `stronger`. A minus in front of a value is taken away.
 
+**The test that catches it:** one with a value other than 0, asserting its sign: here, a refund of 5 takes off -5.
+
 ## Bitwise
 
 `mutastic/bitwise`, in `stronger`. Each of `&`, `|` and `^` becomes each of the other two.
+
+**The test that catches it:** one where the two values share no bit: here, flags `0b01` don't have flag `0b10`, where `|` and `^` both say they do. A flag that's set doesn't tell `&` from the others.
 
 ## Next
 

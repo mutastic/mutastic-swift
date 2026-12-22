@@ -27,9 +27,13 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 `stream/swap-match`, in the defaults. Each becomes the other: any element matching for every element matching.
 
+**The test that catches it:** one where some elements match and some don't: here, invoices 10 and 40 days old, one of them overdue.
+
 ## Remove stage
 
 `stream/remove-stage`, in the defaults. A `filter`, `sorted`, `reversed`, `dropFirst`, `dropLast`, `prefix` or `suffix` is left out of a chain. `sorted` and `reversed` aren't left out before an end that doesn't notice order, such as `count` or `contains`.
+
+**The test that catches it:** one with an element the stage changes: here, amounts of 10 and -5 total 10, as the filter leaves out the -5.
 
 ## Next
 

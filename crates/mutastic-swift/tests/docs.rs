@@ -1319,6 +1319,40 @@ fn every_operator_links_to_its_section() {
     assert!(broken.is_empty(), "{}", broken.join("\n"));
 }
 
+/// Every operator's section says how to write the test that catches its mutants, as the other
+/// editions' do: a SARIF rule's help is the link to it.
+#[test]
+fn every_operator_says_the_test_that_catches_it() {
+    let base = format!("{}operators/", <Swift as Reporting>::DOCS);
+    let mut missing = Vec::new();
+    for operator in mutastic_swift::run::edition::OPERATORS {
+        let url = <Swift as Reporting>::operator_url(operator).unwrap_or_default();
+        let Some((page, fragment)) = url
+            .strip_prefix(&base)
+            .and_then(|rest| rest.split_once("/#"))
+        else {
+            missing.push(format!("{operator}: no section"));
+            continue;
+        };
+        let text = read(&docs().join(format!("operators/{page}.md")));
+        let section: Vec<&str> = text
+            .lines()
+            .skip_while(|line| {
+                !(line.starts_with("## ") && anchor(line.trim_start_matches('#')) == fragment)
+            })
+            .skip(1)
+            .take_while(|line| !line.starts_with("## "))
+            .collect();
+        if !section
+            .iter()
+            .any(|line| line.starts_with("**The test that catches it:** "))
+        {
+            missing.push(format!("{operator}: operators/{page}.md#{fragment}"));
+        }
+    }
+    assert!(missing.is_empty(), "{}", missing.join("\n"));
+}
+
 #[test]
 fn every_link_between_pages_resolves() {
     let mut broken = Vec::new();

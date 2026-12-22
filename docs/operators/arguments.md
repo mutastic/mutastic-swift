@@ -25,6 +25,8 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 `mutastic/boolean-constant`, in `stronger`. A `true` passed to a call becomes `false`, and `false` becomes `true`. It asks whether a test notices what the flag changes.
 
+**The test that catches it:** one that asserts what the flag changes: here, a customer's receipt of two items, joined by `, priced `. A receipt of one item has nothing to join, so it reads the same either way.
+
 ## Next
 
 - [Every operator](../operators.md), in one table.

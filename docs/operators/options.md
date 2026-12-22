@@ -31,13 +31,19 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 `optional/no-default`, in `stronger`. The default is taken away, so a `nil` crashes instead. It asks for a test where the value is `nil`.
 
+**The test that catches it:** one where the value is `nil`: here, a customer who gave no nickname is shown as `friend`, where the mutant crashes.
+
 ## Always default
 
 `optional/always-default`, in `stronger`. The value is taken as `nil`, so the default is always used. It asks for a test where the value is there.
 
+**The test that catches it:** one where the value is there: here, a customer whose nickname is `Al` is shown as `Al`, not `friend`.
+
 ## Chain nil
 
 `swift/chain-nil`, Swift's own, in `extended` and `all`, not in the defaults or `stronger`. An optional chain whose value is used, `customer?.address?.city`, gives `nil`, as if a link in it were missing.
+
+**The test that catches it:** one where every link of the chain is there: here, a customer with an address in Leeds lives in `Leeds`, not `unknown`.
 
 ## Next
 
