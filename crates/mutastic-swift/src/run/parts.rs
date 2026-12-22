@@ -1148,16 +1148,18 @@ pub(crate) fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcom
             ..Outcome::default()
         };
     };
-    let started = report
+    let skipped = report
         .results
         .iter()
-        .filter(|result| !matches!(result.outcome, TestOutcome::Skipped { .. }))
+        .filter(|result| matches!(result.outcome, TestOutcome::Skipped { .. }))
         .count();
+    let started = report.results.len() - skipped;
     if report.timed_out {
         return Outcome {
             timed_out: true,
             took,
             started,
+            skipped,
             ..Outcome::default()
         };
     }
@@ -1186,6 +1188,7 @@ pub(crate) fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcom
         failure,
         took,
         started,
+        skipped,
         signal: report.signal,
         stdout,
         ..Outcome::default()
@@ -1492,5 +1495,36 @@ mod tests {
             "nil ?? .trace"
         );
         assert_eq!(without_runtime("a + b"), "a + b");
+    }
+
+    /// A run that exited before it wrote its event stream reads as no result at all: it said
+    /// nothing, so the coverage pass runs it again rather than take it to reach no code
+    /// (mutastic-swift#146). A disabled test starts nothing, yet was said to be skipped.
+    #[test]
+    fn a_run_with_no_stream_said_nothing_and_a_skipped_test_said_something() {
+        use crate::runner::{Library, Outcome as Ran, Report, TestId, TestResult};
+        let unwritten = Report {
+            results: Vec::new(),
+            ended: true,
+            timed_out: false,
+            signal: None,
+        };
+        let nothing = outcome(Ok(unwritten.clone()), Duration::ZERO);
+        assert!(nothing.passed);
+        assert!(nothing.said_nothing());
+        let disabled = Report {
+            results: vec![TestResult {
+                test: TestId {
+                    library: Library::SwiftTesting,
+                    id: "M.S/skipped()".to_owned(),
+                },
+                outcome: Ran::Skipped { reason: None },
+                took: None,
+            }],
+            ..unwritten
+        };
+        let skipped = outcome(Ok(disabled), Duration::ZERO);
+        assert_eq!((skipped.started, skipped.skipped), (0, 1));
+        assert!(!skipped.said_nothing());
     }
 }
