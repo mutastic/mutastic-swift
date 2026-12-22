@@ -163,7 +163,7 @@ first, and the summary counts them by kind (`2 skipped (1 arid, 1 unviable)`):
 |---|---|---|
 | `unviable:` | It doesn't compile, and the build withdrew it | `unviable:` and the compiler's error |
 | `arid:` | Code a test could check, but none should have to ([why](../arid.md)) | `arid: only writes output`, for a `print` or a logger's call removed; `arid: only a failed check's message`; `arid: only checks a C call's result`; `arid: only sizes a collection's first allocation`, for `reserveCapacity`; `arid: only calls a function that only writes output`, and `arid: only feeds` one |
-| `equivalent:` | No test can tell it from the code | A boundary its guard rules out (`distance > 0` made `distance >= 0` after `guard distance != 0`); a boundary where both sides give the same value at the edge (`if x > largest { largest = x }`, `a < b ? a : b`); a comparison of a `UInt` with 0 changed only where it would be below 0 (`n == 0` made `n <= 0`) |
+| `equivalent:` | No test can tell it from the code | A boundary its guard rules out (`distance > 0` made `distance >= 0` after `guard distance != 0`); a boundary where both sides give the same value at the edge (`if x > largest { largest = x }`, `a < b ? a : b`); a boundary the test before it already decides (`a > 2` made `a >= 2` in `a > 0 \|\| a > 2`); a comparison of a `UInt` with 0 changed only where it would be below 0 (`n == 0` made `n <= 0`) |
 | `user:` | The project's own decision, in `mutastic.yaml` or `.mutastic/ignores.yaml` | ``user: written by a code generator (rule `skip: …`)`` |
 | `twin:` | It always does what another mutant at its place does, and that one runs for it ([Twins](#twins)) | `twin: same as m911a2864` |
 

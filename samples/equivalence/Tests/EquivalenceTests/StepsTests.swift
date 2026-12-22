@@ -16,3 +16,8 @@ import Testing
   #expect(hasItems(count: 2))
   #expect(!hasItems(count: 0))
 }
+
+@Test func anOrderOverTheLimitIsSignedFor() {
+  #expect(isSignedFor(101))
+  #expect(!isSignedFor(100))
+}
