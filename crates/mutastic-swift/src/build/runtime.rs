@@ -238,27 +238,52 @@ internal enum __mutastic {
     return false
   }
 
+  #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
+    /// What `seen`'s counts and its table of calls written are kept under: Swift Testing runs a
+    /// target's tests side by side in one process.
+    nonisolated(unsafe) static let lock: UnsafeMutablePointer<pthread_mutex_t> = {
+      let made = UnsafeMutablePointer<pthread_mutex_t>.allocate(capacity: 1)
+      {unsafe}pthread_mutex_init(made, nil)
+      return {unsafe}made
+    }()
+
+    /// `body`, while no other thread runs a `locked` body.
+    static func locked(_ body: () -> Void) {
+      {unsafe}pthread_mutex_lock(lock)
+      defer { {unsafe}pthread_mutex_unlock(lock) }
+      body()
+    }
+  #endif
+  // Not `#else`: the runtime as a whole is split at its `#else`, the branch for older Swift.
+  #if !(canImport(Darwin) || canImport(Glibc) || canImport(Musl))
+    /// `body`, on a platform the Swift edition doesn't run tests on.
+    static func locked(_ body: () -> Void) { body() }
+  #endif
+
   /// While the coverage pass records, function `n`'s whole-number arguments, by their names:
   /// `s 7 total=50`, once for each different call, up to `kept` lines. `hash` is worked out only
   /// then, so a recorder costs a run that doesn't record one check, and `values` writes its line
-  /// only for a call not seen before. Counted without a lock, as `reached` is: two threads at once
-  /// may write a line twice, which the reader reads as one.
+  /// only for a call not seen before. Counted under `lock`, unlike `reached`: two threads at once
+  /// could each miss the other's count, and one could skip a call whose slot the other had just
+  /// taken, leaving out a value a test passed.
   @usableFromInline
   internal static func seen(
     _ n: Int, _ hash: @autoclosure () -> UInt64, _ values: (inout Line) -> Void
   ) {
     guard let file = {unsafe}record else { return }
-    {unsafe}calls.pointee += 1
-    if {unsafe}calls.pointee == busy {
-      {unsafe}write(to: file) { line in line.byte(98) }
-    }
-    guard {unsafe}lines.pointee < kept, first(hash()) else { return }
-    {unsafe}lines.pointee += 1
-    {unsafe}write(to: file) { line in
-      line.byte(115)
-      line.byte(32)
-      line.number(n)
-      values(&line)
+    locked {
+      {unsafe}calls.pointee += 1
+      if {unsafe}calls.pointee == busy {
+        {unsafe}write(to: file) { line in line.byte(98) }
+      }
+      guard {unsafe}lines.pointee < kept, first(hash()) else { return }
+      {unsafe}lines.pointee += 1
+      {unsafe}write(to: file) { line in
+        line.byte(115)
+        line.byte(32)
+        line.number(n)
+        values(&line)
+      }
     }
   }
 
@@ -278,6 +303,27 @@ mod tests {
         assert!(runtime.contains("static let count = 23"), "{runtime}");
         assert!(runtime.contains("MUTASTIC_RECORD"));
         assert!(!runtime.contains("{COUNT}"));
+    }
+
+    /// Swift Testing runs a target's tests side by side in one process: `seen`'s counts and its
+    /// table of calls written are kept under a lock, or a count or a value a test passed is lost.
+    #[test]
+    fn the_recorder_counts_and_dedupes_under_a_lock() {
+        let runtime = source(3);
+        let seen = runtime
+            .split_once("internal static func seen(")
+            .map(|(_, rest)| rest)
+            .and_then(|rest| rest.split_once("\n  }\n"))
+            .map(|(body, _)| body)
+            .unwrap_or_else(|| panic!("no seen: {runtime}"));
+        let (before, under) = seen
+            .split_once("locked {")
+            .unwrap_or_else(|| panic!("seen takes no lock: {seen}"));
+        assert!(!before.contains("calls.pointee"), "{seen}");
+        assert!(under.contains("calls.pointee += 1"), "{seen}");
+        assert!(under.contains("first(hash())"), "{seen}");
+        assert!(under.contains("lines.pointee += 1"), "{seen}");
+        assert!(runtime.contains("pthread_mutex_lock(lock)"), "{runtime}");
     }
 
     #[test]
