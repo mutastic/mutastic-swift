@@ -244,13 +244,15 @@ mod tests {
     }
 
     #[test]
-    fn a_listing_keeps_the_name_a_test_is_shown_by_unless_its_blank() {
+    fn a_listing_keeps_a_tests_shown_name_unless_blank_and_skips_one_with_no_id() {
         let stream = concat!(
             r#"{"kind":"test","payload":{"kind":"suite","id":"M.Suite","displayName":"Suite"},"version":0}"#,
             "\n",
             r#"{"kind":"test","payload":{"kind":"function","id":"M.Suite/a()/F.swift:3:4","displayName":"big \u202eorders"},"version":0}"#,
             "\n",
             r#"{"kind":"test","payload":{"kind":"function","id":"M.Suite/b()/F.swift:5:4","displayName":" "},"version":0}"#,
+            "\n",
+            r#"{"kind":"test","payload":{"kind":"function","displayName":"no id"},"version":0}"#,
             "\n",
         );
         assert_eq!(
