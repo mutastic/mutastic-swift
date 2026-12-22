@@ -140,6 +140,20 @@ another test leaves behind. Its catches don't count, it's left out, and each mut
 again without it. The run doesn't pass while such a test is there, whatever the score, and exits
 with status 3: see [Troubleshooting](../troubleshooting.md#the-tests-fail-without-any-mutant).
 
+A mutant can also leave a file behind that makes a good test fail: a message never taken out of a
+queue, say, in a file the tests keep in the directory they run in. So a test that fails on its own
+runs once more in a clean copy of that directory, without the files the run's tests made or
+changed. If it passes there:
+
+- the run names it `! left files: … without outbox.txt …` instead of flaky, and doesn't fail for it;
+- `run-finished` and `mutation.json` list it in `leftFiles`, with the files, what it failed with and
+  the mutants run again;
+- its catches still don't count, as it failed with or without a mutant. To have them count, reset
+  the file before the test runs, not only after.
+
+This is for Swift packages. Xcode runs a project's tests in a directory it picks, which mutastic
+can't copy, so there such a test still counts as one that fails on its own.
+
 ## Skipped mutants
 
 Some changes would tell you nothing, so mutastic doesn't run them. Each skip says why, with a kind
