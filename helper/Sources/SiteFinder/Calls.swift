@@ -1,7 +1,8 @@
 // The library's methods swapped for their counterparts (`hasPrefix` and `hasSuffix`, `min` and
 // `max`, `first` and `last`), `contains(where:)` and `allSatisfy`, a chain's stage left out, and
-// a `true` or `false` argument turned over. Each is decided from the name: a name that means
-// something else in the project doesn't compile, and the build withdraws it.
+// a `true` or `false` argument, default argument or stored value turned over. Each is decided
+// from the name: a name that means something else in the project doesn't compile, and the build
+// withdraws it.
 
 import SwiftSyntax
 
@@ -98,12 +99,24 @@ extension SiteVisitor {
     offer(OperatorID.removeStage, node, edit: edit, to: "", caret: source.span(member.declName))
   }
 
-  /// A `true` or `false` passed to a call, turned over.
+  /// A `true` or `false` passed to a call, or set outside a body, turned over.
   func argumentConstant(_ node: BooleanLiteralExprSyntax) {
-    guard let argument = node.parent?.as(LabeledExprSyntax.self),
-      argument.parent?.parent?.is(FunctionCallExprSyntax.self) == true
-    else { return }
+    guard isPassed(node) || isValueOutsideBodies(node) else { return }
     let flipped = node.literal.tokenKind == .keyword(.true) ? "false" : "true"
     offer(OperatorID.booleanConstant, node, to: flipped)
+  }
+
+  /// `true` in `f(x: true)`.
+  private func isPassed(_ node: BooleanLiteralExprSyntax) -> Bool {
+    guard let argument = node.parent?.as(LabeledExprSyntax.self) else { return false }
+    return argument.parent?.parent?.is(FunctionCallExprSyntax.self) == true
+  }
+
+  /// `true` as the whole of a default argument, `bold: Bool = true`, a value a call leaves out
+  /// passes; or of a stored property's or a global's value, `var bold = true`, a flag set where
+  /// it's declared.
+  private func isValueOutsideBodies(_ node: BooleanLiteralExprSyntax) -> Bool {
+    guard let clause = node.parent?.as(InitializerClauseSyntax.self) else { return false }
+    return Values.owner(of: clause) != nil
   }
 }

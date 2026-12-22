@@ -1,0 +1,2630 @@
+{
+  "file" : "stored-values.swift",
+  "functions" : [
+    {
+      "base" : "parse",
+      "bodyOpen" : 1360,
+      "effects" : [
+        "throws"
+      ],
+      "inputs" : [
+        "text"
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : true,
+      "name" : "Limits.parse(_:)",
+      "owner" : {
+        "initializers" : [
+          [
+
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Limits"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "name" : "text",
+          "type" : "String"
+        }
+      ],
+      "returns" : "Int"
+    }
+  ],
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 406,
+        "shape" : "initializer",
+        "start" : 401
+      },
+      "caret" : {
+        "end" : 404,
+        "start" : 403
+      },
+      "column" : 19,
+      "end" : 406,
+      "line" : 8,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "3 + 1",
+      "replacement" : "3 % 1",
+      "scope" : {
+        "end" : 406,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.retries",
+        "start" : 387
+      },
+      "start" : 401
+    },
+    {
+      "arm" : {
+        "end" : 406,
+        "shape" : "initializer",
+        "start" : 401
+      },
+      "caret" : {
+        "end" : 404,
+        "start" : 403
+      },
+      "column" : 19,
+      "end" : 406,
+      "line" : 8,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "3 + 1",
+      "replacement" : "3 * 1",
+      "scope" : {
+        "end" : 406,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.retries",
+        "start" : 387
+      },
+      "start" : 401
+    },
+    {
+      "arm" : {
+        "end" : 406,
+        "shape" : "initializer",
+        "start" : 401
+      },
+      "caret" : {
+        "end" : 404,
+        "start" : 403
+      },
+      "column" : 19,
+      "end" : 406,
+      "line" : 8,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "3 + 1",
+      "replacement" : "3 / 1",
+      "scope" : {
+        "end" : 406,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.retries",
+        "start" : 387
+      },
+      "start" : 401
+    },
+    {
+      "arm" : {
+        "end" : 406,
+        "shape" : "initializer",
+        "start" : 401
+      },
+      "caret" : {
+        "end" : 404,
+        "start" : 403
+      },
+      "column" : 19,
+      "end" : 404,
+      "line" : 8,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 406,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.retries",
+        "start" : 387
+      },
+      "start" : 403
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "initializer",
+        "start" : 423
+      },
+      "caret" : {
+        "end" : 427,
+        "start" : 426
+      },
+      "column" : 20,
+      "end" : 429,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "10 * 4",
+      "replacement" : "(10 % 4)",
+      "scope" : {
+        "end" : 433,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.ceiling",
+        "start" : 409
+      },
+      "start" : 423
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "initializer",
+        "start" : 423
+      },
+      "caret" : {
+        "end" : 427,
+        "start" : 426
+      },
+      "column" : 20,
+      "end" : 429,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "10 * 4",
+      "replacement" : "(10 + 4)",
+      "scope" : {
+        "end" : 433,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.ceiling",
+        "start" : 409
+      },
+      "start" : 423
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "initializer",
+        "start" : 423
+      },
+      "caret" : {
+        "end" : 427,
+        "start" : 426
+      },
+      "column" : 20,
+      "end" : 429,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "10 * 4",
+      "replacement" : "(10 - 4)",
+      "scope" : {
+        "end" : 433,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.ceiling",
+        "start" : 409
+      },
+      "start" : 423
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "initializer",
+        "start" : 423
+      },
+      "caret" : {
+        "end" : 427,
+        "start" : 426
+      },
+      "column" : 20,
+      "end" : 427,
+      "line" : 9,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 433,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.ceiling",
+        "start" : 409
+      },
+      "start" : 426
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "initializer",
+        "start" : 423
+      },
+      "caret" : {
+        "end" : 431,
+        "start" : 430
+      },
+      "column" : 24,
+      "end" : 433,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "10 * 4 - 2",
+      "replacement" : "(10 * 4) % 2",
+      "scope" : {
+        "end" : 433,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.ceiling",
+        "start" : 409
+      },
+      "start" : 423
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "initializer",
+        "start" : 423
+      },
+      "caret" : {
+        "end" : 431,
+        "start" : 430
+      },
+      "column" : 24,
+      "end" : 433,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "10 * 4 - 2",
+      "replacement" : "(10 * 4) * 2",
+      "scope" : {
+        "end" : 433,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.ceiling",
+        "start" : 409
+      },
+      "start" : 423
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "initializer",
+        "start" : 423
+      },
+      "caret" : {
+        "end" : 431,
+        "start" : 430
+      },
+      "column" : 24,
+      "end" : 433,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "10 * 4 - 2",
+      "replacement" : "(10 * 4) / 2",
+      "scope" : {
+        "end" : 433,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.ceiling",
+        "start" : 409
+      },
+      "start" : 423
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "initializer",
+        "start" : 423
+      },
+      "caret" : {
+        "end" : 431,
+        "start" : 430
+      },
+      "column" : 24,
+      "end" : 431,
+      "line" : 9,
+      "operator" : "mutastic/math",
+      "original" : "-",
+      "replacement" : "+",
+      "scope" : {
+        "end" : 433,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.ceiling",
+        "start" : 409
+      },
+      "start" : 430
+    },
+    {
+      "arm" : {
+        "end" : 465,
+        "shape" : "initializer",
+        "start" : 454
+      },
+      "caret" : {
+        "end" : 460,
+        "start" : 459
+      },
+      "column" : 26,
+      "end" : 465,
+      "line" : 10,
+      "operator" : "mutastic/bitwise",
+      "original" : "0x0f & 0x3c",
+      "replacement" : "0x0f ^ 0x3c",
+      "scope" : {
+        "end" : 465,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.mask",
+        "start" : 436
+      },
+      "start" : 454
+    },
+    {
+      "arm" : {
+        "end" : 465,
+        "shape" : "initializer",
+        "start" : 454
+      },
+      "caret" : {
+        "end" : 460,
+        "start" : 459
+      },
+      "column" : 26,
+      "end" : 465,
+      "line" : 10,
+      "operator" : "mutastic/bitwise",
+      "original" : "0x0f & 0x3c",
+      "replacement" : "0x0f | 0x3c",
+      "scope" : {
+        "end" : 465,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.mask",
+        "start" : 436
+      },
+      "start" : 454
+    },
+    {
+      "arm" : {
+        "end" : 494,
+        "shape" : "initializer",
+        "start" : 482
+      },
+      "caret" : {
+        "end" : 483,
+        "start" : 482
+      },
+      "column" : 17,
+      "end" : 494,
+      "line" : 11,
+      "operator" : "mutastic/remove-negation",
+      "original" : "-Limits.base",
+      "replacement" : "Limits.base",
+      "scope" : {
+        "end" : 494,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.negated",
+        "start" : 468
+      },
+      "start" : 482
+    },
+    {
+      "arm" : {
+        "end" : 543,
+        "shape" : "initializer",
+        "start" : 539
+      },
+      "caret" : {
+        "end" : 543,
+        "start" : 539
+      },
+      "column" : 23,
+      "end" : 543,
+      "line" : 13,
+      "operator" : "mutastic/boolean-constant",
+      "original" : "true",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 543,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.strict",
+        "start" : 519
+      },
+      "start" : 539
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 572,
+        "start" : 557
+      },
+      "column" : 14,
+      "end" : 572,
+      "line" : 14,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "Limits.base > 2",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 557
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 572,
+        "start" : 557
+      },
+      "column" : 14,
+      "end" : 572,
+      "line" : 14,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "Limits.base > 2",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 557
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 570,
+        "start" : 569
+      },
+      "column" : 26,
+      "end" : 570,
+      "line" : 14,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 569
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 570,
+        "start" : 569
+      },
+      "column" : 26,
+      "end" : 570,
+      "line" : 14,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 569
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 570,
+        "start" : 569
+      },
+      "column" : 26,
+      "end" : 570,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 569
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 570,
+        "start" : 569
+      },
+      "column" : 26,
+      "end" : 570,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 569
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 570,
+        "start" : 569
+      },
+      "column" : 26,
+      "end" : 570,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 569
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 575,
+        "start" : 573
+      },
+      "column" : 30,
+      "end" : 592,
+      "line" : 14,
+      "operator" : "mutastic/logical-connector",
+      "original" : "Limits.base > 2 && Limits.base <= 9",
+      "replacement" : "(Limits.base > 2) || (Limits.base <= 9)",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 557
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 592,
+        "start" : 576
+      },
+      "column" : 33,
+      "end" : 592,
+      "line" : 14,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "Limits.base <= 9",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 576
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 592,
+        "start" : 576
+      },
+      "column" : 33,
+      "end" : 592,
+      "line" : 14,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "Limits.base <= 9",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 576
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 590,
+        "start" : 588
+      },
+      "column" : 45,
+      "end" : 590,
+      "line" : 14,
+      "operator" : "mutastic/boundary",
+      "original" : "<=",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 588
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 590,
+        "start" : 588
+      },
+      "column" : 45,
+      "end" : 590,
+      "line" : 14,
+      "operator" : "mutastic/comparison",
+      "original" : "<=",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 588
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 590,
+        "start" : 588
+      },
+      "column" : 45,
+      "end" : 590,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<=",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 588
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 590,
+        "start" : 588
+      },
+      "column" : 45,
+      "end" : 590,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<=",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 588
+    },
+    {
+      "arm" : {
+        "end" : 592,
+        "shape" : "initializer",
+        "start" : 557
+      },
+      "caret" : {
+        "end" : 590,
+        "start" : 588
+      },
+      "column" : 45,
+      "end" : 590,
+      "line" : 14,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<=",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 592,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.open",
+        "start" : 546
+      },
+      "start" : 588
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 624,
+        "start" : 608
+      },
+      "column" : 16,
+      "end" : 624,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "Limits.base == 2",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 608
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 624,
+        "start" : 608
+      },
+      "column" : 16,
+      "end" : 624,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "Limits.base == 2",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 608
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 622,
+        "start" : 620
+      },
+      "column" : 28,
+      "end" : 622,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 620
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 622,
+        "start" : 620
+      },
+      "column" : 28,
+      "end" : 622,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : "==",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 620
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 622,
+        "start" : 620
+      },
+      "column" : 28,
+      "end" : 622,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 620
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 622,
+        "start" : 620
+      },
+      "column" : 28,
+      "end" : 622,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 620
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 622,
+        "start" : 620
+      },
+      "column" : 28,
+      "end" : 622,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "==",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 620
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 627,
+        "start" : 625
+      },
+      "column" : 33,
+      "end" : 644,
+      "line" : 15,
+      "operator" : "mutastic/logical-connector",
+      "original" : "Limits.base == 2 || Limits.base != 9",
+      "replacement" : "(Limits.base == 2) && (Limits.base != 9)",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 608
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 644,
+        "start" : 628
+      },
+      "column" : 36,
+      "end" : 644,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "Limits.base != 9",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 628
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 644,
+        "start" : 628
+      },
+      "column" : 36,
+      "end" : 644,
+      "line" : 15,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "Limits.base != 9",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 628
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 642,
+        "start" : 640
+      },
+      "column" : 48,
+      "end" : 642,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : "!=",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 640
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 642,
+        "start" : 640
+      },
+      "column" : 48,
+      "end" : 642,
+      "line" : 15,
+      "operator" : "mutastic/comparison",
+      "original" : "!=",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 640
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 642,
+        "start" : 640
+      },
+      "column" : 48,
+      "end" : 642,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!=",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 640
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 642,
+        "start" : 640
+      },
+      "column" : 48,
+      "end" : 642,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!=",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 640
+    },
+    {
+      "arm" : {
+        "end" : 644,
+        "shape" : "initializer",
+        "start" : 608
+      },
+      "caret" : {
+        "end" : 642,
+        "start" : 640
+      },
+      "column" : 48,
+      "end" : 642,
+      "line" : 15,
+      "operator" : "mutastic/other-comparison",
+      "original" : "!=",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 644,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.either",
+        "start" : 595
+      },
+      "start" : 640
+    },
+    {
+      "arm" : {
+        "end" : 678,
+        "shape" : "initializer",
+        "start" : 658
+      },
+      "caret" : {
+        "end" : 673,
+        "start" : 664
+      },
+      "column" : 20,
+      "end" : 673,
+      "line" : 16,
+      "operator" : "library/swap-string",
+      "original" : "hasPrefix",
+      "replacement" : "hasSuffix",
+      "scope" : {
+        "end" : 678,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.loud",
+        "start" : 647
+      },
+      "start" : 664
+    },
+    {
+      "arm" : {
+        "end" : 714,
+        "shape" : "initializer",
+        "start" : 695
+      },
+      "caret" : {
+        "end" : 698,
+        "start" : 695
+      },
+      "column" : 17,
+      "end" : 698,
+      "line" : 17,
+      "operator" : "library/swap-math",
+      "original" : "max",
+      "replacement" : "min",
+      "scope" : {
+        "end" : 714,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.biggest",
+        "start" : 681
+      },
+      "start" : 695
+    },
+    {
+      "arm" : {
+        "end" : 743,
+        "shape" : "initializer",
+        "start" : 728
+      },
+      "caret" : {
+        "end" : 743,
+        "start" : 738
+      },
+      "column" : 24,
+      "end" : 743,
+      "line" : 18,
+      "operator" : "library/swap-ends",
+      "original" : "first",
+      "replacement" : "last",
+      "scope" : {
+        "end" : 743,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.head",
+        "start" : 717
+      },
+      "start" : 738
+    },
+    {
+      "arm" : {
+        "end" : 788,
+        "shape" : "initializer",
+        "start" : 758
+      },
+      "caret" : {
+        "end" : 779,
+        "start" : 769
+      },
+      "column" : 26,
+      "end" : 779,
+      "line" : 19,
+      "operator" : "library/swap-index-of",
+      "original" : "firstIndex",
+      "replacement" : "lastIndex",
+      "scope" : {
+        "end" : 788,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.place",
+        "start" : 746
+      },
+      "start" : 769
+    },
+    {
+      "arm" : {
+        "end" : 835,
+        "shape" : "initializer",
+        "start" : 801
+      },
+      "caret" : {
+        "end" : 824,
+        "start" : 808
+      },
+      "column" : 20,
+      "end" : 824,
+      "line" : 20,
+      "operator" : "stream/swap-match",
+      "original" : "contains(where: ",
+      "replacement" : "allSatisfy(",
+      "scope" : {
+        "end" : 835,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.any",
+        "start" : 791
+      },
+      "start" : 808
+    },
+    {
+      "arm" : {
+        "end" : 832,
+        "shape" : "statement",
+        "start" : 826
+      },
+      "caret" : {
+        "end" : 832,
+        "start" : 826
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 824
+      },
+      "column" : 38,
+      "end" : 832,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "$0 > 1",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 835,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.any",
+        "start" : 791
+      },
+      "start" : 826
+    },
+    {
+      "arm" : {
+        "end" : 832,
+        "shape" : "statement",
+        "start" : 826
+      },
+      "caret" : {
+        "end" : 832,
+        "start" : 826
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 824
+      },
+      "column" : 38,
+      "end" : 832,
+      "line" : 20,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "$0 > 1",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 835,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.any",
+        "start" : 791
+      },
+      "start" : 826
+    },
+    {
+      "arm" : {
+        "end" : 832,
+        "shape" : "statement",
+        "start" : 826
+      },
+      "caret" : {
+        "end" : 830,
+        "start" : 829
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 824
+      },
+      "column" : 41,
+      "end" : 830,
+      "line" : 20,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 835,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.any",
+        "start" : 791
+      },
+      "start" : 829
+    },
+    {
+      "arm" : {
+        "end" : 832,
+        "shape" : "statement",
+        "start" : 826
+      },
+      "caret" : {
+        "end" : 830,
+        "start" : 829
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 824
+      },
+      "column" : 41,
+      "end" : 830,
+      "line" : 20,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 835,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.any",
+        "start" : 791
+      },
+      "start" : 829
+    },
+    {
+      "arm" : {
+        "end" : 832,
+        "shape" : "statement",
+        "start" : 826
+      },
+      "caret" : {
+        "end" : 830,
+        "start" : 829
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 824
+      },
+      "column" : 41,
+      "end" : 830,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 835,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.any",
+        "start" : 791
+      },
+      "start" : 829
+    },
+    {
+      "arm" : {
+        "end" : 832,
+        "shape" : "statement",
+        "start" : 826
+      },
+      "caret" : {
+        "end" : 830,
+        "start" : 829
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 824
+      },
+      "column" : 41,
+      "end" : 830,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 835,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.any",
+        "start" : 791
+      },
+      "start" : 829
+    },
+    {
+      "arm" : {
+        "end" : 832,
+        "shape" : "statement",
+        "start" : 826
+      },
+      "caret" : {
+        "end" : 830,
+        "start" : 829
+      },
+      "closure" : {
+        "end" : 834,
+        "start" : 824
+      },
+      "column" : 41,
+      "end" : 830,
+      "line" : 20,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 835,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.any",
+        "start" : 791
+      },
+      "start" : 829
+    },
+    {
+      "arm" : {
+        "end" : 891,
+        "shape" : "initializer",
+        "start" : 852
+      },
+      "caret" : {
+        "end" : 865,
+        "start" : 859
+      },
+      "column" : 24,
+      "end" : 876,
+      "line" : 21,
+      "operator" : "stream/remove-stage",
+      "original" : ".filter { $0 > 0 }",
+      "replacement" : "",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 858
+    },
+    {
+      "arm" : {
+        "end" : 874,
+        "shape" : "statement",
+        "start" : 868
+      },
+      "caret" : {
+        "end" : 874,
+        "start" : 868
+      },
+      "closure" : {
+        "end" : 876,
+        "start" : 866
+      },
+      "column" : 33,
+      "end" : 874,
+      "line" : 21,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "$0 > 0",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 868
+    },
+    {
+      "arm" : {
+        "end" : 874,
+        "shape" : "statement",
+        "start" : 868
+      },
+      "caret" : {
+        "end" : 874,
+        "start" : 868
+      },
+      "closure" : {
+        "end" : 876,
+        "start" : 866
+      },
+      "column" : 33,
+      "end" : 874,
+      "line" : 21,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "$0 > 0",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 868
+    },
+    {
+      "arm" : {
+        "end" : 874,
+        "shape" : "statement",
+        "start" : 868
+      },
+      "caret" : {
+        "end" : 872,
+        "start" : 871
+      },
+      "closure" : {
+        "end" : 876,
+        "start" : 866
+      },
+      "column" : 36,
+      "end" : 872,
+      "line" : 21,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 871
+    },
+    {
+      "arm" : {
+        "end" : 874,
+        "shape" : "statement",
+        "start" : 868
+      },
+      "caret" : {
+        "end" : 872,
+        "start" : 871
+      },
+      "closure" : {
+        "end" : 876,
+        "start" : 866
+      },
+      "column" : 36,
+      "end" : 872,
+      "line" : 21,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 871
+    },
+    {
+      "arm" : {
+        "end" : 874,
+        "shape" : "statement",
+        "start" : 868
+      },
+      "caret" : {
+        "end" : 872,
+        "start" : 871
+      },
+      "closure" : {
+        "end" : 876,
+        "start" : 866
+      },
+      "column" : 36,
+      "end" : 872,
+      "line" : 21,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 871
+    },
+    {
+      "arm" : {
+        "end" : 874,
+        "shape" : "statement",
+        "start" : 868
+      },
+      "caret" : {
+        "end" : 872,
+        "start" : 871
+      },
+      "closure" : {
+        "end" : 876,
+        "start" : 866
+      },
+      "column" : 36,
+      "end" : 872,
+      "line" : 21,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 871
+    },
+    {
+      "arm" : {
+        "end" : 874,
+        "shape" : "statement",
+        "start" : 868
+      },
+      "caret" : {
+        "end" : 872,
+        "start" : 871
+      },
+      "closure" : {
+        "end" : 876,
+        "start" : 866
+      },
+      "column" : 36,
+      "end" : 872,
+      "line" : 21,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 871
+    },
+    {
+      "arm" : {
+        "end" : 889,
+        "shape" : "statement",
+        "start" : 883
+      },
+      "caret" : {
+        "end" : 887,
+        "start" : 886
+      },
+      "closure" : {
+        "end" : 891,
+        "start" : 881
+      },
+      "column" : 51,
+      "end" : 889,
+      "line" : 21,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 % 2",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 883
+    },
+    {
+      "arm" : {
+        "end" : 889,
+        "shape" : "statement",
+        "start" : 883
+      },
+      "caret" : {
+        "end" : 887,
+        "start" : 886
+      },
+      "closure" : {
+        "end" : 891,
+        "start" : 881
+      },
+      "column" : 51,
+      "end" : 889,
+      "line" : 21,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 + 2",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 883
+    },
+    {
+      "arm" : {
+        "end" : 889,
+        "shape" : "statement",
+        "start" : 883
+      },
+      "caret" : {
+        "end" : 887,
+        "start" : 886
+      },
+      "closure" : {
+        "end" : 891,
+        "start" : 881
+      },
+      "column" : 51,
+      "end" : 889,
+      "line" : 21,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "$0 * 2",
+      "replacement" : "$0 - 2",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 883
+    },
+    {
+      "arm" : {
+        "end" : 889,
+        "shape" : "statement",
+        "start" : 883
+      },
+      "caret" : {
+        "end" : 887,
+        "start" : 886
+      },
+      "closure" : {
+        "end" : 891,
+        "start" : 881
+      },
+      "column" : 51,
+      "end" : 887,
+      "line" : 21,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 891,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.doubled",
+        "start" : 838
+      },
+      "start" : 886
+    },
+    {
+      "arm" : {
+        "end" : 922,
+        "shape" : "initializer",
+        "start" : 909
+      },
+      "caret" : {
+        "end" : 920,
+        "start" : 918
+      },
+      "column" : 27,
+      "end" : 922,
+      "line" : 22,
+      "operator" : "optional/always-default",
+      "original" : "Int(\"4\") ?? 0",
+      "replacement" : "__mutastic.none(Int(\"4\")) ?? 0",
+      "scope" : {
+        "end" : 922,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.fallback",
+        "start" : 894
+      },
+      "start" : 909
+    },
+    {
+      "arm" : {
+        "end" : 922,
+        "shape" : "initializer",
+        "start" : 909
+      },
+      "caret" : {
+        "end" : 920,
+        "start" : 918
+      },
+      "column" : 27,
+      "end" : 922,
+      "line" : 22,
+      "operator" : "optional/no-default",
+      "original" : "Int(\"4\") ?? 0",
+      "replacement" : "Int(\"4\")!",
+      "scope" : {
+        "end" : 922,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.fallback",
+        "start" : 894
+      },
+      "start" : 909
+    },
+    {
+      "arm" : {
+        "end" : 960,
+        "shape" : "initializer",
+        "start" : 938
+      },
+      "caret" : {
+        "end" : 960,
+        "start" : 938
+      },
+      "column" : 16,
+      "end" : 960,
+      "line" : 23,
+      "operator" : "swift/try-nil",
+      "original" : "try? Limits.parse(\"5\")",
+      "replacement" : "__mutastic.none(try? Limits.parse(\"5\"))",
+      "scope" : {
+        "end" : 960,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.parsed",
+        "start" : 925
+      },
+      "start" : 938
+    },
+    {
+      "arm" : {
+        "end" : 994,
+        "shape" : "initializer",
+        "start" : 976
+      },
+      "caret" : {
+        "end" : 994,
+        "start" : 976
+      },
+      "column" : 16,
+      "end" : 994,
+      "line" : 24,
+      "operator" : "swift/chain-nil",
+      "original" : "Limits.name?.count",
+      "replacement" : "__mutastic.none(Limits.name?.count)",
+      "scope" : {
+        "end" : 994,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.length",
+        "start" : 963
+      },
+      "start" : 976
+    },
+    {
+      "arm" : {
+        "end" : 1063,
+        "shape" : "initializer",
+        "start" : 1052
+      },
+      "caret" : {
+        "end" : 1061,
+        "start" : 1060
+      },
+      "column" : 28,
+      "end" : 1063,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "retries + 1",
+      "replacement" : "retries % 1",
+      "scope" : {
+        "end" : 1063,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.later",
+        "start" : 1035
+      },
+      "start" : 1052
+    },
+    {
+      "arm" : {
+        "end" : 1063,
+        "shape" : "initializer",
+        "start" : 1052
+      },
+      "caret" : {
+        "end" : 1061,
+        "start" : 1060
+      },
+      "column" : 28,
+      "end" : 1063,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "retries + 1",
+      "replacement" : "retries * 1",
+      "scope" : {
+        "end" : 1063,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.later",
+        "start" : 1035
+      },
+      "start" : 1052
+    },
+    {
+      "arm" : {
+        "end" : 1063,
+        "shape" : "initializer",
+        "start" : 1052
+      },
+      "caret" : {
+        "end" : 1061,
+        "start" : 1060
+      },
+      "column" : 28,
+      "end" : 1063,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "retries + 1",
+      "replacement" : "retries / 1",
+      "scope" : {
+        "end" : 1063,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.later",
+        "start" : 1035
+      },
+      "start" : 1052
+    },
+    {
+      "arm" : {
+        "end" : 1063,
+        "shape" : "initializer",
+        "start" : 1052
+      },
+      "caret" : {
+        "end" : 1061,
+        "start" : 1060
+      },
+      "column" : 28,
+      "end" : 1061,
+      "line" : 26,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 1063,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.later",
+        "start" : 1035
+      },
+      "start" : 1060
+    },
+    {
+      "arm" : {
+        "end" : 1095,
+        "shape" : "initializer",
+        "start" : 1089
+      },
+      "caret" : {
+        "end" : 1093,
+        "start" : 1092
+      },
+      "column" : 29,
+      "end" : 1095,
+      "line" : 27,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "20 - 5",
+      "replacement" : "20 % 5",
+      "scope" : {
+        "end" : 1095,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.clamped",
+        "start" : 1066
+      },
+      "start" : 1089
+    },
+    {
+      "arm" : {
+        "end" : 1095,
+        "shape" : "initializer",
+        "start" : 1089
+      },
+      "caret" : {
+        "end" : 1093,
+        "start" : 1092
+      },
+      "column" : 29,
+      "end" : 1095,
+      "line" : 27,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "20 - 5",
+      "replacement" : "20 * 5",
+      "scope" : {
+        "end" : 1095,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.clamped",
+        "start" : 1066
+      },
+      "start" : 1089
+    },
+    {
+      "arm" : {
+        "end" : 1095,
+        "shape" : "initializer",
+        "start" : 1089
+      },
+      "caret" : {
+        "end" : 1093,
+        "start" : 1092
+      },
+      "column" : 29,
+      "end" : 1095,
+      "line" : 27,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "20 - 5",
+      "replacement" : "20 / 5",
+      "scope" : {
+        "end" : 1095,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.clamped",
+        "start" : 1066
+      },
+      "start" : 1089
+    },
+    {
+      "arm" : {
+        "end" : 1095,
+        "shape" : "initializer",
+        "start" : 1089
+      },
+      "caret" : {
+        "end" : 1093,
+        "start" : 1092
+      },
+      "column" : 29,
+      "end" : 1093,
+      "line" : 27,
+      "operator" : "mutastic/math",
+      "original" : "-",
+      "replacement" : "+",
+      "scope" : {
+        "end" : 1095,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.clamped",
+        "start" : 1066
+      },
+      "start" : 1092
+    },
+    {
+      "arm" : {
+        "end" : 1111,
+        "shape" : "initializer",
+        "start" : 1106
+      },
+      "caret" : {
+        "end" : 1109,
+        "start" : 1108
+      },
+      "column" : 13,
+      "end" : 1111,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 % 1",
+      "scope" : {
+        "end" : 1112,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.a",
+        "start" : 1102
+      },
+      "start" : 1106
+    },
+    {
+      "arm" : {
+        "end" : 1111,
+        "shape" : "initializer",
+        "start" : 1106
+      },
+      "caret" : {
+        "end" : 1109,
+        "start" : 1108
+      },
+      "column" : 13,
+      "end" : 1111,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 * 1",
+      "scope" : {
+        "end" : 1112,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.a",
+        "start" : 1102
+      },
+      "start" : 1106
+    },
+    {
+      "arm" : {
+        "end" : 1111,
+        "shape" : "initializer",
+        "start" : 1106
+      },
+      "caret" : {
+        "end" : 1109,
+        "start" : 1108
+      },
+      "column" : 13,
+      "end" : 1111,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 / 1",
+      "scope" : {
+        "end" : 1112,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.a",
+        "start" : 1102
+      },
+      "start" : 1106
+    },
+    {
+      "arm" : {
+        "end" : 1111,
+        "shape" : "initializer",
+        "start" : 1106
+      },
+      "caret" : {
+        "end" : 1109,
+        "start" : 1108
+      },
+      "column" : 13,
+      "end" : 1109,
+      "line" : 28,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 1112,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.a",
+        "start" : 1102
+      },
+      "start" : 1108
+    },
+    {
+      "arm" : {
+        "end" : 1122,
+        "shape" : "initializer",
+        "start" : 1117
+      },
+      "caret" : {
+        "end" : 1120,
+        "start" : 1119
+      },
+      "column" : 24,
+      "end" : 1122,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "2 - 2",
+      "replacement" : "2 % 2",
+      "scope" : {
+        "end" : 1122,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.b",
+        "start" : 1113
+      },
+      "start" : 1117
+    },
+    {
+      "arm" : {
+        "end" : 1122,
+        "shape" : "initializer",
+        "start" : 1117
+      },
+      "caret" : {
+        "end" : 1120,
+        "start" : 1119
+      },
+      "column" : 24,
+      "end" : 1122,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "2 - 2",
+      "replacement" : "2 * 2",
+      "scope" : {
+        "end" : 1122,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.b",
+        "start" : 1113
+      },
+      "start" : 1117
+    },
+    {
+      "arm" : {
+        "end" : 1122,
+        "shape" : "initializer",
+        "start" : 1117
+      },
+      "caret" : {
+        "end" : 1120,
+        "start" : 1119
+      },
+      "column" : 24,
+      "end" : 1122,
+      "line" : 28,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "2 - 2",
+      "replacement" : "2 / 2",
+      "scope" : {
+        "end" : 1122,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.b",
+        "start" : 1113
+      },
+      "start" : 1117
+    },
+    {
+      "arm" : {
+        "end" : 1122,
+        "shape" : "initializer",
+        "start" : 1117
+      },
+      "caret" : {
+        "end" : 1120,
+        "start" : 1119
+      },
+      "column" : 24,
+      "end" : 1120,
+      "line" : 28,
+      "operator" : "mutastic/math",
+      "original" : "-",
+      "replacement" : "+",
+      "scope" : {
+        "end" : 1122,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.b",
+        "start" : 1113
+      },
+      "start" : 1119
+    },
+    {
+      "arm" : {
+        "end" : 1192,
+        "shape" : "statement",
+        "start" : 1172
+      },
+      "caret" : {
+        "end" : 1180,
+        "start" : 1178
+      },
+      "closure" : {
+        "end" : 1213,
+        "start" : 1148
+      },
+      "column" : 11,
+      "end" : 1180,
+      "line" : 31,
+      "operator" : "mutastic/math",
+      "original" : "+=",
+      "replacement" : "-=",
+      "scope" : {
+        "end" : 1213,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.tally",
+        "start" : 1125
+      },
+      "start" : 1178
+    },
+    {
+      "arm" : {
+        "end" : 1192,
+        "shape" : "statement",
+        "start" : 1172
+      },
+      "caret" : {
+        "end" : 1180,
+        "start" : 1178
+      },
+      "closure" : {
+        "end" : 1213,
+        "start" : 1148
+      },
+      "column" : 11,
+      "end" : 1180,
+      "line" : 31,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "%=",
+      "scope" : {
+        "end" : 1213,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.tally",
+        "start" : 1125
+      },
+      "start" : 1178
+    },
+    {
+      "arm" : {
+        "end" : 1192,
+        "shape" : "statement",
+        "start" : 1172
+      },
+      "caret" : {
+        "end" : 1180,
+        "start" : 1178
+      },
+      "closure" : {
+        "end" : 1213,
+        "start" : 1148
+      },
+      "column" : 11,
+      "end" : 1180,
+      "line" : 31,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "*=",
+      "scope" : {
+        "end" : 1213,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.tally",
+        "start" : 1125
+      },
+      "start" : 1178
+    },
+    {
+      "arm" : {
+        "end" : 1192,
+        "shape" : "statement",
+        "start" : 1172
+      },
+      "caret" : {
+        "end" : 1180,
+        "start" : 1178
+      },
+      "closure" : {
+        "end" : 1213,
+        "start" : 1148
+      },
+      "column" : 11,
+      "end" : 1180,
+      "line" : 31,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "+=",
+      "replacement" : "/=",
+      "scope" : {
+        "end" : 1213,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Limits.tally",
+        "start" : 1125
+      },
+      "start" : 1178
+    },
+    {
+      "arm" : {
+        "end" : 1392,
+        "shape" : "insert",
+        "start" : 1392
+      },
+      "caret" : {
+        "end" : 1392,
+        "start" : 1371
+      },
+      "column" : 11,
+      "end" : 1392,
+      "line" : 39,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "",
+      "replacement" : ", !__mutastic.on({n})",
+      "scope" : {
+        "end" : 1450,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Limits.parse(_:)",
+        "start" : 1311
+      },
+      "start" : 1392,
+      "subject" : "let value = Int(text)"
+    },
+    {
+      "arm" : {
+        "end" : 1446,
+        "shape" : "statement",
+        "start" : 1434
+      },
+      "caret" : {
+        "end" : 1446,
+        "start" : 1441
+      },
+      "column" : 12,
+      "end" : 1446,
+      "line" : 40,
+      "operator" : "mutastic/return-value",
+      "original" : "value",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 1450,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Limits.parse(_:)",
+        "start" : 1311
+      },
+      "start" : 1441
+    },
+    {
+      "arm" : {
+        "end" : 1664,
+        "shape" : "initializer",
+        "start" : 1649
+      },
+      "caret" : {
+        "end" : 1662,
+        "start" : 1661
+      },
+      "column" : 27,
+      "end" : 1664,
+      "line" : 59,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "Limits.base + 1",
+      "replacement" : "Limits.base % 1",
+      "scope" : {
+        "end" : 1664,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Counter.count",
+        "start" : 1637
+      },
+      "start" : 1649
+    },
+    {
+      "arm" : {
+        "end" : 1664,
+        "shape" : "initializer",
+        "start" : 1649
+      },
+      "caret" : {
+        "end" : 1662,
+        "start" : 1661
+      },
+      "column" : 27,
+      "end" : 1664,
+      "line" : 59,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "Limits.base + 1",
+      "replacement" : "Limits.base * 1",
+      "scope" : {
+        "end" : 1664,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Counter.count",
+        "start" : 1637
+      },
+      "start" : 1649
+    },
+    {
+      "arm" : {
+        "end" : 1664,
+        "shape" : "initializer",
+        "start" : 1649
+      },
+      "caret" : {
+        "end" : 1662,
+        "start" : 1661
+      },
+      "column" : 27,
+      "end" : 1664,
+      "line" : 59,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "Limits.base + 1",
+      "replacement" : "Limits.base / 1",
+      "scope" : {
+        "end" : 1664,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Counter.count",
+        "start" : 1637
+      },
+      "start" : 1649
+    },
+    {
+      "arm" : {
+        "end" : 1664,
+        "shape" : "initializer",
+        "start" : 1649
+      },
+      "caret" : {
+        "end" : 1662,
+        "start" : 1661
+      },
+      "column" : 27,
+      "end" : 1662,
+      "line" : 59,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 1664,
+        "inlinable" : false,
+        "kind" : "variable",
+        "name" : "Counter.count",
+        "start" : 1637
+      },
+      "start" : 1661
+    }
+  ],
+  "unparsed" : 0
+}

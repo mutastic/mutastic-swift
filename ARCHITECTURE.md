@@ -213,7 +213,7 @@ Every offset is a byte of the file as it is on disk, from 0, with `end` the byte
 | `original`, `replacement` | What those bytes hold, and what goes there instead |
 | `caret` | The bytes to underline: the operator, for a change to one |
 | `arm` | The code the switch chooses between: `shape`, `start`, `end` (below) |
-| `scope` | The declaration whose body holds the site: `kind` (`function`, `initializer`, `deinitializer`, `accessor`), `name` (the types it's in and its own name, `Logger.handler.set`, stable for the mutant's id), its bytes, and `inlinable` |
+| `scope` | The declaration whose body holds the site: `kind` (`function`, `initializer`, `deinitializer`, `accessor`, `subscript`), `name` (the types it's in and its own name, `Logger.handler.set`, stable for the mutant's id), its bytes, and `inlinable`. A stored property's or a global's value is a scope of its own, `variable`, named for its binding, `Courier.tries`; a default argument is in its declaration's, and an enum case's associated value's in the case's, `case`, `Attempt.again(times:)` |
 | `closure` | Only in a closure: the innermost one's bytes, `{"start", "end"}` |
 | `subject` | Only for an `insert`: the code it's about, `let user = session.user`, for the card |
 | `arid` | Only for a mutant made but not run, the reason in the contract's words: `arid: only writes output`, `arid: only a failed check's message`, `arid: only checks a C call's result` |
@@ -284,8 +284,8 @@ mutants and an error inside an arm names one. The engine writes them, in `build:
    | Shape | Written |
    |---|---|
    | `statement` | `if __mutastic.on(7) { S7 } else if __mutastic.on(8) { S8 } else { S }`, adding no line breaks: one inside a multi-line string's interpolation must be indented as the string is |
-   | `initializer` | The same `if`, as the value: `let x = if __mutastic.on(7) { E7 } else { E }` |
-   | `condition` | `(__mutastic.on(7) ? (C7) : (__mutastic.on(8) ? (C8) : (C)))`: the only ternary, and always a `Bool`, so the type checker has nothing to search. A call's argument that is a `Bool` by its operator (a comparison, `&&`, `||`, `!`), outside a macro, is one too, written in place: a statement arm would copy the whole call chain, a SwiftUI `body` of hundreds of lines, once per mutant |
+   | `initializer` | The same `if`, as the value: `let x = if __mutastic.on(7) { E7 } else { E }`, a local's, a stored property's or a global's |
+   | `condition` | `(__mutastic.on(7) ? (C7) : (__mutastic.on(8) ? (C8) : (C)))`: the only ternary, and always a `Bool`, so the type checker has nothing to search. A default argument is one too, which can't be an `if`: its parameter's type types it. A call's argument that is a `Bool` by its operator (a comparison, `&&`, `||`, `!`), outside a macro, is one too, written in place: a statement arm would copy the whole call chain, a SwiftUI `body` of hundreds of lines, once per mutant |
    | `insert` | No arm: `replacement` is written at `start`, with `{n}` its switch's number. Inside another arm, it goes in that arm's original copy |
 
 4. **Declare the runtime** in each module the build mutates, `@usableFromInline internal`, so that
@@ -362,8 +362,11 @@ the ones to try.
 
 ### What gets no sites
 
-- **Code outside a body:** a stored property's value, a default argument, a global, and a macro's
-  arguments, which the macro reads as syntax.
+- **What Swift works out when it compiles:** an enum case's raw value, an attribute's arguments,
+  a value marked `@const` or `@section`, and a macro's arguments and default arguments, which the
+  macro reads as syntax. A stored property's value, a global's and a default argument are worked
+  out when they're read, so they're mutated as a body is: a stored or global value as a local's, a
+  default argument in a ternary.
 - **`#if` branches this build doesn't compile,** counted as `inactive`.
 - **Whole files:** AppleDouble `._*` files, bytes that aren't UTF-8 (skipped, never a trap),
   generated files (`.pb.swift`, `.grpc.swift`, `.generated.swift`, and a header comment such as

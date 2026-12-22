@@ -1,7 +1,8 @@
 // The arm a site is written in: the nearest code around it the switch can choose between. Each arm
-// is a whole statement, a local's value, or a condition, so no expression holds two mutants and
-// a compiler error inside one arm names one mutant. Where no arm can stand, the site isn't made:
-// a mutant whose error would land outside every arm can only be blamed by guessing.
+// is a whole statement, a local's, stored property's or global's value, a default argument, or a
+// condition, so no expression holds two mutants and a compiler error inside one arm names one
+// mutant. Where no arm can stand, the site isn't made: a mutant whose error would land outside
+// every arm can only be blamed by guessing.
 //
 // A call's argument that is a `Bool` by its operator is a condition too, written in place: the
 // statement around it can be hundreds of lines, a SwiftUI `body` one expression, and a copy of it
@@ -27,6 +28,9 @@ enum Arms {
       }
       if let value = initializerArm(child: child, parent: parent) {
         return Arm(shape: .initializer, span: source.span(value))
+      }
+      if let shape = Values.arm(child: child, parent: parent) {
+        return Arm(shape: shape, span: source.span(child))
       }
       if isBoundary(parent) { return nil }
       child = parent

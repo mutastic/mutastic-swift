@@ -1,6 +1,8 @@
-// The declaration a site is in. Only bodies are mutated: a function's, an initializer's, an
-// accessor's, and the closures inside them. Never a stored property's value, a default argument,
-// a type, or a macro's arguments, where no statement can hold a switch.
+// The declaration a site is in. Bodies are mutated: a function's, an initializer's, an
+// accessor's, and the closures inside them; and the values outside a body Swift works out when
+// they're read (`Values`): a stored property's or a global's value, in a scope of its own, and a
+// default argument, in its function's. Never a type, or a macro's arguments, which the macro reads
+// as syntax.
 
 import SwiftSyntax
 
@@ -25,6 +27,9 @@ enum Scopes {
       }
       if let body = bodyOwner(parent, child: child) {
         return make(body, source: source)
+      }
+      if let owner = valueOwner(parent, child: child) {
+        return value(owner, source: source)
       }
       if parent.is(MemberBlockSyntax.self) || parent.is(SourceFileSyntax.self) {
         return nil
@@ -60,6 +65,7 @@ enum Scopes {
     case deinitializer(DeinitializerDeclSyntax)
     case accessor(AccessorDeclSyntax)
     case getter(AccessorBlockSyntax)
+    case subscriptDecl(SubscriptDeclSyntax)
   }
 
   private static func make(_ owner: Owner, source: Source) -> Enclosing {
@@ -93,6 +99,10 @@ enum Scopes {
       (node, kind, own) = (Syntax(block), "accessor", storage.name + ".get")
       returnType = storage.type
       attributes = storage.attributes
+    case .subscriptDecl(let subscriptDecl):
+      (node, kind) = (Syntax(subscriptDecl), "subscript")
+      own = "subscript" + labels(subscriptDecl.parameterClause.parameters)
+      attributes = [subscriptDecl.attributes]
     }
     // `-> Void` gives nothing back.
     if let type = returnType, ["Void", "()"].contains(type.trimmedDescription) { returnType = nil }
@@ -111,6 +121,57 @@ enum Scopes {
   static func name(of function: FunctionDeclSyntax) -> String {
     let own = function.name.text + labels(function.signature.parameterClause.parameters)
     return (outerNames(Syntax(function)) + [own]).joined(separator: ".")
+  }
+
+  /// A value outside a body: a stored or global value is a scope of its own, `variable`, named
+  /// for its binding; a default argument is in its declaration's, as its body is.
+  private static func value(_ owner: ValueOwner, source: Source) -> Enclosing? {
+    switch owner {
+    case .stored(let variable, let binding):
+      // One binding's bytes, when the declaration has more, so each is a scope of its own.
+      let node = variable.bindings.count == 1 ? Syntax(variable) : Syntax(binding)
+      return named(node, kind: "variable", own: binding.pattern.trimmedDescription, source: source)
+    case .argument(let parameter, let declaration):
+      guard let owner = declarationOwner(declaration) else { return nil }
+      let body = make(owner, source: source)
+      return Enclosing(
+        scope: body.scope, node: Syntax(parameter), returnType: nil, isInitializer: false)
+    case .caseArgument(let parameter, let element):
+      let parameters = element.parameterClause?.parameters ?? []
+      let own =
+        element.name.text + "(" + parameters.map { ($0.firstName?.text ?? "_") + ":" }.joined()
+        + ")"
+      let scope = named(Syntax(element), kind: "case", own: own, source: source).scope
+      return Enclosing(scope: scope, node: Syntax(parameter), returnType: nil, isInitializer: false)
+    }
+  }
+
+  private static func declarationOwner(_ declaration: Syntax) -> Owner? {
+    if let function = declaration.as(FunctionDeclSyntax.self) { return .function(function) }
+    if let initializer = declaration.as(InitializerDeclSyntax.self) {
+      return .initializer(initializer)
+    }
+    return declaration.as(SubscriptDeclSyntax.self).map(Owner.subscriptDecl)
+  }
+
+  /// What `child` is the value of, when it's the whole of a value outside a body.
+  private static func valueOwner(_ parent: Syntax, child: Syntax) -> ValueOwner? {
+    guard let clause = parent.as(InitializerClauseSyntax.self), clause.value.id == child.id else {
+      return nil
+    }
+    return Values.owner(of: clause)
+  }
+
+  /// `node`'s scope, of `kind`, named for the declarations it's in and `own`.
+  private static func named(
+    _ node: Syntax, kind: String, own: String, source: Source
+  ) -> Enclosing {
+    let span = source.span(node)
+    let scope = Scope(
+      kind: kind, name: (outerNames(node) + [own]).joined(separator: "."),
+      start: span.start, end: span.end, inlinable: false
+    )
+    return Enclosing(scope: scope, node: node, returnType: nil, isInitializer: false)
   }
 
   /// `(total:)`, `(_:_:)`: the argument labels, as Swift names a function.

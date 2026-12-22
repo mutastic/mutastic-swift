@@ -1,0 +1,1209 @@
+{
+  "file" : "default-arguments.swift",
+  "functions" : [
+    {
+      "base" : "run",
+      "bodyOpen" : 427,
+      "effects" : [
+
+      ],
+      "inputs" : [
+        "times",
+        "backoff",
+        "verbose"
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Retry.run(times:backoff:verbose:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : true,
+              "label" : "limit",
+              "name" : "limit",
+              "type" : "Int"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Retry"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : true,
+          "label" : "times",
+          "name" : "times",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : true,
+          "label" : "backoff",
+          "name" : "backoff",
+          "type" : "Double"
+        },
+        {
+          "hasDefault" : true,
+          "label" : "verbose",
+          "name" : "verbose",
+          "type" : "Bool"
+        }
+      ],
+      "returns" : "Int",
+      "returnsAt" : 432
+    },
+    {
+      "base" : "check",
+      "bodyOpen" : 528,
+      "effects" : [
+
+      ],
+      "inputs" : [
+        "open",
+        "name"
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Retry.check(open:name:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : true,
+              "label" : "limit",
+              "name" : "limit",
+              "type" : "Int"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Retry"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : true,
+          "label" : "open",
+          "name" : "open",
+          "type" : "Bool"
+        },
+        {
+          "hasDefault" : true,
+          "label" : "name",
+          "name" : "name",
+          "type" : "String"
+        }
+      ],
+      "returns" : "Bool",
+      "returnsAt" : 533
+    },
+    {
+      "base" : "pick",
+      "bodyOpen" : 655,
+      "effects" : [
+
+      ],
+      "inputs" : [
+        "fallback",
+        "first",
+        "mask"
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Retry.pick(fallback:first:mask:)",
+      "owner" : {
+        "initializers" : [
+          [
+            {
+              "hasDefault" : true,
+              "label" : "limit",
+              "name" : "limit",
+              "type" : "Int"
+            }
+          ]
+        ],
+        "kind" : "struct",
+        "name" : "Retry"
+      },
+      "parameters" : [
+        {
+          "hasDefault" : true,
+          "label" : "fallback",
+          "name" : "fallback",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : true,
+          "label" : "first",
+          "name" : "first",
+          "type" : "Int?"
+        },
+        {
+          "hasDefault" : true,
+          "label" : "mask",
+          "name" : "mask",
+          "type" : "UInt8"
+        }
+      ],
+      "returns" : "Int",
+      "returnsAt" : 660
+    }
+  ],
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 367,
+        "shape" : "condition",
+        "start" : 362
+      },
+      "caret" : {
+        "end" : 365,
+        "start" : 364
+      },
+      "column" : 27,
+      "end" : 367,
+      "line" : 6,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "2 + 1",
+      "replacement" : "2 % 1",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 362
+    },
+    {
+      "arm" : {
+        "end" : 367,
+        "shape" : "condition",
+        "start" : 362
+      },
+      "caret" : {
+        "end" : 365,
+        "start" : 364
+      },
+      "column" : 27,
+      "end" : 367,
+      "line" : 6,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "2 + 1",
+      "replacement" : "2 * 1",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 362
+    },
+    {
+      "arm" : {
+        "end" : 367,
+        "shape" : "condition",
+        "start" : 362
+      },
+      "caret" : {
+        "end" : 365,
+        "start" : 364
+      },
+      "column" : 27,
+      "end" : 367,
+      "line" : 6,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "2 + 1",
+      "replacement" : "2 / 1",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 362
+    },
+    {
+      "arm" : {
+        "end" : 367,
+        "shape" : "condition",
+        "start" : 362
+      },
+      "caret" : {
+        "end" : 365,
+        "start" : 364
+      },
+      "column" : 27,
+      "end" : 365,
+      "line" : 6,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 364
+    },
+    {
+      "arm" : {
+        "end" : 394,
+        "shape" : "condition",
+        "start" : 387
+      },
+      "caret" : {
+        "end" : 392,
+        "start" : 391
+      },
+      "column" : 54,
+      "end" : 394,
+      "line" : 6,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "0.5 * 2",
+      "replacement" : "0.5 + 2",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 387
+    },
+    {
+      "arm" : {
+        "end" : 394,
+        "shape" : "condition",
+        "start" : 387
+      },
+      "caret" : {
+        "end" : 392,
+        "start" : 391
+      },
+      "column" : 54,
+      "end" : 394,
+      "line" : 6,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "0.5 * 2",
+      "replacement" : "0.5 - 2",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 387
+    },
+    {
+      "arm" : {
+        "end" : 394,
+        "shape" : "condition",
+        "start" : 387
+      },
+      "caret" : {
+        "end" : 392,
+        "start" : 391
+      },
+      "column" : 54,
+      "end" : 392,
+      "line" : 6,
+      "operator" : "mutastic/math",
+      "original" : "*",
+      "replacement" : "/",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 391
+    },
+    {
+      "arm" : {
+        "end" : 417,
+        "shape" : "condition",
+        "start" : 412
+      },
+      "caret" : {
+        "end" : 417,
+        "start" : 412
+      },
+      "column" : 75,
+      "end" : 417,
+      "line" : 6,
+      "operator" : "mutastic/boolean-constant",
+      "original" : "false",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 412
+    },
+    {
+      "arm" : {
+        "end" : 437,
+        "shape" : "statement",
+        "start" : 432
+      },
+      "caret" : {
+        "end" : 437,
+        "start" : 432
+      },
+      "column" : 5,
+      "end" : 437,
+      "line" : 7,
+      "operator" : "mutastic/return-value",
+      "original" : "times",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 441,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.run(times:backoff:verbose:)",
+        "start" : 340
+      },
+      "start" : 432
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 474,
+        "start" : 469
+      },
+      "column" : 27,
+      "end" : 474,
+      "line" : 10,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "3 > 2",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 469
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 474,
+        "start" : 469
+      },
+      "column" : 27,
+      "end" : 474,
+      "line" : 10,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "3 > 2",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 469
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 472,
+        "start" : 471
+      },
+      "column" : 29,
+      "end" : 472,
+      "line" : 10,
+      "operator" : "mutastic/boundary",
+      "original" : ">",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 471
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 472,
+        "start" : 471
+      },
+      "column" : 29,
+      "end" : 472,
+      "line" : 10,
+      "operator" : "mutastic/comparison",
+      "original" : ">",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 471
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 472,
+        "start" : 471
+      },
+      "column" : 29,
+      "end" : 472,
+      "line" : 10,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 471
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 472,
+        "start" : 471
+      },
+      "column" : 29,
+      "end" : 472,
+      "line" : 10,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "<=",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 471
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 472,
+        "start" : 471
+      },
+      "column" : 29,
+      "end" : 472,
+      "line" : 10,
+      "operator" : "mutastic/other-comparison",
+      "original" : ">",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 471
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 477,
+        "start" : 475
+      },
+      "column" : 33,
+      "end" : 484,
+      "line" : 10,
+      "operator" : "mutastic/logical-connector",
+      "original" : "3 > 2 && 1 <= 2",
+      "replacement" : "(3 > 2) || (1 <= 2)",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 469
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 484,
+        "start" : 478
+      },
+      "column" : 36,
+      "end" : 484,
+      "line" : 10,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "1 <= 2",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 478
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 484,
+        "start" : 478
+      },
+      "column" : 36,
+      "end" : 484,
+      "line" : 10,
+      "operator" : "mutastic/remove-conditional",
+      "original" : "1 <= 2",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 478
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 482,
+        "start" : 480
+      },
+      "column" : 38,
+      "end" : 482,
+      "line" : 10,
+      "operator" : "mutastic/boundary",
+      "original" : "<=",
+      "replacement" : "<",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 480
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 482,
+        "start" : 480
+      },
+      "column" : 38,
+      "end" : 482,
+      "line" : 10,
+      "operator" : "mutastic/comparison",
+      "original" : "<=",
+      "replacement" : "==",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 480
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 482,
+        "start" : 480
+      },
+      "column" : 38,
+      "end" : 482,
+      "line" : 10,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<=",
+      "replacement" : "!=",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 480
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 482,
+        "start" : 480
+      },
+      "column" : 38,
+      "end" : 482,
+      "line" : 10,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<=",
+      "replacement" : ">",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 480
+    },
+    {
+      "arm" : {
+        "end" : 484,
+        "shape" : "condition",
+        "start" : 469
+      },
+      "caret" : {
+        "end" : 482,
+        "start" : 480
+      },
+      "column" : 38,
+      "end" : 482,
+      "line" : 10,
+      "operator" : "mutastic/other-comparison",
+      "original" : "<=",
+      "replacement" : ">=",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 480
+    },
+    {
+      "arm" : {
+        "end" : 517,
+        "shape" : "condition",
+        "start" : 501
+      },
+      "caret" : {
+        "end" : 515,
+        "start" : 505
+      },
+      "column" : 63,
+      "end" : 515,
+      "line" : 10,
+      "operator" : "library/swap-string",
+      "original" : "uppercased",
+      "replacement" : "lowercased",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 505
+    },
+    {
+      "arm" : {
+        "end" : 537,
+        "shape" : "statement",
+        "start" : 533
+      },
+      "caret" : {
+        "end" : 537,
+        "start" : 533
+      },
+      "column" : 5,
+      "end" : 537,
+      "line" : 11,
+      "operator" : "mutastic/return-value",
+      "original" : "open",
+      "replacement" : "false",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 533
+    },
+    {
+      "arm" : {
+        "end" : 537,
+        "shape" : "statement",
+        "start" : 533
+      },
+      "caret" : {
+        "end" : 537,
+        "start" : 533
+      },
+      "column" : 5,
+      "end" : 537,
+      "line" : 11,
+      "operator" : "mutastic/return-value",
+      "original" : "open",
+      "replacement" : "true",
+      "scope" : {
+        "end" : 541,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.check(open:name:)",
+        "start" : 445
+      },
+      "start" : 533
+    },
+    {
+      "arm" : {
+        "end" : 584,
+        "shape" : "condition",
+        "start" : 571
+      },
+      "caret" : {
+        "end" : 582,
+        "start" : 580
+      },
+      "column" : 38,
+      "end" : 584,
+      "line" : 14,
+      "operator" : "optional/always-default",
+      "original" : "Int(\"4\") ?? 0",
+      "replacement" : "__mutastic.none(Int(\"4\")) ?? 0",
+      "scope" : {
+        "end" : 672,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.pick(fallback:first:mask:)",
+        "start" : 545
+      },
+      "start" : 571
+    },
+    {
+      "arm" : {
+        "end" : 584,
+        "shape" : "condition",
+        "start" : 571
+      },
+      "caret" : {
+        "end" : 582,
+        "start" : 580
+      },
+      "column" : 38,
+      "end" : 584,
+      "line" : 14,
+      "operator" : "optional/no-default",
+      "original" : "Int(\"4\") ?? 0",
+      "replacement" : "Int(\"4\")!",
+      "scope" : {
+        "end" : 672,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.pick(fallback:first:mask:)",
+        "start" : 545
+      },
+      "start" : 571
+    },
+    {
+      "arm" : {
+        "end" : 612,
+        "shape" : "condition",
+        "start" : 600
+      },
+      "caret" : {
+        "end" : 612,
+        "start" : 607
+      },
+      "column" : 65,
+      "end" : 612,
+      "line" : 14,
+      "operator" : "library/swap-ends",
+      "original" : "first",
+      "replacement" : "last",
+      "scope" : {
+        "end" : 672,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.pick(fallback:first:mask:)",
+        "start" : 545
+      },
+      "start" : 607
+    },
+    {
+      "arm" : {
+        "end" : 639,
+        "shape" : "condition",
+        "start" : 628
+      },
+      "caret" : {
+        "end" : 634,
+        "start" : 633
+      },
+      "column" : 91,
+      "end" : 639,
+      "line" : 14,
+      "operator" : "mutastic/bitwise",
+      "original" : "0x0f | 0x10",
+      "replacement" : "0x0f & 0x10",
+      "scope" : {
+        "end" : 672,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.pick(fallback:first:mask:)",
+        "start" : 545
+      },
+      "start" : 628
+    },
+    {
+      "arm" : {
+        "end" : 639,
+        "shape" : "condition",
+        "start" : 628
+      },
+      "caret" : {
+        "end" : 634,
+        "start" : 633
+      },
+      "column" : 91,
+      "end" : 639,
+      "line" : 14,
+      "operator" : "mutastic/bitwise",
+      "original" : "0x0f | 0x10",
+      "replacement" : "0x0f ^ 0x10",
+      "scope" : {
+        "end" : 672,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.pick(fallback:first:mask:)",
+        "start" : 545
+      },
+      "start" : 628
+    },
+    {
+      "arm" : {
+        "end" : 668,
+        "shape" : "statement",
+        "start" : 660
+      },
+      "caret" : {
+        "end" : 668,
+        "start" : 660
+      },
+      "column" : 5,
+      "end" : 668,
+      "line" : 17,
+      "operator" : "mutastic/return-value",
+      "original" : "fallback",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 672,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Retry.pick(fallback:first:mask:)",
+        "start" : 545
+      },
+      "start" : 660
+    },
+    {
+      "arm" : {
+        "end" : 743,
+        "shape" : "condition",
+        "start" : 738
+      },
+      "caret" : {
+        "end" : 741,
+        "start" : 740
+      },
+      "column" : 39,
+      "end" : 743,
+      "line" : 22,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 % 1",
+      "scope" : {
+        "end" : 761,
+        "inlinable" : false,
+        "kind" : "subscript",
+        "name" : "Retry.subscript(index:step:)",
+        "start" : 704
+      },
+      "start" : 738
+    },
+    {
+      "arm" : {
+        "end" : 743,
+        "shape" : "condition",
+        "start" : 738
+      },
+      "caret" : {
+        "end" : 741,
+        "start" : 740
+      },
+      "column" : 39,
+      "end" : 743,
+      "line" : 22,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 * 1",
+      "scope" : {
+        "end" : 761,
+        "inlinable" : false,
+        "kind" : "subscript",
+        "name" : "Retry.subscript(index:step:)",
+        "start" : 704
+      },
+      "start" : 738
+    },
+    {
+      "arm" : {
+        "end" : 743,
+        "shape" : "condition",
+        "start" : 738
+      },
+      "caret" : {
+        "end" : 741,
+        "start" : 740
+      },
+      "column" : 39,
+      "end" : 743,
+      "line" : 22,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 1",
+      "replacement" : "1 / 1",
+      "scope" : {
+        "end" : 761,
+        "inlinable" : false,
+        "kind" : "subscript",
+        "name" : "Retry.subscript(index:step:)",
+        "start" : 704
+      },
+      "start" : 738
+    },
+    {
+      "arm" : {
+        "end" : 743,
+        "shape" : "condition",
+        "start" : 738
+      },
+      "caret" : {
+        "end" : 741,
+        "start" : 740
+      },
+      "column" : 39,
+      "end" : 741,
+      "line" : 22,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 761,
+        "inlinable" : false,
+        "kind" : "subscript",
+        "name" : "Retry.subscript(index:step:)",
+        "start" : 704
+      },
+      "start" : 740
+    },
+    {
+      "arm" : {
+        "end" : 759,
+        "shape" : "statement",
+        "start" : 754
+      },
+      "caret" : {
+        "end" : 759,
+        "start" : 754
+      },
+      "column" : 53,
+      "end" : 759,
+      "line" : 22,
+      "operator" : "mutastic/return-value",
+      "original" : "index",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 761,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Retry.subscript(index:step:).get",
+        "start" : 752
+      },
+      "start" : 754
+    },
+    {
+      "arm" : {
+        "end" : 811,
+        "shape" : "condition",
+        "start" : 806
+      },
+      "caret" : {
+        "end" : 809,
+        "start" : 808
+      },
+      "column" : 29,
+      "end" : 811,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 2",
+      "replacement" : "1 % 2",
+      "scope" : {
+        "end" : 812,
+        "inlinable" : false,
+        "kind" : "case",
+        "name" : "Attempt.again(times:)",
+        "start" : 787
+      },
+      "start" : 806
+    },
+    {
+      "arm" : {
+        "end" : 811,
+        "shape" : "condition",
+        "start" : 806
+      },
+      "caret" : {
+        "end" : 809,
+        "start" : 808
+      },
+      "column" : 29,
+      "end" : 811,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 2",
+      "replacement" : "1 * 2",
+      "scope" : {
+        "end" : 812,
+        "inlinable" : false,
+        "kind" : "case",
+        "name" : "Attempt.again(times:)",
+        "start" : 787
+      },
+      "start" : 806
+    },
+    {
+      "arm" : {
+        "end" : 811,
+        "shape" : "condition",
+        "start" : 806
+      },
+      "caret" : {
+        "end" : 809,
+        "start" : 808
+      },
+      "column" : 29,
+      "end" : 811,
+      "line" : 26,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "1 + 2",
+      "replacement" : "1 / 2",
+      "scope" : {
+        "end" : 812,
+        "inlinable" : false,
+        "kind" : "case",
+        "name" : "Attempt.again(times:)",
+        "start" : 787
+      },
+      "start" : 806
+    },
+    {
+      "arm" : {
+        "end" : 811,
+        "shape" : "condition",
+        "start" : 806
+      },
+      "caret" : {
+        "end" : 809,
+        "start" : 808
+      },
+      "column" : 29,
+      "end" : 809,
+      "line" : 26,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 812,
+        "inlinable" : false,
+        "kind" : "case",
+        "name" : "Attempt.again(times:)",
+        "start" : 787
+      },
+      "start" : 808
+    }
+  ],
+  "unparsed" : 0
+}
