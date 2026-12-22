@@ -253,7 +253,9 @@ internal enum __mutastic {
       defer { {unsafe}pthread_mutex_unlock(lock) }
       body()
     }
-  #else
+  #endif
+  // Not `#else`: the runtime as a whole is split at its `#else`, the branch for older Swift.
+  #if !(canImport(Darwin) || canImport(Glibc) || canImport(Musl))
     /// `body`, on a platform the Swift edition doesn't run tests on.
     static func locked(_ body: () -> Void) { body() }
   #endif
