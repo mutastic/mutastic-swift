@@ -89,6 +89,67 @@ fn a_strict_package_builds_what_mutastic_writes_into_it() {
     );
 }
 
+/// A stored property's value, a global's and a default argument get mutants as a body does, and
+/// each is built and switched at run time: every mutant of the values sample compiles, none is
+/// withdrawn, and its tests catch them all, in each of the three places (mutastic#487). Before,
+/// only `fee`'s body had mutants.
+#[test]
+fn values_outside_a_body_are_mutated_and_caught() {
+    let held = Scratch::new("values").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("values");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/values"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--operators=all", "--format=concise"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(errors.contains("none withdrawn"), "{errors}");
+    assert!(said.contains("Mutants  ✓ 36 caught (36)"), "{said}");
+    let report = std::fs::read_to_string(sample.join(".build/mutastic/mutation.json"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let report: serde_json::Value =
+        serde_json::from_str(&report).unwrap_or_else(|error| panic!("{error}"));
+    let caught: std::collections::BTreeMap<String, usize> = report["files"]
+        .as_object()
+        .into_iter()
+        .flat_map(|files| files.values())
+        .filter_map(|file| file["mutants"].as_array())
+        .flatten()
+        .filter(|mutant| mutant["status"] == "Killed")
+        .filter_map(|mutant| mutant["location"]["start"]["line"].as_u64())
+        .fold(Default::default(), |mut lines, line| {
+            *lines.entry(place(line)).or_default() += 1;
+            lines
+        });
+    let expected = [
+        ("a body", 17),
+        ("a default argument", 5),
+        ("a global", 8),
+        ("a stored property", 6),
+    ]
+    .into_iter()
+    .map(|(place, count)| (place.to_owned(), count))
+    .collect();
+    assert_eq!(caught, expected, "{said}");
+}
+
+/// Where the values sample's line `line` is: `Values.swift` declares two globals, then a type's
+/// stored properties, then a function with default arguments and its body.
+fn place(line: u64) -> String {
+    match line {
+        1..=5 => "a global",
+        6..=13 => "a stored property",
+        17 => "a default argument",
+        _ => "a body",
+    }
+    .to_owned()
+}
+
 /// A test that holds a hot path to allocating nothing, counting the objects the Swift runtime
 /// makes, passes in the coverage pass as it does in `swift test`: a recorder hashes a call's
 /// numbers and writes its line from the stack, for a call seen before and a new one alike. So the

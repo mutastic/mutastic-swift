@@ -52,9 +52,10 @@ func armsNestAndNeverOverlap(name: String) throws {
   #expect(boundary.map { $0.caret.end - $0.caret.start } == 1)
 }
 
-/// Code outside a body has no switch to stand in: a stored property's value, a default argument,
-/// a global.
-@Test func onlyBodiesGetSites() {
+/// A stored property's value, a global's and a default argument are worked out when they're
+/// read, so each gets sites: a stored or global value in an `if`, as a local's, in a scope of its
+/// own; a default argument in a ternary, in its function's scope (mutastic#487).
+@Test func valuesOutsideABodyGetSites() {
   let source = """
     let global = 1 + 2
     struct S {
@@ -62,9 +63,59 @@ func armsNestAndNeverOverlap(name: String) throws {
       func f(x: Int = 5 - 6) -> Int { x + 1 }
     }
     """
-  let found = sites(in: source, file: "s.swift")
-  #expect(Set(found.sites.map(\.scope.name)) == ["S.f(x:)"])
-  #expect(found.sites.allSatisfy { $0.original.contains("x + 1") || $0.original == "+" })
+  let found = sites(in: source, file: "s.swift").sites.filter { $0.operatorID == OperatorID.math }
+  let placed = found.map {
+    "\($0.original) \($0.arm.shape.rawValue) \($0.scope.kind) \($0.scope.name)"
+  }
+  #expect(
+    placed == [
+      "+ initializer variable global",
+      "* initializer variable S.stored",
+      "- condition function S.f(x:)",
+      "+ statement function S.f(x:)",
+    ])
+}
+
+/// What Swift works out when it compiles gets no sites: an enum case's raw value, an attribute's
+/// arguments, a value marked `@const`, and a macro's default argument, which it reads as syntax.
+@Test func valuesTheCompilerWorksOutGetNoSites() {
+  let source = """
+    enum Level: Int { case low = 1, high = 2 }
+    struct S {
+      @available(*, deprecated, message: "old")
+      var old = 0
+      @const let folded = 2 + 3
+    }
+    @freestanding(expression)
+    macro limited(_ value: Int = 1 + 1) -> Int = #externalMacro(module: "M", type: "M")
+    """
+  #expect(sites(in: source, file: "s.swift").sites.isEmpty)
+}
+
+/// A local function's default argument is in that function's scope, not the body around it.
+@Test func aLocalFunctionsDefaultArgumentIsInItsOwnScope() {
+  let source = """
+    func outer() -> Int {
+      func inner(x: Int = 2 * 3) -> Int { x }
+      return inner()
+    }
+    """
+  let found = sites(in: source, file: "s.swift").sites.filter { $0.operatorID == OperatorID.math }
+  #expect(found.map(\.scope.name) == ["outer().inner(x:)"])
+  #expect(found.map(\.arm.shape) == [.condition])
+}
+
+/// A local in a body, or in top-level code's block, is a local, not a global: it keeps its
+/// declaration's scope.
+@Test func aLocalIsntAGlobal() {
+  let source = """
+    func f() -> Int {
+      let local = 1 + 2
+      return local
+    }
+    """
+  let found = sites(in: source, file: "s.swift").sites.filter { $0.operatorID == OperatorID.math }
+  #expect(found.map(\.scope.name) == ["f()"])
 }
 
 /// Each operator has an id of the family's form, and none is listed twice.
