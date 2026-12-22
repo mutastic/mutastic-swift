@@ -347,6 +347,8 @@ pub fn list(artifact: &Artifact, xcode: &XcodeArtifact) -> Result<Vec<Test>, Fai
         .map(|id| Test {
             artifact: 0,
             display: id.clone(),
+            // The listing's run read each display name from its result bundle.
+            display_name: crate::xcode::run::display_name(&id),
             name: id,
         })
         .collect())

@@ -1065,6 +1065,7 @@ impl parts::TestRunner for Parts {
                         artifact: index,
                         display: displayed(&listed.display),
                         name: listed.name,
+                        display_name: listed.display_name,
                     }),
             );
         }

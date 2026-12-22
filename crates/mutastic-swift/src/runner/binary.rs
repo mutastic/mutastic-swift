@@ -157,13 +157,17 @@ pub fn xctest_command(launcher: &Launcher, bundle: &Path, tests: &[&str]) -> Com
 pub struct Listed {
     pub name: String,
     pub display: String,
+    /// The name its code gives it to be shown by: Swift Testing's `@Test("…")`, when it isn't
+    /// blank. XCTest gives none.
+    pub display_name: Option<String>,
 }
 
 impl Listed {
-    fn as_named(name: String) -> Self {
+    fn as_named((name, display_name): (String, Option<String>)) -> Self {
         Listed {
             display: name.clone(),
             name,
+            display_name,
         }
     }
 }
@@ -234,6 +238,7 @@ pub fn list(
                 .map(|listed| Listed {
                     name: runtime.selector(&listed).unwrap_or_else(|| listed.clone()),
                     display: runtime_names::shown(&listed),
+                    display_name: None,
                 })
                 .collect())
         }

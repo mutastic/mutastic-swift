@@ -178,15 +178,24 @@ impl Reading {
     }
 }
 
-/// The whole ID of each test a listing's stream names, in its order: its `test` records that are
-/// functions, not suites.
-pub fn listed(stream: &str) -> Vec<String> {
+/// The whole ID of each test a listing's stream names, in its order, and the name its code gives
+/// it to be shown by, `@Test("big orders pay less")`, when it gives one that isn't blank: its
+/// `test` records that are functions, not suites.
+pub fn listed(stream: &str) -> Vec<(String, Option<String>)> {
     stream
         .lines()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .filter(|record| record["kind"].as_str() == Some("test"))
         .filter(|record| record["payload"]["kind"].as_str() == Some("function"))
-        .filter_map(|record| record["payload"]["id"].as_str().map(str::to_owned))
+        .filter_map(|record| {
+            let payload = &record["payload"];
+            let id = payload["id"].as_str()?.to_owned();
+            let shown = payload["displayName"]
+                .as_str()
+                .filter(|name| !name.trim().is_empty())
+                .map(str::to_owned);
+            Some((id, shown))
+        })
         .collect()
 }
 
@@ -228,6 +237,33 @@ mod tests {
             r#"{"kind":"test","payload":{"kind":"function","id":"M.Suite/t()/F.swift:3:4"},"version":0}"#,
             "\n",
         );
-        assert_eq!(listed(stream), ["M.Suite/t()/F.swift:3:4"]);
+        assert_eq!(
+            listed(stream),
+            [("M.Suite/t()/F.swift:3:4".to_owned(), None)]
+        );
+    }
+
+    #[test]
+    fn a_listing_keeps_a_tests_shown_name_unless_blank_and_skips_one_with_no_id() {
+        let stream = concat!(
+            r#"{"kind":"test","payload":{"kind":"suite","id":"M.Suite","displayName":"Suite"},"version":0}"#,
+            "\n",
+            r#"{"kind":"test","payload":{"kind":"function","id":"M.Suite/a()/F.swift:3:4","displayName":"big \u202eorders"},"version":0}"#,
+            "\n",
+            r#"{"kind":"test","payload":{"kind":"function","id":"M.Suite/b()/F.swift:5:4","displayName":" "},"version":0}"#,
+            "\n",
+            r#"{"kind":"test","payload":{"kind":"function","displayName":"no id"},"version":0}"#,
+            "\n",
+        );
+        assert_eq!(
+            listed(stream),
+            [
+                (
+                    "M.Suite/a()/F.swift:3:4".to_owned(),
+                    Some("big \u{202e}orders".to_owned())
+                ),
+                ("M.Suite/b()/F.swift:5:4".to_owned(), None),
+            ]
+        );
     }
 }

@@ -115,6 +115,36 @@ fn swift_testing_tests_are_selected_and_read_from_the_stream() {
     ));
 }
 
+/// A Swift Testing test is listed with the name its code gives it to be shown by, as the code
+/// gives it, for a catch to name it by (decision 83); one that gives none, and XCTest's, have
+/// none.
+#[test]
+fn a_swift_testing_test_is_listed_with_the_name_its_code_shows() {
+    let (work, bundle) = built();
+    let launcher = binary::Launcher::here().unwrap_or_else(|error| panic!("{error}"));
+    let listed = |library, scratch: &str| {
+        binary::list(&launcher, bundle, library, &work.join(scratch))
+            .unwrap_or_else(|error| panic!("{error}"))
+    };
+    let swift_testing = listed(Library::SwiftTesting, "list-named");
+    let named = |id: &str| {
+        swift_testing
+            .iter()
+            .find(|test| test.name.starts_with(id))
+            .unwrap_or_else(|| panic!("{id} isn't listed: {swift_testing:?}"))
+            .display_name
+            .clone()
+    };
+    assert_eq!(
+        named("OutcomesTests.Named/doubles()"),
+        Some("twice \u{202E}doubles".to_owned())
+    );
+    assert_eq!(named("OutcomesTests.Outcomes/passes()"), None);
+    let xctest = listed(Library::XCTest, "list-named-xctest");
+    assert!(!xctest.is_empty());
+    assert!(xctest.iter().all(|test| test.display_name.is_none()));
+}
+
 /// A test that hits its known issue passed, as Swift Testing counts it, so it can catch a mutant;
 /// one whose known issue never happened failed.
 #[test]

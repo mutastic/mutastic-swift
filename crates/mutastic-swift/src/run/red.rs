@@ -261,6 +261,7 @@ mod tests {
             artifact: 0,
             name: display.to_owned(),
             display: display.to_owned(),
+            display_name: None,
         }
     }
 
@@ -360,6 +361,7 @@ mod tests {
             artifact: 1,
             name: "_TtCC9ShopTests13SurchargeCase5Inner/testAddsThree".to_owned(),
             display: "ShopTests.SurchargeCase.Inner/testAddsThree".to_owned(),
+            display_name: None,
         };
         let top = Test {
             artifact: 1,
@@ -369,6 +371,7 @@ mod tests {
             artifact: 0,
             name: "ShopTests.adds()/ShopTests.swift:3:2".to_owned(),
             display: "ShopTests.adds()".to_owned(),
+            display_name: None,
         };
         let bundle = PathBuf::from(".build/debug/ShopPackageTests.xctest");
         let failed = Outcome::default();
