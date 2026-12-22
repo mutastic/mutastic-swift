@@ -219,6 +219,11 @@ impl Reporting for Swift {
         None
     }
 
+    /// A Swift string literal: `"big orders \u{202E}pay less"`, as decision 83 shows it.
+    fn display_name_literal(name: &str) -> String {
+        mutastic_core::report::string_literal(name, |code| format!("\\u{{{code:X}}}"))
+    }
+
     fn property_tests(_: &Project<Self>) -> Option<Value> {
         None
     }
@@ -390,6 +395,19 @@ fn called(function: &Function<Swift>) -> Option<call::Call> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A catching test's display name is named as a Swift string literal (decision 83).
+    #[test]
+    fn a_display_name_is_a_swift_string_literal() {
+        assert_eq!(
+            Swift::display_name_literal("big \"orders\" \u{202e}pay\n\\less"),
+            r#""big \"orders\" \u{202E}pay\n\\less""#
+        );
+        assert_eq!(
+            mutastic_core::report::said_display_name::<Swift>(Some("adds two")),
+            r#" ("adds two")"#
+        );
+    }
 
     #[test]
     fn a_test_in_a_file_without_import_testing_says_to_add_it() {

@@ -126,6 +126,19 @@ fn a_run_of_xctest_alone_has_no_tests_in_the_stream() {
     assert!(!report.started_any());
 }
 
+/// A listing keeps the name a test's code gives it to be shown by, as a real project's
+/// `@Test("…")` gives it.
+#[test]
+fn a_real_projects_display_names_are_listed() {
+    let listed = swift_testing::listed(&fixture("swift-collections-v0.jsonl"));
+    let named: Vec<&str> = listed
+        .iter()
+        .filter_map(|(_, name)| name.as_deref())
+        .collect();
+    assert_eq!(named.len(), 6, "{listed:?}");
+    assert!(named.contains(&"Append to full deque fails"), "{named:?}");
+}
+
 #[test]
 fn real_projects_read_whole() {
     for (project, tests) in [("swift-log-v0.jsonl", 6), ("swift-collections-v0.jsonl", 6)] {

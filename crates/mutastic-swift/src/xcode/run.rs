@@ -173,6 +173,17 @@ fn timed_out(only: &[xcodebuild::Test], printed: &printed::Printed) -> Report {
     }
 }
 
+/// The display name a result bundle showed for the test whose identifier is `id`, when its code
+/// gives it one: what a catch names it by (decision 83).
+pub fn display_name(id: &str) -> Option<String> {
+    DISPLAY_NAMES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .find(|(_, named)| named == id)
+        .map(|(name, _)| name.clone())
+}
+
 /// Keeps the display names a bundle showed, once each.
 fn remember(names: Vec<(String, String)>) {
     let mut kept = DISPLAY_NAMES
@@ -277,6 +288,19 @@ fn collected(reader: Option<std::sync::mpsc::Receiver<Vec<u8>>>, wait: Option<Du
 mod tests {
     use super::*;
     use crate::runner::Library;
+
+    #[test]
+    fn a_display_name_a_bundle_showed_is_found_by_its_tests_identifier() {
+        remember(vec![(
+            "big orders pay less".to_owned(),
+            "ShopTests/Pricing/bigOrders()".to_owned(),
+        )]);
+        assert_eq!(
+            display_name("ShopTests/Pricing/bigOrders()").as_deref(),
+            Some("big orders pay less")
+        );
+        assert_eq!(display_name("ShopTests/Pricing/smallOrders()"), None);
+    }
 
     #[test]
     fn the_mutants_variables_go_to_the_tests_with_xcodebuilds_prefix() {
