@@ -1122,6 +1122,25 @@ fn a_test_that_fails_only_for_left_files_doesnt_fail_the_run() {
         left["rerun"].as_array().is_some_and(|ids| !ids.is_empty()),
         "{last}"
     );
+    // A mutant only that test reached names it, rather than say no test reaches it (decision 80).
+    let revised: Vec<serde_json::Value> = said
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap_or_else(|error| panic!("{error}: {line}")))
+        .filter(|event: &serde_json::Value| event["reason"] == "mutant-revised")
+        .collect();
+    assert!(!revised.is_empty(), "{said}");
+    for event in revised {
+        assert_eq!(event["status"], "NoCoverage", "{event}");
+        assert_eq!(
+            event["statusReason"], "covered only by a test that fails without the mutant",
+            "{event}"
+        );
+        assert_eq!(
+            event["coveredOnlyBy"],
+            serde_json::json!(["OutboxTests.aSentMessageIsNotLeftUnsent()"]),
+            "{event}"
+        );
+    }
     // The file was in mutastic's copy, not the package, and the clean copies are gone.
     assert!(!package.join("outbox.txt").exists());
     assert!(!package.join(".build/mutastic/clean").exists());
