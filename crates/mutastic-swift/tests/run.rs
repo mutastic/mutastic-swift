@@ -1082,3 +1082,47 @@ fn a_failing_test_in_a_nested_xctest_class_is_given_a_command_that_runs_it() {
         "{alone}\n{ran}"
     );
 }
+
+/// A test that fails on its own after the mutants only for a file one of them left in the
+/// directory the tests run in passes in a clean copy of it, so it doesn't fail the run (decision
+/// 79, mutastic#437). Its catches still don't count.
+#[test]
+fn a_test_that_fails_only_for_left_files_doesnt_fail_the_run() {
+    let held = Scratch::new("left-files").unwrap_or_else(|error| panic!("{error}"));
+    let package = held.path().join("left-files");
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/left-files");
+    mutastic_swift::project::copy::copy_package(&fixture, &package)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args([
+            "run",
+            "--format=jsonl",
+            "--report=none",
+            "--threshold=0",
+            // One at a time, so the order the mutants leave the file in is the same every run.
+            "--workers=1",
+        ])
+        .arg(&package)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    let last = said.lines().last().unwrap_or_default();
+    let last: serde_json::Value =
+        serde_json::from_str(last).unwrap_or_else(|error| panic!("{error}: {last}"));
+    assert_eq!(last["reason"], "run-finished", "{last}");
+    assert_eq!(last["passed"], true, "{last}");
+    assert_eq!(last["flaky"], serde_json::json!([]), "{last}");
+    let left = &last["leftFiles"][0];
+    assert_eq!(left["test"], "OutboxTests.aSentMessageIsNotLeftUnsent()");
+    assert_eq!(left["files"], serde_json::json!(["outbox.txt"]), "{last}");
+    assert!(
+        left["rerun"].as_array().is_some_and(|ids| !ids.is_empty()),
+        "{last}"
+    );
+    // The file was in mutastic's copy, not the package, and the clean copies are gone.
+    assert!(!package.join("outbox.txt").exists());
+    assert!(!package.join(".build/mutastic/clean").exists());
+}

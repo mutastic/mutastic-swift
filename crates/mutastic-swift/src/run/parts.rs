@@ -50,7 +50,8 @@ pub struct Artifact {
     /// Where a run of it keeps its event stream.
     pub scratch: PathBuf,
     /// Where its tests run: the copy's package directory, never the person's own, so what a test
-    /// writes by a relative path lands in the copy, where the core looks for it.
+    /// writes by a relative path lands in the copy, where the core looks for it. The core gives
+    /// [`run`](parts::TestRunner::run) the same, or a clean copy of it (decision 79).
     pub directory: PathBuf,
     /// For an Xcode project, where its tests run: `bundle` is then the `.xctestrun`.
     pub xcode: Option<XcodeArtifact>,
@@ -1075,12 +1076,14 @@ impl parts::TestRunner for Parts {
     fn run(
         &self,
         artifact: &Artifact,
-        _cwd: &Path,
+        cwd: &Path,
         tests: &[&str],
         switches: Switches,
         timeout: Duration,
     ) -> Outcome {
         if let Some(xcode) = &artifact.xcode {
+            // Not given `cwd`: Xcode runs tests in a directory of its own whatever xcodebuild's
+            // is, an app's container or /private/tmp, so a clean copy (decision 79) can't help.
             return crate::run::xcode_parts::run(artifact, xcode, tests, switches, timeout);
         }
         let live = match switches {
@@ -1115,7 +1118,7 @@ impl parts::TestRunner for Parts {
         let _ = std::fs::create_dir_all(&scratch);
         let started = Instant::now();
         let ran = outcome(
-            binary::run(&artifact.bundle, &run, &artifact.directory, &scratch),
+            binary::run(&artifact.bundle, &run, cwd, &scratch),
             started.elapsed(),
         );
         let _ = std::fs::remove_dir_all(&scratch);
