@@ -33,17 +33,25 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 `mutastic/remove-void-call`, in the defaults. A call made for what it does, whose result nothing uses, is removed. A call a block needs to compile, one that never returns or one that's all a closure or a getter gives back, isn't.
 
+**The test that catches it:** one that asserts what the call did: here, that a basket holds the item `add` was given, and the one `addOnVisit` was.
+
 ## Remove discarded call
 
 `mutastic/remove-discarded-call`, in the defaults. A call whose result is thrown away with `_ =` is removed.
+
+**The test that catches it:** one that asserts what the call did, as what it gave back is thrown away: here, that `addOnVisit` counts a visit.
 
 ## Remove assignment
 
 `mutastic/remove-assignment`, in the defaults. An assignment to a local variable is removed, other than its first value, which the code needs to compile.
 
+**The test that catches it:** one where the assignment changes the value: here, a total of 10 with a tip of 2 comes to 12. A tip of 0 leaves it as it was.
+
 ## Remove field write
 
 `mutastic/remove-field-write`, in `stronger`. An assignment to a property is removed, other than one an initializer must make.
+
+**The test that catches it:** one that asserts the property after the write, from a value the write changes: here, a basket with an item in it is empty once cleared. Clearing an empty basket changes nothing.
 
 ## Next
 

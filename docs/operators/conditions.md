@@ -47,25 +47,37 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 `mutastic/boundary`, in the defaults. `<` becomes `<=`, `>=` becomes `>`, and the other way round. It finds the off-by-one at the edge of a rule, free delivery from 50 say, which tests that only try values far from the edge never notice.
 
+**The test that catches it:** one at the edge itself, asserting which side it's on: here, a total of exactly 50 gets free delivery.
+
 ## Remove conditional
 
 `mutastic/remove-conditional`, in the defaults. A condition is made always `true`, and in another mutant always `false`, so both sides of the decision have to matter to a test. An `if let` or a `guard let` is made never to bind, as if the value were `nil`.
+
+**The test that catches it:** one for each side of the decision: here, a total under 50 that pays 5 for delivery, and one of 50 or more that pays nothing. For an `if let` or a `guard let`, one where the value is there: a greeting for a name given.
 
 ## Logical connector
 
 `mutastic/logical-connector`, in the defaults. `&&` becomes `||`, and `||` becomes `&&`. It asks for a test where one condition holds and the other doesn't.
 
+**The test that catches it:** one where one condition holds and the other doesn't: here, an order that's paid for but not in stock doesn't ship.
+
 ## Comparison
 
 `mutastic/comparison`, in `stronger`. `<` and `>` become `!=`, `<=` and `>=` become `==`, `==` becomes `<=` and `>=`, and `!=` becomes `<` and `>`: each agrees with the original on one side of the edge, so only a test on the other side tells them apart.
+
+**The test that catches it:** one on the far side of the edge, where the mutant and the code disagree: here, a total of 60 gets free delivery, which `==` would charge for.
 
 ## Other comparison
 
 `mutastic/other-comparison`, in `stronger`. Each comparison that `mutastic/boundary` and `mutastic/comparison` don't make, `>=` to `<` and `!=` say. Most are caught by the tests that catch those two; the ones that aren't are worth a look.
 
+**The test that catches it:** mostly the tests that catch the other two, with one on each side of the edge: here, totals of 40 and 50 between them catch each of `!=`, `<` and `<=` in `freeDelivery`.
+
 ## Remove guard
 
 `swift/remove-guard`, Swift's own, in `extended` and `all`, not in the defaults or `stronger`. A `guard` on a condition is removed, so the code after it runs whatever the condition says. A `guard let` isn't removed, as the code after it uses what it binds: `mutastic/remove-conditional` makes it never bind instead.
+
+**The test that catches it:** one where the guard's condition fails, asserting what it guards against: here, -1 items cost nothing, where without the guard they cost -3. No items cost nothing either way.
 
 ## Next
 

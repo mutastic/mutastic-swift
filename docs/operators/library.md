@@ -32,17 +32,25 @@ no estimate: no run is recorded here yet; run once to get estimates, or add --es
 
 `library/swap-string`, in the defaults. Each becomes its counterpart.
 
+**The test that catches it:** one where the string starts and ends differently: here, `# total` is a comment, though it doesn't end with `#`.
+
 ## Swap math
 
 `library/swap-math`, in the defaults. Each becomes its counterpart.
+
+**The test that catches it:** one where the two values differ, asserting which one wins: here, a discount of 30 with a cap of 20 is 20.
 
 ## Swap ends
 
 `library/swap-ends`, in `stronger`. `first` and `last`, `removeFirst` and `removeLast`, `popFirst` and `popLast`, `dropFirst` and `dropLast`, and `prefix` and `suffix` each become the other.
 
+**The test that catches it:** one with different elements at each end: here, orders 1 then 2, of which the latest is 2.
+
 ## Swap index of
 
 `library/swap-index-of`, in `stronger`. Each becomes the other. Only a test with the value there twice tells them apart.
+
+**The test that catches it:** one with the value there twice: here, `archive.tar.gz`, whose extension starts at its last `.`, as `.gz`.
 
 ## Next
 
