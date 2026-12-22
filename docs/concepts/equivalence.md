@@ -104,6 +104,19 @@ The comparison must be the whole condition of an `if` or a `?:`, deciding one th
 assignment of one side to the other (`if x > largest { largest = x }`), or one side in each
 branch. Each side must be an integer literal or a whole number of a type the source writes.
 
+**The test before it already decides the edge.** A boundary mutant differs from the code at one
+value only, its edge. Where the test before it in an `||` or `&&` already decides that value, the
+changed test is never asked there:
+
+```swift
+if a > 0 || a > 2 { … }   // `a >= 2` differs only at 2, where `a > 0` already holds
+if a > 3, a >= 2 { … }    // `a > 2` differs only at 2, where `a > 3` already fails
+```
+
+An earlier condition of the same `if`, `guard` or `while` counts as an `&&`. Both tests must
+compare the same whole number with an integer literal, and the number must be one that can't
+change, as above.
+
 **An unsigned value can't be below 0.** `count > 0` becoming `count != 0` differs only when
 `count` is below 0, which a `UInt` never is:
 
