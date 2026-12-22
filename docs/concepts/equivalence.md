@@ -106,14 +106,48 @@ branch. Each side must be an integer literal or a whole number of a type the sou
 
 **The test before it already decides the edge.** A boundary mutant differs from the code at one
 value only, its edge. Where the test before it in an `||` or `&&` already decides that value, the
-changed test is never asked there:
+changed test is never asked there. Here, 250 is already over 100:
 
+<!-- from: samples/equivalence/Sources/Equivalence/Steps.swift -->
 ```swift
-if a > 0 || a > 2 { … }   // `a >= 2` differs only at 2, where `a > 0` already holds
-if a > 3, a >= 2 { … }    // `a > 2` differs only at 2, where `a > 3` already fails
+public func isSignedFor(_ total: Int) -> Bool {
+  total > 100 || total > 250
+}
 ```
 
-An earlier condition of the same `if`, `guard` or `while` counts as an `&&`. Both tests must
+<!-- output: equivalence/decided -->
+```text
+
+  SKIPPED  equivalent: differs only when total is 250. That can't happen because the total > 100 before it already decides that value, so this test never sees it.
+    ┌─ Sources/Equivalence/Steps.swift:19
+    │
+ 18 │ public func isSignedFor(_ total: Int) -> Bool {
+ 19 │   total > 100 || total > 250
+    │                        ^ > changed to >=
+ 20 │ }
+    │
+    = mutant  - total > 100 || total > 250
+              + total > 100 || total >= 250
+    = operator  mutastic/boundary · https://docs.mutastic.io/swift/operators/conditions/#boundary
+
+    reproduce  mutastic run --only=m8729a03d samples/equivalence
+
+ About this mutant ───────────────────────────────────────────────
+    = change    total > 100 || total > 250 → total > 100 || total >= 250
+                the code the switch puts in place of the original when this mutant is live
+    = operator  mutastic/boundary: `<` becomes `<=`, `>=` becomes `>`, and the other way round. It
+                finds the off-by-one at the edge of a rule, free delivery from 50 say, which tests
+                that only try values far from the edge never notice.
+    = id        m8729a03d: `m` and the first 8 hex digits of its fingerprint, 8729a03d14bdc3da, a
+                SHA-256 of the file, function, operator, site and change
+                no line number goes in, so the id stays the same when code above it moves
+    = site      `total > 100 || total > 250` in isSignedFor, line 19, column 24: the function's site
+                1, counting from 1 in source order
+    = last run  none yet: `run` or `next` records one
+```
+
+An `&&` whose earlier test fails at the edge is the same, `a >= 2` in `a > 3 && a >= 2` say, and so
+is an earlier condition of the same `if`, `guard` or `while`: `if a > 3, a >= 2`. Both tests must
 compare the same whole number with an integer literal, and the number must be one that can't
 change, as above.
 

@@ -13,3 +13,8 @@ public func higher(_ first: Int, _ second: Int) -> Int {
 public func hasItems(count: UInt) -> Bool {
   count > 0
 }
+
+/// Whether an order of `total` is signed for: over 100 now, over 250 before that.
+public func isSignedFor(_ total: Int) -> Bool {
+  total > 100 || total > 250
+}

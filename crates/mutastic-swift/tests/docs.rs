@@ -822,10 +822,12 @@ fn not_covered(stdout: &str) -> String {
 
 /// The equivalence sample's skipped mutants, one for each of the Swift edition's rules, by the name
 /// its capture is kept under: `>` made `>=` after a guard that the sides differ, in a `?:` whose
-/// sides are the same at the edge, and `>` made `!=` on a `UInt`, under `--operators=all`.
+/// sides are the same at the edge, and where the test before it decides the edge, and `>` made `!=`
+/// on a `UInt`, under `--operators=all`.
 const EQUIVALENT: &[(&str, &str)] = &[
     ("guarded", "m5a6a4036"),
     ("edge", "m529c0bf8"),
+    ("decided", "m8729a03d"),
     ("never-negative", "m15410ef2"),
 ];
 
