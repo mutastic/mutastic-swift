@@ -647,20 +647,17 @@ mod tests {
 
     #[test]
     fn a_build_that_cannot_start_is_an_error_either_time() {
-        for starts in [0, 1] {
-            let mut runs = 0;
+        for silent in [0, 1] {
+            let mut builds = std::iter::repeat_with(|| ended(9, "")).take(silent);
             let built = Build::by(|| {
-                runs += 1;
-                if runs > starts {
-                    Err(io::ErrorKind::NotFound.into())
-                } else {
-                    ended(9, "")
-                }
+                let missing = || Err(io::ErrorKind::NotFound.into());
+                builds.next().unwrap_or_else(missing)
             });
+            let error = built.unwrap_err();
             assert_eq!(
-                built.unwrap_err().kind(),
+                error.kind(),
                 io::ErrorKind::NotFound,
-                "{starts} started"
+                "after {silent} silent"
             );
         }
     }
