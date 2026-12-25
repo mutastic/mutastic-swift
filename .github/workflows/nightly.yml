@@ -1,9 +1,8 @@
 # The nightly: what pull requests leave out to keep macOS minutes down. The macOS job runs, on each
 # Xcode it names, the clippy and the tests whatever changed, the docs' captures among them, and
 # later the Xcode projects and iOS simulators; both it and the Linux job install the edition as
-# it's released (scripts/installed-check.sh). The corpus job is still a stub: it lists the pinned
-# public projects in corpus/corpus.yaml that the corpus run will take, each to the `expect:` it has
-# there.
+# it's released (scripts/installed-check.sh). The real projects of corpus/corpus.yaml are a run of
+# their own, corpus.yml.
 #
 # Every night, at 03:37 UTC, away from the Java nightly and the Rust corpus at 03:17, and by hand
 # (before a release, on its merge commit):
@@ -79,7 +78,7 @@ jobs:
       - run: just test
       - name: Installed as released
         run: sh scripts/installed-check.sh
-      # Still to come: the corpus's Xcode projects, macOS and iOS-simulator destinations.
+      # Still to come: Xcode projects, on macOS and iOS-simulator destinations.
       - if: always()
         run: |
           minutes=$((($(date +%s) - STARTED + 59) / 60))
@@ -113,22 +112,3 @@ jobs:
         with:
           tool: just@1.59.0
       - run: sh scripts/installed-check.sh
-
-  # A stub: lists the projects the corpus run will take, until that run is built. The
-  # Linux-buildable ones will run here, in the Swift image; the Xcode ones in the macOS job.
-  corpus:
-    name: Corpus
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          if [ ! -f corpus/corpus.yaml ]; then
-            echo "No corpus/corpus.yaml yet." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          {
-            echo "The corpus run isn't built yet. It will take:"
-            echo
-            sed -n 's/^  - name: /- /p' corpus/corpus.yaml
-          } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -35,6 +35,12 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(before.hasSuffix("-> Int {"))
 }
 
+@Test func aVariadicParameterKeepsItsDots() throws {
+  let found = signatures("func sum(_ all: Int..., from: Int) -> Int { from > 0 ? all.count : 0 }")
+  let sum = try #require(found["sum(_:from:)"])
+  #expect(sum.parameters.map(\.type) == ["Int...", "Int"])
+}
+
 @Test func aMethodNamesItsTypeAndHowItsMade() throws {
   let text = """
     struct Plain {

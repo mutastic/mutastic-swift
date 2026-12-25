@@ -6,6 +6,7 @@ check
 ci
 clippy
 contract
+corpus
 docs-check
 fmt
 install

@@ -1,9 +1,11 @@
-# The corpus: real Swift projects mutastic will run on every night, and before every release. The
-# samples hold the shapes we thought of; these hold the ones people write. Each was surveyed before
-# the engine existed (26 Nov 2026: Swift 6.3.3, Xcode 26.6 on macOS 26; the official Swift 6.3.3
-# toolchain on Linux, x86_64), building and running its own tests, so a first run's failures
-# became cards rather than first impressions. The run itself isn't built yet: the nightly
-# (.github/workflows/nightly.yml) only lists these.
+# The corpus: real Swift projects mutastic runs on every night, and before every release
+# (.github/workflows/corpus.yml, scripts/corpus-run.sh). The samples hold the shapes we thought of;
+# these hold the ones people write. Each was surveyed before the engine existed (26 Nov 2026: Swift
+# 6.3.3, Xcode 26.6 on macOS 26; the official Swift 6.3.3 toolchain on Linux, x86_64), building and
+# running its own tests, so a first run's failures became cards rather than first impressions.
+#
+# The SwiftPM packages run on Linux, on Swift 6.3.3 and 6.4.4, and those that say nightly-mac on
+# macOS too, on Xcode 27.3's 6.4.4. The Xcode projects aren't run yet: the night's table lists them.
 #
 # One project an entry:
 #   name        what the results call it, unique
@@ -13,15 +15,27 @@
 #               a HEAD pin flaps (swift-protobuf's main stopped building two days before the survey)
 #   kind        spm, a SwiftPM package; or xcode, a project or workspace, with its scheme and
 #               destination
-#   platforms   where it runs: macos, linux, or both. Xcode projects are macOS only
+#   platforms   where it can run: macos, linux, or both. Xcode projects are macOS only
+#   nightly-mac true for the few that run on a Mac every night, as Macs are scarce: a shape each.
+#               The others run there when they're asked for by name
+#   shard       N for --shard=1/N, a SwiftPM package's share: about 30 to 60 mutants (64 is the
+#               most N can be)
 #   shapes      what it covers that the others don't
 #   expect      score: a run that ends with a report and a score; refused:<code>, when refusing it
 #               is right today, and it passes when that code comes back; or known:<card>, a gap
-#               the survey found, named by its card, that fails until it's fixed
-#   linux       what differs on Linux: its own expect, and the survey's build and test seconds
+#               the survey found, named by its card: it passes while it fails, and fails the
+#               night once it scores ("now passes, update expect"), so a fix moves it to score
+#   args        more for `mutastic run`, a list of options; none usually
+#   linux       what differs on Linux: its own expect or args, and the survey's build and test
+#               seconds
+#   macos       what differs on macOS: its own args
 #   unmeasured  the platforms where the survey pinned and scanned it but didn't build it, so its
 #               expect there is a guess
 #   note        why, for a refusal, a known gap or a guess
+#
+# To add a project: pick it for a shape the others don't cover, pin a commit, set shard and expect,
+# then run the workflow on your branch for it alone (gh workflow run corpus.yml --ref <branch>
+# -f only=<name>). The table's Mutants column says how many it has in all.
 #
 # The refusal codes are the generic names the Swift edition's binding block will settle:
 # red-baseline, build-failed, xcode-too-old, scheme-ambiguous, resolve-failed, apple-only-on-linux,
@@ -33,6 +47,7 @@ projects:
     commit: 8fdd7fe21dc07a4538d6b3b7c873f497ab4d60fe
     kind: spm
     platforms: [macos, linux]
+    shard: 42
     shapes: [library, xctest-only, swift5-mode]
     expect: score
     linux: {expect: score, build: 8, tests: 2}
@@ -42,26 +57,31 @@ projects:
     commit: 3b10d15a65b1f390cb1a191b1c30ca3fad28d8d8
     kind: spm
     platforms: [macos, linux]
+    shard: 64
     shapes: [library, mixed-tests, swift5-mode, plugin, large, slow-suite]
+    args: ["--operators=mutastic/boundary"]
     expect: score
     linux: {expect: score, build: 12, tests: 138}
-    note: "a suite of about 200 s on macOS: needs both test readers (A3) and a per-test runner"
+    note: "a suite of about 200 s on macOS: needs both test readers (A3) and a per-test runner. It has 18,000 mutants, and 1/64 of them, over 300, outlasts the time limit: so one operator's"
 
   - name: swift-argument-parser
     git: https://github.com/apple/swift-argument-parser
     commit: d225b6fe8aed45478d1e36e770bf269c5d48d3a9
     kind: spm
     platforms: [macos, linux]
+    nightly-mac: true
+    shard: 58
     shapes: [library, swift-testing-only, swift6-mode, command-plugin, executables]
-    expect: known:A1
+    expect: score
     linux: {expect: score, build: 13, tests: 1}
-    note: "on macOS the test bundle run directly traps without XCTestCore's PrivateFrameworks path (A1); Linux has no such launcher"
+    note: "on macOS the test bundle run directly used to trap without XCTestCore's PrivateFrameworks path (A1); it scores since 25 December 2026"
 
   - name: swift-markdown
     git: https://github.com/swiftlang/swift-markdown
     commit: ea1d88be47afe8a731b3971d7b3fb7a3a6db1a5a
     kind: spm
     platforms: [macos, linux]
+    shard: 36
     shapes: [library, xctest-only, swift5-mode, c-dependency]
     expect: score
     linux: {expect: score, build: 14, tests: 1}
@@ -71,6 +91,7 @@ projects:
     commit: b8b0487e6f78f9dfb6f486472926a03ffe0c5660
     kind: spm
     platforms: [macos, linux]
+    shard: 10
     shapes: [server, swift-testing-only, swift6-mode, plugin]
     expect: score
     linux: {expect: score, build: 7, tests: 1}
@@ -80,6 +101,8 @@ projects:
     commit: 41bfb86163f6f159a1865ec14b34c66016713fdb
     kind: spm
     platforms: [macos, linux]
+    nightly-mac: true
+    shard: 8
     shapes: [server, mixed-tests, swift6-mode]
     expect: known:A1
     linux: {expect: score, build: 16, tests: 3}
@@ -90,6 +113,7 @@ projects:
     commit: d0419667c977904ba2b16889bfed1e317b818b22
     kind: spm
     platforms: [macos, linux]
+    shard: 27
     shapes: [library, swift-testing-only, swift6-mode, c-target, skipped-tests]
     expect: score
     linux: {expect: score, build: 14, tests: 8}
@@ -100,6 +124,7 @@ projects:
     commit: 57160303c3954432637a536d503d4c50f42bcaf6
     kind: spm
     platforms: [macos, linux]
+    shard: 8
     shapes: [macros, mixed-tests, swift6-mode, swift-syntax-from-source]
     expect: refused:red-baseline
     linux: {expect: score, build: 37, tests: 2}
@@ -110,16 +135,21 @@ projects:
     commit: 2f83b70a6fbf45795dd40ccaa907bad3c8d93fe1
     kind: spm
     platforms: [macos, linux]
+    nightly-mac: true
+    shard: 4
     shapes: [macros, mixed-tests, known-issues, swift6-mode]
     expect: score
+    macos: {args: ["--build-system=swiftpm"]}
     linux: {expect: score, build: 30, tests: 8}
-    note: "needs the A1 fix on macOS, and known issues read as neither catches nor red (B1)"
+    note: "needs the A1 fix on macOS, and known issues read as neither catches nor red (B1). It has an Xcode workspace with tests too, so a Mac run says which it uses; on Linux there's only one to use"
 
   - name: yswift
     git: https://github.com/y-crdt/yswift
     commit: d22bde0fb1fe134ccda7e22a97f0b2c19f5710c5
     kind: spm
     platforms: [macos, linux]
+    nightly-mac: true
+    shard: 4
     shapes: [binary-target-remote-xcframework, xctest-only, swift5-mode]
     expect: score
     linux: {expect: "refused:apple-only-on-linux"}
@@ -130,6 +160,8 @@ projects:
     commit: 47eaad201818d50a4f71a3bcf05f021fc6dcefc0
     kind: spm
     platforms: [macos]
+    nightly-mac: true
+    shard: 64
     shapes: [objc-target, swift-wrapper, xctest-only, swift6-mode, logging-library]
     expect: score
     note: "mutants only in the Swift target; the Objective-C sources are left alone"
@@ -139,6 +171,7 @@ projects:
     commit: fed2f76413026cb0ae90999a8c9116949dfe6aa6
     kind: spm
     platforms: [macos, linux]
+    shard: 64
     shapes: [generated-pb-swift, build-plugin, xctest-only, swift6-mode]
     expect: score
     linux: {expect: score, build: 176, tests: 5}
@@ -150,6 +183,7 @@ projects:
     commit: a800057676919e8ec551922d92dcbb4d386df4c5
     kind: spm
     platforms: [macos, linux]
+    shard: 64
     shapes: [build-plugin, monorepo-28-manifests, generated-examples, xctest-only, skipped-tests]
     expect: score
     linux: {expect: score, build: 33, tests: 2}
@@ -159,17 +193,20 @@ projects:
     commit: 039d70fe60720e8db699b3c7367977ca3167bec2
     kind: spm
     platforms: [macos, linux]
+    shard: 10
     shapes: [server, c-targets, mixed-tests, executables, large]
+    args: ["--operators=mutastic/boundary"]
     expect: score
     linux: {expect: score, build: 28, tests: 50}
     unmeasured: [macos]
-    note: "built on macOS (63 s, 1.3 GB), its tests stopped there by the survey's disk floor"
+    note: "built on macOS (63 s, 1.3 GB), its tests stopped there by the survey's disk floor. It has 15,000 mutants, too many even at 1/64: so one operator's"
 
   - name: hummingbird
     git: https://github.com/hummingbird-project/hummingbird
     commit: 330b4b3f6300d6f1f264c40b8df03c3efa373135
     kind: spm
     platforms: [macos, linux]
+    shard: 64
     shapes: [server, swift-testing-only, swift6-mode, plugin]
     expect: score
     linux: {expect: score, build: 61, tests: 21}
@@ -180,6 +217,7 @@ projects:
     commit: cf69b535b3d5ba6c50920d9470d304cfac409899
     kind: spm
     platforms: [macos, linux]
+    shard: 64
     shapes: [server, mixed-tests, swift6-mode, large-deps]
     expect: score
     unmeasured: [macos, linux]
@@ -187,13 +225,15 @@ projects:
 
   - name: swift-format
     git: https://github.com/swiftlang/swift-format
-    commit: 1f28cf77703da61d9d6b75318212f80c44e746a5
+    commit: 15d7877c6b32926948f6520f0156657945955ea3
     kind: spm
     platforms: [macos, linux]
+    shard: 64
     shapes: [tool, swift-syntax, mixed-tests, swift5-mode, plugins]
     expect: score
     linux: {expect: score, build: 31, tests: 8}
     unmeasured: [macos]
+    note: "pinned at a release, 604.0.0: its main branch follows swift-syntax's main, so an older commit of it stops building"
 
   - name: kingfisher
     git: https://github.com/onevcat/Kingfisher
