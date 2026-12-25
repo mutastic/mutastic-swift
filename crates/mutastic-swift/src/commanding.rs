@@ -128,7 +128,12 @@ impl Commanding for Swift {
     /// The package's private XCTest classes whose tests no run reaches: on Linux, every one, as
     /// SwiftPM's test discovery skips them; on macOS, those two files give one name.
     fn note(project: &Project<Self>) -> Option<String> {
-        crate::run::private_classes::note(project)
+        let notes = [
+            crate::run::private_classes::note(project),
+            crate::run::xcode::note(project),
+        ];
+        let notes: Vec<String> = notes.into_iter().flatten().collect();
+        (!notes.is_empty()).then(|| notes.join("\n"))
     }
 
     /// A hash of the code the mutants are in: a SwiftPM package keeps its tests in targets of their

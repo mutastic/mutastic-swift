@@ -30,7 +30,7 @@ pub fn keep_local_packages(package: &Path, copy: &Path) -> io::Result<()> {
         }
         let manifest = fs::read_to_string(entry.path())?;
         if let Some(kept) = with_local_packages(&manifest, &from.to_string_lossy()) {
-            fs::write(entry.path(), kept)?;
+            crate::project::copy::write(copy, &entry.path(), &kept)?;
         }
     }
     Ok(())

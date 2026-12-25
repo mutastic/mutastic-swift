@@ -373,7 +373,7 @@ fn contained(from: &Path, reference: &str) -> Option<PathBuf> {
 }
 
 /// `path` without its `.` and with each `..` taken back, as the file system would read it.
-fn normal(path: &Path) -> PathBuf {
+pub(crate) fn normal(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for part in path.components() {
         match part {

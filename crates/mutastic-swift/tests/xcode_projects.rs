@@ -3,6 +3,8 @@
 //! IceCubesApp's shape: what each scheme tests, where, for which platforms, and the Xcode that
 //! saved it.
 
+mod common;
+
 use std::path::{Path, PathBuf};
 
 use mutastic_swift::project::xcode::pbxproj::{Kind, Platform, XcodeVersion};
@@ -385,4 +387,43 @@ fn an_xcode_projects_test_targets_test_what_their_scheme_mutates() {
     );
     let xcode = project.ext.xcode.unwrap_or_else(|| panic!("not Xcode's"));
     assert_eq!(xcode.module("Kingfisher"), "Kingfisher");
+}
+
+/// A workspace that holds a project from outside its own directory: a run there stops, and the
+/// project's files, which the copy of the workspace's directory hasn't got, stay as they are.
+#[test]
+fn a_workspace_over_a_project_outside_it_is_refused_with_its_files_untouched() {
+    let held =
+        mutastic_swift::scratch::Scratch::new("outside").unwrap_or_else(|error| panic!("{error}"));
+    let app = held.path().join("App");
+    mutastic_swift::project::copy::copy_package(&fixture("hosted"), &app)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let workspace = held.path().join("Top/Top.xcworkspace");
+    std::fs::create_dir_all(&workspace).unwrap_or_else(|error| panic!("{error}"));
+    let contents = "<Workspace version = \"1.0\">\n   <FileRef location = \
+                    \"group:../App/Hosted.xcodeproj\"></FileRef>\n</Workspace>\n";
+    std::fs::write(workspace.join("contents.xcworkspacedata"), contents)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let sources = || {
+        ["Hosted/Shipping.swift", "HostedTests/ShippingTests.swift"]
+            .map(|file| std::fs::read(app.join(file)).unwrap_or_else(|error| panic!("{error}")))
+    };
+    let before = sources();
+    let output = common::mutastic()
+        .args(["run", "."])
+        // Any file does: the run stops before it looks for a site.
+        .env(
+            "MUTASTIC_SWIFT_SYNSITES",
+            env!("CARGO_BIN_EXE_mutastic-swift"),
+        )
+        .current_dir(held.path().join("Top"))
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_ne!(output.status.code(), Some(0), "{errors}");
+    assert!(
+        errors.contains("all the code these tests test is outside this directory, ../App/Hosted/"),
+        "{errors}"
+    );
+    assert_eq!(sources(), before);
 }

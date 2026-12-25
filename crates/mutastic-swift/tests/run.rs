@@ -1280,3 +1280,30 @@ fn a_test_that_fails_only_for_left_files_doesnt_fail_the_run() {
     assert!(!package.join("outbox.txt").exists());
     assert!(!package.join(".build/mutastic/clean").exists());
 }
+
+/// A source that's a link to a file outside the package gets its mutants in the copy: the file it
+/// leads to, somebody's own, is the same after the run.
+#[cfg(unix)]
+#[test]
+fn a_linked_source_is_mutated_and_the_file_it_leads_to_isnt() {
+    let held = Scratch::new("linked").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("isolated");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/isolated"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let source = sample.join("Sources/Parcels/Parcels.swift");
+    let theirs = held.path().join("Parcels.swift");
+    std::fs::rename(&source, &theirs)
+        .and_then(|()| std::os::unix::fs::symlink(&theirs, &source))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let read = || std::fs::read_to_string(&theirs).unwrap_or_else(|error| panic!("{error}"));
+    let before = read();
+    let output = common::mutastic()
+        .args(["run", "--format=concise"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    assert!(said.contains("✓ 9 caught"), "{said}");
+    assert_eq!(read(), before);
+}

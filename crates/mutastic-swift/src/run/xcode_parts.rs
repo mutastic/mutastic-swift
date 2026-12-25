@@ -47,6 +47,7 @@ pub fn build(
         .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
     let mut files = mutated(found, writes, &copy);
     with_runtime(project, found, &copy, &mut files)?;
+    crate::run::parts::own_each(&copy, &files)?;
     let probes = with_probes(project, found, xcode, &copy)?;
     let destination = destination(xcode.platform)?;
     let build = xcodebuild::Build {
@@ -159,7 +160,7 @@ fn with_probes(
             "\n{PROBES_MARK}\n{}",
             probe::source(&modules, &probes.calls)
         );
-        std::fs::write(&path, format!("{original}{block}"))
+        copy::write(copy, &path, &format!("{original}{block}"))
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         probed.push(probe::Probed {
             path,

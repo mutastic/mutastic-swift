@@ -691,13 +691,15 @@ impl Parts {
         manifest::keep_local_packages(&project.workspace, &copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         for target in &project.ext.targets {
-            std::fs::write(
-                copy.join(&target.path).join(runtime::FILE),
-                runtime::source(found.mutants.len()),
+            copy::write(
+                &copy,
+                &copy.join(&target.path).join(runtime::FILE),
+                &runtime::source(found.mutants.len()),
             )
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         }
         let files = mutated(found, writes, &copy);
+        own_each(&copy, &files)?;
         let probes = write_probes(project, found, &copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         let started = Instant::now();
@@ -926,6 +928,16 @@ pub(crate) fn mutated(found: &Crate<Swift>, writes: Writes<'_>, copy: &Path) -> 
         .collect()
 }
 
+/// Makes each of `files` the copy's own, before the build writes mutants into it: a source that's a
+/// link would take them to the project's own file.
+pub(crate) fn own_each(copy: &Path, files: &[Mutated]) -> Result<(), Failure> {
+    for file in files {
+        copy::own(copy, &file.path)
+            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
+    }
+    Ok(())
+}
+
 /// The probe files written into the copy's test targets, one each: in each, a probe for every
 /// function a suggested test can call in the modules the target tests.
 fn write_probes(
@@ -937,7 +949,7 @@ fn write_probes(
     for probes in probes(project, found) {
         let from_top = probes.target.path.join(probe::FILE);
         let path = copy.join(&from_top);
-        std::fs::write(&path, probe::source(&probes.modules, &probes.calls))?;
+        copy::write(copy, &path, &probe::source(&probes.modules, &probes.calls))?;
         written.push(probe::Probed {
             path,
             original: None,

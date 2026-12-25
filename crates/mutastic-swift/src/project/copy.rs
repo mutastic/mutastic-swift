@@ -5,8 +5,12 @@
 //!
 //! Left out: what SwiftPM and Xcode write (`.build`, `.swiftpm`), the repository (`.git`), and the
 //! AppleDouble `._*` files a copy from a Mac leaves, which are no source and needn't be UTF-8. A
-//! symbolic link is copied as one, as a package's headers are sometimes links. A file whose bytes
-//! haven't changed isn't written again, so the next build of the copy is incremental.
+//! file whose bytes haven't changed isn't written again, so the next build of the copy is
+//! incremental.
+//!
+//! A symbolic link is copied as one, as a package's headers are sometimes links, and one that leads
+//! out of the package leads to the same place. So a path in the copy may be the project's own file,
+//! and writing to it would write there: whatever a run writes in the copy, it [`own`]s first.
 //!
 //! A file or directory the package no longer has is removed from the copy, so a source renamed or
 //! deleted since the last run isn't built beside its new self. What's in the copy that never came
@@ -21,7 +25,9 @@
 
 use std::fs;
 use std::io;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
+
+use crate::project::xcode::normal;
 
 /// What a copy did.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -47,6 +53,7 @@ pub fn copy_package_keeping(from: &Path, to: &Path, written: &[&str]) -> io::Res
     let mut copy = Copy {
         copied: Copied::default(),
         written,
+        package: fs::canonicalize(from)?,
     };
     copy.directory(from, to, true)?;
     Ok(copy.copied)
@@ -85,10 +92,16 @@ const WRITTEN_ANYWHERE: [&str; 1] = ["xcuserdata"];
 struct Copy<'a> {
     copied: Copied,
     written: &'a [&'a str],
+    /// The package's own directory, whole, which a link may lead out of.
+    package: PathBuf,
 }
 
 impl Copy<'_> {
     fn directory(&mut self, from: &Path, to: &Path, top: bool) -> io::Result<()> {
+        if fs::symlink_metadata(to).is_ok_and(|there| there.is_symlink()) {
+            // A link before, and a directory of the package's now.
+            fs::remove_file(to)?;
+        }
         fs::create_dir_all(to)?;
         let mut package_has = std::collections::BTreeSet::new();
         for entry in fs::read_dir(from)? {
@@ -106,7 +119,7 @@ impl Copy<'_> {
             let kind = entry.file_type()?;
             let target = to.join(&name);
             if kind.is_symlink() {
-                copy_link(&entry.path(), &target, &mut self.copied)?;
+                self.link(&entry.path(), &target)?;
             } else if kind.is_dir() {
                 self.directory(&entry.path(), &target, false)?;
             } else {
@@ -114,6 +127,33 @@ impl Copy<'_> {
             }
         }
         self.remove_what_the_package_lacks(to, &package_has, top)
+    }
+
+    /// The link at `from`, at `to`: to the same place in the copy, or outside the package to the
+    /// same place there, which a relative one wouldn't find from the copy's directory.
+    fn link(&mut self, from: &Path, to: &Path) -> io::Result<()> {
+        let mut points_to = fs::read_link(from)?;
+        if points_to.is_relative() {
+            let holds = fs::canonicalize(from.parent().unwrap_or(Path::new(".")))?;
+            let whole = normal(&holds.join(&points_to));
+            if !whole.starts_with(&self.package) {
+                points_to = whole;
+            }
+        }
+        if fs::read_link(to).is_ok_and(|existing| existing == points_to) {
+            self.copied.unchanged += 1;
+            return Ok(());
+        }
+        match fs::symlink_metadata(to) {
+            // What a run made its own of a link to a directory.
+            Ok(there) if there.is_dir() => fs::remove_dir_all(to)?,
+            Ok(_) => fs::remove_file(to)?,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+        link(&points_to, to)?;
+        self.copied.written += 1;
+        Ok(())
     }
 
     /// Removes each entry of `to` that isn't among `package_has`, unless a build or the run wrote
@@ -147,7 +187,64 @@ impl Copy<'_> {
     }
 }
 
+/// Makes `path`, in `copy`, the copy's alone, so a run can write to it: each link on the way to it,
+/// or at its end, becomes what it leads to, a file copied and a directory with a link to each thing
+/// in it. An error for a path that isn't in `copy`: nothing is written outside it.
+pub fn own(copy: &Path, path: &Path) -> io::Result<()> {
+    let refused = || {
+        io::Error::other(format!(
+            "{} isn't in mutastic's copy, {}, and it writes nowhere else",
+            path.display(),
+            copy.display()
+        ))
+    };
+    let (top, whole) = (normal(copy), normal(path));
+    let inside = whole.strip_prefix(&top).map_err(|_| refused())?;
+    if inside
+        .components()
+        .any(|part| !matches!(part, Component::Normal(_)))
+    {
+        return Err(refused());
+    }
+    let mut here = copy.to_path_buf();
+    for part in inside.components() {
+        here.push(part);
+        if fs::symlink_metadata(&here).is_ok_and(|there| there.is_symlink()) {
+            unlink(&here)?;
+        }
+    }
+    Ok(())
+}
+
+/// Puts what the link at `at` leads to in its place; one that leads nowhere is only removed.
+fn unlink(at: &Path) -> io::Result<()> {
+    let leads_to = fs::canonicalize(at);
+    fs::remove_file(at)?;
+    let Ok(leads_to) = leads_to else {
+        return Ok(());
+    };
+    if !leads_to.is_dir() {
+        return fs::copy(&leads_to, at).map(|_| ());
+    }
+    fs::create_dir(at)?;
+    for entry in fs::read_dir(&leads_to)? {
+        let entry = entry?;
+        link(&entry.path(), &at.join(entry.file_name()))?;
+    }
+    Ok(())
+}
+
+/// Writes `text` to `path` in `copy`, which is the copy's alone from then on ([`own`]).
+pub fn write(copy: &Path, path: &Path, text: &str) -> io::Result<()> {
+    own(copy, path)?;
+    fs::write(path, text)
+}
+
 fn copy_file(from: &Path, to: &Path, copied: &mut Copied) -> io::Result<()> {
+    if fs::symlink_metadata(to).is_ok_and(|there| there.is_symlink()) {
+        // A link before, and a file of the package's now.
+        fs::remove_file(to)?;
+    }
     let bytes = fs::read(from)?;
     match fs::read(to) {
         Ok(existing) if existing == bytes => copied.unchanged += 1,
@@ -156,21 +253,6 @@ fn copy_file(from: &Path, to: &Path, copied: &mut Copied) -> io::Result<()> {
             copied.written += 1;
         }
     }
-    Ok(())
-}
-
-fn copy_link(from: &Path, to: &Path, copied: &mut Copied) -> io::Result<()> {
-    let points_to = fs::read_link(from)?;
-    if fs::read_link(to).is_ok_and(|existing| existing == points_to) {
-        copied.unchanged += 1;
-        return Ok(());
-    }
-    match fs::remove_file(to) {
-        Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
-        _ => {}
-    }
-    link(&points_to, to)?;
-    copied.written += 1;
     Ok(())
 }
 
