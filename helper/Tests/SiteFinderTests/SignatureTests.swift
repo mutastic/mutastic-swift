@@ -195,6 +195,25 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(try #require(found["outer(n:)"]).isHidden == false)
 }
 
+@Test func aFunctionSaysTheActorItRunsOn() throws {
+  let text = """
+    func plain(n: Int) -> Int { n / 2 }
+    @MainActor func main(n: Int) -> Int { n / 2 }
+    @MainActor struct Screen {
+      func shown(n: Int) -> Int { n / 2 }
+      nonisolated func free(n: Int) -> Int { n / 2 }
+      struct Row { func height(n: Int) -> Int { n / 2 } }
+    }
+    actor Bank { func fee(n: Int) -> Int { n / 2 } }
+    """
+  let isolations = signatures(text).mapValues(\.isolation)
+  #expect(
+    isolations == [
+      "plain(n:)": nil, "main(n:)": "MainActor", "Screen.shown(n:)": "MainActor",
+      "Screen.free(n:)": "nonisolated", "Screen.Row.height(n:)": nil, "Bank.fee(n:)": nil,
+    ])
+}
+
 /// Decision 78: a card's fix names `x` as an input only when a test passes it and the body still
 /// has it where it compares it.
 @Test func aFunctionsInputsAreTheParametersItKeeps() throws {

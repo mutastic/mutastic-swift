@@ -164,6 +164,12 @@ pub struct Target {
     pub deployment: BTreeMap<Platform, String>,
     /// `SWIFT_VERSION`: the language mode, `5.0` or `6.0`.
     pub swift_version: Option<String>,
+    /// `SWIFT_ACTIVE_COMPILATION_CONDITIONS`, the names its `#if`s find set, and
+    /// `OTHER_SWIFT_FLAGS`, which may set more, each as its Debug configuration has it.
+    pub compilation_conditions: String,
+    pub other_swift_flags: String,
+    /// `SWIFT_DEFAULT_ACTOR_ISOLATION`: `MainActor`, as Xcode 26 sets for a new app.
+    pub default_isolation: String,
     /// For a test target, the target it tests: the app it runs in or the one it's for.
     pub tests: Option<String>,
     /// The package products it links.
@@ -280,7 +286,7 @@ impl Project {
 }
 
 /// A project's objects, as its targets are read from them.
-struct Reading<'a> {
+pub(super) struct Reading<'a> {
     objects: &'a BTreeMap<String, Value>,
     root: &'a Value,
     /// Each file's or group's group, by id.
@@ -294,7 +300,7 @@ struct Reading<'a> {
 }
 
 impl<'a> Reading<'a> {
-    fn new(
+    pub(super) fn new(
         objects: &'a BTreeMap<String, Value>,
         root: &'a Value,
         read: &'a dyn Fn(&Path) -> Option<String>,
@@ -328,7 +334,7 @@ impl<'a> Reading<'a> {
     /// Where the file or group `id` is, from the project's directory: its path through each
     /// group it's in, up to the project's own, or from the project's directory itself. `None` for
     /// one in the SDK or the build's products.
-    fn path_of(&self, id: &str) -> Option<PathBuf> {
+    pub(super) fn path_of(&self, id: &str) -> Option<PathBuf> {
         let mut parts = Vec::new();
         let mut here = id;
         loop {
@@ -421,6 +427,7 @@ impl<'a> Reading<'a> {
             .map(str::to_owned)
             .collect();
         let name = target.str("name")?;
+        let setting = |name: &str| settings.get(name).cloned().unwrap_or_default();
         Some(Target {
             id: id.to_owned(),
             name: name.to_owned(),
@@ -429,6 +436,9 @@ impl<'a> Reading<'a> {
             platforms,
             deployment,
             swift_version: settings.get("SWIFT_VERSION").cloned(),
+            compilation_conditions: setting("SWIFT_ACTIVE_COMPILATION_CONDITIONS"),
+            other_swift_flags: setting("OTHER_SWIFT_FLAGS"),
+            default_isolation: setting("SWIFT_DEFAULT_ACTOR_ISOLATION"),
             tests,
             products,
             sources: self.sources(id, target),

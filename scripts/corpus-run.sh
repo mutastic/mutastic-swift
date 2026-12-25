@@ -165,6 +165,11 @@ run_one() {
     status=$?
     seconds=$((SECONDS - began))
     keep_logs "$src" "$out"
+    # What the run said of itself: a test that fails alone, say, is named here and nowhere else in
+    # the job's log.
+    echo "corpus: what $name's run said:" >&2
+    { grep -v '^$' "$out.run.log" | tail -n 40
+      grep '"reason":"run-finished"' "$out.events.jsonl" | cut -c1-8000; } | sed 's/^/    /' >&2
     if grep -q '"reason":"run-finished"' "$out.events.jsonl"; then
       echo "corpus: $name, the same share for an agent…" >&2
       MUTASTIC_AGENT=1 run_share "$src" "$shard" ${args[@]+"${args[@]}"} > "$out.agent.txt" 2> "$out.agent.log"

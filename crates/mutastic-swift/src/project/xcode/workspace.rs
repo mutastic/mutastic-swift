@@ -18,6 +18,29 @@ pub fn projects(workspace: &Path, text: &str) -> Result<Vec<PathBuf>, String> {
     Ok(found)
 }
 
+/// Each file reference in the workspace's `text`, as it's written, with where it points, from the
+/// workspace's own `directory`.
+pub fn locations(directory: &Path, text: &str) -> Result<Vec<(String, PathBuf)>, String> {
+    fn within(element: &Element, here: &Path, top: &Path, found: &mut Vec<(String, PathBuf)>) {
+        for child in &element.children {
+            let Some(location) = child.attribute("location") else {
+                continue;
+            };
+            let Some(path) = located(location, here, top) else {
+                continue;
+            };
+            if child.name == "Group" {
+                within(child, &path, top, found);
+            } else {
+                found.push((location.to_owned(), path));
+            }
+        }
+    }
+    let mut found = Vec::new();
+    within(&xml::parse(text)?, directory, directory, &mut found);
+    Ok(found)
+}
+
 /// The projects under `element`, its group's directory `here`.
 fn collect(element: &Element, here: &Path, top: &Path, found: &mut Vec<PathBuf>) {
     for child in &element.children {
@@ -79,5 +102,21 @@ mod tests {
                 PathBuf::from("apps/Tools/Tools.xcodeproj"),
             ]
         );
+        let located: Vec<(String, PathBuf)> = [
+            ("group:Shop.xcodeproj", "apps/Shop.xcodeproj"),
+            (
+                "group:Cart/Cart.xcodeproj",
+                "apps/Modules/Cart/Cart.xcodeproj",
+            ),
+            ("group:README.md", "apps/Modules/README.md"),
+            (
+                "container:Tools/Tools.xcodeproj",
+                "apps/Tools/Tools.xcodeproj",
+            ),
+        ]
+        .map(|(written, path)| (written.to_owned(), PathBuf::from(path)))
+        .into();
+        assert_eq!(locations(Path::new("apps"), text), Ok(located));
+        assert!(locations(Path::new("apps"), "no XML").is_err());
     }
 }

@@ -139,6 +139,8 @@ pub struct Signature {
     /// A test can't call it, even with `@testable import`: it, or a type it's in, is `private` or
     /// `fileprivate`, or it's declared inside a function.
     pub is_hidden: bool,
+    /// The actor it says it runs on.
+    pub isolation: Isolation,
     /// `throws`, `async`.
     pub effects: Vec<String>,
     pub owner: Option<Owner>,
@@ -149,6 +151,18 @@ pub struct Signature {
     /// Its parameters a card's fix may name as inputs (decision 78), by the name the body uses:
     /// each that isn't `inout` and that the body neither assigns nor binds again.
     pub inputs: Vec<String>,
+}
+
+/// The actor a function runs on, as it or a type it's in says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Isolation {
+    /// `@MainActor`: a test calls it from there.
+    MainActor,
+    /// `nonisolated`: from anywhere.
+    None,
+    /// It doesn't say: an actor's own is on it, and the target decides for another.
+    #[default]
+    Unsaid,
 }
 
 impl Signature {
@@ -274,6 +288,11 @@ fn signature(value: &Value) -> Result<Signature, Unreadable> {
         is_static: value["isStatic"].as_bool().unwrap_or(false),
         is_public: value["isPublic"].as_bool().unwrap_or(false),
         is_hidden: value["isHidden"].as_bool().unwrap_or(false),
+        isolation: match value["isolation"].as_str() {
+            Some("MainActor") => Isolation::MainActor,
+            Some("nonisolated") => Isolation::None,
+            _ => Isolation::Unsaid,
+        },
         effects: value["effects"]
             .as_array()
             .map(|effects| {
@@ -416,6 +435,7 @@ mod tests {
             is_static: false,
             is_public: true,
             is_hidden: false,
+            isolation: Isolation::Unsaid,
             effects: Vec::new(),
             owner: None,
             body_open: 0,

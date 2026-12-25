@@ -328,6 +328,7 @@ mod tests {
             scheme: "Pricing".into(),
             platform: Platform::MacOs,
             modules: Vec::new(),
+            outside: Vec::new(),
         };
         let said = message(
             &[(&red, &outcome)],

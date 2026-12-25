@@ -128,7 +128,12 @@ impl Commanding for Swift {
     /// The package's private XCTest classes whose tests no run reaches: on Linux, every one, as
     /// SwiftPM's test discovery skips them; on macOS, those two files give one name.
     fn note(project: &Project<Self>) -> Option<String> {
-        crate::run::private_classes::note(project)
+        let notes = [
+            crate::run::private_classes::note(project),
+            crate::run::xcode::note(project),
+        ];
+        let notes: Vec<String> = notes.into_iter().flatten().collect();
+        (!notes.is_empty()).then(|| notes.join("\n"))
     }
 
     /// A hash of the code the mutants are in: a SwiftPM package keeps its tests in targets of their
@@ -182,7 +187,8 @@ impl TestCode for Swift {
             let marked = before
                 .rsplit('\n')
                 .take(3)
-                .any(|line| line.trim_start().starts_with("@Test"));
+                .map(str::trim_start)
+                .any(|line| line.starts_with('@') && line.contains("@Test"));
             let xctest = name.starts_with("test") && !before.ends_with("private ");
             if name.is_empty() || !(marked || xctest) {
                 continue;
@@ -260,11 +266,13 @@ mod tests {
     #[test]
     fn a_tests_name_is_its_function_marked_or_named_for_xctest() {
         let source = "import Testing\n\n@Test func bigOrders() { #expect(1 == 1) }\n\n\
+                      @MainActor @Test func onScreen() { #expect(1 == 1) }\n\n\
                       final class T: XCTestCase {\n  func testSmall() { XCTAssertEqual(1, 1) }\n  \
-                      func helper() {}\n}\n";
+                      func helper() {}\n}\n\n\n\n@available(macOS 14, *)\nfunc newer() {}\n\n\n\n\
+                      // Not a @Test.\nfunc old() {}\n";
         let tests = <Swift as TestCode>::tests(source);
         let names: Vec<&str> = tests.keys().map(String::as_str).collect();
-        assert_eq!(names, ["bigOrders", "testSmall"]);
+        assert_eq!(names, ["bigOrders", "onScreen", "testSmall"]);
         assert!(Swift::took_out_a_check("    #expect(total == 90)"));
         assert!(Swift::took_out_a_check("XCTAssertEqual(a, b)"));
         assert!(!Swift::took_out_a_check("// #expect(old)"));

@@ -2,6 +2,7 @@
 //! besides the core's model ([`Extension`]), and how `mutastic.yaml` reads for it
 //! ([`Configuring`]).
 
+use std::collections::BTreeMap;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -9,7 +10,7 @@ use std::process::Command;
 use mutastic_core::config::Configuring;
 use mutastic_core::edition::{Edition, Extension};
 
-use crate::project::package;
+use crate::project::{conditions, package};
 use crate::runner::binary::Launcher;
 
 /// The Swift edition, as the core names it.
@@ -88,10 +89,15 @@ impl Toolchain {
 
     /// Whether this Swift is [`OLDEST_SWIFT`] or later; `None` when its version couldn't be read.
     pub fn new_enough(&self) -> Option<bool> {
+        Some(self.major_and_minor()? >= OLDEST_SWIFT)
+    }
+
+    /// The first two numbers of its version, `(6, 4)`; `None` when it couldn't be read.
+    pub fn major_and_minor(&self) -> Option<(u32, u32)> {
         let mut numbers = self.version.split('.').map(str::parse::<u32>);
         let major = numbers.next()?.ok()?;
         let minor = numbers.next().unwrap_or(Ok(0)).ok()?;
-        Some((major, minor) >= OLDEST_SWIFT)
+        Some((major, minor))
     }
 
     /// The number after `Swift version`, as `swift --version` says it. It's given a temporary
@@ -187,6 +193,8 @@ pub struct Package {
     /// An Xcode project's or workspace's: what's opened, its scheme and platform. None for a
     /// SwiftPM package.
     pub xcode: Option<crate::run::xcode::XcodeRun>,
+    /// What decides each target's `#if`s, by the target's name.
+    pub conditions: BTreeMap<String, conditions::Conditions>,
 }
 
 /// The operators the site finder makes, by the ids every edition gives them where Swift has the

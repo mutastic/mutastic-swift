@@ -301,8 +301,14 @@ fn swift_testing_run(
         Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
         _ => {}
     }
-    command.stdout(Stdio::null()).stderr(Stdio::null());
-    let finished = finish(Group::spawn(&mut command)?, limit)?;
+    // What it prints isn't read, but goes down a pipe, as it does under `swift test`: a test may
+    // use its own stdout as code would (swift-nio's hands it to epoll, which refuses /dev/null).
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let finished = Group::spawn(&mut command).and_then(|mut group| {
+        drain(group.stdout());
+        drain(group.stderr());
+        finish(group, limit)
+    })?;
     let timed_out = finished.timed_out;
     let text = match fs::read(stream) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
@@ -394,6 +400,14 @@ fn read_all(mut pipe: impl Read + Send + 'static) -> std::thread::JoinHandle<Vec
         let _ = pipe.read_to_end(&mut printed);
         printed
     })
+}
+
+/// Reads `pipe` to its end and forgets it, on a thread nothing waits for.
+fn drain(pipe: Option<impl Read + Send + 'static>) {
+    let Some(mut pipe) = pipe else { return };
+    std::thread::spawn(move || {
+        let _ = std::io::copy(&mut pipe, &mut std::io::sink());
+    });
 }
 
 /// How often a run is checked for having ended or run out of time.
@@ -876,5 +890,32 @@ mod tests {
                 "/p/.build/debug/PPackageTests.xctest"
             ]
         );
+    }
+
+    /// A test process's output goes down pipes that are read to their end, however much it prints,
+    /// and a process it leaves behind with them open isn't waited for.
+    #[cfg(unix)]
+    #[test]
+    fn a_swift_testing_run_reads_what_its_tests_print_and_waits_for_no_one_else() {
+        let held = crate::scratch::Scratch::new("piped").unwrap_or_else(|e| panic!("{e}"));
+        let stream = held.path().join("stream");
+        let run = |script: &str| {
+            let mut command = Command::new("bash");
+            command.args(["-c", script, "bash"]).arg(&stream);
+            // The run gives it pipes, whatever it had.
+            command.stdout(Stdio::null()).stderr(Stdio::null());
+            swift_testing_run(command, &stream, Some(Duration::from_secs(20)))
+        };
+        let started = Instant::now();
+        let report = run("[ -p /dev/stdout ] && [ -p /dev/stderr ] || exit 1
+             set -m
+             sleep 8 &
+             head -c 300000 /dev/zero && head -c 300000 /dev/zero >&2 || exit 1
+             printf '%s' '{\"version\":0,\"kind\":\"event\",\"payload\":{\"kind\":\"runEnded\"}}' > \"$1\"");
+        assert!(started.elapsed() < Duration::from_secs(6));
+        assert!(report.is_ok_and(|report| report.ended && !report.timed_out));
+        assert!(run("true").is_ok());
+        let missing = Command::new("/none/such");
+        assert!(swift_testing_run(missing, &stream, None).is_err());
     }
 }

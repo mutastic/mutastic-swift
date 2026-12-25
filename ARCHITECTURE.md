@@ -153,23 +153,31 @@ engine writes it in, and the declaration it's in, as JSON. This section is the c
 the two: the engine is built against it, and `helper/Fixtures/` holds an example of every field.
 
 ```sh
-synsites [--build-config FILE] [--compiler-version VERSION] [--can-import MODULE]... FILE...
+synsites [--compiler-version VERSION] [--sdk DIR] [--target [TARGET OPTIONS] FILE...]...
 synsites --declarations FILE...
 ```
 
 It prints one line of JSON per file, in the order given (JSON Lines).
 
-- `--build-config` is the target's configuration, as `swiftc -frontend -parse
-  -print-static-build-config` prints it with the target's flags. It decides which `#if` branches
-  are built.
-- `--compiler-version` is the compiler's version as `swift --version` names it, `6.2.4`, and
-  decides `#if compiler(>=…)` when `--build-config` isn't given: Swift 6.2's swiftc can't print
-  its configuration, and the toolchain that builds the project needn't be the one that built
-  `synsites`. The engine gives it on every run. Without it, or with one that doesn't start with a
-  number, the compiler is taken for 6.3.
-- `--can-import` names a module `#if canImport(…)` finds; give one per module.
-- With either given, only the modules named are importable. With neither, the finder assumes the
-  machine it runs on and its toolchain's modules.
+- **`#if`s are decided target by target.** A branch the build leaves out gets no mutants, so what a
+  target is built with decides which code has them. The engine reads it (`project/conditions.rs`)
+  from the manifest: what it defines, the traits that are on, its language version and features,
+  and a debug build's own `DEBUG`; or from an Xcode target's Debug settings, for the platform its
+  tests run on.
+- `--target` starts a target: the options after it hold for its files, up to the next.
+- `--build-config` is its configuration, as `swiftc -frontend -parse -print-static-build-config`
+  prints it with the target's flags.
+- `--language-version`, `--define`, `--feature` and `--simulator` (`iOS`) say the same piece by piece, for a compiler older
+  than Swift 6.3, which can't print one.
+- `--compiler-version` is every target's: the compiler's version as `swift --version` names it,
+  `6.2.4`, as the toolchain that builds the project needn't be the one that built `synsites`. It
+  decides `#if compiler(>=…)` when `--build-config` isn't given. Without it, or with one that
+  doesn't start with a number, the compiler is taken for 6.3.
+- `--sdk` is every target's: the directory of the SDK they're built against, whose frameworks and
+  Swift modules `#if canImport(…)` finds. Without it, or on Linux, it's a list of the finder's own.
+- `--can-import` names a module `#if canImport(…)` finds, besides the platform's own: a target or
+  product it depends on.
+- Without any, the finder assumes the machine it runs on.
 - A file that can't be read is a line that says so. Only a mistake in the arguments exits 2.
 
 ### A file
@@ -242,6 +250,7 @@ recorder of its inputs and the test a card suggests (`build/sites.rs`'s `Signatu
 | `isStatic`, `isPublic` | `static` or `class`; `public` or `open`, so code outside its module can call it with any input |
 | `isHidden` | A test can't call it, even with `@testable import`: it, or a type or extension it's in, is `private` or `fileprivate` (an extension of a type the file declares so too), or a function's body or a closure holds it. No suggested test calls it |
 | `effects` | `async`, `throws`: a call needs `await` or `try` |
+| `isolation` | The actor its declaration says it runs on: `MainActor` or `nonisolated`, its own or its type's; left out when neither says. A suggested test of a `MainActor` function is on the main actor too |
 | `owner` | The type it's declared in directly, `kind` and `name` (as a call writes it, `Outer.Inner` for a nested type), with each `initializers`' parameters: a struct's memberwise initializer when it declares none (a `let` with a value isn't a parameter, a `var` with one has a default). None for a function at the top level |
 | `bodyOpen` | The byte after its body's `{` |
 | `returnsAt` | Where its body's one expression starts, when the body gives it back without a `return` |

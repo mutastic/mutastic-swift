@@ -316,7 +316,8 @@ impl Reporting for Swift {
             name: name.clone(),
             lines: vec![
                 format!(
-                    "@Test func {name}() {}{{",
+                    "{} func {name}() {}{{",
+                    call.marks(),
                     if call.prefix.contains("try") {
                         "throws "
                     } else {

@@ -44,10 +44,13 @@ pub fn build(
 ) -> Result<Built<Artifact>, Failure> {
     let copy = project.copy_dir();
     copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE])
+        .and_then(|_| crate::project::xcode::outside::name_whole(&project.workspace, &copy))
         .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
     let mut files = mutated(found, writes, &copy);
     with_runtime(project, found, &copy, &mut files)?;
-    let mut probes = with_probes(project, found, xcode, &copy)?;
+    let probes = crate::run::parts::own_each(&copy, &files)
+        .map_err(|error| mutastic_core::failure::disk(error.to_string()))
+        .and_then(|()| with_probes(project, found, xcode, &copy))?;
     let destination = destination(xcode.platform)?;
     let build = xcodebuild::Build {
         // Named from the copy, where xcodebuild runs.
@@ -68,15 +71,7 @@ pub fn build(
             units: project.ext.targets.len(),
             last: "",
         });
-        let built = run::build(&build, &copy)?;
-        if built.passed || !probes.iter().any(|probe| probe.failed_in(&built.output)) {
-            return Ok(built);
-        }
-        // A probe that doesn't compile costs only the suggestions.
-        for probe in probes.drain(..) {
-            std::fs::write(&probe.path, &probe.original)?;
-        }
-        run::build(&build, &copy)
+        probe::build(&probes, || run::build(&build, &copy))
     })
     .map_err(|stalled| failed_build(project, xcode, &stalled))?;
     let xctestrun = xctestrun_in(&build.products(), &xcode.scheme).ok_or_else(|| {
@@ -140,24 +135,6 @@ fn with_runtime(
     Ok(())
 }
 
-/// A test target's file in the copy with the target's probes added at its end.
-struct Probed {
-    path: PathBuf,
-    /// The file as the project has it.
-    original: String,
-    /// Its path from the workspace's top, as the compiler's errors name it.
-    shown: String,
-}
-
-impl Probed {
-    /// Whether the build's `output` has an error in this file: only its probes are new in it.
-    fn failed_in(&self, output: &str) -> bool {
-        output
-            .lines()
-            .any(|line| line.contains(&self.shown) && line.contains(": error:"))
-    }
-}
-
 /// The probes ([`crate::build::probe`]) added to the copy at the end of each test target's first
 /// file, as the runtime is: a target that lists its files wouldn't build one of its own. They
 /// import each module the target tests by its own name.
@@ -166,7 +143,7 @@ fn with_probes(
     found: &Crate<Swift>,
     xcode: &XcodeRun,
     copy: &Path,
-) -> Result<Vec<Probed>, Failure> {
+) -> Result<Vec<probe::Probed>, Failure> {
     let mut probed = Vec::new();
     for probes in crate::run::parts::probes(project, found) {
         let Some(first) = probes.target.sources.first() else {
@@ -185,11 +162,11 @@ fn with_probes(
             "\n{PROBES_MARK}\n{}",
             probe::source(&modules, &probes.calls)
         );
-        std::fs::write(&path, format!("{original}{block}"))
+        copy::write(copy, &path, &format!("{original}{block}"))
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
-        probed.push(Probed {
+        probed.push(probe::Probed {
             path,
-            original,
+            original: Some(original),
             shown: crate::run::shown_path(first),
         });
     }
@@ -731,28 +708,11 @@ mod tests {
     }
 
     #[test]
-    fn a_probe_is_selected_as_swift_testings_and_its_errors_are_its_files() {
+    fn a_probe_is_selected_as_swift_testings() {
         let probe =
             selected("KingfisherTests/__mutasticProbe7()").unwrap_or_else(|| panic!("no probe"));
         assert_eq!(probe.library, Library::SwiftTesting);
         assert_eq!(probe.identifier(), "KingfisherTests/__mutasticProbe7()");
-        let probed = Probed {
-            path: PathBuf::from("copy/Tests/KingfisherTests/A.swift"),
-            original: String::new(),
-            shown: "Tests/KingfisherTests/A.swift".to_owned(),
-        };
-        // Built, the file is named in the compile step, with no error.
-        assert!(!probed.failed_in(
-            "SwiftCompile normal arm64 /work/copy/Tests/KingfisherTests/A.swift (in target \
-             'KingfisherTests')"
-        ));
-        assert!(probed.failed_in(
-            "/work/copy/Tests/KingfisherTests/A.swift:812:43: error: 'alignedBytesPerRow' is \
-             inaccessible due to 'private' protection level"
-        ));
-        assert!(!probed.failed_in(
-            "/work/copy/Sources/Image/GraphicsContext.swift:12:3: error: cannot find 'x' in scope"
-        ));
     }
 
     #[test]
@@ -765,5 +725,52 @@ mod tests {
         launched_in(Duration::from_secs(400));
         assert_eq!(allowance(), Duration::from_secs(300));
         LAUNCH.store(0, Ordering::Relaxed);
+    }
+
+    fn xcode() -> XcodeRun {
+        XcodeRun {
+            opened: PathBuf::from("Pricing.xcodeproj"),
+            scheme: "Pricing".to_owned(),
+            platform: Platform::MacOs,
+            modules: Vec::new(),
+            outside: Vec::new(),
+        }
+    }
+
+    /// The probes go after the test target's first file, in the copy; when that file isn't in the
+    /// project, or its package is gone, the build says so before Xcode is asked for one.
+    #[test]
+    fn a_build_writes_only_in_its_copy() {
+        let (held, project, found) = crate::run::parts::sample::pricing();
+        let none = std::collections::BTreeSet::new();
+        let build = |project: &Project<Swift>| {
+            let writes = crate::run::parts::Writes {
+                live: &none,
+                recorders: &none,
+            };
+            let built = build(project, &found, writes, &|_| {}, &xcode());
+            built.err().map(|failure| failure.to_string())
+        };
+        let mut gone = project.clone();
+        gone.workspace = held.path().join("gone");
+        assert!(build(&gone).is_some());
+        std::fs::write(held.path().join("T.swift"), "").unwrap_or_else(|e| panic!("{e}"));
+        let mut outside = project.clone();
+        outside.ext.tests[0].sources = vec![PathBuf::from("../T.swift")];
+        assert!(build(&outside).is_some_and(|said| said.contains("isn't in mutastic's copy")));
+
+        let copy = project.copy_dir();
+        let probed = with_probes(&project, &found, &xcode(), &copy)
+            .unwrap_or_else(|failure| panic!("{failure}"));
+        let first = "Tests/PricingTests/PricingTests.swift";
+        let read = |directory: &Path| {
+            std::fs::read_to_string(directory.join(first)).unwrap_or_else(|e| panic!("{e}"))
+        };
+        let tests = read(&project.workspace);
+        assert_eq!(probed.len(), 1);
+        assert_eq!(probed[0].shown, first);
+        assert_eq!(probed[0].original.as_deref(), Some(tests.as_str()));
+        let written = read(&copy);
+        assert!(written.starts_with(&tests) && written.contains(PROBES_MARK));
     }
 }

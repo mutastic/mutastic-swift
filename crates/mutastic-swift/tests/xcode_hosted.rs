@@ -143,3 +143,98 @@ fn a_test_in_a_nested_xctest_class_catches_its_mutants_through_xcodebuild() {
         assert_eq!(event["coveredBy"], serde_json::json!([nested]), "{event}");
     }
 }
+
+/// A branch for each platform and condition, and which of its lines `mutants` lists.
+const WHERE: &str = "\
+#if canImport(AppKit)
+  func kit(items: Int) -> Int { items + 1 }
+#elseif canImport(UIKit)
+  func kit(items: Int) -> Int { items + 2 }
+#endif
+#if os(iOS) && targetEnvironment(simulator)
+  func system(items: Int) -> Int { items + 3 }
+#else
+  func system(items: Int) -> Int { items + 4 }
+#endif
+#if DEBUG && BETA && !swift(>=6)
+  func settings(items: Int) -> Int { items + 5 }
+#else
+  func settings(items: Int) -> Int { items + 6 }
+#endif
+#if canImport(StoreKit)
+  func store(items: Int) -> Int { items + 7 }
+#endif
+";
+
+/// An Xcode target's mutants are in the branches its Debug build compiles for the platform its
+/// tests run on. An app for iOS was once read as one for the Mac with nothing set, so code under
+/// `#if os(iOS)` and `#if DEBUG` got no mutants, without a word.
+#[test]
+fn an_xcode_targets_mutants_are_in_the_branches_its_platform_builds() {
+    for (system, sdk, lines) in [
+        ("macos", "macosx", [2, 9, 12, 17]),
+        ("ios", "iphonesimulator", [4, 7, 12, 17]),
+    ] {
+        let project =
+            Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("hosted-conditions-{system}"));
+        let _ = std::fs::remove_dir_all(&project);
+        copy(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode/hosted"),
+            &project,
+        );
+        let settings = project.join("Hosted.xcodeproj/project.pbxproj");
+        let written = std::fs::read_to_string(&settings)
+            .unwrap_or_else(|error| panic!("{error}"))
+            .replace("SDKROOT = macosx;", &format!("SDKROOT = {sdk};"))
+            .replace("CONDITIONS = DEBUG;", "CONDITIONS = \"DEBUG BETA\";");
+        std::fs::write(&settings, written).unwrap_or_else(|error| panic!("{error}"));
+        std::fs::write(project.join("Hosted/Where.swift"), WHERE)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let output = common::mutastic()
+            .args(["mutants", "."])
+            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .current_dir(&project)
+            .output()
+            .unwrap_or_else(|error| panic!("{error}"));
+        let said = String::from_utf8_lossy(&output.stdout);
+        let mut found: Vec<u32> = said
+            .lines()
+            .filter_map(|line| line.split("Hosted/Where.swift:").nth(1)?.split(':').next())
+            .filter_map(|line| line.parse().ok())
+            .collect();
+        found.dedup();
+        assert_eq!(found, lines, "{system}: {said}");
+        let _ = std::fs::remove_dir_all(&project);
+    }
+}
+
+/// A project that uses a local package and a file from outside its own directory builds and scores
+/// from its copy, which is in another: what's outside is built from where it is, gets no mutants,
+/// and is named by the run.
+#[test]
+fn a_project_builds_with_what_it_uses_outside_its_directory() {
+    let held = Path::new(env!("CARGO_TARGET_TMPDIR")).join("outside");
+    let _ = std::fs::remove_dir_all(&held);
+    copy(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode/outside"),
+        &held,
+    );
+    let loose = || std::fs::read(held.join("Loose/Loose.swift")).unwrap_or_default();
+    let before = loose();
+    let output = common::mutastic()
+        .args(["run", ".", "--format=concise", "--report=none"])
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .current_dir(held.join("App"))
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{errors}\n{said}");
+    assert!(said.contains("✓ 4 caught (4)"), "{said}");
+    assert!(
+        format!("{said}{errors}").contains("note: ../Loose/Loose.swift is outside this directory"),
+        "{said}{errors}"
+    );
+    assert_eq!(loose(), before);
+    let _ = std::fs::remove_dir_all(&held);
+}

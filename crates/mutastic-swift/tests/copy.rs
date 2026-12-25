@@ -5,7 +5,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use mutastic_swift::project::copy::{copy_package, copy_package_keeping, forget_a_moved_build};
+use mutastic_swift::project::copy::{
+    copy_package, copy_package_keeping, forget_a_moved_build, write,
+};
 use mutastic_swift::scratch::Scratch;
 
 fn fixture() -> PathBuf {
@@ -160,4 +162,92 @@ fn what_the_package_no_longer_has_is_removed_and_what_builds_wrote_stays() {
     ] {
         assert!(to.join(kept).exists(), "{kept} stays");
     }
+}
+
+/// A link out of the package leads to the same place from the copy, and a run that writes there
+/// writes a file of the copy's: the file it led to, somebody's own, stays as it is.
+#[cfg(unix)]
+#[test]
+fn what_a_run_writes_through_a_link_stays_in_the_copy() {
+    use std::fs;
+    use std::os::unix::fs::symlink;
+    let held = held();
+    let at = |name: &str| held.path().join(name);
+    let make = || -> std::io::Result<()> {
+        fs::create_dir_all(at("package/Sources"))?;
+        fs::create_dir_all(at("beside/Deep"))?;
+        for file in [
+            "beside/A.swift",
+            "beside/Deep/B.swift",
+            "beside/Deep/C.swift",
+        ] {
+            fs::write(at(file), "theirs")?;
+        }
+        fs::write(at("package/Sources/D.swift"), "theirs")?;
+        symlink(at("beside/A.swift"), at("package/Sources/Whole.swift"))?;
+        symlink("../../beside/A.swift", at("package/Sources/Relative.swift"))?;
+        symlink("../../beside/Deep", at("package/Sources/Deep"))?;
+        symlink("D.swift", at("package/Sources/Same.swift"))?;
+        Ok(())
+    };
+    make().unwrap_or_else(|error| panic!("{error}"));
+    let copy = at("package/.build/mutastic/copy");
+    let read = |path: &Path| fs::read_to_string(path).unwrap_or_else(|e| panic!("{e}"));
+    // A second run starts from what the first left.
+    for _ in 0..2 {
+        copy_package(&at("package"), &copy).unwrap_or_else(|error| panic!("{error}"));
+        for file in [
+            "Whole.swift",
+            "Relative.swift",
+            "Deep/B.swift",
+            "Same.swift",
+        ] {
+            let path = copy.join("Sources").join(file);
+            assert_eq!(read(&path), "theirs", "{file}");
+            write(&copy, &path, "mutated").unwrap_or_else(|error| panic!("{file}: {error}"));
+            assert_eq!(read(&path), "mutated", "{file}");
+        }
+        assert_eq!(read(&copy.join("Sources/Deep/C.swift")), "theirs");
+        assert_eq!(read(&copy.join("Sources/D.swift")), "theirs");
+        for file in [
+            "beside/A.swift",
+            "beside/Deep/B.swift",
+            "package/Sources/D.swift",
+        ] {
+            assert_eq!(read(&at(file)), "theirs", "{file}");
+        }
+    }
+    for outside in [
+        at("beside/A.swift"),
+        copy.join("../../../Sources/D.swift"),
+        copy.join("Sources/../../copied/D.swift"),
+    ] {
+        assert!(
+            write(&copy, &outside, "mutated").is_err(),
+            "{}",
+            outside.display()
+        );
+    }
+    assert_eq!(read(&at("beside/A.swift")), "theirs");
+    assert_eq!(read(&at("package/Sources/D.swift")), "theirs");
+}
+
+/// A directory of the package's own where a link was: the copy's link goes, not what it led to.
+#[cfg(unix)]
+#[test]
+fn a_directory_where_a_link_was_leaves_what_it_led_to() {
+    use std::fs;
+    let held = held();
+    let at = |name: &str| held.path().join(name);
+    let make = || -> std::io::Result<()> {
+        fs::create_dir_all(at("package/Deep"))?;
+        fs::create_dir_all(at("beside"))?;
+        fs::write(at("beside/C.swift"), "theirs")?;
+        fs::create_dir_all(at("copy"))?;
+        std::os::unix::fs::symlink(at("beside"), at("copy/Deep"))?;
+        copy_package(&at("package"), &at("copy")).map(|_| ())
+    };
+    make().unwrap_or_else(|error| panic!("{error}"));
+    assert!(at("beside/C.swift").is_file());
+    assert!(at("copy/Deep").is_dir() && !at("copy/Deep/C.swift").exists());
 }
