@@ -161,7 +161,7 @@ projects:
     kind: spm
     platforms: [macos]
     nightly-mac: true
-    shard: 64
+    shard: 8
     shapes: [objc-target, swift-wrapper, xctest-only, swift6-mode, logging-library]
     expect: score
     note: "mutants only in the Swift target; the Objective-C sources are left alone"
