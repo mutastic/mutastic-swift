@@ -514,12 +514,16 @@ def whole(results_dir, keys):
     with open(os.path.join(results_dir, "corpus-whole.jsonl"), "w", encoding="utf-8") as out:
         out.writelines(json.dumps(row) + "\n" for row in rows)
     done = sum(row["done"] for row in rows)
-    print(f"## Corpus, every mutant: {done} of {len(rows)} runs complete")
+    unscored = sum(row["done"] and not row["scored"] for row in rows)
+    apart = f", and {unscored} stopped as expected" if unscored else ""
+    print(f"## Corpus, every mutant: {done - unscored} of {len(rows)} runs complete{apart}")
     print()
     print("| Project | Platform | Result | Parts | Mutants | Caught | Missed | No test | Flaky | Hours |")
     print("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for row in rows:
-        result = "✓ complete" if row["done"] else "✗ " + cell("; ".join(row["problems"]))
+        result = "✗ " + cell("; ".join(row["problems"]))
+        if row["done"]:
+            result = "✓ complete" if row["scored"] else "✓ stopped, as expected"
         print(
             f"| {row['name']} | {row['platform']} | {result} | {row['ended']} of {row['parts']} "
             f"| {row['mutants']} of {row['all'] or '?'} | {row['killed'] + row['timeout']} | {row['survived']} "
@@ -547,6 +551,8 @@ def added_up(name, platform, parts):
     if not problems and scored and row["mutants"] != row["all"]:
         row["problems"].append(f"its parts ran {row['mutants']} mutants, and it has {row['all']}")
     row["done"] = not row["problems"]
+    # One refused, or stopped by a known gap, as expected is done, but ran no mutant.
+    row["scored"] = scored
     return row
 
 
