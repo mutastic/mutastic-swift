@@ -587,6 +587,11 @@ mod tests {
             "no unsafe operations [#UnnecessaryUnsafe]"
         );
         assert_eq!(without_colours("\u{1b}]8;;u\u{7}a\u{1b}]8;;\u{7}b"), "ab");
+        assert_eq!(
+            without_colours("\u{1b}]8;;u\u{7}a\u{1b}]8;;\u{1b}\\b"),
+            "ab",
+            "a link ends at the first end, of either kind"
+        );
     }
 
     #[test]

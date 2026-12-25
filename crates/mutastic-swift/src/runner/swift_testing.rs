@@ -279,6 +279,7 @@ mod tests {
             issue_message(&before).as_deref(),
             Some("Expectation failed: (a → 5) == b")
         );
+        assert_eq!(issue_message(&serde_json::json!({"messages": []})), None);
     }
 
     #[test]

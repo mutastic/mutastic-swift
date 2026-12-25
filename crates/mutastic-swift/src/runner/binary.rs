@@ -547,6 +547,27 @@ mod tests {
         assert_eq!(found(&scratch, &["PricingTests"]), ["PricingTests.xctest"]);
     }
 
+    /// Of a renamed package's bundles, the last by name is the one taken; one that's neither a
+    /// target's nor a whole package's never is.
+    #[test]
+    fn one_whole_package_bundle_is_taken() {
+        let scratch = build_directory(
+            "bundles-renamed",
+            &[],
+            &[
+                "NewPackageTests.xctest",
+                "OldPackageTests.xctest",
+                "Zeta.xctest",
+            ],
+        );
+        assert_eq!(
+            found(&scratch, &["PricingTests"]),
+            ["OldPackageTests.xctest"]
+        );
+        let other = build_directory("bundles-other", &[], &["Zeta.xctest"]);
+        assert!(found(&other, &["PricingTests"]).is_empty());
+    }
+
     /// A package with no test target leaves neither, whichever builds it.
     #[test]
     fn a_package_without_tests_leaves_no_bundle() {
