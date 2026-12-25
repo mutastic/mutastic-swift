@@ -129,6 +129,10 @@ So every night, and before every release, mutastic runs on a corpus of real Swif
   red itself, and isn't mutastic's failure.
 - **The table** on the run's page has every project against the last good night. The run is red
   when a project that was good then fails now, or when a known gap's project scores.
+- **A whole run** does every mutant, not a share:
+  `gh workflow run corpus.yml -f whole=true -f platforms=linux-6.4.4`, with `-f only=<name>` for one
+  project. Each project is split into the `parts` its entry says, and the table says whether they
+  came to all its mutants. It takes hours.
 - **Adding a project:** pick one for a shape the others don't cover, and say which in `shapes`. Pin
   a commit, the whole hash, a release's where there is one. Set `shard` so a share is 30 to 60
   mutants, and `expect`. Then run the workflow on your branch for it alone:

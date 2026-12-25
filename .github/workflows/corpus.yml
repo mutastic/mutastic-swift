@@ -17,6 +17,12 @@
 #
 #   gh workflow run corpus.yml [--ref <branch>] [-f only=<names>] [-f platforms=macos-6.4.4]
 #
+# A night does a share of each project. A whole run does every mutant, each project split into the
+# parts its entry says, and its table says whether they came to all of them. It takes hours, so ask
+# for one platform:
+#
+#   gh workflow run corpus.yml -f whole=true -f platforms=linux-6.4.4
+#
 # It's apart from the nightly so that a project's red job never stands in the way of what reads
 # that run: the release's check that a commit passed on every system (scripts/full-run.sh), and the
 # Macs run again when GitHub had none (scripts/macs-again.sh).
@@ -42,13 +48,18 @@ on:
         required: false
         type: string
         default: ""
+      whole:
+        description: Every mutant of each project, in parts, not a share. Takes hours.
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-# One run at a time: a second waits for the first.
+# One run at a time: a second waits for the first. A whole run, hours long, doesn't hold up a night.
 concurrency:
-  group: corpus
+  group: corpus${{ inputs.whole && '-whole' || '' }}
   cancel-in-progress: false
 
 env:
@@ -72,8 +83,9 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
           PLATFORMS: ${{ inputs.platforms }}
+          WHOLE: ${{ inputs.whole && 'whole' || '' }}
         run: |
-          runs=$(just corpus --matrix "$ONLY" "$PLATFORMS")
+          runs=$(just corpus --matrix "$ONLY" "$PLATFORMS" "$WHOLE")
           {
             echo "linux=$(jq -c .linux <<< "$runs")"
             echo "macos=$(jq -c .macos <<< "$runs")"
@@ -153,14 +165,15 @@ jobs:
     name: ${{ matrix.run.key }}
     needs: [plan, build-linux]
     runs-on: ubuntu-latest
-    # Its own tests and two runs of a share, each held to its limit by the script.
-    timeout-minutes: 100
+    # Its own tests and two runs of a share, each held to its limit by the script; or a whole run's
+    # part, which has two and a half hours.
+    timeout-minutes: ${{ inputs.whole && 200 || 100 }}
     # The night's verdict is the report job's: a project that fails both times is known, not news.
     continue-on-error: true
     strategy:
       fail-fast: false
       # The account runs 20 jobs at once; a pull request's checks take up to 15 of them.
-      max-parallel: 6
+      max-parallel: ${{ inputs.whole && 10 || 6 }}
       matrix:
         run: ${{ fromJSON(needs.plan.outputs.linux) }}
     container:
@@ -188,10 +201,12 @@ jobs:
         env:
           NAME: ${{ matrix.run.entry.name }}
           PLATFORM: ${{ matrix.run.platform }}
+          PART: ${{ matrix.run.part }}
+          CORPUS_LIMIT: ${{ inputs.whole && 9000 || 1800 }}
           CORPUS_ENTRY: ${{ toJSON(matrix.run.entry) }}
           CORPUS_OUT: corpus-out
           MUTASTIC_BIN: bin/mutastic-swift
-        run: just corpus "$NAME" "$PLATFORM"
+        run: just corpus "$NAME" "$PLATFORM" ${PART:+"$PART"}
       # The result line, the runs' events, logs and agent text; not the clone.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -204,7 +219,7 @@ jobs:
     name: ${{ matrix.run.key }}
     needs: [plan, build-macos]
     runs-on: xcode-27
-    timeout-minutes: 100
+    timeout-minutes: ${{ inputs.whole && 200 || 100 }}
     # As on Linux; and a Mac GitHub never had isn't the project's failure.
     continue-on-error: true
     strategy:
@@ -230,10 +245,12 @@ jobs:
         env:
           NAME: ${{ matrix.run.entry.name }}
           PLATFORM: ${{ matrix.run.platform }}
+          PART: ${{ matrix.run.part }}
+          CORPUS_LIMIT: ${{ inputs.whole && 9000 || 1800 }}
           CORPUS_ENTRY: ${{ toJSON(matrix.run.entry) }}
           CORPUS_OUT: corpus-out
           MUTASTIC_BIN: bin/mutastic-swift
-        run: just corpus "$NAME" "$PLATFORM"
+        run: just corpus "$NAME" "$PLATFORM" ${PART:+"$PART"}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -266,6 +283,7 @@ jobs:
       # The last nightly that passed, or with none yet (on a branch), this branch's last run that
       # passed: its corpus-results. And the jobs GitHub had no runner for, which ran no step.
       - name: The last good run's results
+        if: ${{ !inputs.whole }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -290,16 +308,23 @@ jobs:
       - name: Put the results together
         env:
           KEYS: ${{ needs.plan.outputs.keys }}
+          WHOLE: ${{ inputs.whole }}
         run: |
           status=0
+          mkdir -p results
           # shellcheck disable=SC2086 # a word for each run
-          just corpus --summary results previous/corpus-results.jsonl $KEYS > summary.md || status=$?
+          if [ "$WHOLE" = true ]; then
+            just corpus --whole results $KEYS > summary.md || status=$?
+          else
+            just corpus --summary results previous/corpus-results.jsonl $KEYS > summary.md || status=$?
+          fi
           tee -a "$GITHUB_STEP_SUMMARY" < summary.md
           exit "$status"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: corpus-results
-          path: results/corpus-results.jsonl
+          # A name of its own for a whole run's, which a night never compares itself with.
+          name: ${{ inputs.whole && 'corpus-whole' || 'corpus-results' }}
+          path: ${{ inputs.whole && 'results/corpus-whole.jsonl' || 'results/corpus-results.jsonl' }}
           if-no-files-found: error
           retention-days: 90
