@@ -42,6 +42,9 @@ public struct Signature: Codable, Equatable, Sendable {
   /// A test can't call it, even with `@testable import`: it's `private` or `fileprivate`, or a
   /// type or extension it's in is, or it's declared inside a function or a closure.
   public let isHidden: Bool
+  /// The global actor it's on, as its own attribute or that of a type or extension it's in says:
+  /// `MainActor`; `nonisolated` when it says that; none when neither does, and the target decides.
+  public let isolation: String?
   /// It throws, or is `async`: a call needs `try` or `await`.
   public let effects: [String]
   public let owner: Owner?
@@ -122,12 +125,32 @@ private final class FunctionFinder: SyntaxVisitor {
         isStatic: modifiers.contains("static") || modifiers.contains("class"),
         isPublic: modifiers.contains("public") || modifiers.contains("open"),
         isHidden: hidden(Syntax(node)),
+        isolation: isolation(of: node),
         effects: effects,
         owner: owner(of: Syntax(node)),
         bodyOpen: source.span(body.leftBrace).end,
         returnsAt: returns == nil ? nil : implicitlyReturned(body).map { source.span($0).start },
         inputs: Inputs.of(node)))
     return .visitChildren
+  }
+
+  /// What `function` says of the actor it runs on, or else the type or extension it's in says. A
+  /// nested type isn't on the actor of the one around it.
+  private func isolation(of function: FunctionDeclSyntax) -> String? {
+    func said(_ modifiers: DeclModifierListSyntax, _ attributes: AttributeListSyntax) -> String? {
+      if modifiers.contains(where: { $0.name.text == "nonisolated" }) { return "nonisolated" }
+      return attributes.lazy.compactMap { $0.as(AttributeSyntax.self) }
+        .map(\.attributeName.trimmedDescription).first { $0 == "MainActor" }
+    }
+    if let own = said(function.modifiers, function.attributes) { return own }
+    var ancestor = function.parent
+    while let around = ancestor {
+      if let type = around.asProtocol(DeclGroupSyntax.self) {
+        return said(type.modifiers, type.attributes)
+      }
+      ancestor = around.parent
+    }
+    return nil
   }
 
   /// Whether a test can't reach `node`, even with `@testable import`: it, or a type or extension

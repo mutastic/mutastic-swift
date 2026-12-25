@@ -9,7 +9,7 @@
 //! initializer whose parameters without a default are all integers too. The values of a call, a
 //! suggestion's, are those initializer parameters' first, then the function's own, in order.
 
-use crate::build::sites::{Parameter, Signature, is_whole_number};
+use crate::build::sites::{Isolation, Parameter, Signature, is_whole_number};
 
 /// How a test calls a function: on what, by which name, with which parameters.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,6 +25,8 @@ pub struct Call {
     pub prefix: &'static str,
     /// The type it gives back, as written; none for `Void`.
     pub returns: Option<String>,
+    /// Whether a test makes it on the main actor, `@MainActor @Test`.
+    pub on_main_actor: bool,
 }
 
 /// What a call is made on.
@@ -63,9 +65,16 @@ impl Call {
                 parameters: made_by(&owner.initializers)?,
             },
         };
+        // A test waits for an actor's turn, unless the function says it needs none.
+        let on_its_actor = !signature.is_static
+            && signature.isolation == Isolation::Unsaid
+            && signature
+                .owner
+                .as_ref()
+                .is_some_and(|owner| owner.kind == "actor");
         let prefix = match (
             signature.effects.iter().any(|effect| effect == "throws"),
-            signature.effects.iter().any(|effect| effect == "async"),
+            on_its_actor || signature.effects.iter().any(|effect| effect == "async"),
         ) {
             (true, true) => "try await ",
             (true, false) => "try ",
@@ -78,7 +87,18 @@ impl Call {
             parameters: signature.parameters.clone(),
             prefix,
             returns: signature.returns.clone(),
+            on_main_actor: signature.isolation == Isolation::MainActor,
         })
+    }
+
+    /// What marks a test that makes it, a probe or a suggested one: a probe is written as its
+    /// suggested test will be, so that one that builds says the other does.
+    pub fn marks(&self) -> &'static str {
+        if self.on_main_actor {
+            "@MainActor @Test"
+        } else {
+            "@Test"
+        }
     }
 
     /// Whether a probe can call it and write its result back as Swift: it isn't `async`, and it
@@ -302,6 +322,7 @@ mod tests {
             owner,
             body_open: 0,
             returns_at: None,
+            isolation: Isolation::Unsaid,
             inputs: Vec::new(),
         }
     }
@@ -414,5 +435,28 @@ mod tests {
             free_name("shippingWithTotal7", "@Test func shippingWithTotal7() {}"),
             "shippingWithTotal72"
         );
+    }
+
+    /// A test waits for an actor's turn, and calls what's on the main actor from there.
+    #[test]
+    fn a_call_is_made_from_the_actor_its_function_runs_on() {
+        let on = |kind: &str, isolation| {
+            let owner = Owner {
+                kind: kind.to_owned(),
+                name: "Bank".to_owned(),
+                initializers: vec![Vec::new()],
+            };
+            let days = parameter(Some("days"), "days", "Int", false);
+            let mut signature = signature(vec![days], Some(owner));
+            signature.isolation = isolation;
+            let call = Call::of(&signature).unwrap_or_else(|| panic!("no call"));
+            (call.with(&[3]), call.on_main_actor)
+        };
+        let plain = "Bank().shipping(days: 3)".to_owned();
+        let waits = format!("await {plain}");
+        assert_eq!(on("actor", Isolation::Unsaid), (waits, false));
+        assert_eq!(on("actor", Isolation::None), (plain.clone(), false));
+        assert_eq!(on("struct", Isolation::Unsaid), (plain.clone(), false));
+        assert_eq!(on("struct", Isolation::MainActor), (plain, true));
     }
 }

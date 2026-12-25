@@ -168,6 +168,8 @@ pub struct Target {
     /// `OTHER_SWIFT_FLAGS`, which may set more, each as its Debug configuration has it.
     pub compilation_conditions: String,
     pub other_swift_flags: String,
+    /// `SWIFT_DEFAULT_ACTOR_ISOLATION`: `MainActor`, as Xcode 26 sets for a new app.
+    pub default_isolation: String,
     /// For a test target, the target it tests: the app it runs in or the one it's for.
     pub tests: Option<String>,
     /// The package products it links.
@@ -436,6 +438,7 @@ impl<'a> Reading<'a> {
             swift_version: settings.get("SWIFT_VERSION").cloned(),
             compilation_conditions: setting("SWIFT_ACTIVE_COMPILATION_CONDITIONS"),
             other_swift_flags: setting("OTHER_SWIFT_FLAGS"),
+            default_isolation: setting("SWIFT_DEFAULT_ACTOR_ISOLATION"),
             tests,
             products,
             sources: self.sources(id, target),

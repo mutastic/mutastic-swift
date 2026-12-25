@@ -31,6 +31,8 @@ pub struct Conditions {
     pub modules: Vec<String>,
     /// Those of them that are `.xcframework`s, built for Apple's platforms alone.
     pub frameworks: Vec<String>,
+    /// Whether what doesn't say otherwise is on the main actor: `.defaultIsolation(MainActor.self)`.
+    pub on_main_actor: bool,
 }
 
 impl Conditions {
@@ -167,6 +169,8 @@ pub fn of_xcode(
         arguments,
         modules: modules.iter().chain(&target.products).cloned().collect(),
         frameworks: Vec::new(),
+        on_main_actor: setting("SWIFT_DEFAULT_ACTOR_ISOLATION", &target.default_isolation)
+            == "MainActor",
     }
 }
 
@@ -235,7 +239,12 @@ fn of(manifest: &Value, build: Build<'_>) -> BTreeMap<String, Conditions> {
                 .filter(|module| frameworks.contains(module.as_str()))
                 .cloned()
                 .collect();
+            let on_main_actor = list(&target["settings"]).iter().any(|setting| {
+                holds(&setting["condition"])
+                    && setting["kind"]["defaultIsolation"]["_0"].as_str() == Some("MainActor")
+            });
             let conditions = Conditions {
+                on_main_actor,
                 arguments,
                 modules,
                 frameworks,
@@ -511,7 +520,9 @@ mod tests {
             {"tool": "swift", "kind": {"unsafeFlags": {"_0":
               ["-Ounchecked", "-DUNSAFE", "-Xfrontend", "-enable-experimental-feature",
                "-Xfrontend", "Extern", "-D"]}}}"#;
-        let arguments = of_a(settings, "", on_linux(&[])).arguments;
+        let built = of_a(settings, "", on_linux(&[]));
+        assert!(built.on_main_actor);
+        let arguments = built.arguments;
         assert_eq!(
             arguments[6..],
             words(
@@ -571,6 +582,7 @@ mod tests {
             ),
             modules: vec!["Core".to_owned()],
             frameworks: Vec::new(),
+            on_main_actor: false,
         };
         let told = words(
             "--language-version 5 --define DEBUG --define CI --feature ExistentialAny \
@@ -622,6 +634,7 @@ mod tests {
             deployment: BTreeMap::new(),
             swift_version: Some("5.0".to_owned()),
             compilation_conditions: "DEBUG BETA $(OTHERS)".to_owned(),
+            default_isolation: "MainActor".to_owned(),
             other_swift_flags: "-D EXTRA -Xfrontend -warn-long -DMORE".to_owned(),
             tests: None,
             products: vec!["Alamofire".to_owned()],
@@ -634,6 +647,7 @@ mod tests {
             words("-swift-version 5 -DDEBUG -DBETA -D EXTRA -DMORE")
         );
         assert_eq!(on_a_mac.modules, ["Kit", "Alamofire"]);
+        assert!(on_a_mac.on_main_actor);
         let given = [
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI $(inherited)".to_owned(),
             "SWIFT_VERSION=6.2".to_owned(),

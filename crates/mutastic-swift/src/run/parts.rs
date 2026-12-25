@@ -212,7 +212,8 @@ fn add_file(
             .functions
             .iter()
             .find(|signature| signature.name == site.scope.name);
-        let function = function_for(found, project, &path, site, signature);
+        let signature = signature.map(|signature| on_the_targets_actor(project, &path, signature));
+        let function = function_for(found, project, &path, site, signature.as_ref());
         let occurrence = seen
             .entry((
                 site.scope.name.clone(),
@@ -237,6 +238,28 @@ fn add_file(
         text,
         unparsed: Vec::new(),
     });
+}
+
+/// `signature`, of a function in `path`, on the main actor when it doesn't say and its target puts
+/// what doesn't there. An actor's own functions are on it.
+fn on_the_targets_actor(
+    project: &Project<Swift>,
+    path: &Path,
+    signature: &sites::Signature,
+) -> sites::Signature {
+    let mut signature = signature.clone();
+    let in_an_actor = signature
+        .owner
+        .as_ref()
+        .is_some_and(|owner| owner.kind == "actor");
+    let conditions = project.ext.conditions.get(&module_of(project, path));
+    if signature.isolation == sites::Isolation::Unsaid
+        && !in_an_actor
+        && conditions.is_some_and(|conditions| conditions.on_main_actor)
+    {
+        signature.isolation = sites::Isolation::MainActor;
+    }
+    signature
 }
 
 /// The index of the declaration `site` is in, added the first time one of its sites is seen, with
@@ -687,7 +710,7 @@ impl Parts {
                 units: files.len(),
                 last: "",
             });
-            build_probing(&copy, &project.workspace, &probes)
+            probe::build(&probes, || build_copy(&copy, &project.workspace))
         })
         .map_err(|stalled| stalled_build(project, &stalled))?;
         let bundles = binary::bundles_in(&copy.join(".build/debug"), &project.ext.test_names)
@@ -909,12 +932,17 @@ fn write_probes(
     project: &Project<Swift>,
     found: &Crate<Swift>,
     copy: &Path,
-) -> std::io::Result<Vec<PathBuf>> {
+) -> std::io::Result<Vec<probe::Probed>> {
     let mut written = Vec::new();
     for probes in probes(project, found) {
-        let file = copy.join(&probes.target.path).join(probe::FILE);
-        std::fs::write(&file, probe::source(&probes.modules, &probes.calls))?;
-        written.push(file);
+        let from_top = probes.target.path.join(probe::FILE);
+        let path = copy.join(&from_top);
+        std::fs::write(&path, probe::source(&probes.modules, &probes.calls))?;
+        written.push(probe::Probed {
+            path,
+            original: None,
+            shown: super::shown_path(&from_top),
+        });
     }
     Ok(written)
 }
@@ -1053,24 +1081,6 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
         arid: None,
         equivalent: None,
     }
-}
-
-/// The copy built with its `probes`, with the build's arguments (`build::args`), its temporary
-/// files in the package's `.build/mutastic/tmp`. A probe that doesn't compile, `@MainActor` code a
-/// test calls, costs only the suggestions: the probes go, and the copy is built again without them.
-fn build_probing(
-    copy: &Path,
-    package: &Path,
-    probes: &[PathBuf],
-) -> std::io::Result<settle::Build> {
-    let built = build_copy(copy, package)?;
-    if built.passed || !built.output.contains(probe::FILE) {
-        return Ok(built);
-    }
-    for file in probes {
-        let _ = std::fs::remove_file(file);
-    }
-    build_copy(copy, package)
 }
 
 /// `swift build --build-tests` of `copy`, returned only once the second it ended in is over (see
