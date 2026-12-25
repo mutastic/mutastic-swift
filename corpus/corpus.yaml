@@ -20,6 +20,8 @@
 #               The others run there when they're asked for by name
 #   shard       N for --shard=1/N, a SwiftPM package's share: about 30 to 60 mutants (64 is the
 #               most N can be)
+#   parts       how many jobs a whole run splits its mutants into (-f whole=true), each about an hour
+#               and at most two and a half; 1 when not said
 #   shapes      what it covers that the others don't
 #   expect      score: a run that ends with a report and a score; refused:<code>, when refusing it
 #               is right today, and it passes when that code comes back; or known:<card>, a gap
@@ -48,6 +50,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 42
+    parts: 1
     shapes: [library, xctest-only, swift5-mode]
     expect: score
     linux: {expect: score, build: 8, tests: 2}
@@ -58,6 +61,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 64
+    parts: 16
     shapes: [library, mixed-tests, swift5-mode, plugin, large, slow-suite]
     args: ["--operators=mutastic/boundary"]
     expect: score
@@ -71,6 +75,7 @@ projects:
     platforms: [macos, linux]
     nightly-mac: true
     shard: 58
+    parts: 4
     shapes: [library, swift-testing-only, swift6-mode, command-plugin, executables]
     expect: score
     linux: {expect: score, build: 13, tests: 1}
@@ -82,6 +87,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 36
+    parts: 1
     shapes: [library, xctest-only, swift5-mode, c-dependency]
     expect: score
     linux: {expect: score, build: 14, tests: 1}
@@ -92,6 +98,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 10
+    parts: 1
     shapes: [server, swift-testing-only, swift6-mode, plugin]
     expect: score
     linux: {expect: score, build: 7, tests: 1}
@@ -103,6 +110,7 @@ projects:
     platforms: [macos, linux]
     nightly-mac: true
     shard: 8
+    parts: 1
     shapes: [server, mixed-tests, swift6-mode]
     expect: score
     linux: {expect: score, build: 16, tests: 3}
@@ -114,6 +122,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 27
+    parts: 3
     shapes: [library, swift-testing-only, swift6-mode, c-target, skipped-tests]
     expect: score
     linux: {expect: score, build: 14, tests: 8}
@@ -125,6 +134,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 8
+    parts: 1
     shapes: [macros, mixed-tests, swift6-mode, swift-syntax-from-source]
     expect: refused:red-baseline
     linux: {expect: score, build: 37, tests: 2}
@@ -137,6 +147,7 @@ projects:
     platforms: [macos, linux]
     nightly-mac: true
     shard: 4
+    parts: 1
     shapes: [macros, mixed-tests, known-issues, swift6-mode]
     expect: score
     macos: {args: ["--build-system=swiftpm"]}
@@ -150,6 +161,7 @@ projects:
     platforms: [macos, linux]
     nightly-mac: true
     shard: 4
+    parts: 1
     shapes: [binary-target-remote-xcframework, xctest-only, swift5-mode]
     expect: score
     linux: {expect: "refused:apple-only-on-linux"}
@@ -162,6 +174,7 @@ projects:
     platforms: [macos]
     nightly-mac: true
     shard: 8
+    parts: 1
     shapes: [objc-target, swift-wrapper, xctest-only, swift6-mode, logging-library]
     expect: score
     note: "mutants only in the Swift target; the Objective-C sources are left alone"
@@ -172,6 +185,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 64
+    parts: 12
     shapes: [generated-pb-swift, build-plugin, xctest-only, swift6-mode]
     expect: score
     linux: {expect: score, build: 176, tests: 5}
@@ -184,6 +198,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 64
+    parts: 2
     shapes: [build-plugin, monorepo-28-manifests, generated-examples, xctest-only, skipped-tests]
     expect: score
     linux: {expect: score, build: 33, tests: 2}
@@ -194,6 +209,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 10
+    parts: 2
     shapes: [server, c-targets, mixed-tests, executables, large]
     args: ["--operators=mutastic/boundary"]
     expect: score
@@ -207,6 +223,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 64
+    parts: 10
     shapes: [server, swift-testing-only, swift6-mode, plugin]
     expect: score
     linux: {expect: score, build: 61, tests: 21}
@@ -218,6 +235,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 64
+    parts: 12
     shapes: [server, mixed-tests, swift6-mode, large-deps]
     expect: score
     unmeasured: [macos, linux]
@@ -229,6 +247,7 @@ projects:
     kind: spm
     platforms: [macos, linux]
     shard: 64
+    parts: 8
     shapes: [tool, swift-syntax, mixed-tests, swift5-mode, plugins]
     expect: score
     linux: {expect: score, build: 31, tests: 8}

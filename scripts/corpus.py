@@ -1,13 +1,16 @@
 """The corpus's judgements, for scripts/corpus-run.sh: which entries to run and where, what a run's
 output says, and the night's table. The shell script runs things; this reads what they left.
 
-    corpus.py matrix ONLY PLATFORMS < entries  check the entries, print the runs picked as JSON
+    corpus.py matrix ONLY PLATFORMS WHOLE < entries
+                                               check the entries, print the runs picked as JSON
     corpus.py judge KEY RED STATUS SECONDS EVENTS LOG AGENT AGENT_STATUS ALL PROJECT < entry
     corpus.py summary DIR PREV KEY… < entries  the results in DIR as a table, against PREV
+    corpus.py whole DIR KEY…                   a whole run's parts in DIR, added up, as a table
     corpus.py limit SECONDS COMMAND…           run a command, killed when it takes longer
 
 The entries are corpus.yaml's projects as JSON, one to a line (yq -o=json -I=0 '.projects[]'). A
-KEY is a project on a platform, swift-log@linux-6.3.3. Python 3.9 or later, the standard library
+KEY is a project on a platform, swift-log@linux-6.3.3, and in a whole run a part of it,
+swift-log@linux-6.3.3_2-of-4. Python 3.9 or later, the standard library
 only.
 """
 
@@ -43,8 +46,20 @@ HEAD = (
 )
 # The lines that name code left out of a run by the project's own names, so inside the fence.
 LEFT_OUT = ("not mutated: const (", "not built here: ")
+# What became of a run's mutants, by the last event's names: together, all it ran.
+COUNTS = ("killed", "timeout", "survived", "noCoverage", "runtimeError", "ignored", "notReached")
 # What a night counts as good: a pass, a refusal it expects, a known gap still there.
 GOOD = ("pass", "known")
+
+
+# A run's key, and a part's, when the run is a whole one.
+KEY = re.compile(r"(?P<name>.+)@(?P<platform>[^_]+)(?:_(?P<part>[0-9]+)-of-(?P<parts>[0-9]+))?")
+
+
+def named_by(key):
+    """The project and the platform a key names."""
+    match = KEY.fullmatch(key)
+    return match.group("name"), match.group("platform")
 
 
 def read_entries():
@@ -71,6 +86,9 @@ def problems_of(entry, where):
     shard = entry.get("shard")
     if entry.get("kind") == "spm" and (not isinstance(shard, int) or not 1 <= shard <= 64):
         problems.append(f"{where}: shard is N for --shard=1/N, 1 to 64")
+    parts = entry.get("parts", 1)
+    if not isinstance(parts, int) or not 1 <= parts <= 64:
+        problems.append(f"{where}: parts is how many jobs a whole run takes, 1 to 64")
     for args in [entry.get("args", [])] + [(entry.get(system) or {}).get("args", []) for system in platforms]:
         if not isinstance(args, list) or not all(isinstance(arg, str) and arg.startswith("--") for arg in args):
             problems.append(f"{where}: args is a list of options")
@@ -98,10 +116,10 @@ def runs_on(entry, platform, named, asked):
     return system != "macos" or bool(entry.get("nightly-mac")) or bool(named and asked)
 
 
-def matrix(only, platforms):
+def matrix(only, platforms, whole):
     """Every entry checked, then the runs `only` and `platforms` pick (every night's when they're
     empty), as {"linux": […], "macos": […], "keys": […]}: a matrix for each system, and every
-    run's key."""
+    run's key. With `whole`, each run is all its parts."""
     picked = only.replace(",", " ").split()
     asked = platforms.replace(",", " ").split()
     entries = read_entries()
@@ -131,12 +149,19 @@ def matrix(only, platforms):
             continue
         for platform, system in PLATFORMS.items():
             if runs_on(entry, platform, picked, asked):
-                key = f"{entry['name']}@{platform}"
-                chosen[system].append({"key": key, "platform": platform, "entry": entry})
-                chosen["keys"].append(key)
+                run = f"{entry['name']}@{platform}"
+                parts = entry.get("parts", 1)
+                split = [(f"{run}_{k}-of-{parts}", f"{k}/{parts}") for k in range(1, parts + 1)]
+                for key, part in split if whole else [(run, "")]:
+                    chosen[system].append({"key": key, "platform": platform, "part": part, "entry": entry})
+                    chosen["keys"].append(key)
     if not chosen["keys"]:
         print("corpus: nothing to run: an Xcode project isn't run yet, and the rest run on "
               "the platforms their entries name", file=sys.stderr)
+        return 2
+    # GitHub runs no matrix longer than this, and says so only once the run has started.
+    if max(len(chosen["linux"]), len(chosen["macos"])) > 256:
+        print("corpus: over 256 jobs on one system: pick fewer projects or one platform", file=sys.stderr)
         return 2
     print(json.dumps(chosen))
     return 0
@@ -307,7 +332,8 @@ def what_it_did(status, last, text, project):
 def judge(key, red, status, seconds, events, log, agent, agent_status, counted, project):
     """The result line, and whether it failed. The entry is on stdin, as JSON."""
     entry = json.loads(sys.stdin.read())
-    name, platform = key.rsplit("@", 1)
+    name, platform = named_by(key)
+    part = KEY.fullmatch(key).group("part")
     expect = expected(entry, PLATFORMS[platform])
     result = {
         "key": key,
@@ -343,8 +369,14 @@ def judge(key, red, status, seconds, events, log, agent, agent_status, counted, 
         result["mutants"] = last.get("mutants")
         result["score"] = last.get("score")
         result["unviable"] = (last.get("build") or {}).get("unviable")
+        for count in COUNTS:
+            result[count] = last.get(count)
+        result["flaky"] = len(last.get("flaky") or [])
     got, why = what_it_did(status, last, text, project)
-    if got == "score":
+    # A part of a whole run has no agent run, and a small project's last part may hold no mutant.
+    if part and got == "no-mutants":
+        got, why = "score", ""
+    if got == "score" and not part:
         result["agent"] = agent_shape(agent, int(agent_status))
         if result["agent"] != "ok":
             got, why = "agent-head", "agent head: " + result["agent"]
@@ -399,7 +431,7 @@ def results_in(results_dir, keys, corpus):
             continue
         except (ValueError, IndexError):
             pass
-        name, platform = key.rsplit("@", 1)
+        name, platform = named_by(key)
         expect = expected(corpus.get(name, {}), PLATFORMS.get(platform, ""))
         outcome, reason = "fail", "no result: its job stopped before it wrote one"
         if key in untaken:
@@ -471,16 +503,66 @@ def summary(results_dir, previous, keys):
     return 1 if regressed or fixed else 0
 
 
+def whole(results_dir, keys):
+    """A whole run's parts, added up a project at a time, as a Markdown table, and the same as JSON
+    lines in DIR/corpus-whole.jsonl. A project is done when each part ended as expected and their
+    mutants come to all it has; one that isn't makes the exit 1."""
+    projects = {}
+    for result in results_in(results_dir, keys, {}):
+        projects.setdefault(named_by(result["key"]), []).append(result)
+    rows = [added_up(name, platform, parts) for (name, platform), parts in projects.items()]
+    with open(os.path.join(results_dir, "corpus-whole.jsonl"), "w", encoding="utf-8") as out:
+        out.writelines(json.dumps(row) + "\n" for row in rows)
+    done = sum(row["done"] for row in rows)
+    print(f"## Corpus, every mutant: {done} of {len(rows)} runs complete")
+    print()
+    print("| Project | Platform | Result | Parts | Mutants | Caught | Missed | No test | Flaky | Hours |")
+    print("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for row in rows:
+        result = "✓ complete" if row["done"] else "✗ " + cell("; ".join(row["problems"]))
+        print(
+            f"| {row['name']} | {row['platform']} | {result} | {row['ended']} of {row['parts']} "
+            f"| {row['mutants']} of {row['all'] or '?'} | {row['killed'] + row['timeout']} | {row['survived']} "
+            f"| {row['noCoverage']} | {row['flaky']} | {row['seconds'] / 3600:.1f} |"
+        )
+        for problem in row["problems"]:
+            print(f"::error title=Corpus: {row['name']}@{row['platform']}::{problem}", file=sys.stderr)
+    return 0 if done == len(rows) else 1
+
+
+def added_up(name, platform, parts):
+    """One project's parts as one row: the sums, and what stopped it being done, if anything."""
+    ended = [part for part in parts if part["outcome"] in GOOD]
+    row = {"name": name, "platform": platform, "parts": len(parts), "ended": len(ended)}
+    for count in ("mutants", "seconds", "flaky", *COUNTS):
+        row[count] = sum(part.get(count) or 0 for part in parts)
+    row["all"] = max((part.get("all") or 0 for part in parts), default=0)
+    # Many parts can stop for one reason: each reason once, with the first part it stopped.
+    problems = {}
+    for part in parts:
+        if part not in ended:
+            problems.setdefault(part["reason"], part["key"])
+    row["problems"] = [f"{key}: {reason}" for reason, key in problems.items()]
+    scored = any(part.get("got") == "score" for part in ended)
+    if not problems and scored and row["mutants"] != row["all"]:
+        row["problems"].append(f"its parts ran {row['mutants']} mutants, and it has {row['all']}")
+    row["done"] = not row["problems"]
+    return row
+
+
 def main(args):
-    if args[:1] == ["matrix"] and len(args) == 3:
-        return matrix(args[1], args[2])
+    if args[:1] == ["matrix"] and len(args) == 4 and args[3] in ("", "whole"):
+        return matrix(args[1], args[2], args[3] == "whole")
+    if args[:1] == ["whole"] and len(args) >= 3:
+        return whole(args[1], args[2:])
     if args[:1] == ["judge"] and len(args) == 11:
         return judge(*args[1:])
     if args[:1] == ["summary"] and len(args) >= 3:
         return summary(args[1], args[2], args[3:])
     if args[:1] == ["limit"] and len(args) >= 3:
         return limit(args[1], args[2:])
-    print("corpus.py matrix ONLY PLATFORMS | judge … | summary DIR PREV KEY… | limit SECONDS COMMAND…",
+    print("corpus.py matrix ONLY PLATFORMS WHOLE | judge … | summary DIR PREV KEY… | whole DIR KEY… | "
+          "limit SECONDS COMMAND…",
           file=sys.stderr)
     return 2
 
