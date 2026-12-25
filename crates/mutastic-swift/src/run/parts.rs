@@ -29,6 +29,7 @@ use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
 use crate::build::{probe, write};
+use crate::project::xcode::pbxproj::Platform;
 use crate::project::{conditions, copy, package};
 use crate::run::edition::{DEFAULTS, STRONGER};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
@@ -149,6 +150,11 @@ impl parts::SiteFinder<Swift> for Parts {
         // built the site finder.
         if let Some(version) = Toolchain::here().compiler_version() {
             command.args(["--compiler-version", version]);
+        }
+        let xcode = project.ext.xcode.as_ref();
+        let platform = xcode.map_or(Platform::MacOs, |xcode| xcode.platform);
+        if let Some(sdk) = conditions::sdk(platform) {
+            command.arg("--sdk").arg(sdk);
         }
         let printed = crate::scratch::Scratch::new("conditions").ok();
         let printed = printed.as_ref().map(|printed| printed.path());

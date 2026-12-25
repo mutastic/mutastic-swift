@@ -164,6 +164,10 @@ pub struct Target {
     pub deployment: BTreeMap<Platform, String>,
     /// `SWIFT_VERSION`: the language mode, `5.0` or `6.0`.
     pub swift_version: Option<String>,
+    /// `SWIFT_ACTIVE_COMPILATION_CONDITIONS`, the names its `#if`s find set, and
+    /// `OTHER_SWIFT_FLAGS`, which may set more, each as its Debug configuration has it.
+    pub compilation_conditions: String,
+    pub other_swift_flags: String,
     /// For a test target, the target it tests: the app it runs in or the one it's for.
     pub tests: Option<String>,
     /// The package products it links.
@@ -421,6 +425,7 @@ impl<'a> Reading<'a> {
             .map(str::to_owned)
             .collect();
         let name = target.str("name")?;
+        let setting = |name: &str| settings.get(name).cloned().unwrap_or_default();
         Some(Target {
             id: id.to_owned(),
             name: name.to_owned(),
@@ -429,6 +434,8 @@ impl<'a> Reading<'a> {
             platforms,
             deployment,
             swift_version: settings.get("SWIFT_VERSION").cloned(),
+            compilation_conditions: setting("SWIFT_ACTIVE_COMPILATION_CONDITIONS"),
+            other_swift_flags: setting("OTHER_SWIFT_FLAGS"),
             tests,
             products,
             sources: self.sources(id, target),

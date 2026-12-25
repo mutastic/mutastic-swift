@@ -193,8 +193,7 @@ pub struct Package {
     /// An Xcode project's or workspace's: what's opened, its scheme and platform. None for a
     /// SwiftPM package.
     pub xcode: Option<crate::run::xcode::XcodeRun>,
-    /// What decides each target's `#if`s, by the target's name. Empty for an Xcode project, whose
-    /// code is read as the platform's.
+    /// What decides each target's `#if`s, by the target's name.
     pub conditions: BTreeMap<String, conditions::Conditions>,
 }
 
