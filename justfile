@@ -13,7 +13,7 @@ set positional-arguments
 helper := "helper"
 samples := "samples/pricing"
 # The Swift sources swift-format reads, named so that it never walks into a package's .build.
-swift-sources := "helper/Package.swift helper/Sources helper/Tests samples/pricing/Package.swift samples/pricing/Sources samples/pricing/Tests samples/operators/Package.swift samples/operators/Sources samples/suggestions/Package.swift samples/suggestions/Sources samples/suggestions/Tests samples/checkout/Package.swift samples/checkout/Sources samples/checkout/Tests samples/courier/Package.swift samples/courier/Sources samples/courier/Tests samples/equivalence/Package.swift samples/equivalence/Sources samples/equivalence/Tests samples/fastpath/Package.swift samples/fastpath/Sources samples/fastpath/Tests samples/transfers/Package.swift samples/transfers/Sources samples/transfers/Tests samples/strict/Package.swift samples/strict/Sources samples/strict/Tests samples/allocations/Package.swift samples/allocations/Sources samples/allocations/Tests samples/values/Package.swift samples/values/Sources samples/values/Tests"
+swift-sources := "helper/Package.swift helper/Sources helper/Tests samples/pricing/Package.swift samples/pricing/Sources samples/pricing/Tests samples/operators/Package.swift samples/operators/Sources samples/suggestions/Package.swift samples/suggestions/Sources samples/suggestions/Tests samples/checkout/Package.swift samples/checkout/Sources samples/checkout/Tests samples/courier/Package.swift samples/courier/Sources samples/courier/Tests samples/equivalence/Package.swift samples/equivalence/Sources samples/equivalence/Tests samples/fastpath/Package.swift samples/fastpath/Sources samples/fastpath/Tests samples/transfers/Package.swift samples/transfers/Sources samples/transfers/Tests samples/strict/Package.swift samples/strict/Sources samples/strict/Tests samples/isolated/Package.swift samples/isolated/Sources samples/isolated/Tests samples/allocations/Package.swift samples/allocations/Sources samples/allocations/Tests samples/values/Package.swift samples/values/Sources samples/values/Tests"
 
 # Turns on the commit message hook
 [group('setup')]
@@ -128,6 +128,11 @@ changelog-check *args:
 [group('merge')]
 merge N *body:
     sh .githooks/merge-pr "$@"
+
+# Runs a project of corpus/corpus.yaml as the nightly does, in CI; here, only a file:// fixture's
+[group('ci')]
+corpus *args:
+    bash scripts/corpus-run.sh "$@"
 
 # Checks the justfile's format, that its verbs are those .github/just-verbs.txt lists, and that
 # `just start-here` names only verbs and paths that are here

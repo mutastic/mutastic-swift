@@ -109,6 +109,29 @@ fn a_package_beside_the_packages_it_needs_builds_in_its_copy() {
     assert!(said.contains("Mutants  ✓ 5 caught (5)"), "{said}");
 }
 
+/// A target on the main actor by default, with a variadic parameter and one called `_`: the code
+/// mutastic writes builds there, each function's mutants among it.
+#[test]
+fn a_target_on_the_main_actor_builds_what_mutastic_writes_into_it() {
+    let held = Scratch::new("isolated").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("isolated");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/isolated"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=concise"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(
+        said.contains("Mutants  ✓ 9 caught · ✗ 1 missed · 2 skipped (2 twin) (12)"),
+        "{said}"
+    );
+}
+
 /// A stored property's value, a global's and a default argument get mutants as a body does, and
 /// each is built and switched at run time: every mutant of the values sample compiles, none is
 /// withdrawn, and its tests catch them all, in each of the three places (mutastic#487). Before,
