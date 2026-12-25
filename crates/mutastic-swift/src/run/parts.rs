@@ -29,7 +29,7 @@ use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
 use crate::build::{probe, write};
-use crate::project::{copy, package};
+use crate::project::{copy, manifest, package};
 use crate::run::edition::{DEFAULTS, STRONGER};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
 use crate::run::squeeze::squeezed;
@@ -639,6 +639,8 @@ impl Parts {
         copy::forget_a_moved_build(&copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE])
+            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
+        manifest::keep_local_packages(&project.workspace, &copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         for target in &project.ext.targets {
             std::fs::write(
