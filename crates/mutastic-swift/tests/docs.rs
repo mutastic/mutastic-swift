@@ -713,7 +713,16 @@ fn llvm_cov(work: &Path) -> String {
     let exported = llvm_cov_command()
         .args(["export", "-format=lcov", "-summary-only", "-instr-profile"])
         .arg(debug.join("codecov/default.profdata"))
-        .arg(tests_binary(&debug.join("checkoutPackageTests.xctest")))
+        .arg(tests_binary(
+            // Swift 6.4 on macOS makes a bundle for each test target instead.
+            [
+                debug.join("checkoutPackageTests.xctest"),
+                debug.join("CheckoutTests.xctest"),
+            ]
+            .iter()
+            .find(|bundle| bundle.exists())
+            .unwrap_or_else(|| panic!("no test bundle in {}", debug.display())),
+        ))
         .arg("-ignore-filename-regex=(\\.build|Tests)/")
         .output()
         .unwrap_or_else(|error| panic!("llvm-cov, which the Swift toolchain has: {error}"));

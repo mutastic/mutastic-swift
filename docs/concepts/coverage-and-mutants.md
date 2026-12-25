@@ -109,8 +109,11 @@ llvm-cov export -format=lcov -summary-only \
   -ignore-filename-regex='(\.build|Tests)/'
 ```
 
-On macOS, `llvm-cov` is Xcode's, run as `xcrun llvm-cov`, and the tests are in that bundle's
-`Contents/MacOS/checkoutPackageTests`.
+On macOS, `llvm-cov` is Xcode's, run as `xcrun llvm-cov`, and the tests are in a bundle in
+`samples/checkout/.build/debug`:
+
+- up to Xcode 26: `checkoutPackageTests.xctest/Contents/MacOS/checkoutPackageTests`
+- from Xcode 27: `CheckoutTests.xctest/Contents/MacOS/CheckoutTests`, named after the test target
 
 With the tests that check too little:
 

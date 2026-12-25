@@ -126,24 +126,44 @@ impl Build {
     }
 }
 
-/// `text` without its terminal control sequences: an escape, `[`, and what follows to the letter
-/// that ends it. An escape that starts none stays.
+/// `text` without its terminal control sequences: a colour, which is an escape, `[`, and what
+/// follows to the letter that ends it; and a link, `\u{1b}]8;;https://…\u{1b}\\`, whose shown text
+/// is between two and stays. An escape that starts neither stays.
 fn without_colours(text: &str) -> String {
     let mut plain = String::with_capacity(text.len());
     let mut rest = text;
-    while let Some(at) = rest.find("\u{1b}[") {
+    while let Some(at) = rest.find('\u{1b}') {
         plain.push_str(&rest[..at]);
-        let sequence = &rest[at + 2..];
-        let end = sequence.find(|c: char| !matches!(c, ' '..='?'));
-        rest = match end.map(|end| (end, sequence[end..].chars().next())) {
-            Some((end, Some('@'..='~'))) => &sequence[end + 1..],
-            // Not a sequence, or one cut short: only what makes it one goes.
-            Some((end, _)) => &sequence[end..],
-            None => "",
+        let after = &rest[at + 1..];
+        rest = if let Some(sequence) = after.strip_prefix('[') {
+            past_a_colour(sequence)
+        } else if let Some(sequence) = after.strip_prefix(']') {
+            past_a_link(sequence)
+        } else {
+            plain.push('\u{1b}');
+            after
         };
     }
     plain.push_str(rest);
     plain
+}
+
+/// What follows the colour that starts `sequence`; one cut short loses only what makes it one.
+fn past_a_colour(sequence: &str) -> &str {
+    let rest = sequence.trim_start_matches(|c| matches!(c, ' '..='?'));
+    rest.strip_prefix(|c| matches!(c, '@'..='~'))
+        .unwrap_or(rest)
+}
+
+/// What follows the link that starts `sequence`, ended by a bell or an escape and a backslash; one
+/// not ended on its line keeps its text.
+fn past_a_link(sequence: &str) -> &str {
+    let line = sequence.lines().next().unwrap_or_default();
+    ["\u{7}", "\u{1b}\\"]
+        .iter()
+        .filter_map(|end| line.find(end).map(|at| at + end.len()))
+        .min()
+        .map_or(sequence, |end| &sequence[end..])
 }
 
 /// Why a build didn't settle.
@@ -553,6 +573,20 @@ mod tests {
         assert_eq!(without_colours("a\u{1b}b"), "a\u{1b}b");
         assert_eq!(without_colours("a\u{1b}[1;\nb"), "a\nb");
         assert_eq!(without_colours("a\u{1b}[1;3"), "a");
+        assert_eq!(without_colours("a\u{1b}]8;;b\nc\u{7}"), "a8;;b\nc\u{7}");
+    }
+
+    /// Swift 6.4 links a diagnostic's group to its page: the link goes and its text stays.
+    #[test]
+    fn a_link_leaves_its_text() {
+        assert_eq!(
+            without_colours(
+                "no unsafe operations [#\u{1b}]8;;https://docs.swift.org/a\u{1b}\\UnnecessaryUnsafe\
+                 \u{1b}]8;;\u{1b}\\]"
+            ),
+            "no unsafe operations [#UnnecessaryUnsafe]"
+        );
+        assert_eq!(without_colours("\u{1b}]8;;u\u{7}a\u{1b}]8;;\u{7}b"), "ab");
     }
 
     #[test]
