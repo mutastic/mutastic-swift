@@ -77,7 +77,8 @@ enum Signatures {
       return Parameter(
         label: label == "_" ? nil : label,
         name: (parameter.secondName ?? parameter.firstName).text,
-        type: parameter.type.trimmedDescription,
+        // A variadic `Int...` is an array in the body, not a number.
+        type: parameter.type.trimmedDescription + (parameter.ellipsis?.text ?? ""),
         hasDefault: parameter.defaultValue != nil)
     }
   }
