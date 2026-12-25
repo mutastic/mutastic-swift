@@ -1,4 +1,5 @@
-# Runs the full run's Mac jobs again when GitHub had no Mac to give them (scripts/macs-again.sh).
+# Runs the full run's Mac jobs again when GitHub had no Mac to give them (scripts/macs-again.sh),
+# and the corpus run's, every night's or one asked for.
 # Pull requests run on no Mac, so the nightly is what tests one, and on a busy night GitHub cancels
 # its Mac jobs after about 15 minutes in the queue. This waits ten minutes and runs those jobs
 # again, up to twelve times, a night's worth. A job that failed is left for a person to read.
@@ -6,7 +7,7 @@ name: Macs again
 
 on:
   workflow_run:
-    workflows: [Nightly]
+    workflows: [Nightly, Corpus]
     types: [completed]
 
 permissions: {}
