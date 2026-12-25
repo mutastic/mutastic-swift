@@ -38,25 +38,28 @@ prepare the release commit. Approving the `release` environment, which publishes
    `scripts/pin-contract.sh` fetches it): no pending entry past its target. The section names no
    private project. CI fails a pull request that edits `CHANGELOG.md` unless it's a release.
 2. **Merge it** with `just merge <number>`, as any pull request.
-3. **Tag the merge commit** `vX.Y.Z` and push the tag. The workflow's `version` job checks the tag
+3. **Run every system on the merge commit,** as pull requests run on no Mac:
+   `gh workflow run nightly.yml --ref main`. The release workflow stops at once unless it passed on
+   the commit that was tagged (`scripts/full-run.sh`).
+4. **Tag the merge commit** `vX.Y.Z` and push the tag. The workflow's `version` job checks the tag
    is `Cargo.toml`'s version, that `CHANGELOG.md` has its section and that the release notes keep
    their rules (`scripts/changelog.sh notes X.Y.Z`), before anything is built.
-4. **The workflow builds and checks** each target: macOS on Apple silicon and Intel, built on Apple
+5. **The workflow builds and checks** each target: macOS on Apple silicon and Intel, built on Apple
    silicon with the Xcode the workflow pins; Linux on x86_64 and arm64, in the official Swift image
    with the oldest C library, so what's built runs on the newer ones. Each archive,
    `mutastic-swift-<version>-<os>-<arch>.tar.gz` from `scripts/package.sh`, is checked against
    `SHA256SUMS` on a machine of its target, installed as the first-use fetch installs it, and run on
    `samples/pricing` (`scripts/installed-check.sh`).
-5. **The draft.** Once every archive has run, the `draft` job drafts the release and writes the
+6. **The draft.** Once every archive has run, the `draft` job drafts the release and writes the
    summary its approver reads: the version, each asset with GitHub's digest held to `SHA256SUMS`,
    and the notes.
-6. **Brian approves** the `release` environment's deployment, after reading the summary. The
+7. **Brian approves** the `release` environment's deployment, after reading the summary. The
    `publish` job checks the release is still a draft, publishes it as the latest release, and starts
    `release-verify.yml`.
-7. **Release verify** downloads what the release serves, on a machine of each target, and runs it as
-   step 4 did. A failure is fixed forward, in a patch: anyone who fetched the release has it.
+8. **Release verify** downloads what the release serves, on a machine of each target, and runs it as
+   step 5 did. A failure is fixed forward, in a patch: anyone who fetched the release has it.
    `gh workflow run release-verify.yml -f version=X.Y.Z` checks one already out.
-8. **The docs.** docs.mutastic.io shows the Swift edition's pages at the release its pin in the Java
+9. **The docs.** docs.mutastic.io shows the Swift edition's pages at the release its pin in the Java
    repository names (`docs/swift-edition.json` there): move it to the new release there.
 
 Run by hand (`gh workflow run release.yml`), the release workflow builds and checks the archives the

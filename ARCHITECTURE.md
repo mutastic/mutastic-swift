@@ -62,10 +62,10 @@ or arithmetic's card quotes both sides of the operator, which the edition reads 
 | Path | What it is |
 |---|---|
 | `crates/mutastic-swift` | The engine and the command, Rust |
-| `crates/*/src/xcode/` | Everything that needs Xcode or macOS, behind one narrow interface. CI's macOS job runs on a pull request and in the merge queue only when this changes |
+| `crates/*/src/xcode/` | Everything that needs Xcode or macOS, behind one narrow interface. No pull request runs it: the nightly does, and by hand on a branch that changes it |
 | `helper/` | The SwiftSyntax site finder, a SwiftPM package: `SiteFinder`, the library, and `synsites`, the executable. [The site finder](#the-site-finder) has what it prints |
 | `helper/Fixtures/` | A Swift file per operator and per skip, each beside the JSON the finder must print for it |
-| `helper/Sources/**/Darwin*` | The helper's macOS-only code, if it ever needs any; macOS CI runs when it changes |
+| `helper/Sources/**/Darwin*` | The helper's macOS-only code, if it ever needs any; run the nightly by hand on a branch that changes it |
 | `samples/` | Swift projects the tests run mutastic on: `pricing`, the editions' shared sample |
 
 ## Layers

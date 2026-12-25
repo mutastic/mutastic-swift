@@ -40,6 +40,9 @@ jobs:
   version:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -50,6 +53,7 @@ jobs:
             CHANGELOG.md
             release-notes
             scripts/changelog.sh
+            scripts/full-run.sh
           sparse-checkout-cone-mode: false
       - id: version
         run: |
@@ -64,6 +68,13 @@ jobs:
           esac
           echo "mutastic-swift $version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Pull requests run on no Mac, so a tag's commit must have passed the full run, by hand or
+      # nightly, before anything is built (RELEASING.md).
+      - name: The commit passed on every system
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: sh scripts/full-run.sh "$GITHUB_SHA" nightly.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
       # release-notes/X.Y.Z.md, then a link to CHANGELOG.md's section (RELEASING.md, "Release
       # notes"): a tag without them stops here, before anything is built.
       - name: The notes, from release-notes/
