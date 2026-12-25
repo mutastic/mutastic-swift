@@ -24,6 +24,8 @@ pub struct Conditions {
     pub arguments: Vec<String>,
     /// The modules `canImport` finds besides the platform's: the targets and products it uses.
     pub modules: Vec<String>,
+    /// Those of them that are `.xcframework`s, built for Apple's platforms alone.
+    pub frameworks: Vec<String>,
 }
 
 impl Conditions {
@@ -124,6 +126,11 @@ pub fn read(package: &Path, build: Build<'_>) -> io::Result<BTreeMap<String, Con
 fn of(manifest: &Value, build: Build<'_>) -> BTreeMap<String, Conditions> {
     let traits = traits_on(manifest, build.words);
     let holds = |condition: &Value| holds(condition, build.platform, &traits);
+    let frameworks: BTreeSet<&str> = list(&manifest["targets"])
+        .iter()
+        .filter(|target| is_framework(target))
+        .filter_map(|target| target["name"].as_str())
+        .collect();
     list(&manifest["targets"])
         .iter()
         .map(|target| {
@@ -139,14 +146,33 @@ fn of(manifest: &Value, build: Build<'_>) -> BTreeMap<String, Conditions> {
             }
             // The command line's last, as the build puts them.
             arguments.extend(passed(build.words));
-            let modules = list(&target["dependencies"])
+            let modules: Vec<String> = list(&target["dependencies"])
                 .iter()
                 .filter_map(|dependency| imported(dependency, holds))
                 .collect();
             let name = target["name"].as_str().unwrap_or_default().to_owned();
-            (name, Conditions { arguments, modules })
+            let frameworks = modules
+                .iter()
+                .filter(|module| frameworks.contains(module.as_str()))
+                .cloned()
+                .collect();
+            let conditions = Conditions {
+                arguments,
+                modules,
+                frameworks,
+            };
+            (name, conditions)
         })
         .collect()
+}
+
+/// Whether `target` is an `.xcframework`, in the package or fetched.
+fn is_framework(target: &Value) -> bool {
+    target["type"].as_str() == Some("binary")
+        && ["path", "url"]
+            .iter()
+            .filter_map(|key| target[key].as_str())
+            .any(|from| from.contains(".xcframework"))
 }
 
 /// What a debug build turns on in every target.
@@ -464,6 +490,7 @@ mod tests {
                  -strict-memory-safety",
             ),
             modules: vec!["Core".to_owned()],
+            frameworks: Vec::new(),
         };
         let told = words(
             "--language-version 5 --define DEBUG --define CI --feature ExistentialAny \
@@ -486,6 +513,22 @@ mod tests {
             ));
             assert_eq!(language(&package, 6), version, "{named} {tools}");
         }
+    }
+
+    #[test]
+    fn a_target_names_the_xcframeworks_it_uses_in_this_build() {
+        let package = manifest(
+            r#"{"targets": [
+                {"name": "Fetched", "type": "binary", "url": "https://a.b/F.xcframework.zip"},
+                {"name": "Here", "type": "binary", "path": "Here.xcframework"},
+                {"name": "Tool", "type": "binary", "path": "Tool.artifactbundle"},
+                {"name": "Unused", "type": "binary", "path": "Unused.xcframework"},
+                {"name": "A", "type": "regular", "dependencies": [
+                    {"byName": ["Fetched", null]}, {"byName": ["Tool", null]},
+                    {"byName": ["Here", {"platformNames": ["macos"]}]}]}]}"#,
+        );
+        let on_linux = of(&package, on_linux(&[]));
+        assert_eq!(on_linux["A"].frameworks, ["Fetched"]);
     }
 
     #[test]
