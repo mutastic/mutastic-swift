@@ -972,6 +972,40 @@ fn the_site_finder_takes_each_targets_conditions_one_by_one() {
     assert_eq!(lines("New.swift"), [4, 10, 16]);
 }
 
+/// A Swift Testing test finds its stdout and stderr pipes, as under `swift test`, and not
+/// `/dev/null`, which epoll refuses: swift-nio's test of its own stdout failed without any mutant.
+#[test]
+fn a_swift_testing_test_has_pipes_to_print_to() {
+    let held = Scratch::new("pipes").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(
+        sample.join("Tests/PricingTests/PipeTests.swift"),
+        r#"import Foundation
+import Testing
+
+@Test(arguments: [1, 2] as [Int32]) func isAPipe(descriptor: Int32) {
+  var status = stat()
+  #expect(fstat(descriptor, &status) == 0)
+  #expect(status.st_mode & S_IFMT == S_IFIFO)
+  for _ in 0..<20_000 { print("more than a pipe holds") }
+}
+"#,
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=concise", "--threshold=0"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(said.contains("✓ 10 caught · ✗ 1 missed (11)"), "{said}");
+}
+
 /// A test in a private XCTest class reaches and catches its mutants, and is shown by a name that's
 /// the same from run to run. On macOS it once never ran: it was selected by a name with an address
 /// that moves from run to run, so every mutant it reached read as one no test reaches. Two private

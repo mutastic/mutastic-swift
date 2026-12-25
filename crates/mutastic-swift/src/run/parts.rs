@@ -710,7 +710,8 @@ impl Parts {
 /// The Xcode project's build, when a package beside one is the project's own and not where its
 /// tests run: one with no tests (Kingfisher's), or for iOS and not macOS, which `swift build`
 /// can't build here (clean-architecture-swiftui's). With tests in both, a run says which to use.
-/// None when the package's build is the one, or a run was told which.
+/// None when the package's build is the one, or a run was told which; and off a Mac, where there's
+/// no Xcode to use.
 fn beside_xcode(
     dir: &str,
     workspace: &Path,
@@ -718,6 +719,7 @@ fn beside_xcode(
     has_xcode: bool,
 ) -> Option<Result<Project<Swift>, Failure>> {
     if !has_xcode
+        || !cfg!(target_os = "macos")
         || crate::run::xcode::build_system().is_some()
         || !crate::run::xcode::has_tests(workspace)
     {
@@ -752,6 +754,13 @@ const APPLE_ONLY: &[&str] = &[
 /// Xcode project to build it with when there's one; else what the settle said.
 fn stalled_build(project: &Project<Swift>, stalled: &settle::Stalled) -> Failure {
     let said = stalled.to_string();
+    let conditions = project.ext.conditions.values();
+    let framework = conditions.flat_map(|target| &target.frameworks).next();
+    if cfg!(target_os = "linux")
+        && let Some(message) = apple_only_binary(&said, framework.map(String::as_str))
+    {
+        return crate::run::xcode::Refusal::AppleOnly.with(message);
+    }
     let missing = said
         .split("no such module '")
         .nth(1)
@@ -774,6 +783,21 @@ fn stalled_build(project: &Project<Swift>, stalled: &settle::Stalled) -> Failure
     crate::run::xcode::Refusal::AppleOnly.with(format!(
         "the package imports {module}, which swift build for {platform} doesn't have{}",
         xcode.unwrap_or_else(|| ".".to_owned())
+    ))
+}
+
+/// Why a build that `said` this can't work on Linux, when it's for a binary only Apple's platforms
+/// have: an `.xcframework` the build found no library in, as Swift 6.4 says, or else `framework`,
+/// one the package uses, as an older Swift says only that a type of it is missing.
+fn apple_only_binary(said: &str, framework: Option<&str>) -> Option<String> {
+    let named = said
+        .split_once("no library for this platform was found in '")
+        .and_then(|(_, rest)| rest.split('\'').next())
+        .and_then(|path| Path::new(path).file_stem()?.to_str())
+        .or(framework)?;
+    Some(format!(
+        "the package uses {named}, an .xcframework, which holds a library for Apple's platforms \
+         and none for Linux."
     ))
 }
 
@@ -1241,6 +1265,32 @@ pub(crate) fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcom
 mod tests {
     use super::*;
     use crate::build::write::Numbered;
+
+    #[test]
+    fn a_binary_only_apples_platforms_have_is_named() {
+        let said = "error: /c/.build/artifacts/copy/F/F.xcframework While building for linux, no \
+                    library for this platform was found in '/c/.build/artifacts/copy/F/F.xcframework'.";
+        for (said, framework, named) in [
+            (said, None, Some("F")),
+            (said, Some("Other"), Some("F")),
+            (
+                "cannot find type 'RustBuffer' in scope",
+                Some("Ffi"),
+                Some("Ffi"),
+            ),
+            ("cannot find type 'RustBuffer' in scope", None, None),
+        ] {
+            let message = apple_only_binary(said, framework);
+            let expected = named.map(|named| format!("the package uses {named}, an .xcframework,"));
+            assert_eq!(message.is_some(), expected.is_some(), "{said}");
+            assert!(
+                message
+                    .unwrap_or_default()
+                    .starts_with(&expected.unwrap_or_default()),
+                "{said}"
+            );
+        }
+    }
 
     #[test]
     fn the_wait_ends_20_ms_into_the_next_second() {

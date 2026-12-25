@@ -301,8 +301,13 @@ fn swift_testing_run(
         Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
         _ => {}
     }
-    command.stdout(Stdio::null()).stderr(Stdio::null());
-    let finished = finish(Group::spawn(&mut command)?, limit)?;
+    // What it prints isn't read, but goes down a pipe, as it does under `swift test`: a test may
+    // use its own stdout as code would (swift-nio's hands it to epoll, which refuses /dev/null).
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let mut group = Group::spawn(&mut command)?;
+    drain(group.stdout());
+    drain(group.stderr());
+    let finished = finish(group, limit)?;
     let timed_out = finished.timed_out;
     let text = match fs::read(stream) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
@@ -394,6 +399,14 @@ fn read_all(mut pipe: impl Read + Send + 'static) -> std::thread::JoinHandle<Vec
         let _ = pipe.read_to_end(&mut printed);
         printed
     })
+}
+
+/// Reads `pipe` to its end and forgets it, on a thread nothing waits for.
+fn drain(pipe: Option<impl Read + Send + 'static>) {
+    let Some(mut pipe) = pipe else { return };
+    std::thread::spawn(move || {
+        let _ = std::io::copy(&mut pipe, &mut std::io::sink());
+    });
 }
 
 /// How often a run is checked for having ended or run out of time.
