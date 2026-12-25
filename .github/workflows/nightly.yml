@@ -5,7 +5,7 @@
 # projects in corpus/corpus.yaml that the corpus run will take, each to the `expect:` it has there.
 #
 # Every night, at 03:37 UTC, away from the Java nightly and the Rust corpus at 03:17, and by hand
-# (before a release, on its branch):
+# (before a release, on its merge commit):
 #
 #   gh workflow run nightly.yml [--ref <branch>]
 #

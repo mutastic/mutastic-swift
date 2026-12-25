@@ -74,7 +74,7 @@ people and agents type these words, so none goes or comes unseen.
 ## Making a change
 
 - **Follow [AGENTS.md](AGENTS.md).** It's the conventions the code is held to and why, including
-  where Xcode and macOS code goes so that most pull requests need no Mac.
+  where Xcode and macOS code goes and how to run its tests on a Mac, as no pull request does.
 - **Tests:** a change in behaviour comes with a test that fails without it.
 - **The changelog:** a change someone using mutastic would notice gets an entry, as a file of its
   own in `changes/<section>/` ([changes/README.md](changes/README.md)). Don't edit `CHANGELOG.md`:
