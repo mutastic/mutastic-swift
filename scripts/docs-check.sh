@@ -21,12 +21,12 @@ dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 raw=$(jq -r .raw contract/source.json)
 # The newest pin, by the shared tooling's own rule: the furthest along mutastic main.
-curl --fail --silent --show-error --location "$raw/main/$(jq -r .tool contract/source.json)" \
+curl --fail --silent --show-error --location --retry 5 "$raw/main/$(jq -r .tool contract/source.json)" \
   -o "$dir/contract.mjs"
 commit=$(node "$dir/contract.mjs" newest)
-curl --fail --silent --show-error --location "$raw/$commit/docs/scripts/docs-check.mjs" \
+curl --fail --silent --show-error --location --retry 5 "$raw/$commit/docs/scripts/docs-check.mjs" \
   -o "$dir/docs-check.mjs"
-curl --fail --silent --show-error --location "$raw/$commit/$(jq -r .path contract/source.json)" \
+curl --fail --silent --show-error --location --retry 5 "$raw/$commit/$(jq -r .path contract/source.json)" \
   -o "$dir/contract.json"
 echo "docs-check: the contract at $commit"
 node "$dir/docs-check.mjs" swift --contract "$dir/contract.json" --repo .

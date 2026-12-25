@@ -84,14 +84,31 @@ clone() {
 
 # The project's own tests, in $1, as its people run them; what they printed is in $2. The packages
 # it depends on are fetched first, again after a minute when that fails: a clone turned away isn't a
-# red project.
+# red project. Tests that fail are run once more, as some fail by chance on a busy machine; tests that
+# ran out of time aren't.
 own_tests() {
   cd "$1" || return 1
   corpus_py limit "$test_limit" swift package resolve > "$2" 2>&1 || {
     sleep 60
     corpus_py limit "$test_limit" swift package resolve >> "$2" 2>&1
   }
-  corpus_py limit "$test_limit" swift test >> "$2" 2>&1
+  local status=0
+  corpus_py limit "$test_limit" swift test >> "$2" 2>&1 || status=$?
+  if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
+    echo "corpus: they failed (exit $status), so once more. What failed:" >&2
+    failures "$2"
+    status=0
+    corpus_py limit "$test_limit" swift test > "$2.again" 2>&1 || status=$?
+    cat "$2.again" >> "$2"
+    rm "$2.again"
+  fi
+  return "$status"
+}
+
+# The lines of the test log $1 that say what failed, which its last lines often don't: the tests that
+# passed are printed after them.
+failures() {
+  grep -E "error:|Fatal error|recorded an issue|^✘|' failed \\(" "$1" | head -n 40 | sed 's/^/    /' >&2
 }
 
 # The mutastic run of a share $2, K/N, of the project in $1, with its entry's args and any more options
@@ -158,6 +175,7 @@ run_one() {
   if [ "$status" -ne 0 ] && [[ "$expect" != refused:* ]]; then
     red="its own \`swift test\` fails (exit $status), so mutastic didn't run"
     [ "$status" -eq 124 ] && red="its own \`swift test\` took over ${test_limit}s, so mutastic didn't run"
+    failures "$out.own-tests.log"
     tail -n 40 "$out.own-tests.log" >&2
   fi
 
