@@ -216,12 +216,11 @@ fn add_file(
         if !operators.contains(&operator) {
             continue;
         }
-        // Overloads that differ only in a type have one name: the site's is the one whose body
-        // opens in its scope.
+        // Overloads that differ only in a type have one name: the site's is the first whose body
+        // opens after its scope starts.
         let scope = &site.scope;
         let signature = file.functions.iter().find(|signature| {
-            signature.name == scope.name
-                && (scope.span.start..scope.span.end).contains(&signature.body_open)
+            signature.name == scope.name && (scope.span.start..).contains(&signature.body_open)
         });
         let signature = signature.map(|signature| on_the_targets_actor(project, &path, signature));
         let function = function_for(found, project, &path, site, signature.as_ref());
@@ -1590,12 +1589,14 @@ mod tests {
             .functions
             .iter()
             .map(|function| {
-                let at = recorder(function).map(|recorder| recorder.at);
-                let rest = &found.files[0].text[at.unwrap_or_else(|| panic!("no recorder"))..];
-                rest.lines().next().unwrap_or_default()
+                recorder(function).map_or("none", |recorder| {
+                    let rest = &found.files[0].text[recorder.at..];
+                    rest.lines().next().unwrap_or_default()
+                })
             })
             .collect();
-        assert_eq!(bodies, ["bill / 2", "bill.count - tip"]);
+        // The getter that holds `half` has no inputs of its own to record.
+        assert_eq!(bodies, ["bill / 2", "bill.count - tip", "n / 2 }", "none"]);
     }
 
     #[test]

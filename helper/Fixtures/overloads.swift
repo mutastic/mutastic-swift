@@ -8,3 +8,11 @@ func share(of bill: Int, tip: Int = 0) -> Int {
 func share(of bill: [Int], tip: Int = 0) -> Int {
   bill.count - tip
 }
+
+// A function inside a getter: its signature isn't the getter's, which has none.
+struct Till {
+  var fee: Int {
+    func half(n: Int) -> Int { n / 2 }
+    return half(n: 10) + 1
+  }
+}

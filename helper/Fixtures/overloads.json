@@ -62,6 +62,30 @@
       ],
       "returns" : "Int",
       "returnsAt" : 265
+    },
+    {
+      "base" : "half",
+      "bodyOpen" : 427,
+      "effects" : [
+
+      ],
+      "inputs" : [
+        "n"
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "Till.half(n:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "n",
+          "name" : "n",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int",
+      "returnsAt" : 428
     }
   ],
   "inactive" : 0,
@@ -316,6 +340,256 @@
         "start" : 213
       },
       "start" : 276
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "statement",
+        "start" : 428
+      },
+      "caret" : {
+        "end" : 433,
+        "start" : 428
+      },
+      "column" : 32,
+      "end" : 433,
+      "line" : 15,
+      "operator" : "mutastic/return-value",
+      "original" : "n / 2",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 435,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Till.half(n:)",
+        "start" : 401
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "statement",
+        "start" : 428
+      },
+      "caret" : {
+        "end" : 431,
+        "start" : 430
+      },
+      "column" : 34,
+      "end" : 433,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "n / 2",
+      "replacement" : "n % 2",
+      "scope" : {
+        "end" : 435,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Till.half(n:)",
+        "start" : 401
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "statement",
+        "start" : 428
+      },
+      "caret" : {
+        "end" : 431,
+        "start" : 430
+      },
+      "column" : 34,
+      "end" : 433,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "n / 2",
+      "replacement" : "n + 2",
+      "scope" : {
+        "end" : 435,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Till.half(n:)",
+        "start" : 401
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "statement",
+        "start" : 428
+      },
+      "caret" : {
+        "end" : 431,
+        "start" : 430
+      },
+      "column" : 34,
+      "end" : 433,
+      "line" : 15,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "n / 2",
+      "replacement" : "n - 2",
+      "scope" : {
+        "end" : 435,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Till.half(n:)",
+        "start" : 401
+      },
+      "start" : 428
+    },
+    {
+      "arm" : {
+        "end" : 433,
+        "shape" : "statement",
+        "start" : 428
+      },
+      "caret" : {
+        "end" : 431,
+        "start" : 430
+      },
+      "column" : 34,
+      "end" : 431,
+      "line" : 15,
+      "operator" : "mutastic/math",
+      "original" : "/",
+      "replacement" : "*",
+      "scope" : {
+        "end" : 435,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "Till.half(n:)",
+        "start" : 401
+      },
+      "start" : 430
+    },
+    {
+      "arm" : {
+        "end" : 462,
+        "shape" : "statement",
+        "start" : 440
+      },
+      "caret" : {
+        "end" : 462,
+        "start" : 447
+      },
+      "column" : 12,
+      "end" : 462,
+      "line" : 16,
+      "operator" : "mutastic/return-value",
+      "original" : "half(n: 10) + 1",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 466,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Till.fee.get",
+        "start" : 395
+      },
+      "start" : 447
+    },
+    {
+      "arm" : {
+        "end" : 462,
+        "shape" : "statement",
+        "start" : 440
+      },
+      "caret" : {
+        "end" : 460,
+        "start" : 459
+      },
+      "column" : 24,
+      "end" : 462,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "half(n: 10) + 1",
+      "replacement" : "half(n: 10) % 1",
+      "scope" : {
+        "end" : 466,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Till.fee.get",
+        "start" : 395
+      },
+      "start" : 447
+    },
+    {
+      "arm" : {
+        "end" : 462,
+        "shape" : "statement",
+        "start" : 440
+      },
+      "caret" : {
+        "end" : 460,
+        "start" : 459
+      },
+      "column" : 24,
+      "end" : 462,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "half(n: 10) + 1",
+      "replacement" : "half(n: 10) * 1",
+      "scope" : {
+        "end" : 466,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Till.fee.get",
+        "start" : 395
+      },
+      "start" : 447
+    },
+    {
+      "arm" : {
+        "end" : 462,
+        "shape" : "statement",
+        "start" : 440
+      },
+      "caret" : {
+        "end" : 460,
+        "start" : 459
+      },
+      "column" : 24,
+      "end" : 462,
+      "line" : 16,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "half(n: 10) + 1",
+      "replacement" : "half(n: 10) / 1",
+      "scope" : {
+        "end" : 466,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Till.fee.get",
+        "start" : 395
+      },
+      "start" : 447
+    },
+    {
+      "arm" : {
+        "end" : 462,
+        "shape" : "statement",
+        "start" : 440
+      },
+      "caret" : {
+        "end" : 460,
+        "start" : 459
+      },
+      "column" : 24,
+      "end" : 460,
+      "line" : 16,
+      "operator" : "mutastic/math",
+      "original" : "+",
+      "replacement" : "-",
+      "scope" : {
+        "end" : 466,
+        "inlinable" : false,
+        "kind" : "accessor",
+        "name" : "Till.fee.get",
+        "start" : 395
+      },
+      "start" : 459
     }
   ],
   "unparsed" : 0
