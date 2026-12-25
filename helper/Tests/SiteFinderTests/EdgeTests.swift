@@ -16,7 +16,8 @@ private func boundary(_ text: String) -> String?? {
     .map(\.equivalent)
 }
 
-@Test(arguments: [
+/// Edges where both sides give the same value, typed and apart from the test, as `unproved` is.
+private let proved: [String] = [
   // A running maximum: at the edge, storing x leaves it as it was.
   "func f(xs: [Int]) -> Int {\n  var largest: Int = 0\n  for x: Int in xs {\n"
     + "    if x > largest { largest = x } // here\n  }\n  return largest\n}",
@@ -32,12 +33,16 @@ private func boundary(_ text: String) -> String?? {
     + "    if x > top { top = x } // here\n  }\n}",
   // An `inout` parameter.
   "func raise(_ floor: inout Int, to x: Int) {\n  if x > floor { floor = x } // here\n}",
-])
+]
+
+@Test(arguments: proved)
 func bothSidesGivingTheSameValueAtTheEdgeIsSkipped(text: String) {
   #expect(boundary(text) == .some(reason), "\(text)")
 }
 
-@Test(arguments: [
+/// Edges the source doesn't prove, typed and apart from the test: written in `@Test(arguments:)`,
+/// they take Swift 6.4 longer to type-check than it allows.
+private let unproved: [String] = [
   // A float: -0.0 equals 0.0 but isn't the same value.
   "func f(a: Double, b: Double) -> Double {\n  return a < b ? a : b // here\n}",
   // A type that's inferred.
@@ -59,7 +64,9 @@ func bothSidesGivingTheSameValueAtTheEdgeIsSkipped(text: String) {
   // A class's stored property, which a subclass can observe.
   "class Peak {\n  var top: Int = 0\n  func see(_ x: Int) {\n"
     + "    if x > top { top = x } // here\n  }\n}",
-])
+]
+
+@Test(arguments: unproved)
 func anEdgeTheSourceDoesntProveRuns(text: String) {
   #expect(boundary(text) == .some(nil), "\(text)")
 }

@@ -91,7 +91,9 @@ private func because(_ guardWords: String, _ left: String = "a", _ right: String
       == [">=": because("the if limit != 0 around it", "limit", "0")])
 }
 
-@Test(arguments: [
+/// Comparisons nothing proves, typed and apart from the test: written in `@Test(arguments:)`,
+/// they take Swift 6.4 longer to type-check than it allows.
+private let unproved: [String] = [
   // A `var`, which may change between the guard and the comparison.
   "func f(a: Int, b: Int) -> Bool {\n  var a = a\n"
     + "  if a != b { a += 1; return a > b } // here\n  return false\n}",
@@ -118,7 +120,9 @@ private func because(_ guardWords: String, _ left: String = "a", _ right: String
   // A stored `var`.
   "struct S {\n  var a: Int\n  func f(b: Int) -> Bool {\n"
     + "    if a != b { return a > b } // here\n    return false\n  }\n}",
-])
+]
+
+@Test(arguments: unproved)
 func unprovedComparisonsRun(text: String) {
   let found = equivalent(text, at: "// here")
   #expect(!found.isEmpty, "\(text)")
