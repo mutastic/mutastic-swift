@@ -112,6 +112,26 @@ fn a_target_on_the_main_actor_builds_what_mutastic_writes_into_it() {
     );
 }
 
+/// A package that depends on ones beside it, `../Shared` and one its manifest works out the path
+/// of, finds them from its copy, which is in another directory.
+#[test]
+fn a_package_beside_the_packages_it_needs_builds_in_its_copy() {
+    let held = Scratch::new("local").unwrap_or_else(|error| panic!("{error}"));
+    let fixture = repository().join("crates/mutastic-swift/tests/fixtures/local-packages");
+    mutastic_swift::project::copy::copy_package(&fixture, held.path())
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=concise"])
+        .arg(held.path().join("App"))
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(said.contains("Mutants  ✓ 5 caught (5)"), "{said}");
+}
+
 /// A stored property's value, a global's and a default argument get mutants as a body does, and
 /// each is built and switched at run time: every mutant of the values sample compiles, none is
 /// withdrawn, and its tests catch them all, in each of the three places (mutastic#487). Before,
