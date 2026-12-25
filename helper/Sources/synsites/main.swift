@@ -1,4 +1,4 @@
-// synsites [--compiler-version VERSION] [TARGET OPTIONS] FILE...
+// synsites [--compiler-version VERSION] [--sdk DIR] [TARGET OPTIONS] FILE...
 //          [--target [TARGET OPTIONS] FILE...]...
 // synsites --declarations FILE...
 //
@@ -7,11 +7,11 @@
 // file never stops the rest.
 //
 // The options say what decides a file's `#if`s, for the files after them. --target starts another
-// target's, from those given before the first: --compiler-version is every target's. A target's
-// are --build-config, its configuration as `swiftc -frontend -parse -print-static-build-config`
-// prints it; or, for a compiler that can't print one, --language-version (`5`), --define and
-// --feature, one for each. --can-import names a module `#if canImport(…)` finds besides the
-// platform's own. Without any, it's the machine it runs on, built by the compiler
+// target's, from those given before the first, which are every target's: --compiler-version, and
+// --sdk, the SDK whose modules `#if canImport(…)` finds. A target's are --build-config, its
+// configuration as `swiftc -frontend -parse -print-static-build-config` prints it; or, for a
+// compiler that can't print one, --language-version (`5`), --simulator (`iOS`), --define and
+// --feature, one for each. --can-import names a module it finds besides the platform's own. Without any, it's the machine it runs on, built by the compiler
 // --compiler-version names (`6.2.4`, as `swift --version` says it).
 //
 // With --declarations, it prints each file's function declarations instead, one line of JSON per
@@ -28,8 +28,8 @@ func fail(_ message: String) -> Never {
 }
 
 let usage =
-  "usage: synsites [--compiler-version VERSION] [--build-config FILE] [--language-version VERSION]"
-  + " [--define NAME]... [--feature NAME]... [--can-import MODULE]... FILE... [--target ...]...\n"
+  "usage: synsites [--compiler-version VERSION] [--sdk DIR] [--build-config FILE]"
+  + " [--language-version VERSION] [--simulator SYSTEM] [--define NAME]... [--feature NAME]... [--can-import MODULE]... FILE... [--target ...]...\n"
   + "       synsites --declarations FILE..."
 /// What the files after the options so far are read as.
 var configuration = Configuration.host
@@ -72,6 +72,10 @@ while let argument = arguments.popFirst() {
     }
   case "--language-version":
     configuration.readAs(language: value(of: argument, "a version"))
+  case "--simulator":
+    configuration.readFor(simulatorOf: value(of: argument, "a system"))
+  case "--sdk":
+    configuration.importFrom(sdk: value(of: argument, "a directory"))
   case "--define":
     configuration.compiler.customConditions.insert(value(of: argument, "a name"))
   case "--feature":

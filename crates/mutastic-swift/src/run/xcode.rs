@@ -2,16 +2,15 @@
 //! tests test, and those targets' Swift files, which the site finder mutates. Read on any
 //! platform; building it and running its tests is the Mac's.
 
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use mutastic_core::failure::{Code, Failure};
 use mutastic_core::project::{Project, slashed};
 
-use crate::project::package;
 use crate::project::xcode::pbxproj::Platform;
 use crate::project::xcode::{self, Unchosen, Xcode};
+use crate::project::{conditions, package};
 use crate::run::edition::{Package, Swift};
 
 static SCHEME: OnceLock<String> = OnceLock::new();
@@ -157,6 +156,18 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
         .iter()
         .map(|(_, target)| (target.name.clone(), target.module.clone()))
         .collect();
+    let names: Vec<String> = tested
+        .iter()
+        .map(|(_, target)| target.module.clone())
+        .collect();
+    let conditions = tested
+        .iter()
+        .map(|(_, target)| {
+            let built =
+                conditions::of_xcode(target, chosen.platform, &names, crate::build::args::words());
+            (target.name.clone(), built)
+        })
+        .collect();
     let targets: Vec<package::Target> = tested
         .into_iter()
         .map(|(project, target)| as_target(workspace, project, target, Vec::new()))
@@ -179,7 +190,7 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
         package_dir: PathBuf::new(),
         roots,
         ext: Package {
-            conditions: BTreeMap::new(),
+            conditions,
             test_names: Vec::new(),
             targets,
             tests,

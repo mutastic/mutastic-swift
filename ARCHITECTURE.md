@@ -153,25 +153,28 @@ engine writes it in, and the declaration it's in, as JSON. This section is the c
 the two: the engine is built against it, and `helper/Fixtures/` holds an example of every field.
 
 ```sh
-synsites [--compiler-version VERSION] [--target [TARGET OPTIONS] FILE...]...
+synsites [--compiler-version VERSION] [--sdk DIR] [--target [TARGET OPTIONS] FILE...]...
 synsites --declarations FILE...
 ```
 
 It prints one line of JSON per file, in the order given (JSON Lines).
 
 - **`#if`s are decided target by target.** A branch the build leaves out gets no mutants, so what a
-  target is built with decides which code has them. The engine reads it from the manifest
-  (`project/conditions.rs`): what it defines, the traits that are on, its language version and
-  features, and a debug build's own `DEBUG`.
+  target is built with decides which code has them. The engine reads it (`project/conditions.rs`)
+  from the manifest: what it defines, the traits that are on, its language version and features,
+  and a debug build's own `DEBUG`; or from an Xcode target's Debug settings, for the platform its
+  tests run on.
 - `--target` starts a target: the options after it hold for its files, up to the next.
 - `--build-config` is its configuration, as `swiftc -frontend -parse -print-static-build-config`
   prints it with the target's flags.
-- `--language-version`, `--define` and `--feature` say the same piece by piece, for a compiler older
+- `--language-version`, `--define`, `--feature` and `--simulator` (`iOS`) say the same piece by piece, for a compiler older
   than Swift 6.3, which can't print one.
 - `--compiler-version` is every target's: the compiler's version as `swift --version` names it,
   `6.2.4`, as the toolchain that builds the project needn't be the one that built `synsites`. It
   decides `#if compiler(>=…)` when `--build-config` isn't given. Without it, or with one that
   doesn't start with a number, the compiler is taken for 6.3.
+- `--sdk` is every target's: the directory of the SDK they're built against, whose frameworks and
+  Swift modules `#if canImport(…)` finds. Without it, or on Linux, it's a list of the finder's own.
 - `--can-import` names a module `#if canImport(…)` finds, besides the platform's own: a target or
   product it depends on.
 - Without any, the finder assumes the machine it runs on.

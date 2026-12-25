@@ -4,6 +4,7 @@
 // Swift 6.3's compiler is the first to print one; for an older, the engine gives what decides it
 // piece by piece, on top of the machine the finder runs on.
 
+import Foundation
 import SwiftIfConfig
 import SwiftSyntax
 
@@ -68,6 +69,31 @@ public struct Configuration: BuildConfiguration {
     }
   }
 
+  /// Finds the modules of the SDK at `sdk` importable, and not the list below: its frameworks, and
+  /// the Swift modules beside them. One that isn't there leaves the list.
+  public mutating func importFrom(sdk: String) {
+    func modules(_ directory: String, _ ending: String) -> [String] {
+      let entries = try? FileManager.default.contentsOfDirectory(atPath: sdk + directory)
+      return (entries ?? []).filter { $0.hasSuffix(ending) }.map {
+        String($0.dropLast(ending.count))
+      }
+    }
+    let frameworks = modules("/System/Library/Frameworks", ".framework")
+    guard !frameworks.isEmpty else { return }
+    importable = Self.toolchainModules.union(frameworks)
+      .union(modules("/usr/lib/swift", ".swiftmodule"))
+  }
+
+  /// Reads the code as built for a simulator of `system`, `iOS`.
+  public mutating func readFor(simulatorOf system: String) {
+    compiler.targetOSs = [system]
+    compiler.targetEnvironments = ["simulator"]
+  }
+
+  /// What a target imports from the toolchain and Xcode, wherever its SDK is.
+  static let toolchainModules: Set<String> = [
+    "Swift", "Darwin", "ObjectiveC", "XCTest", "Testing", "_Concurrency", "Synchronization",
+  ]
   static let darwinModules: Set<String> = [
     "Swift", "Darwin", "Foundation", "Dispatch", "ObjectiveC", "CoreFoundation", "os", "OSLog",
     "Combine", "Security", "Network", "CryptoKit", "AppKit", "SwiftUI", "XCTest", "Testing",
