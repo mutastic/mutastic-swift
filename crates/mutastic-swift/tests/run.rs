@@ -957,6 +957,98 @@ private final class Twin: XCTestCase {
 }
 "#;
 
+/// The mutants are in the branches the build compiles, target by target: by what the manifest
+/// defines, a debug build's own `DEBUG`, a trait on by default, the language each is read as and
+/// the target it can import. With the wrong branch taken, its mutants are ones no test reaches.
+#[test]
+fn the_mutants_under_an_if_are_in_the_branch_each_target_is_built_with() {
+    let held = Scratch::new("conditions").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("conditions");
+    let fixture = repository().join("crates/mutastic-swift/tests/fixtures/conditions");
+    mutastic_swift::project::copy::copy_package(&fixture, &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=concise"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(said.contains("Mutants  ✓ 10 caught (10)"), "{said}");
+}
+
+/// What a compiler older than 6.3 can't print, the site finder is told piece by piece, each
+/// target's apart from the other's.
+#[test]
+fn the_site_finder_takes_each_targets_conditions_one_by_one() {
+    let fixture = repository().join("crates/mutastic-swift/tests/fixtures/conditions");
+    let output = Command::new(synsites())
+        .current_dir(&fixture)
+        .args(["--compiler-version", "6.2.4", "--target"])
+        .args(["--language-version", "5", "--define", "DEBUG"])
+        .arg("Sources/Old/Old.swift")
+        .args(["--target", "--define", "FEATURE", "--define", "Weekend"])
+        .args(["--can-import", "Old", "Sources/New/New.swift"])
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(output.status.success());
+    let said = String::from_utf8_lossy(&output.stdout);
+    let lines = |file: &str| -> Vec<u64> {
+        let line = said
+            .lines()
+            .find(|line| line.contains(file))
+            .unwrap_or_else(|| panic!("no {file}: {said}"));
+        let found: serde_json::Value =
+            serde_json::from_str(line).unwrap_or_else(|error| panic!("{error}"));
+        let mut lines: Vec<u64> = found["sites"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|site| site["line"].as_u64())
+            .collect();
+        lines.dedup();
+        lines
+    };
+    assert_eq!(lines("Old.swift"), [4, 8]);
+    assert_eq!(lines("New.swift"), [4, 10, 16]);
+}
+
+/// A Swift Testing test finds its stdout and stderr pipes, as under `swift test`, and not
+/// `/dev/null`, which epoll refuses: swift-nio's test of its own stdout failed without any mutant.
+#[test]
+fn a_swift_testing_test_has_pipes_to_print_to() {
+    let held = Scratch::new("pipes").unwrap_or_else(|error| panic!("{error}"));
+    let sample = held.path().join("pricing");
+    mutastic_swift::project::copy::copy_package(&repository().join("samples/pricing"), &sample)
+        .unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(
+        sample.join("Tests/PricingTests/PipeTests.swift"),
+        r#"import Foundation
+import Testing
+
+@Test(arguments: [1, 2] as [Int32]) func isAPipe(descriptor: Int32) {
+  var status = stat()
+  #expect(fstat(descriptor, &status) == 0)
+  #expect(status.st_mode & S_IFMT == S_IFIFO)
+  for _ in 0..<20_000 { print("more than a pipe holds") }
+}
+"#,
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args(["run", "--format=concise", "--threshold=0"])
+        .arg(&sample)
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    assert!(said.contains("✓ 10 caught · ✗ 1 missed (11)"), "{said}");
+}
+
 /// A test in a private XCTest class reaches and catches its mutants, and is shown by a name that's
 /// the same from run to run. On macOS it once never ran: it was selected by a name with an address
 /// that moves from run to run, so every mutant it reached read as one no test reaches. Two private

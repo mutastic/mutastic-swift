@@ -40,3 +40,14 @@ func theBranchTheCompilerBuildsHasTheMutants(named: String, line: Int) throws {
   #expect(!found.sites.isEmpty)
   #expect(found.sites.allSatisfy { $0.line == line })
 }
+
+@Test(arguments: [
+  ("4", VersionTuple(4, 1, 50)), ("4.2", VersionTuple(4, 2)), ("5", VersionTuple(5, 10)),
+  ("6", VersionTuple(6, 2, 4)),
+])
+func aLanguageIsReadAsTheVersionTheCompilerTakesItFor(named: String, version: VersionTuple) {
+  var configuration = Configuration.host
+  configuration.compiler.compilerVersion = VersionTuple(6, 2, 4)
+  configuration.readAs(language: named)
+  #expect(configuration.languageVersion == version)
+}

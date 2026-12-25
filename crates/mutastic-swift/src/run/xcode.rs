@@ -2,6 +2,7 @@
 //! tests test, and those targets' Swift files, which the site finder mutates. Read on any
 //! platform; building it and running its tests is the Mac's.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -178,6 +179,7 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
         package_dir: PathBuf::new(),
         roots,
         ext: Package {
+            conditions: BTreeMap::new(),
             test_names: Vec::new(),
             targets,
             tests,

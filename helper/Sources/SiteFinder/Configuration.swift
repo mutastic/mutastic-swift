@@ -1,8 +1,8 @@
 // Which `#if` branches the build compiles: a branch it doesn't gets no mutants, since a mutant
-// there could never run. The engine gives the target's configuration, as the compiler prints it
-// (`swiftc -frontend -parse -print-static-build-config`), and the modules the target can import;
-// without them the finder assumes the machine it runs on, and the compiler version the engine
-// read from `swift --version`, since `-print-static-build-config` is Swift 6.3's.
+// there could never run. The engine gives each target's configuration, as the compiler prints it
+// (`swiftc -frontend -parse -print-static-build-config`), and the modules the target can import.
+// Swift 6.3's compiler is the first to print one; for an older, the engine gives what decides it
+// piece by piece, on top of the machine the finder runs on.
 
 import SwiftIfConfig
 import SwiftSyntax
@@ -54,6 +54,18 @@ public struct Configuration: BuildConfiguration {
     var numbers = named.prefix { $0.isASCII && ($0.isNumber || $0 == ".") }
     while numbers.hasSuffix(".") { numbers = numbers.dropLast() }
     return VersionTuple(parsing: String(numbers))
+  }
+
+  /// Reads the code as `language`, as `-swift-version` names it, which decides `#if swift(>=…)`:
+  /// the last version of an older language, and the compiler's own of its newest, as the compiler
+  /// takes them.
+  public mutating func readAs(language: String) {
+    switch language {
+    case "4": compiler.languageMode = VersionTuple(4, 1, 50)
+    case "4.2": compiler.languageMode = VersionTuple(4, 2)
+    case "5": compiler.languageMode = VersionTuple(5, 10)
+    default: compiler.languageMode = compiler.compilerVersion
+    }
   }
 
   static let darwinModules: Set<String> = [
