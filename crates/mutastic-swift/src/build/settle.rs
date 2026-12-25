@@ -632,6 +632,40 @@ mod tests {
     }
 
     #[test]
+    fn a_build_that_says_why_the_second_time_is_read_by_that() {
+        let mut runs = 0;
+        let built = Build::by(|| {
+            runs += 1;
+            if runs == 1 {
+                ended(9, "")
+            } else {
+                ended(1 << 8, "error: no such module\n")
+            }
+        });
+        assert_eq!(built.unwrap().output, "error: no such module\n");
+    }
+
+    #[test]
+    fn a_build_that_cannot_start_is_an_error_either_time() {
+        for starts in [0, 1] {
+            let mut runs = 0;
+            let built = Build::by(|| {
+                runs += 1;
+                if runs > starts {
+                    Err(io::ErrorKind::NotFound.into())
+                } else {
+                    ended(9, "")
+                }
+            });
+            assert_eq!(
+                built.unwrap_err().kind(),
+                io::ErrorKind::NotFound,
+                "{starts} started"
+            );
+        }
+    }
+
+    #[test]
     fn a_build_that_passes_or_says_why_it_failed_is_run_once() {
         for (raw, printed) in [(0, ""), (1 << 8, "error: no such module\n")] {
             let mut runs = 0;
