@@ -125,8 +125,8 @@ So every night, and before every release, mutastic runs on a corpus of real Swif
   27.3. The Xcode projects aren't run yet.
 - **What a job does:** it clones the project, runs its own `swift test`, then a share of its mutants
   as events and again for an agent. It passes when what the corpus expects of it holds: a score,
-  the refusal it names, or the known gap it fails with today. A project whose own tests fail is
-  red itself, and isn't mutastic's failure.
+  the refusal it names, or the known gap it fails with today. A project whose own tests fail
+  twice running is red itself, and isn't mutastic's failure.
 - **The table** on the run's page has every project against the last good night. The run is red
   when a project that was good then fails now, or when a known gap's project scores.
 - **A whole run** does every mutant, not a share:
