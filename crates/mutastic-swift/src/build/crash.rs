@@ -1,7 +1,8 @@
 //! A build that failed because the compiler crashed: no error names a mutant, so settle has
 //! nothing to blame but what the crash dump says it was compiling, and then a bisect.
 //!
-//! A crash prints `error: compile command failed due to signal 11`, and a stack dump whose lines
+//! A crash prints `error: compile command failed due to signal 11`, or on Linux from Swift 6.4 the
+//! backtracer's report and `Failed frontend command:`, and a stack dump whose lines
 //! say what the compiler was doing: `for 'next()' (at /…/Sequence.swift:80:25)`, the declaration
 //! it was lowering, at its line in the written file, which is the source's own, as the writer adds
 //! no line break.
@@ -17,14 +18,34 @@ pub struct Compiling {
     pub line: Option<usize>,
 }
 
-/// The signal the compiler crashed with, `signal 11`, when the output says it crashed.
+/// What starts a signal's number: a build tool's own line, and Swift's backtracer's on Linux,
+/// `*** Signal 11: Backtracing from 0x7f0ae90da16d... done ***`.
+const SIGNALS: [&str; 2] = ["failed due to signal ", "*** Signal "];
+
+/// What only a crash prints, whoever reports it. Swift 6.4's build on Linux says no more than these
+/// round the dump: no line of its own names the signal.
+const CRASHED: [&str; 3] = [
+    "Program crashed: ",
+    "Stack dump:",
+    "Failed frontend command:",
+];
+
+/// How the compiler crashed, `signal 11`, when the output says it did; `signal unknown` when it names
+/// none. Asked only of an output with no error in it.
 pub fn signal(output: &str) -> Option<String> {
-    let at = output.find("failed due to signal ")?;
-    let rest = &output[at + "failed due to ".len()..];
-    let end = rest
-        .find(|character: char| !(character.is_ascii_alphanumeric() || character == ' '))
-        .unwrap_or(rest.len());
-    Some(rest[..end].trim().to_owned())
+    let number = SIGNALS.iter().find_map(|before| {
+        let rest = &output[output.find(before)? + before.len()..];
+        let digits = rest
+            .find(|character: char| !character.is_ascii_digit())
+            .unwrap_or(rest.len());
+        (digits > 0).then(|| format!("signal {}", &rest[..digits]))
+    });
+    number.or_else(|| {
+        CRASHED
+            .iter()
+            .any(|said| output.contains(said))
+            .then(|| "signal unknown".to_owned())
+    })
 }
 
 /// Each place the stack dump names: `(at PATH:LINE:COLUMN)` and `file 'PATH'`, once each, in the
@@ -92,6 +113,25 @@ mod tests {
                 },
             ]
         );
+    }
+
+    /// The end of what Swift 6.4 printed on Linux, building swift-service-lifecycle.
+    #[test]
+    fn a_crash_on_linux_is_one_with_or_without_its_signal() {
+        let end = "Backtrace took 0.01s\n\nFailed frontend command:\n\
+            /usr/bin/swift-frontend -frontend -c -primary-file /p/Sources/S/a.swift\n\
+            error: Build failed.\n";
+        assert_eq!(signal(end).as_deref(), Some("signal unknown"));
+        let whole = format!(
+            "*** Signal 11: Backtracing from 0x7f0ae90da16d... done ***\n\n\
+             *** Program crashed: Bad pointer dereference at 0x0000000000000008 ***\n{end}"
+        );
+        assert_eq!(signal(&whole).as_deref(), Some("signal 11"));
+        assert_eq!(
+            signal("*** Signal  ***\nStack dump:\n").as_deref(),
+            Some("signal unknown")
+        );
+        assert_eq!(signal("error: Build failed."), None);
     }
 
     #[test]
