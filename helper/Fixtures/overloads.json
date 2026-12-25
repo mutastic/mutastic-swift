@@ -1,0 +1,322 @@
+{
+  "file" : "overloads.swift",
+  "functions" : [
+    {
+      "base" : "share",
+      "bodyOpen" : 198,
+      "effects" : [
+
+      ],
+      "inputs" : [
+        "bill",
+        "tip"
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "share(of:tip:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "of",
+          "name" : "bill",
+          "type" : "Int"
+        },
+        {
+          "hasDefault" : true,
+          "label" : "tip",
+          "name" : "tip",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int",
+      "returnsAt" : 201
+    },
+    {
+      "base" : "share",
+      "bodyOpen" : 262,
+      "effects" : [
+
+      ],
+      "inputs" : [
+        "bill",
+        "tip"
+      ],
+      "isHidden" : false,
+      "isPublic" : false,
+      "isStatic" : false,
+      "name" : "share(of:tip:)",
+      "parameters" : [
+        {
+          "hasDefault" : false,
+          "label" : "of",
+          "name" : "bill",
+          "type" : "[Int]"
+        },
+        {
+          "hasDefault" : true,
+          "label" : "tip",
+          "name" : "tip",
+          "type" : "Int"
+        }
+      ],
+      "returns" : "Int",
+      "returnsAt" : 265
+    }
+  ],
+  "inactive" : 0,
+  "schema" : 1,
+  "sites" : [
+    {
+      "arm" : {
+        "end" : 209,
+        "shape" : "statement",
+        "start" : 201
+      },
+      "caret" : {
+        "end" : 209,
+        "start" : 201
+      },
+      "column" : 3,
+      "end" : 209,
+      "line" : 5,
+      "operator" : "mutastic/return-value",
+      "original" : "bill / 2",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 211,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 151
+      },
+      "start" : 201
+    },
+    {
+      "arm" : {
+        "end" : 209,
+        "shape" : "statement",
+        "start" : 201
+      },
+      "caret" : {
+        "end" : 207,
+        "start" : 206
+      },
+      "column" : 8,
+      "end" : 209,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "bill / 2",
+      "replacement" : "bill % 2",
+      "scope" : {
+        "end" : 211,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 151
+      },
+      "start" : 201
+    },
+    {
+      "arm" : {
+        "end" : 209,
+        "shape" : "statement",
+        "start" : 201
+      },
+      "caret" : {
+        "end" : 207,
+        "start" : 206
+      },
+      "column" : 8,
+      "end" : 209,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "bill / 2",
+      "replacement" : "bill + 2",
+      "scope" : {
+        "end" : 211,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 151
+      },
+      "start" : 201
+    },
+    {
+      "arm" : {
+        "end" : 209,
+        "shape" : "statement",
+        "start" : 201
+      },
+      "caret" : {
+        "end" : 207,
+        "start" : 206
+      },
+      "column" : 8,
+      "end" : 209,
+      "line" : 5,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "bill / 2",
+      "replacement" : "bill - 2",
+      "scope" : {
+        "end" : 211,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 151
+      },
+      "start" : 201
+    },
+    {
+      "arm" : {
+        "end" : 209,
+        "shape" : "statement",
+        "start" : 201
+      },
+      "caret" : {
+        "end" : 207,
+        "start" : 206
+      },
+      "column" : 8,
+      "end" : 207,
+      "line" : 5,
+      "operator" : "mutastic/math",
+      "original" : "/",
+      "replacement" : "*",
+      "scope" : {
+        "end" : 211,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 151
+      },
+      "start" : 206
+    },
+    {
+      "arm" : {
+        "end" : 281,
+        "shape" : "statement",
+        "start" : 265
+      },
+      "caret" : {
+        "end" : 281,
+        "start" : 265
+      },
+      "column" : 3,
+      "end" : 281,
+      "line" : 9,
+      "operator" : "mutastic/return-value",
+      "original" : "bill.count - tip",
+      "replacement" : "0",
+      "scope" : {
+        "end" : 283,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 213
+      },
+      "start" : 265
+    },
+    {
+      "arm" : {
+        "end" : 281,
+        "shape" : "statement",
+        "start" : 265
+      },
+      "caret" : {
+        "end" : 277,
+        "start" : 276
+      },
+      "column" : 14,
+      "end" : 281,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "bill.count - tip",
+      "replacement" : "bill.count % tip",
+      "scope" : {
+        "end" : 283,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 213
+      },
+      "start" : 265
+    },
+    {
+      "arm" : {
+        "end" : 281,
+        "shape" : "statement",
+        "start" : 265
+      },
+      "caret" : {
+        "end" : 277,
+        "start" : 276
+      },
+      "column" : 14,
+      "end" : 281,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "bill.count - tip",
+      "replacement" : "bill.count * tip",
+      "scope" : {
+        "end" : 283,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 213
+      },
+      "start" : 265
+    },
+    {
+      "arm" : {
+        "end" : 281,
+        "shape" : "statement",
+        "start" : 265
+      },
+      "caret" : {
+        "end" : 277,
+        "start" : 276
+      },
+      "column" : 14,
+      "end" : 281,
+      "line" : 9,
+      "operator" : "mutastic/other-arithmetic",
+      "original" : "bill.count - tip",
+      "replacement" : "bill.count / tip",
+      "scope" : {
+        "end" : 283,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 213
+      },
+      "start" : 265
+    },
+    {
+      "arm" : {
+        "end" : 281,
+        "shape" : "statement",
+        "start" : 265
+      },
+      "caret" : {
+        "end" : 277,
+        "start" : 276
+      },
+      "column" : 14,
+      "end" : 277,
+      "line" : 9,
+      "operator" : "mutastic/math",
+      "original" : "-",
+      "replacement" : "+",
+      "scope" : {
+        "end" : 283,
+        "inlinable" : false,
+        "kind" : "function",
+        "name" : "share(of:tip:)",
+        "start" : 213
+      },
+      "start" : 276
+    }
+  ],
+  "unparsed" : 0
+}

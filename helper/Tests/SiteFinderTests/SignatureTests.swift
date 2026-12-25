@@ -35,6 +35,16 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(before.hasSuffix("-> Int {"))
 }
 
+@Test func overloadsThatDifferOnlyInATypeEachHaveASignature() throws {
+  let text = """
+    func half(of n: Int) -> Int { n / 2 }
+    func half(of all: [Int]) -> Int { all.count / 2 }
+    """
+  let found = sites(in: text, file: "F.swift").functions
+  #expect(found.map(\.name) == ["half(of:)", "half(of:)"])
+  #expect(found.map { $0.parameters.map(\.type) } == [["Int"], ["[Int]"]])
+}
+
 @Test func aVariadicParameterKeepsItsDots() throws {
   let found = signatures("func sum(_ all: Int..., from: Int) -> Int { from > 0 ? all.count : 0 }")
   let sum = try #require(found["sum(_:from:)"])
