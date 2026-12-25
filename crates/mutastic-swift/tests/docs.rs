@@ -1707,10 +1707,10 @@ fn first_cycle(dir: &Path, shown: &mut BTreeMap<String, String>) {
 }
 
 /// What a gate check that failed left in the package's work directory, for mutastic-swift#146: on
-/// Linux CI the first check once saw no test reach any mutant the cycle's run had seen reached, and
-/// it hasn't been seen to since. Whether the copy held the arms and the recording runtime, the
-/// build's age beside its sources', and what each test's coverage file recorded tell a stale build
-/// from a test left out of the coverage pass.
+/// Linux CI the first check now and then saw no test reach any mutant the cycle's run had seen
+/// reached. Whether the copy held the arms and the recording runtime, the test binary's and each
+/// object's age beside its sources', what each test's coverage file recorded, and what the tests
+/// record when run again tell a stale build from a recording that was lost.
 fn gate_state(package: &Path) -> String {
     let mut said = String::from("\nwhat the check left, for mutastic-swift#146:\n");
     for script in [
@@ -1720,6 +1720,10 @@ fn gate_state(package: &Path) -> String {
         "ls -la --full-time .build/mutastic/copy/Sources/Pricing .build/mutastic/copy/.build/debug",
         "for f in .build/mutastic/coverage/*.cov; do echo \"$f: $(head -c 300 \"$f\")\"; done",
         "ls -laR .build/mutastic/runs | head -40",
+        "stat -L -c '%y %s %n' .build/mutastic/copy/.build/debug/*.xctest",
+        "ls -la --full-time .build/mutastic/copy/.build/debug/Pricing.build",
+        "grep -a -c MUTASTIC_RECORD .build/mutastic/copy/.build/debug/*.xctest",
+        AGAIN,
     ] {
         let ran = Command::new("sh")
             .args(["-c", script])
@@ -1734,6 +1738,20 @@ fn gate_state(package: &Path) -> String {
     }
     said
 }
+
+/// The copy's tests run again as the coverage pass runs them, recording, after the check: how many
+/// each library started and what they recorded. Tests that start and record now ran a build that
+/// was fine, so the check's recording was lost; tests that start and record nothing ran a build
+/// whose arms aren't live.
+const AGAIN: &str = r#"again=$PWD/.build/mutastic/again; mkdir -p "$again"; cd .build/mutastic/copy
+for bundle in .build/debug/*.xctest; do
+  MUTASTIC_RECORD="$again/swift-testing.cov" "$bundle" --testing-library swift-testing \
+    --event-stream-output-path "$again/events.jsonl" --event-stream-version 0 >/dev/null 2>&1
+  echo "swift-testing: exit $?, $(grep -c testStarted "$again/events.jsonl") started"
+  MUTASTIC_RECORD="$again/xctest.cov" "$bundle" > "$again/xctest.txt" 2>&1
+  echo "xctest: exit $?, $(grep -c "Test Case .* started" "$again/xctest.txt") started"
+done
+for f in "$again"/*.cov; do echo "$f: $(head -c 300 "$f")"; done"#;
 
 /// `test-first-refactor.md`: a cycle for each new tier, then the refactor, before and after.
 fn refactor_cycles(dir: &Path, shown: &mut BTreeMap<String, String>) {
