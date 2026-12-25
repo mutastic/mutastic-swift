@@ -216,10 +216,12 @@ fn add_file(
         if !operators.contains(&operator) {
             continue;
         }
-        let signature = file
-            .functions
-            .iter()
-            .find(|signature| signature.name == site.scope.name);
+        // Overloads that differ only in a type have one name: the site's is the first whose body
+        // opens after its scope starts.
+        let scope = &site.scope;
+        let signature = file.functions.iter().find(|signature| {
+            signature.name == scope.name && (scope.span.start..).contains(&signature.body_open)
+        });
         let signature = signature.map(|signature| on_the_targets_actor(project, &path, signature));
         let function = function_for(found, project, &path, site, signature.as_ref());
         let occurrence = seen
@@ -1574,6 +1576,27 @@ mod tests {
             }
         }
         assert_eq!(kinds.len(), 3, "the fixtures have each kind: {kinds:?}");
+    }
+
+    /// Two overloads that differ only in a type have one name. Recorded in the first one's body,
+    /// the second's inputs left it two recorders, and a `return` between them that didn't build.
+    #[test]
+    fn overloads_of_one_name_are_each_recorded_in_their_own_body() {
+        let (project, file) = recorded("overloads.json");
+        let mut found = Crate::default();
+        add_file(&mut found, &project, &file, OPERATORS);
+        let bodies: Vec<&str> = found
+            .functions
+            .iter()
+            .map(|function| {
+                recorder(function).map_or("none", |recorder| {
+                    let rest = &found.files[0].text[recorder.at..];
+                    rest.lines().next().unwrap_or_default()
+                })
+            })
+            .collect();
+        // The getter that holds `half` has no inputs of its own to record.
+        assert_eq!(bodies, ["bill / 2", "bill.count - tip", "n / 2 }", "none"]);
     }
 
     #[test]

@@ -59,12 +59,13 @@ public struct Signature: Codable, Equatable, Sendable {
 }
 
 enum Signatures {
-  /// The signature of each function in `file` whose scope is one of `names`, in the order written.
-  static func of(_ file: SourceFileSyntax, names: Set<String>, source: Source) -> [Signature] {
-    guard !names.isEmpty else { return [] }
+  /// The signature of each function in `file` that starts at one of `starts`, in the order
+  /// written. Overloads that differ only in a type have one name, so a name doesn't tell them apart.
+  static func of(_ file: SourceFileSyntax, starts: Set<Int>, source: Source) -> [Signature] {
+    guard !starts.isEmpty else { return [] }
     let closed = ClosedTypes(viewMode: .sourceAccurate)
     closed.walk(file)
-    let finder = FunctionFinder(names: names, source: source, closed: closed.names)
+    let finder = FunctionFinder(starts: starts, source: source, closed: closed.names)
     finder.walk(file)
     return finder.found
   }
@@ -88,26 +89,23 @@ enum Signatures {
 }
 
 private final class FunctionFinder: SyntaxVisitor {
-  let names: Set<String>
+  let starts: Set<Int>
   let source: Source
   var found: [Signature] = []
-  var seen: Set<String> = []
   /// The types the file declares `private` or `fileprivate`, whose extensions a test can't reach.
   let closed: Set<String>
 
-  init(names: Set<String>, source: Source, closed: Set<String>) {
-    self.names = names
+  init(starts: Set<Int>, source: Source, closed: Set<String>) {
+    self.starts = starts
     self.source = source
     self.closed = closed
     super.init(viewMode: .sourceAccurate)
   }
 
   override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
-    let name = Scopes.name(of: node)
-    guard names.contains(name), !seen.contains(name), let body = node.body else {
+    guard starts.contains(source.span(node).start), let body = node.body else {
       return .visitChildren
     }
-    seen.insert(name)
     var returns = node.signature.returnClause?.type.trimmedDescription
     if let type = returns, ["Void", "()"].contains(type) { returns = nil }
     let modifiers = node.modifiers.map(\.name.text)
@@ -118,7 +116,7 @@ private final class FunctionFinder: SyntaxVisitor {
       } ?? []
     found.append(
       Signature(
-        name: name,
+        name: Scopes.name(of: node),
         base: node.name.text,
         parameters: Signatures.parameters(node.signature.parameterClause.parameters),
         returns: returns,
