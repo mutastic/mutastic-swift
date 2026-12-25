@@ -1042,10 +1042,10 @@ pub fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build>
     })
 }
 
-/// Does `work`, then sleeps into the next whole second, and a little past it. swift-driver takes a source written in
-/// the same second its last build ended in for one it has already compiled, and keeps the old
-/// object: a mutated file written straight after a build, as the next settle round or the next
-/// run writes it, was built without its arms, and its tests reached no mutant
+/// Does `work`, then sleeps into the next whole second, and a little past it. swift-driver takes a
+/// source written in the same second its last build ended in for one it has already compiled, and
+/// keeps the old object: a mutated file written straight after a build, as the next settle round
+/// or the next run writes it, was built without its arms, and its tests reached no mutant
 /// (mutastic-swift#146). The margin covers the coarse clock a file's time is taken from, which can
 /// lag the wall clock by a tick.
 fn into_the_next_second<T>(work: impl FnOnce() -> T) -> T {
