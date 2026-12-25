@@ -1024,15 +1024,15 @@ fn build_probing(
 /// [`into_the_next_second`]), so whatever is written in the copy after it is built by the next.
 pub fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
     let tmp = package::tools_tmp(package)?;
-    let output = into_the_next_second(|| {
+    into_the_next_second(|| {
         Command::new("swift")
             .env("TMPDIR", tmp)
             .args(["build", "--build-tests", "--package-path"])
             .arg(copy)
             .args(crate::build::args::words())
             .output()
-    })?;
-    Ok(settle::Build {
+    })
+    .map(|output| settle::Build {
         passed: output.status.success(),
         output: format!(
             "{}{}",
