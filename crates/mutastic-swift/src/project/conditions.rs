@@ -15,7 +15,7 @@ use std::process::Command;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::project::package::tools_tmp;
+use crate::project::package::ToolsTmp;
 
 /// What a target is built with that its `#if`s can ask for.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -102,8 +102,9 @@ pub struct Build<'a> {
 
 /// The conditions of each target of the package at `package`, by the target's name.
 pub fn read(package: &Path, build: Build<'_>) -> io::Result<BTreeMap<String, Conditions>> {
+    let tmp = ToolsTmp::of(package)?;
     let output = Command::new("swift")
-        .env("TMPDIR", tools_tmp(package)?)
+        .env("TMPDIR", tmp.path())
         .args(["package", "--package-path"])
         .arg(package)
         .arg("dump-package")

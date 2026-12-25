@@ -7,6 +7,8 @@ use std::process::Command;
 
 use serde_json::Value;
 
+use crate::scratch::Scratch;
+
 /// A target whose Swift sources are mutated: a library or an executable, not a test, a macro or a
 /// plugin, and Swift, not C.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,20 +23,44 @@ pub struct Target {
     pub depends_on: Vec<String>,
 }
 
-/// The temporary directory the Swift tools mutastic starts in the package at `package` are given:
-/// its `.build/mutastic/tmp`, which goes with the build. SwiftPM leaves a lock file and an empty
-/// directory in the temporary directory each time it runs, which add up over runs.
-pub fn tools_tmp(package: &Path) -> io::Result<std::path::PathBuf> {
-    let tmp = package.join(".build").join("mutastic").join("tmp");
-    std::fs::create_dir_all(&tmp)?;
-    Ok(std::path::absolute(&tmp).unwrap_or(tmp))
+/// The temporary directory the Swift tools mutastic starts are given: SwiftPM leaves a lock file and
+/// an empty directory in it each time it runs, which add up over runs.
+#[derive(Debug)]
+pub enum ToolsTmp {
+    /// The package's `.build/mutastic/tmp`, which goes with the build.
+    Kept(PathBuf),
+    /// One in the machine's temporary directory, which goes once the tool is done.
+    Apart(Scratch),
+}
+
+impl ToolsTmp {
+    /// The one for the tools started for the package at `package`: its own, or one apart when its
+    /// path has a character that isn't ASCII. SwiftPM asks the compiler about its target from the
+    /// temporary directory, and can't read the answer from one like that.
+    pub fn of(package: &Path) -> io::Result<Self> {
+        let tmp = package.join(".build").join("mutastic").join("tmp");
+        let tmp = std::path::absolute(&tmp).unwrap_or(tmp);
+        if !tmp.to_string_lossy().is_ascii() {
+            return Scratch::new("tools").map(Self::Apart);
+        }
+        std::fs::create_dir_all(&tmp)?;
+        Ok(Self::Kept(tmp))
+    }
+
+    pub fn path(&self) -> &Path {
+        match self {
+            Self::Kept(path) => path,
+            Self::Apart(scratch) => scratch.path(),
+        }
+    }
 }
 
 /// The package at `package`: its name, as its manifest gives it, its targets whose code is
 /// mutated, and how many test targets it has.
 pub fn read(package: &Path) -> io::Result<Described> {
+    let tmp = ToolsTmp::of(package)?;
     let output = Command::new("swift")
-        .env("TMPDIR", tools_tmp(package)?)
+        .env("TMPDIR", tmp.path())
         .args(["package", "--package-path"])
         .arg(package)
         .args(["describe", "--type", "json"])
@@ -180,6 +206,25 @@ mod tests {
                 depends_on: Vec::new(),
             }]
         );
+    }
+
+    #[test]
+    fn the_tools_have_the_packages_directory_unless_they_cant_read_its_path() {
+        let held = Scratch::new("tools-tmp").unwrap_or_else(|error| panic!("{error}"));
+        let of = |name: &str| {
+            ToolsTmp::of(&held.path().join(name)).unwrap_or_else(|error| panic!("{error}"))
+        };
+        let own = of("My App");
+        assert_eq!(own.path(), held.path().join("My App/.build/mutastic/tmp"));
+        assert!(own.path().is_dir());
+        let apart = of("Café");
+        let path = apart.path().to_path_buf();
+        assert!(
+            path.is_dir() && path.to_string_lossy().is_ascii(),
+            "{path:?}"
+        );
+        drop(apart);
+        assert!(!path.exists());
     }
 
     #[test]
