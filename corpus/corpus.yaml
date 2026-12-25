@@ -104,9 +104,9 @@ projects:
     nightly-mac: true
     shard: 8
     shapes: [server, mixed-tests, swift6-mode]
-    expect: known:A1
+    expect: score
     linux: {expect: score, build: 16, tests: 3}
-    note: "the direct Swift Testing run traps on macOS (A1)"
+    note: "on macOS the direct Swift Testing run used to trap (A1); it scores since 25 December 2026"
 
   - name: swift-subprocess
     git: https://github.com/swiftlang/swift-subprocess
