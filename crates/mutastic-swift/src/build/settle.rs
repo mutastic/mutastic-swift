@@ -103,6 +103,25 @@ pub struct Settled {
     pub rounds: usize,
 }
 
+/// How much a build is asked to print.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Saying {
+    /// What it prints of itself.
+    AsUsual,
+    /// Every step it takes, as the build before it failed and printed nothing.
+    AllItCan,
+}
+
+impl Saying {
+    /// The option that has `swift build` print that much.
+    pub fn option(self) -> Option<&'static str> {
+        match self {
+            Self::AsUsual => None,
+            Self::AllItCan => Some("--verbose"),
+        }
+    }
+}
+
 /// What a build did: whether it passed, and what the compiler printed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Build {
@@ -126,17 +145,18 @@ impl Build {
     }
 
     /// What `run` built. One that fails and prints nothing says nothing of the code, so it's run
-    /// once more, and if that prints nothing either, what it "printed" is how it ended: a signal,
-    /// where the system stopped it for want of memory, or its exit status.
+    /// once more, and told so, to print all it can. If that prints nothing either, what it
+    /// "printed" is how it ended: a signal, where the system stopped it for want of memory, or its
+    /// exit status.
     pub fn by<R>(mut run: R) -> io::Result<Self>
     where
-        R: FnMut() -> io::Result<std::process::Output>,
+        R: FnMut(Saying) -> io::Result<std::process::Output>,
     {
-        let first = Self::of(&run()?);
+        let first = Self::of(&run(Saying::AsUsual)?);
         if !first.silent() {
             return Ok(first);
         }
-        let output = run()?;
+        let output = run(Saying::AllItCan)?;
         let mut again = Self::of(&output);
         if again.silent() {
             again.output = format!(
@@ -604,23 +624,29 @@ mod tests {
 
     #[test]
     fn a_build_that_fails_and_prints_nothing_is_run_once_more() {
-        let mut runs = 0;
-        let built = Build::by(|| {
-            runs += 1;
-            if runs == 1 {
+        let mut runs = Vec::new();
+        let built = Build::by(|saying| {
+            runs.push(saying);
+            if saying == Saying::AsUsual {
                 ended(9, "\n")
             } else {
                 ended(0, "")
             }
         });
         assert!(built.unwrap().passed);
-        assert_eq!(runs, 2);
+        assert_eq!(runs, [Saying::AsUsual, Saying::AllItCan]);
+    }
+
+    #[test]
+    fn only_the_build_after_a_silent_one_is_asked_for_every_step() {
+        assert_eq!(Saying::AsUsual.option(), None);
+        assert_eq!(Saying::AllItCan.option(), Some("--verbose"));
     }
 
     #[test]
     fn a_build_that_prints_nothing_twice_says_how_it_ended() {
         let mut runs = 0;
-        let built = Build::by(|| {
+        let built = Build::by(|_| {
             runs += 1;
             ended(9, "")
         })
@@ -634,7 +660,7 @@ mod tests {
     #[test]
     fn a_build_that_says_why_the_second_time_is_read_by_that() {
         let mut runs = 0;
-        let built = Build::by(|| {
+        let built = Build::by(|_| {
             runs += 1;
             if runs == 1 {
                 ended(9, "")
@@ -649,7 +675,7 @@ mod tests {
     fn a_build_that_cannot_start_is_an_error_either_time() {
         for silent in [0, 1] {
             let mut builds = std::iter::repeat_with(|| ended(9, "")).take(silent);
-            let built = Build::by(|| {
+            let built = Build::by(|_| {
                 let missing = || Err(io::ErrorKind::NotFound.into());
                 builds.next().unwrap_or_else(missing)
             });
@@ -666,7 +692,7 @@ mod tests {
     fn a_build_that_passes_or_says_why_it_failed_is_run_once() {
         for (raw, printed) in [(0, ""), (1 << 8, "error: no such module\n")] {
             let mut runs = 0;
-            let built = Build::by(|| {
+            let built = Build::by(|_| {
                 runs += 1;
                 ended(raw, printed)
             })
