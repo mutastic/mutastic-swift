@@ -384,6 +384,82 @@ fn unchosen_failure(dir: &str, read: &Xcode, unchosen: &Unchosen) -> Failure {
 mod tests {
     use super::*;
 
+    fn fixture(name: &str) -> Project<Swift> {
+        let xcode = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode");
+        read(".", &xcode.join(name))
+            .unwrap_or_else(|| panic!("no project"))
+            .unwrap_or_else(|failure| panic!("{failure}"))
+    }
+
+    /// The files an Xcode project's target lists from outside it are named, and the rest are its
+    /// own, with the conditions they're built with.
+    #[test]
+    fn what_a_target_lists_from_outside_is_said() {
+        let mut project = fixture("outside/App");
+        let built = &project.ext.conditions["Kit"];
+        assert!(built.arguments.contains(&"-DDEBUG".to_owned()));
+        assert_eq!(project.roots, [PathBuf::from("Sources/Fee.swift")]);
+        let outside = |project: &mut Project<Swift>, files: &[&str]| {
+            if let Some(xcode) = &mut project.ext.xcode {
+                xcode.outside = files.iter().map(PathBuf::from).collect();
+            }
+        };
+        assert_eq!(
+            note(&project).as_deref(),
+            Some(
+                "note: ../Loose/Loose.swift is outside this directory, so no mutant is made there"
+            )
+        );
+        assert_eq!(
+            <Swift as mutastic_core::command::Commanding>::note(&project),
+            note(&project)
+        );
+        project.given = "App".to_owned();
+        outside(&mut project, &["../A.swift", "../B.swift"]);
+        assert_eq!(
+            note(&project).as_deref(),
+            Some("note: 2 files, ../A.swift for one, are outside App, so no mutant is made there")
+        );
+        outside(&mut project, &[]);
+        assert_eq!(note(&project), None);
+        project.ext.xcode = None;
+        assert_eq!(note(&project), None);
+    }
+
+    #[test]
+    fn the_files_outside_are_in_order_and_each_once() {
+        let target = |listed: &[&str]| xcode::pbxproj::Target {
+            id: String::new(),
+            name: "Kit".to_owned(),
+            module: "Kit".to_owned(),
+            kind: xcode::pbxproj::Kind::App,
+            platforms: std::collections::BTreeSet::new(),
+            deployment: BTreeMap::new(),
+            swift_version: None,
+            compilation_conditions: String::new(),
+            default_isolation: String::new(),
+            other_swift_flags: String::new(),
+            tests: None,
+            products: Vec::new(),
+            sources: xcode::pbxproj::Sources {
+                listed: listed.iter().map(PathBuf::from).collect(),
+                ..xcode::pbxproj::Sources::default()
+            },
+        };
+        let project = Path::new("/work/App/App.xcodeproj");
+        let (one, two) = (
+            target(&["../Shared/B.swift", "Own.swift", "../Shared/A.swift"]),
+            target(&["../Shared/B.swift"]),
+        );
+        assert_eq!(
+            outside(Path::new("/work/App"), &[(project, &one), (project, &two)]),
+            [
+                PathBuf::from("../Shared/A.swift"),
+                PathBuf::from("../Shared/B.swift")
+            ]
+        );
+    }
+
     #[test]
     fn a_file_outside_is_named_from_the_top() {
         let top = Path::new("/work/App");

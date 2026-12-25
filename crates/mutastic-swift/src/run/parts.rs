@@ -113,20 +113,18 @@ fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
         test_names,
         ..
     } = described;
-    let conditions = conditions::read(
-        &workspace,
-        conditions::Build {
-            platform: std::env::consts::OS,
-            compiler: Toolchain::here().major_and_minor().unwrap_or_default(),
-            words: args::words(),
-        },
-    )
-    .map_err(|error| Code::NoProject.with(format!("{error}.")))?;
+    let build = conditions::Build {
+        platform: std::env::consts::OS,
+        compiler: Toolchain::here().major_and_minor().unwrap_or_default(),
+        words: args::words(),
+    };
+    let conditions = conditions::read(&workspace, build)
+        .map_err(|error| Code::NoProject.with(format!("{error}.")));
     let roots = targets
         .iter()
         .flat_map(|target| target.sources.clone())
         .collect();
-    Ok(Project {
+    conditions.map(|conditions| Project {
         given: dir.to_owned(),
         target: workspace.join(".build"),
         workspace,
@@ -145,17 +143,8 @@ fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
 
 impl parts::SiteFinder<Swift> for Parts {
     fn find(&self, project: &Project<Swift>, operators: &[&str]) -> Crate<Swift> {
-        let mut command = Command::new(&self.synsites);
-        // The compiler that builds the project decides `#if compiler(>=…)`, not the one that
-        // built the site finder.
-        if let Some(version) = Toolchain::here().compiler_version() {
-            command.args(["--compiler-version", version]);
-        }
         let xcode = project.ext.xcode.as_ref();
-        let platform = xcode.map_or(Platform::MacOs, |xcode| xcode.platform);
-        if let Some(sdk) = conditions::sdk(platform) {
-            command.arg("--sdk").arg(sdk);
-        }
+        let mut command = self.finder(xcode.map_or(Platform::MacOs, |xcode| xcode.platform));
         let printed = crate::scratch::Scratch::new("conditions").ok();
         let printed = printed.as_ref().map(|printed| printed.path());
         for target in &project.ext.targets {
@@ -181,6 +170,25 @@ impl parts::SiteFinder<Swift> for Parts {
         }
         twins::mark(&mut found.mutants, DEFAULTS, STRONGER);
         found
+    }
+}
+
+impl Parts {
+    /// The site finder, told what's the same for every target on `platform`: the compiler that
+    /// builds the project, which decides `#if compiler(>=…)`, not the one that built the finder,
+    /// and the SDK, if there's one.
+    fn finder(&self, platform: Platform) -> Command {
+        let toolchain = Toolchain::here();
+        let version = toolchain.compiler_version().map(PathBuf::from);
+        let sdk = conditions::sdk(platform);
+        let mut command = Command::new(&self.synsites);
+        command.args(
+            [("--compiler-version", version), ("--sdk", sdk)]
+                .into_iter()
+                .filter_map(|(option, value)| Some([PathBuf::from(option), value?]))
+                .flatten(),
+        );
+        command
     }
 }
 
@@ -687,8 +695,7 @@ impl Parts {
         copy::forget_a_moved_build(&copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE])
-            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
-        manifest::keep_local_packages(&project.workspace, &copy)
+            .and_then(|_| manifest::keep_local_packages(&project.workspace, &copy))
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         for target in &project.ext.targets {
             copy::write(
@@ -699,8 +706,8 @@ impl Parts {
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         }
         let files = mutated(found, writes, &copy);
-        own_each(&copy, &files)?;
-        let probes = write_probes(project, found, &copy)
+        let probes = own_each(&copy, &files)
+            .and_then(|()| write_probes(project, found, &copy))
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         let started = Instant::now();
         let mut round = 0;
@@ -743,8 +750,8 @@ impl Parts {
 /// The Xcode project's build, when a package beside one is the project's own and not where its
 /// tests run: one with no tests (Kingfisher's), or for iOS and not macOS, which `swift build`
 /// can't build here (clean-architecture-swiftui's). With tests in both, a run says which to use.
-/// None when the package's build is the one, or a run was told which; and off a Mac, where there's
-/// no Xcode to use.
+/// None when the package's build is the one, or a run was told which.
+#[cfg(target_os = "macos")]
 fn beside_xcode(
     dir: &str,
     workspace: &Path,
@@ -752,7 +759,6 @@ fn beside_xcode(
     has_xcode: bool,
 ) -> Option<Result<Project<Swift>, Failure>> {
     if !has_xcode
-        || !cfg!(target_os = "macos")
         || crate::run::xcode::build_system().is_some()
         || !crate::run::xcode::has_tests(workspace)
     {
@@ -762,6 +768,17 @@ fn beside_xcode(
         return crate::run::xcode::read(dir, workspace);
     }
     Some(Err(crate::run::xcode::both(dir, workspace)))
+}
+
+/// None: off a Mac there's no Xcode to build with.
+#[cfg(not(target_os = "macos"))]
+fn beside_xcode(
+    _dir: &str,
+    _workspace: &Path,
+    _described: &package::Described,
+    _has_xcode: bool,
+) -> Option<Result<Project<Swift>, Failure>> {
+    None
 }
 
 /// Frameworks only Apple's platforms have, which `swift build` can't find on Linux, nor for macOS
@@ -787,11 +804,8 @@ const APPLE_ONLY: &[&str] = &[
 /// Xcode project to build it with when there's one; else what the settle said.
 fn stalled_build(project: &Project<Swift>, stalled: &settle::Stalled) -> Failure {
     let said = stalled.to_string();
-    let conditions = project.ext.conditions.values();
-    let framework = conditions.flat_map(|target| &target.frameworks).next();
-    if cfg!(target_os = "linux")
-        && let Some(message) = apple_only_binary(&said, framework.map(String::as_str))
-    {
+    #[cfg(target_os = "linux")]
+    if let Some(message) = apple_only_binary(&said, framework(project)) {
         return crate::run::xcode::Refusal::AppleOnly.with(message);
     }
     let missing = said
@@ -819,9 +833,18 @@ fn stalled_build(project: &Project<Swift>, stalled: &settle::Stalled) -> Failure
     ))
 }
 
+/// The first `.xcframework` a target of `project` uses.
+#[cfg(any(test, target_os = "linux"))]
+fn framework(project: &Project<Swift>) -> Option<&str> {
+    let conditions = project.ext.conditions.values();
+    let mut frameworks = conditions.flat_map(|target| &target.frameworks);
+    frameworks.next().map(String::as_str)
+}
+
 /// Why a build that `said` this can't work on Linux, when it's for a binary only Apple's platforms
 /// have: an `.xcframework` the build found no library in, as Swift 6.4 says, or else `framework`,
 /// one the package uses, as an older Swift says only that a type of it is missing.
+#[cfg(any(test, target_os = "linux"))]
 fn apple_only_binary(said: &str, framework: Option<&str>) -> Option<String> {
     let named = said
         .split_once("no library for this platform was found in '")
@@ -930,12 +953,10 @@ pub(crate) fn mutated(found: &Crate<Swift>, writes: Writes<'_>, copy: &Path) -> 
 
 /// Makes each of `files` the copy's own, before the build writes mutants into it: a source that's a
 /// link would take them to the project's own file.
-pub(crate) fn own_each(copy: &Path, files: &[Mutated]) -> Result<(), Failure> {
-    for file in files {
-        copy::own(copy, &file.path)
-            .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
-    }
-    Ok(())
+pub(crate) fn own_each(copy: &Path, files: &[Mutated]) -> std::io::Result<()> {
+    files
+        .iter()
+        .try_for_each(|file| copy::own(copy, &file.path))
 }
 
 /// The probe files written into the copy's test targets, one each: in each, a probe for every
@@ -1291,6 +1312,56 @@ pub(crate) fn outcome(report: std::io::Result<Report>, took: Duration) -> Outcom
     }
 }
 
+/// The pricing sample as a run has it, for the tests of what a build writes.
+#[cfg(test)]
+pub(crate) mod sample {
+    use super::*;
+    use crate::scratch::Scratch;
+
+    /// A copy of the package, read, and its mutants, as the site finder recorded them.
+    pub(crate) fn pricing() -> (Scratch, Project<Swift>, Crate<Swift>) {
+        let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let held = Scratch::new("pricing").unwrap_or_else(|error| panic!("{error}"));
+        let workspace = held.path().join("pricing");
+        copy::copy_package(&top.join("samples/pricing"), &workspace)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let json = std::fs::read_to_string(top.join("helper/Fixtures/pricing-sample.json"))
+            .unwrap_or_else(|error| panic!("{error}"));
+        let json = json
+            .replace("samples/pricing/", "")
+            .replace("samples\\/pricing\\/", "");
+        let file =
+            sites::read_file(&json.replace('\n', " ")).unwrap_or_else(|error| panic!("{error}"));
+        let target = |name: &str, path: &str, source: &str, depends_on: &[&str]| package::Target {
+            name: name.to_owned(),
+            path: PathBuf::from(path),
+            sources: vec![PathBuf::from(path).join(source)],
+            depends_on: depends_on.iter().map(|name| (*name).to_owned()).collect(),
+        };
+        let project = Project {
+            given: "pricing".to_owned(),
+            target: workspace.join(".build"),
+            workspace,
+            package: "pricing".to_owned(),
+            package_dir: PathBuf::new(),
+            roots: Vec::new(),
+            ext: Package {
+                targets: vec![target("Pricing", "Sources/Pricing", "Pricing.swift", &[])],
+                tests: vec![target(
+                    "PricingTests",
+                    "Tests/PricingTests",
+                    "PricingTests.swift",
+                    &["Pricing"],
+                )],
+                ..Package::default()
+            },
+        };
+        let mut found = Crate::default();
+        add_file(&mut found, &project, &file, OPERATORS);
+        (held, project, found)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1309,6 +1380,11 @@ mod tests {
                 Some("Ffi"),
             ),
             ("cannot find type 'RustBuffer' in scope", None, None),
+            (
+                "no library for this platform was found in ''",
+                Some("Other"),
+                Some("Other"),
+            ),
         ] {
             let message = apple_only_binary(said, framework);
             let expected = named.map(|named| format!("the package uses {named}, an .xcframework,"));
@@ -1673,5 +1749,183 @@ mod tests {
         let skipped = outcome(Ok(disabled), Duration::ZERO);
         assert_eq!((skipped.started, skipped.skipped), (0, 1));
         assert!(!skipped.said_nothing());
+    }
+
+    /// The finder's told the compiler, the SDK where there's one, and each target's conditions
+    /// before its files; what it prints is what's found.
+    #[cfg(unix)]
+    #[test]
+    fn the_site_finder_is_told_what_decides_an_if() {
+        let (held, mut project, _) = sample::pricing();
+        let finder = held.path().join("finder");
+        let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../helper/Fixtures");
+        let script = format!(
+            "#!/bin/sh\nprintf '%s\\n' \"$@\" > '{0}'\ntr '\\n' ' ' < '{1}' | sed 's#samples/pricing/##'\n",
+            held.path().join("told").display(),
+            sample.join("pricing-sample.json").display(),
+        );
+        std::fs::write(&finder, script).unwrap_or_else(|error| panic!("{error}"));
+        let executable = std::process::Command::new("chmod")
+            .arg("+x")
+            .arg(&finder)
+            .status();
+        assert!(executable.is_ok_and(|status| status.success()));
+        let conditions = conditions::Conditions {
+            modules: vec!["Kit".to_owned()],
+            ..conditions::Conditions::default()
+        };
+        project
+            .ext
+            .conditions
+            .insert("Pricing".to_owned(), conditions);
+        let parts = Parts {
+            synsites: finder,
+            ..Parts::default()
+        };
+        let found = parts::SiteFinder::find(&parts, &project, OPERATORS);
+        assert!(!found.mutants.is_empty());
+        let told = std::fs::read_to_string(held.path().join("told"))
+            .unwrap_or_else(|error| panic!("{error}"));
+        let told: Vec<&str> = told.lines().collect();
+        let version = Toolchain::here();
+        let version = version.compiler_version().unwrap_or_default();
+        assert_eq!(told[..2], ["--compiler-version", version]);
+        assert_eq!(
+            told.contains(&"--sdk"),
+            conditions::sdk(Platform::MacOs).is_some()
+        );
+        assert_eq!(
+            told[told.len() - 3..],
+            ["--can-import", "Kit", "Sources/Pricing/Pricing.swift"]
+        );
+    }
+
+    /// A function that doesn't say its actor is on the main one when its target's are, but for an
+    /// actor's own.
+    #[test]
+    fn a_function_is_on_its_targets_actor_unless_it_says() {
+        let (_, file) = pricing();
+        let (_held, mut project, _) = sample::pricing();
+        let path = Path::new("Sources/Pricing/Pricing.swift");
+        let mut signature = file.functions[0].clone();
+        let on = |project: &Project<Swift>, signature: &sites::Signature| {
+            on_the_targets_actor(project, path, signature).isolation
+        };
+        assert_eq!(on(&project, &signature), sites::Isolation::Unsaid);
+        for on_main_actor in [false, true] {
+            let conditions = conditions::Conditions {
+                on_main_actor,
+                ..conditions::Conditions::default()
+            };
+            project
+                .ext
+                .conditions
+                .insert("Pricing".to_owned(), conditions);
+            let expected = if on_main_actor {
+                sites::Isolation::MainActor
+            } else {
+                sites::Isolation::Unsaid
+            };
+            assert_eq!(on(&project, &signature), expected);
+        }
+        signature.isolation = sites::Isolation::None;
+        assert_eq!(on(&project, &signature), sites::Isolation::None);
+        signature.isolation = sites::Isolation::Unsaid;
+        if let Some(owner) = &mut signature.owner {
+            owner.kind = "actor".to_owned();
+        }
+        assert_eq!(on(&project, &signature), sites::Isolation::Unsaid);
+    }
+
+    /// What a build can't write, it says, and nothing is written outside the copy.
+    #[test]
+    fn a_build_writes_only_in_its_copy() {
+        let (held, project, found) = sample::pricing();
+        let build = |project: &Project<Swift>| {
+            let built = parts::Build::build(
+                &Parts::default(),
+                project,
+                &found,
+                &BTreeSet::new(),
+                &|_| {},
+            );
+            built.err().map(|failure| failure.to_string())
+        };
+        let mut gone = project.clone();
+        gone.workspace = held.path().join("gone");
+        assert!(build(&gone).is_some());
+        let refused = "isn't in mutastic's copy";
+        let mut runtime_outside = project.clone();
+        runtime_outside.ext.targets[0].path = PathBuf::from("../Runtime");
+        assert!(build(&runtime_outside).is_some_and(|said| said.contains(refused)));
+        let mut probes_outside = project.clone();
+        probes_outside.ext.tests[0].path = PathBuf::from("../Probes");
+        assert!(build(&probes_outside).is_some_and(|said| said.contains(refused)));
+
+        let copy = project.copy_dir();
+        let probed = write_probes(&project, &found, &copy).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(probed.len(), 1);
+        assert_eq!(
+            probed[0].shown,
+            format!("Tests/PricingTests/{}", probe::FILE)
+        );
+        assert!(probed[0].path.is_file() && probed[0].original.is_none());
+        let outside = Mutated {
+            path: copy.join("../A.swift"),
+            source: String::new(),
+            sites: Vec::new(),
+            recorders: Vec::new(),
+        };
+        assert!(own_each(&copy, &[]).is_ok());
+        assert!(own_each(&copy, &[outside]).is_err());
+        std::fs::remove_dir_all(project.target.clone()).unwrap_or_else(|e| panic!("{e}"));
+        std::fs::write(&project.target, "").unwrap_or_else(|e| panic!("{e}"));
+        assert!(build_copy(&copy, &project.workspace).is_err());
+    }
+
+    /// With an Xcode project beside the package, the package's own tests say which builds it.
+    #[test]
+    fn an_xcode_project_is_used_on_a_mac_when_the_package_has_no_tests() {
+        let xcode = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode/hosted");
+        let described = |tests: usize| package::Described {
+            name: "Hosted".to_owned(),
+            targets: Vec::new(),
+            tests,
+            test_targets: Vec::new(),
+            test_names: Vec::new(),
+            platforms: Vec::new(),
+        };
+        let chosen = |tests, has_xcode| {
+            beside_xcode("hosted", &xcode, &described(tests), has_xcode)
+                .map(|chosen| chosen.is_ok())
+        };
+        let on_a_mac = |chosen: bool| cfg!(target_os = "macos").then_some(chosen);
+        assert_eq!(chosen(0, true), on_a_mac(true));
+        assert_eq!(chosen(1, true), on_a_mac(false));
+        assert_eq!(chosen(0, false), None);
+    }
+
+    /// On Linux a build that can't work for a framework of Apple's names it; elsewhere it's one
+    /// that failed.
+    #[test]
+    fn a_framework_only_apple_has_is_why_a_build_stalled_on_linux() {
+        let (_held, mut project, _) = sample::pricing();
+        assert_eq!(framework(&project), None);
+        let conditions = conditions::Conditions {
+            frameworks: vec!["Ffi".to_owned()],
+            ..conditions::Conditions::default()
+        };
+        project
+            .ext
+            .conditions
+            .insert("Pricing".to_owned(), conditions);
+        assert_eq!(framework(&project), Some("Ffi"));
+        let stalled = settle::Stalled::NoError("cannot find type 'RustBuffer'".to_owned());
+        let said = stalled_build(&project, &stalled).to_string();
+        assert_eq!(
+            said.contains("the package uses Ffi, an .xcframework"),
+            cfg!(target_os = "linux"),
+            "{said}"
+        );
     }
 }

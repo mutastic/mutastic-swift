@@ -44,13 +44,13 @@ pub fn build(
 ) -> Result<Built<Artifact>, Failure> {
     let copy = project.copy_dir();
     copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE])
-        .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
-    crate::project::xcode::outside::name_whole(&project.workspace, &copy)
+        .and_then(|_| crate::project::xcode::outside::name_whole(&project.workspace, &copy))
         .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
     let mut files = mutated(found, writes, &copy);
     with_runtime(project, found, &copy, &mut files)?;
-    crate::run::parts::own_each(&copy, &files)?;
-    let probes = with_probes(project, found, xcode, &copy)?;
+    let probes = crate::run::parts::own_each(&copy, &files)
+        .map_err(|error| mutastic_core::failure::disk(error.to_string()))
+        .and_then(|()| with_probes(project, found, xcode, &copy))?;
     let destination = destination(xcode.platform)?;
     let build = xcodebuild::Build {
         // Named from the copy, where xcodebuild runs.
@@ -725,5 +725,52 @@ mod tests {
         launched_in(Duration::from_secs(400));
         assert_eq!(allowance(), Duration::from_secs(300));
         LAUNCH.store(0, Ordering::Relaxed);
+    }
+
+    fn xcode() -> XcodeRun {
+        XcodeRun {
+            opened: PathBuf::from("Pricing.xcodeproj"),
+            scheme: "Pricing".to_owned(),
+            platform: Platform::MacOs,
+            modules: Vec::new(),
+            outside: Vec::new(),
+        }
+    }
+
+    /// The probes go after the test target's first file, in the copy; when that file isn't in the
+    /// project, or its package is gone, the build says so before Xcode is asked for one.
+    #[test]
+    fn a_build_writes_only_in_its_copy() {
+        let (held, project, found) = crate::run::parts::sample::pricing();
+        let none = std::collections::BTreeSet::new();
+        let build = |project: &Project<Swift>| {
+            let writes = crate::run::parts::Writes {
+                live: &none,
+                recorders: &none,
+            };
+            let built = build(project, &found, writes, &|_| {}, &xcode());
+            built.err().map(|failure| failure.to_string())
+        };
+        let mut gone = project.clone();
+        gone.workspace = held.path().join("gone");
+        assert!(build(&gone).is_some());
+        std::fs::write(held.path().join("T.swift"), "").unwrap_or_else(|e| panic!("{e}"));
+        let mut outside = project.clone();
+        outside.ext.tests[0].sources = vec![PathBuf::from("../T.swift")];
+        assert!(build(&outside).is_some_and(|said| said.contains("isn't in mutastic's copy")));
+
+        let copy = project.copy_dir();
+        let probed = with_probes(&project, &found, &xcode(), &copy)
+            .unwrap_or_else(|failure| panic!("{failure}"));
+        let first = "Tests/PricingTests/PricingTests.swift";
+        let read = |directory: &Path| {
+            std::fs::read_to_string(directory.join(first)).unwrap_or_else(|e| panic!("{e}"))
+        };
+        let tests = read(&project.workspace);
+        assert_eq!(probed.len(), 1);
+        assert_eq!(probed[0].shown, first);
+        assert_eq!(probed[0].original.as_deref(), Some(tests.as_str()));
+        let written = read(&copy);
+        assert!(written.starts_with(&tests) && written.contains(PROBES_MARK));
     }
 }

@@ -102,5 +102,21 @@ mod tests {
                 PathBuf::from("apps/Tools/Tools.xcodeproj"),
             ]
         );
+        let located: Vec<(String, PathBuf)> = [
+            ("group:Shop.xcodeproj", "apps/Shop.xcodeproj"),
+            (
+                "group:Cart/Cart.xcodeproj",
+                "apps/Modules/Cart/Cart.xcodeproj",
+            ),
+            ("group:README.md", "apps/Modules/README.md"),
+            (
+                "container:Tools/Tools.xcodeproj",
+                "apps/Tools/Tools.xcodeproj",
+            ),
+        ]
+        .map(|(written, path)| (written.to_owned(), PathBuf::from(path)))
+        .into();
+        assert_eq!(locations(Path::new("apps"), text), Ok(located));
+        assert!(locations(Path::new("apps"), "no XML").is_err());
     }
 }

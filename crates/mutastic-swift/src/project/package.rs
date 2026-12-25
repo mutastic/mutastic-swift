@@ -184,6 +184,15 @@ fn swift_targets(described: &Value, wanted: impl Fn(&str) -> bool) -> Vec<Target
 mod tests {
     use super::*;
 
+    /// Where the tools' own files would go, `.build` here, is a file.
+    #[test]
+    fn a_package_the_tools_cant_write_beside_isnt_read() {
+        let held = Scratch::new("no-build").unwrap_or_else(|e| panic!("{e}"));
+        std::fs::write(held.path().join(".build"), "").unwrap_or_else(|e| panic!("{e}"));
+        assert!(ToolsTmp::of(held.path()).is_err());
+        assert!(read(held.path()).is_err());
+    }
+
     #[test]
     fn only_swift_libraries_and_executables_are_mutated() {
         let described: Value = serde_json::from_str(

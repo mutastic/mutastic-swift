@@ -58,7 +58,8 @@ impl Probed {
             .filter(|line| line.contains(" error:"))
             .filter_map(|line| {
                 let (_, after) = line.split_once(&format!("{}:", self.shown))?;
-                after.split(':').next()?.parse().ok()
+                let (at, _) = after.split_once(':')?;
+                at.parse().ok()
             })
             .collect()
     }
@@ -89,7 +90,6 @@ fn without(text: &str, lines: &[usize]) -> Option<String> {
     for line in lines {
         let at = line.checked_sub(1)?;
         let first = (at.saturating_sub(LINES - 1)..=at)
-            .rev()
             .find(|start| all.get(*start).is_some_and(|line| starts_a_probe(line)))?;
         for each in dropped.iter_mut().skip(first).take(LINES) {
             *each = true;
@@ -231,6 +231,15 @@ mod tests {
         };
         let call = Call::of(&signature).unwrap_or_else(|| panic!("no call"));
         assert!(call.probed());
+        assert_eq!(call.marks(), "@Test");
+        let on_main_actor = Signature {
+            isolation: Isolation::MainActor,
+            ..signature.clone()
+        };
+        assert_eq!(
+            Call::of(&on_main_actor).map(|call| call.marks()),
+            Some("@MainActor @Test")
+        );
         let source = source(&["Pricing".to_owned()], &[(7, call)]);
         assert!(source.contains("@testable import Pricing\n"), "{source}");
         assert!(
@@ -284,6 +293,64 @@ mod tests {
     }
 
     #[test]
+    fn a_line_in_no_probe_is_no_probes_error() {
+        let text = format!("mine\n@Test func {NAME}1() throws {{\n  1\n}}\nmine too\n");
+        assert_eq!(
+            without(&text, &[4]),
+            Some("mine\nmine too\n".to_owned()),
+            "the probe's last"
+        );
+        for line in [0, 1, 5, 9] {
+            assert_eq!(without(&text, &[line]), None, "{line}");
+        }
+    }
+
+    /// A build that passes, or fails for something else, is the answer as it is; one that can't be
+    /// made, and a file that can't be written, are errors.
+    #[test]
+    fn only_a_failed_probe_has_another_build() {
+        let held = crate::scratch::Scratch::new("probed").unwrap_or_else(|e| panic!("{e}"));
+        let at = |name: &str, original: Option<&str>| Probed {
+            path: held.path().join(name),
+            original: original.map(str::to_owned),
+            shown: name.to_owned(),
+        };
+        let own = at("P.swift", None);
+        let write = || fs::write(&own.path, "mine\n").unwrap_or_else(|e| panic!("{e}"));
+        let run = |probed: &[Probed], passed: bool, output: &str| {
+            let mut builds = 0;
+            let built = build(probed, || {
+                builds += 1;
+                Ok(Build {
+                    passed,
+                    output: output.to_owned(),
+                })
+            });
+            (built.map(|built| built.passed).ok(), builds)
+        };
+        write();
+        let error = "/c/P.swift:1:1: error: no";
+        let probed = [own.clone()];
+        assert_eq!(run(&probed, true, error), (Some(true), 1));
+        assert_eq!(
+            run(&probed, false, "/c/A.swift:1:1: error: no"),
+            (Some(false), 1)
+        );
+        assert!(own.path.exists());
+        assert!(own.drop_all().is_ok() && !own.path.exists());
+        assert!(own.drop_all().is_ok());
+        // Its probes can't be read to drop the one that failed.
+        assert_eq!(run(&probed, false, error), (None, 1));
+        assert!(build(&probed, || Err(io::Error::other("no swift"))).is_err());
+        // A directory is where the second file was, which only the last build puts back.
+        fs::create_dir(held.path().join("D.swift")).unwrap_or_else(|e| panic!("{e}"));
+        let text = format!("@Test func {NAME}1() throws {{\n  1\n}}\n").repeat(3);
+        fs::write(&own.path, text).unwrap_or_else(|e| panic!("{e}"));
+        let both = [own.clone(), at("D.swift", Some(""))];
+        assert_eq!(run(&both, false, error), (None, 2));
+    }
+
+    #[test]
     fn a_probed_files_errors_are_its_own_lines() {
         let probed = Probed {
             path: PathBuf::from("copy/Tests/KingfisherTests/A.swift"),
@@ -300,5 +367,12 @@ mod tests {
         let anothers = "/work/copy/Sources/Image/GraphicsContext.swift:12:3: error: cannot find \
                         'x' in scope";
         assert_eq!(probed.errors(anothers), Vec::<usize>::new());
+        for not_an_error_of_a_line in [
+            "/work/copy/Tests/KingfisherTests/A.swift:812:43: warning: unused",
+            "/work/copy error: see Tests/KingfisherTests/A.swift:812",
+            "/work/copy error: Tests/KingfisherTests/A.swift: no such file: A",
+        ] {
+            assert_eq!(probed.errors(not_an_error_of_a_line), Vec::<usize>::new());
+        }
     }
 }

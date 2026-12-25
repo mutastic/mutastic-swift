@@ -268,7 +268,8 @@ mod tests {
         let source = "import Testing\n\n@Test func bigOrders() { #expect(1 == 1) }\n\n\
                       @MainActor @Test func onScreen() { #expect(1 == 1) }\n\n\
                       final class T: XCTestCase {\n  func testSmall() { XCTAssertEqual(1, 1) }\n  \
-                      func helper() {}\n}\n";
+                      func helper() {}\n}\n\n\n\n@available(macOS 14, *)\nfunc newer() {}\n\n\n\n\
+                      // Not a @Test.\nfunc old() {}\n";
         let tests = <Swift as TestCode>::tests(source);
         let names: Vec<&str> = tests.keys().map(String::as_str).collect();
         assert_eq!(names, ["bigOrders", "onScreen", "testSmall"]);

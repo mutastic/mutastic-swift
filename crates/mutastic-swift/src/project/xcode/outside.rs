@@ -4,6 +4,7 @@
 //! it is: it's built from there, as it is, and only the copy has mutants.
 
 use std::collections::BTreeMap;
+use std::ffi::OsStr;
 use std::path::{Component, Path};
 use std::{fs, io};
 
@@ -32,34 +33,29 @@ pub fn name_whole(workspace: &Path, copy: &Path) -> io::Result<()> {
 }
 
 fn each(from: &Path, to: &Path, top: &Path) -> io::Result<()> {
-    for entry in fs::read_dir(to)? {
-        let entry = entry?;
-        let name = entry.file_name();
-        let path = entry.path();
-        if !entry.file_type()?.is_dir() || name.to_string_lossy().starts_with('.') {
-            continue;
-        }
-        let place = Place {
-            directory: &normal(from),
-            top,
-        };
-        let changed = match path.extension().and_then(|extension| extension.to_str()) {
-            Some("xcodeproj") => Some((path.join("project.pbxproj"), project as Change)),
-            Some("xcworkspace") => Some((path.join("contents.xcworkspacedata"), listed as Change)),
-            _ => None,
-        };
-        let Some((file, change)) = changed else {
-            each(&from.join(&name), &path, top)?;
-            continue;
-        };
-        if let Some(text) = fs::read_to_string(&file)
-            .ok()
-            .and_then(|text| change(&text, &place))
-        {
-            crate::project::copy::write(to, &file, &text)?;
-        }
+    fs::read_dir(to)?
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .filter(|entry| !entry.file_name().to_string_lossy().starts_with('.'))
+        .try_for_each(|entry| in_directory(from, &entry.file_name(), &entry.path(), top))
+}
+
+/// The directory `name` of `from`, whose copy is at `path`: a project, a workspace, or one that
+/// may hold them.
+fn in_directory(from: &Path, name: &OsStr, path: &Path, top: &Path) -> io::Result<()> {
+    let (file, change) = match path.extension().and_then(OsStr::to_str) {
+        Some("xcodeproj") => (path.join("project.pbxproj"), project as Change),
+        Some("xcworkspace") => (path.join("contents.xcworkspacedata"), listed as Change),
+        _ => return each(&from.join(name), path, top),
+    };
+    let directory = &normal(from);
+    let changed = fs::read_to_string(&file)
+        .ok()
+        .and_then(|text| change(&text, &Place { directory, top }));
+    match changed {
+        Some(text) => crate::project::copy::write(path, &file, &text),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 /// What a file says with whole paths; none when it needs none, or isn't what Xcode writes.
@@ -107,14 +103,15 @@ fn object_whole(
         }
         _ => {
             // One in a group is found through its group's path, unless its own leaves it.
-            let own = Path::new(object.str("path")?);
+            let written = object.str("path")?;
+            let own = Path::new(written);
             let leaves = own.components().any(|part| part == Component::ParentDir);
             let path = reading.path_of(id).filter(|_| leaves)?;
             let (path, tree) = match place.outside(&path) {
                 Some(whole) => (whole, "<absolute>"),
                 None => (normal(&path).to_string_lossy().into_owned(), "SOURCE_ROOT"),
             };
-            if path == object.str("path")? && Some(tree) == object.str("sourceTree") {
+            if path == written && Some(tree) == object.str("sourceTree") {
                 return None;
             }
             entries.insert("path".to_owned(), Value::String(path));
@@ -228,10 +225,87 @@ mod tests {
             ]
         );
         assert_eq!(whole.matches("&lt;absolute&gt;").count(), 1, "{whole}");
-        assert_eq!(
-            project("{ rootObject = P; objects = { P = {}; }; }", &place()),
-            None
+    }
+
+    /// One that isn't what Xcode writes, or names nothing outside, is left as it is.
+    #[test]
+    fn a_project_that_needs_no_whole_path_is_as_it_was() {
+        for text in [
+            "{",
+            "{ rootObject = P; }",
+            "{ rootObject = P; objects = P; }",
+            "{ objects = { P = {}; }; }",
+            "{ rootObject = Q; objects = { P = {}; }; }",
+            "{ rootObject = P; objects = { P = {}; }; }",
+        ] {
+            assert_eq!(project(text, &place()), None, "{text}");
+        }
+        for object in [
+            "x",
+            "{ isa = XCLocalSwiftPackageReference; }",
+            "{ isa = XCBuildConfiguration; }",
+            "{ isa = XCBuildConfiguration; buildSettings = x; }",
+            "{ isa = XCBuildConfiguration; buildSettings = { A = ../B; }; }",
+            "{ isa = PBXFileReference; }",
+            "{ isa = PBXFileReference; path = \"../B.swift\"; sourceTree = SOURCE_ROOT; }",
+        ] {
+            let text = format!(
+                "{{ rootObject = P; objects = {{ P = {{ isa = PBXProject; mainGroup = G; }}; \
+                 G = {{ isa = PBXGroup; children = (A); sourceTree = \"<group>\"; }}; \
+                 A = {object}; }}; }}"
+            );
+            assert_eq!(project(&text, &place()), None, "{object}");
+        }
+        // The same place by another path, which is put as the others are.
+        let text = "{ rootObject = P; objects = { P = { isa = PBXProject; mainGroup = G; }; \
+                    G = { isa = PBXGroup; children = (A); sourceTree = \"<group>\"; }; \
+                    A = { isa = PBXFileReference; path = \"x/../../B.swift\"; \
+                    sourceTree = SOURCE_ROOT; }; }; }";
+        let whole = project(text, &place()).unwrap_or_default();
+        assert!(whole.contains("<string>../B.swift</string>"), "{whole}");
+    }
+
+    /// Projects and workspaces at any depth of the copy are read, but for hidden directories, and
+    /// each path is from where its own is.
+    #[test]
+    fn every_project_and_workspace_in_the_copy_is_named_whole() {
+        let held = crate::scratch::Scratch::new("whole").unwrap_or_else(|e| panic!("{e}"));
+        let (from, copy) = (held.path().join("App"), held.path().join("App/.build/copy"));
+        let project = "{ rootObject = P; objects = { P = { isa = PBXProject; mainGroup = G; }; \
+                       G = { isa = PBXGroup; children = (); sourceTree = \"<group>\"; }; \
+                       L = { isa = XCLocalSwiftPackageReference; relativePath = ../../Kit; }; }; }";
+        let workspace = "<Workspace><FileRef location = \"group:../K.xcodeproj\"/></Workspace>";
+        let hidden = "<Workspace><FileRef location = \"group:../../K.xcodeproj\"/></Workspace>";
+        let files = [
+            ("ios/A.xcodeproj/project.pbxproj", project),
+            ("B.xcworkspace/contents.xcworkspacedata", workspace),
+            (".hidden/C.xcworkspace/contents.xcworkspacedata", hidden),
+            ("D.xcworkspace/other", workspace),
+        ];
+        assert!(name_whole(&from, &copy).is_err());
+        for (file, text) in files {
+            let path = copy.join(file);
+            let directory = path.parent().unwrap_or(&copy);
+            fs::create_dir_all(directory).unwrap_or_else(|e| panic!("{e}"));
+            fs::write(&path, text).unwrap_or_else(|e| panic!("{e}"));
+        }
+        fs::write(copy.join("E.xcodeproj"), project).unwrap_or_else(|e| panic!("{e}"));
+        name_whole(&from, &copy).unwrap_or_else(|e| panic!("{e}"));
+        let now = |at: usize| {
+            fs::read_to_string(copy.join(files[at].0)).unwrap_or_else(|e| panic!("{e}"))
+        };
+        let outside = normal(held.path()).to_string_lossy().into_owned();
+        assert!(
+            now(0).contains(&format!("<string>{outside}/Kit</string>")),
+            "{}",
+            now(0)
         );
+        assert!(
+            now(1).contains(&format!("\"absolute:{outside}/K.xcodeproj\"")),
+            "{}",
+            now(1)
+        );
+        assert_eq!((now(2).as_str(), now(3).as_str()), (hidden, workspace));
     }
 
     #[test]
@@ -245,5 +319,8 @@ mod tests {
             "{whole}"
         );
         assert!(whole.contains("\"group:../In\"") && whole.contains("\"group:In.xcodeproj\""));
+        let inside = r#"<Workspace><FileRef location = "group:In.xcodeproj"/></Workspace>"#;
+        assert_eq!(listed(inside, &place()), None);
+        assert_eq!(listed("no XML", &place()), None);
     }
 }

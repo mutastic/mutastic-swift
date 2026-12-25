@@ -21,25 +21,31 @@ const HAS_TRAITS: (u32, u32) = (6, 1);
 /// `package`, whose copy it is: `Package.swift`, and each `Package@swift-….swift`.
 pub fn keep_local_packages(package: &Path, copy: &Path) -> io::Result<()> {
     let from = fs::canonicalize(package)?;
-    for entry in fs::read_dir(copy)? {
-        let entry = entry?;
-        let name = entry.file_name();
+    fs::read_dir(copy)?
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| is_manifest(path))
+        .try_for_each(|path| {
+            let manifest = fs::read_to_string(&path)?;
+            match with_local_packages(&manifest, &from.to_string_lossy()) {
+                Some(kept) => crate::project::copy::write(copy, &path, &kept),
+                None => Ok(()),
+            }
+        })
+}
+
+/// Whether `path` is a manifest: `Package.swift`, or `Package@swift-6.0.swift`.
+fn is_manifest(path: &Path) -> bool {
+    path.file_name().is_some_and(|name| {
         let name = name.to_string_lossy();
-        if !name.starts_with("Package") || !name.ends_with(".swift") {
-            continue;
-        }
-        let manifest = fs::read_to_string(entry.path())?;
-        if let Some(kept) = with_local_packages(&manifest, &from.to_string_lossy()) {
-            crate::project::copy::write(copy, &entry.path(), &kept)?;
-        }
-    }
-    Ok(())
+        name.starts_with("Package") && name.ends_with(".swift")
+    })
 }
 
 /// `manifest`, with its local packages outside the package named from `from`; none when it has no
 /// dependency by path, or is for tools too old to say what its dependencies are.
 fn with_local_packages(manifest: &str, from: &str) -> Option<String> {
-    let tools = tools_version(manifest)?;
+    let tools = tools_version(manifest);
     // The package is `package` in every manifest SwiftPM makes; under another name it isn't found.
     let named = manifest.contains("let package") || manifest.contains("var package");
     let by_path = manifest.contains(".package(") && manifest.contains("path:");
@@ -75,15 +81,16 @@ package.dependencies = package.dependencies.map {{ dependency in
     ))
 }
 
-/// The tools version a manifest's first line names, `// swift-tools-version:5.9`.
-fn tools_version(manifest: &str) -> Option<(u32, u32)> {
-    let (_, version) = manifest.split_once("swift-tools-version:")?;
+/// The tools version a manifest's first line names, `// swift-tools-version:5.9`; 0.0 for none,
+/// older than any.
+fn tools_version(manifest: &str) -> (u32, u32) {
+    let version = manifest
+        .split_once("swift-tools-version:")
+        .map_or("", |(_, version)| version.trim_start());
     let mut numbers = version
-        .trim_start()
         .split(|c: char| !c.is_ascii_digit())
-        .map(str::parse);
-    let major = numbers.next()?.ok()?;
-    Some((major, numbers.next().and_then(Result::ok).unwrap_or(0)))
+        .map(|number| number.parse().unwrap_or(0));
+    (numbers.next().unwrap_or(0), numbers.next().unwrap_or(0))
 }
 
 #[cfg(test)]
@@ -93,10 +100,10 @@ mod tests {
     #[test]
     fn a_tools_version_is_read_as_manifests_write_it() {
         for (line, version) in [
-            ("// swift-tools-version:5.9\n", Some((5, 9))),
-            ("// swift-tools-version: 6.1.2\n", Some((6, 1))),
-            ("// swift-tools-version:6\nlet x = 7", Some((6, 0))),
-            ("import PackageDescription\n", None),
+            ("// swift-tools-version:5.9\n", (5, 9)),
+            ("// swift-tools-version: 6.1.2\n", (6, 1)),
+            ("// swift-tools-version:6\nlet x = 7", (6, 0)),
+            ("import PackageDescription\n", (0, 0)),
         ] {
             assert_eq!(tools_version(line), version, "{line}");
         }
@@ -127,5 +134,36 @@ mod tests {
             new.contains(".package(path: whole, traits: dependency.traits)"),
             "{new}"
         );
+    }
+
+    /// Each of the copy's manifests is added to, and nothing else in it; a package or a copy that
+    /// isn't there, or a manifest that isn't text, is an error.
+    #[test]
+    fn every_manifest_of_the_copy_is_added_to_and_no_other_file() {
+        let held = crate::scratch::Scratch::new("manifests").unwrap_or_else(|e| panic!("{e}"));
+        let (package, copy) = (held.path().join("package"), held.path().join("copy"));
+        let text = "// swift-tools-version:5.9\nlet package = Package(dependencies: \
+                    [.package(path: \"../Kit\")])";
+        let write = |name: &str, bytes: &[u8]| {
+            fs::write(copy.join(name), bytes).unwrap_or_else(|e| panic!("{e}"));
+        };
+        assert!(keep_local_packages(&package, &copy).is_err());
+        fs::create_dir(&package).unwrap_or_else(|e| panic!("{e}"));
+        assert!(keep_local_packages(&package, &copy).is_err());
+        fs::create_dir(&copy).unwrap_or_else(|e| panic!("{e}"));
+        let manifests = ["Package.swift", "Package@swift-6.0.swift"];
+        let others = ["Other.swift", "Package.json"];
+        for name in manifests.iter().chain(&others) {
+            write(name, text.as_bytes());
+        }
+        assert!(keep_local_packages(&package, &copy).is_ok());
+        let kept = |name: &&str| {
+            let now = fs::read_to_string(copy.join(name)).unwrap_or_else(|e| panic!("{e}"));
+            now.contains(MARK)
+        };
+        assert!(manifests.iter().all(kept));
+        assert!(!others.iter().any(kept));
+        write("Package.swift", &[0xff]);
+        assert!(keep_local_packages(&package, &copy).is_err());
     }
 }

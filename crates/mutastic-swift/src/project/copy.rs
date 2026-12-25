@@ -98,60 +98,55 @@ struct Copy<'a> {
 
 impl Copy<'_> {
     fn directory(&mut self, from: &Path, to: &Path, top: bool) -> io::Result<()> {
-        if fs::symlink_metadata(to).is_ok_and(|there| there.is_symlink()) {
-            // A link before, and a directory of the package's now.
-            fs::remove_file(to)?;
-        }
-        fs::create_dir_all(to)?;
+        make_way(to, fs::Metadata::is_dir).and_then(|()| fs::create_dir_all(to))?;
+        let entries: Vec<fs::DirEntry> = fs::read_dir(from).and_then(Iterator::collect)?;
         let mut package_has = std::collections::BTreeSet::new();
-        for entry in fs::read_dir(from)? {
-            let entry = entry?;
-            let name = entry.file_name();
-            let text = name.to_string_lossy();
-            if text.starts_with("._") {
-                self.copied.apple_double += 1;
-                continue;
-            }
-            if top && LEFT_OUT_AT_THE_TOP.contains(&text.as_ref()) {
-                continue;
-            }
-            package_has.insert(name.clone());
-            let kind = entry.file_type()?;
-            let target = to.join(&name);
+        entries
+            .iter()
+            .try_for_each(|entry| {
+                let name = entry.file_name();
+                let text = name.to_string_lossy();
+                if text.starts_with("._") {
+                    self.copied.apple_double += 1;
+                    return Ok(());
+                }
+                if top && LEFT_OUT_AT_THE_TOP.contains(&text.as_ref()) {
+                    return Ok(());
+                }
+                package_has.insert(name.clone());
+                self.entry(entry, &to.join(&name))
+            })
+            .and_then(|()| self.remove_what_the_package_lacks(to, &package_has, top))
+    }
+
+    /// Copies `entry`, whatever it is, to `to`.
+    fn entry(&mut self, entry: &fs::DirEntry, to: &Path) -> io::Result<()> {
+        let from = entry.path();
+        entry.file_type().and_then(|kind| {
             if kind.is_symlink() {
-                self.link(&entry.path(), &target)?;
+                self.link(&from, to)
             } else if kind.is_dir() {
-                self.directory(&entry.path(), &target, false)?;
+                self.directory(&from, to, false)
             } else {
-                copy_file(&entry.path(), &target, &mut self.copied)?;
+                copy_file(&from, to, &mut self.copied)
             }
-        }
-        self.remove_what_the_package_lacks(to, &package_has, top)
+        })
     }
 
     /// The link at `from`, at `to`: to the same place in the copy, or outside the package to the
     /// same place there, which a relative one wouldn't find from the copy's directory.
     fn link(&mut self, from: &Path, to: &Path) -> io::Result<()> {
-        let mut points_to = fs::read_link(from)?;
-        if points_to.is_relative() {
-            let holds = fs::canonicalize(from.parent().unwrap_or(Path::new(".")))?;
-            let whole = normal(&holds.join(&points_to));
-            if !whole.starts_with(&self.package) {
-                points_to = whole;
-            }
+        let (holds, mut points_to) = fs::canonicalize(from.parent().unwrap_or(Path::new(".")))
+            .and_then(|holds| fs::read_link(from).map(|points_to| (holds, points_to)))?;
+        let whole = normal(&holds.join(&points_to));
+        if !whole.starts_with(&self.package) {
+            points_to = whole;
         }
         if fs::read_link(to).is_ok_and(|existing| existing == points_to) {
             self.copied.unchanged += 1;
             return Ok(());
         }
-        match fs::symlink_metadata(to) {
-            // What a run made its own of a link to a directory.
-            Ok(there) if there.is_dir() => fs::remove_dir_all(to)?,
-            Ok(_) => fs::remove_file(to)?,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-            Err(error) => return Err(error),
-        }
-        link(&points_to, to)?;
+        make_way(to, |_| false).and_then(|()| link(&points_to, to))?;
         self.copied.written += 1;
         Ok(())
     }
@@ -219,19 +214,31 @@ pub fn own(copy: &Path, path: &Path) -> io::Result<()> {
 /// Puts what the link at `at` leads to in its place; one that leads nowhere is only removed.
 fn unlink(at: &Path) -> io::Result<()> {
     let leads_to = fs::canonicalize(at);
-    fs::remove_file(at)?;
-    let Ok(leads_to) = leads_to else {
-        return Ok(());
-    };
-    if !leads_to.is_dir() {
-        return fs::copy(&leads_to, at).map(|_| ());
+    let removed = fs::remove_file(at);
+    match leads_to {
+        Err(_) => removed,
+        Ok(directory) if directory.is_dir() => removed
+            .and_then(|()| fs::create_dir(at))
+            .and_then(|()| fs::read_dir(&directory))
+            .and_then(|mut entries| {
+                entries.try_for_each(|entry| {
+                    entry.and_then(|entry| link(&entry.path(), &at.join(entry.file_name())))
+                })
+            }),
+        Ok(file) => removed.and_then(|()| fs::copy(&file, at)).map(|_| ()),
     }
-    fs::create_dir(at)?;
-    for entry in fs::read_dir(&leads_to)? {
-        let entry = entry?;
-        link(&entry.path(), &at.join(entry.file_name()))?;
+}
+
+/// Removes what's at `at`, if anything is, unless it's what `stays`: a link where the package has
+/// a file or a directory now, or one of those where it has another.
+fn make_way(at: &Path, stays: impl Fn(&fs::Metadata) -> bool) -> io::Result<()> {
+    match fs::symlink_metadata(at) {
+        Ok(there) if stays(&there) => Ok(()),
+        Ok(there) if there.is_dir() => fs::remove_dir_all(at),
+        Ok(_) => fs::remove_file(at),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error),
     }
-    Ok(())
 }
 
 /// Writes `text` to `path` in `copy`, which is the copy's alone from then on ([`own`]).
@@ -241,11 +248,7 @@ pub fn write(copy: &Path, path: &Path, text: &str) -> io::Result<()> {
 }
 
 fn copy_file(from: &Path, to: &Path, copied: &mut Copied) -> io::Result<()> {
-    if fs::symlink_metadata(to).is_ok_and(|there| there.is_symlink()) {
-        // A link before, and a file of the package's now.
-        fs::remove_file(to)?;
-    }
-    let bytes = fs::read(from)?;
+    let bytes = make_way(to, fs::Metadata::is_file).and_then(|()| fs::read(from))?;
     match fs::read(to) {
         Ok(existing) if existing == bytes => copied.unchanged += 1,
         _ => {
@@ -264,4 +267,149 @@ fn link(points_to: &Path, at: &Path) -> io::Result<()> {
 #[cfg(windows)]
 fn link(points_to: &Path, at: &Path) -> io::Result<()> {
     std::os::windows::fs::symlink_file(points_to, at)
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use crate::scratch::Scratch;
+
+    /// A directory with a package in it: `Sources/A.swift`, and `Sources/B.swift`, a link to a
+    /// file beside the package.
+    fn package() -> (Scratch, PathBuf, PathBuf) {
+        let held = Scratch::new("copying").unwrap_or_else(|e| panic!("{e}"));
+        let top = fs::canonicalize(held.path()).unwrap_or_else(|e| panic!("{e}"));
+        let from = top.join("package");
+        done(fs::create_dir_all(from.join("Sources")));
+        done(fs::write(from.join("Sources/A.swift"), "a"));
+        done(fs::write(top.join("B.swift"), "b"));
+        done(link(
+            Path::new("../../B.swift"),
+            &from.join("Sources/B.swift"),
+        ));
+        (held, from, top.join("copy"))
+    }
+
+    fn done(result: io::Result<()>) {
+        result.unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn copy(from: &Path, to: &Path) -> Copied {
+        copy_package(from, to).unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    fn text(path: &Path) -> String {
+        fs::read_to_string(path).unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    #[test]
+    fn a_link_out_of_the_package_is_whole_and_copied_once() {
+        let (_held, from, to) = package();
+        assert_eq!(copy(&from, &to).written, 2);
+        let link = to.join("Sources/B.swift");
+        let points_to = fs::read_link(&link).unwrap_or_else(|error| panic!("{error}"));
+        assert!(points_to.is_absolute(), "{}", points_to.display());
+        assert_eq!(text(&link), "b");
+        let again = copy(&from, &to);
+        assert_eq!((again.written, again.unchanged), (0, 2));
+        done(fs::remove_file(from.join("Sources/B.swift")));
+        done(self::link(
+            Path::new("A.swift"),
+            &from.join("Sources/B.swift"),
+        ));
+        assert_eq!(copy(&from, &to).written, 1);
+        assert_eq!(text(&link), "a");
+    }
+
+    /// The copy follows the package when a file, a link or a directory in it becomes another.
+    #[test]
+    fn what_changes_its_kind_is_copied_as_it_is_now() {
+        let (_held, from, to) = package();
+        copy(&from, &to);
+        let (a, b) = (from.join("Sources/A.swift"), from.join("Sources/B.swift"));
+        done(fs::remove_file(&a));
+        done(fs::create_dir(&a));
+        done(fs::write(a.join("In.swift"), "in"));
+        done(fs::remove_file(&b));
+        done(fs::write(&b, "own"));
+        copy(&from, &to);
+        assert_eq!(text(&to.join("Sources/A.swift/In.swift")), "in");
+        assert_eq!(text(&to.join("Sources/B.swift")), "own");
+        assert_eq!(text(&from.join("../B.swift")), "b");
+        done(fs::remove_dir_all(&a));
+        done(link(Path::new("B.swift"), &a));
+        copy(&from, &to);
+        assert_eq!(
+            fs::read_link(to.join("Sources/A.swift")).ok(),
+            Some(PathBuf::from("B.swift"))
+        );
+        done(fs::remove_file(&a));
+        done(fs::create_dir(&a));
+        copy(&from, &to);
+        assert!(to.join("Sources/A.swift").is_dir());
+        done(fs::remove_dir(&a));
+        done(fs::write(&a, "a"));
+        copy(&from, &to);
+        assert_eq!(text(&to.join("Sources/A.swift")), "a");
+    }
+
+    /// Only the package's own `.build` and `.git` are left out, not a directory of its code's by
+    /// the same name.
+    #[test]
+    fn a_build_directory_is_left_out_at_the_top_alone() {
+        let (_held, from, to) = package();
+        for directory in [".build", "Sources/.build"] {
+            done(fs::create_dir(from.join(directory)));
+            done(fs::write(from.join(directory).join("F"), "f"));
+        }
+        copy(&from, &to);
+        assert!(!to.join(".build").exists());
+        assert!(to.join("Sources/.build/F").is_file());
+    }
+
+    #[test]
+    fn what_cant_be_copied_is_an_error() {
+        let (held, from, to) = package();
+        assert!(copy_package(&held.path().join("none"), &to).is_err());
+        let file = from.join("Sources/A.swift");
+        assert!(copy_package(&from, &file.join("copy")).is_err());
+        assert!(copy_package(&file, &to).is_err());
+        let mut under_way = Copy {
+            copied: Copied::default(),
+            written: &[],
+            package: from.clone(),
+        };
+        assert!(under_way.link(&file, &to.join("A.swift")).is_err());
+        let link = from.join("Sources/B.swift");
+        assert!(under_way.link(&link, &to.join("none/B.swift")).is_err());
+        assert!(copy_file(&from.join("none"), &to, &mut Copied::default()).is_err());
+        assert!(make_way(&file.join("under"), |_| false).is_err());
+        assert!(make_way(&from.join("none"), |_| false).is_ok());
+    }
+
+    #[test]
+    fn only_a_path_in_the_copy_is_made_its_own() {
+        let (_held, from, to) = package();
+        copy(&from, &to);
+        done(own(&to, &to.join("Sources/B.swift")));
+        done(fs::write(to.join("Sources/B.swift"), "changed"));
+        assert_eq!(text(&from.join("Sources/B.swift")), "b");
+        assert!(own(&to, &from.join("Sources/A.swift")).is_err());
+        assert!(own(Path::new(""), Path::new("../A.swift")).is_err());
+        // Neither a file nor a directory, so there's nothing to copy.
+        let null = to.join("null");
+        done(link(Path::new("/dev/null"), &null));
+        assert!(own(&to, &null).is_err());
+        let nowhere = to.join("nowhere");
+        done(link(Path::new("none"), &nowhere));
+        done(own(&to, &nowhere));
+        assert!(fs::symlink_metadata(&nowhere).is_err());
+        assert!(unlink(&nowhere).is_err());
+        let directory = to.join("directory");
+        done(link(&from.join("Sources"), &directory));
+        done(own(&to, &directory.join("A.swift")));
+        assert_eq!(text(&directory.join("A.swift")), "a");
+        assert!(!fs::symlink_metadata(&directory).is_ok_and(|there| there.is_symlink()));
+        assert!(directory.join("B.swift").is_symlink());
+    }
 }

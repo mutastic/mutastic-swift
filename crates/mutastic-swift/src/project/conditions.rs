@@ -64,7 +64,7 @@ impl Conditions {
                 .arg("/dev/null")
                 .output()
                 .ok()
-                .filter(|output| output.status.success() && output.stdout.starts_with(b"{"))?;
+                .filter(|output| output.stdout.starts_with(b"{"))?;
             std::fs::write(&file, output.stdout).ok()?;
         }
         Some(vec![
@@ -112,22 +112,23 @@ pub struct Build<'a> {
 
 /// The conditions of each target of the package at `package`, by the target's name.
 pub fn read(package: &Path, build: Build<'_>) -> io::Result<BTreeMap<String, Conditions>> {
-    let tmp = ToolsTmp::of(package)?;
-    let output = Command::new("swift")
-        .env("TMPDIR", tmp.path())
-        .args(["package", "--package-path"])
-        .arg(package)
-        .arg("dump-package")
-        .output()?;
+    let output = ToolsTmp::of(package).and_then(|tmp| {
+        Command::new("swift")
+            .env("TMPDIR", tmp.path())
+            .args(["package", "--package-path"])
+            .arg(package)
+            .arg("dump-package")
+            .output()
+    })?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
             "swift package dump-package failed: {}",
             String::from_utf8_lossy(&output.stderr).trim()
         )));
     }
-    let manifest: Value = serde_json::from_slice(&output.stdout)
-        .map_err(|error| io::Error::other(format!("swift package dump-package: {error}")))?;
-    Ok(of(&manifest, build))
+    serde_json::from_slice(&output.stdout)
+        .map(|manifest| of(&manifest, build))
+        .map_err(|error| io::Error::other(format!("swift package dump-package: {error}")))
 }
 
 /// The conditions of an Xcode project's `target`, built for `platform` with `modules` beside it:
@@ -188,11 +189,9 @@ fn language_mode(version: &str) -> String {
 }
 
 /// Where the SDK `platform`'s targets are built against is, whose modules `canImport` finds; none
-/// off a Mac, or where Xcode has none.
+/// where Xcode has none.
+#[cfg(target_os = "macos")]
 pub fn sdk(platform: Platform) -> Option<PathBuf> {
-    if !cfg!(target_os = "macos") {
-        return None;
-    }
     let name = match platform {
         Platform::Ios => "iphonesimulator",
         _ => "macosx",
@@ -203,6 +202,12 @@ pub fn sdk(platform: Platform) -> Option<PathBuf> {
         .ok()?;
     let path = PathBuf::from(String::from_utf8_lossy(&output.stdout).trim());
     path.is_dir().then_some(path)
+}
+
+/// None: only a Mac has Apple's SDKs.
+#[cfg(not(target_os = "macos"))]
+pub fn sdk(_platform: Platform) -> Option<PathBuf> {
+    None
 }
 
 /// The conditions of each target `manifest` holds.
@@ -484,7 +489,8 @@ mod tests {
                 "traits": [{{"name": "default", "enabledTraits": ["One"]}},
                            {{"name": "One", "enabledTraits": ["Two"]}},
                            {{"name": "Two", "enabledTraits": []}},
-                           {{"name": "Three", "enabledTraits": []}}],
+                           {{"name": "Three", "enabledTraits": []}},
+                           {{"enabledTraits": ["Three"]}}],
                 "targets": [{{"name": "A", "resources": [{{}}], "settings": [{settings}],
                               "dependencies": [{dependencies}]}}]}}"#
         ));
@@ -512,6 +518,8 @@ mod tests {
              "condition": {"platformNames": ["linux"], "config": "debug", "traits": ["Two"]}},
             {"tool": "swift", "kind": {"define": {"_0": "WITH_THREE"}},
              "condition": {"platformNames": [], "traits": ["Three"]}},
+            {"tool": "swift", "kind": {"define": {"_0": "WITH_EITHER"}},
+             "condition": {"platformNames": [], "traits": ["Three", "Two"]}},
             {"tool": "swift", "kind": {"enableUpcomingFeature": {"_0": "ExistentialAny"}}},
             {"tool": "swift", "kind": {"enableExperimentalFeature": {"_0": "Lifetimes"}}},
             {"tool": "swift", "kind": {"swiftLanguageMode": {"_0": "5"}}},
@@ -522,11 +530,18 @@ mod tests {
                "-Xfrontend", "Extern", "-D"]}}}"#;
         let built = of_a(settings, "", on_linux(&[]));
         assert!(built.on_main_actor);
+        for elsewhere in [
+            r#"{"tool": "swift", "kind": {"define": {"_0": "FEATURE"}}}"#,
+            r#"{"tool": "swift", "kind": {"defaultIsolation": {"_0": "MainActor"}},
+                "condition": {"platformNames": ["macos"]}}"#,
+        ] {
+            assert!(!of_a(elsewhere, "", on_linux(&[])).on_main_actor);
+        }
         let arguments = built.arguments;
         assert_eq!(
             arguments[6..],
             words(
-                "-DFEATURE -DWITH_TWO -enable-upcoming-feature ExistentialAny \
+                "-DFEATURE -DWITH_TWO -DWITH_EITHER -enable-upcoming-feature ExistentialAny \
                  -enable-experimental-feature Lifetimes -swift-version 5 -strict-memory-safety \
                  -DUNSAFE -enable-experimental-feature Extern"
             )
@@ -542,6 +557,10 @@ mod tests {
             ("--disable-default-traits", ""),
             ("--enable-all-traits", "-DOne -DThree -DTwo"),
             ("--traits Unknown -Xswiftc -DCI -Xswiftc -O", "-DCI"),
+            (
+                "--traits Unknown -Xcc -DONLY_C -Xswiftc -strict-memory-safety",
+                "-strict-memory-safety",
+            ),
             ("--disable-default-traits --build-system swiftbuild", ""),
         ] {
             let given = words(line);
@@ -615,12 +634,17 @@ mod tests {
                 {"name": "Here", "type": "binary", "path": "Here.xcframework"},
                 {"name": "Tool", "type": "binary", "path": "Tool.artifactbundle"},
                 {"name": "Unused", "type": "binary", "path": "Unused.xcframework"},
+                {"name": "Both", "type": "binary", "path": "Both", "url": "https://a.b/B.xcframework"},
+                {"name": "Code", "type": "regular", "path": "Code.xcframework"},
                 {"name": "A", "type": "regular", "dependencies": [
                     {"byName": ["Fetched", null]}, {"byName": ["Tool", null]},
+                    {"byName": ["Both", null]}, {"byName": ["Code", null]},
                     {"byName": ["Here", {"platformNames": ["macos"]}]}]}]}"#,
         );
         let on_linux = of(&package, on_linux(&[]));
-        assert_eq!(on_linux["A"].frameworks, ["Fetched"]);
+        assert_eq!(on_linux["A"].frameworks, ["Fetched", "Both"]);
+        let no_resources = "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE".to_owned();
+        assert!(on_linux["A"].arguments.contains(&no_resources));
     }
 
     #[test]
@@ -661,6 +685,16 @@ mod tests {
         );
         assert_eq!(in_a_simulator.piece_by_piece()[..2], ["--simulator", "iOS"]);
         assert_eq!(language_mode("4.2"), "4.2");
+        let said_nothing = Target {
+            swift_version: None,
+            compilation_conditions: String::new(),
+            default_isolation: "nonisolated".to_owned(),
+            other_swift_flags: String::new(),
+            ..target
+        };
+        let on_a_mac = of_xcode(&said_nothing, Platform::MacOs, &[], &[]);
+        assert_eq!(on_a_mac.arguments, Vec::<String>::new());
+        assert!(!on_a_mac.on_main_actor);
     }
 
     #[test]
@@ -670,10 +704,73 @@ mod tests {
             {"target": ["Mac", {"platformNames": ["macos"]}]},
             {"product": ["NIOCore", "swift-nio", null, null]},
             {"product": ["Linux", "linux", null, {"platformNames": ["linux"]}]},
-            {"target": ["Extra", {"platformNames": [], "traits": ["Three"]}]}"#;
+            {"target": ["Extra", {"platformNames": [], "traits": ["Three"]}]},
+            "Unread", {}, {"byName": "Unread"}, {"byName": []}"#;
         assert_eq!(
             of_a("", dependencies, on_linux(&[])).modules,
             ["Core", "NIOCore", "Linux"]
         );
+    }
+
+    /// What the compiler prints for the same arguments is kept, and what it can't take, or can't
+    /// be kept, is told argument by argument.
+    #[test]
+    fn the_configuration_the_compiler_prints_is_asked_for_once() {
+        let held = crate::scratch::Scratch::new("printed").unwrap_or_else(|e| panic!("{e}"));
+        let with = |line: &str| Conditions {
+            arguments: words(line),
+            ..Conditions::default()
+        };
+        let unknown = with("-no-such-flag -DCI");
+        assert_eq!(
+            unknown.for_the_finder(Some(held.path())),
+            words("--define CI")
+        );
+        let known = with("-DCI");
+        let nowhere = held.path().join("none");
+        assert_eq!(
+            known.for_the_finder(Some(&nowhere)),
+            words("--define CI"),
+            "there's nowhere to keep it"
+        );
+        let options = known.for_the_finder(Some(held.path()));
+        let printed = Command::new("swiftc")
+            .args([
+                "-frontend",
+                "-parse",
+                "-print-static-build-config",
+                "/dev/null",
+            ])
+            .output();
+        // Swift 6.2's compiler prints none.
+        if printed.is_ok_and(|printed| printed.stdout.starts_with(b"{")) {
+            assert_eq!(options[0], "--build-config");
+            let file = &options[1];
+            assert!(std::fs::write(file, "kept").is_ok());
+            assert_eq!(known.for_the_finder(Some(held.path())), options);
+            assert_eq!(std::fs::read(file).ok(), Some(b"kept".to_vec()));
+        } else {
+            assert_eq!(options, words("--define CI"));
+        }
+    }
+
+    #[test]
+    fn only_a_package_the_tools_can_read_has_conditions() {
+        let held = crate::scratch::Scratch::new("none").unwrap_or_else(|e| panic!("{e}"));
+        let said = |read: io::Result<_>| read.err().map(|error| error.to_string());
+        let failed = said(read(held.path(), on_linux(&[]))).unwrap_or_default();
+        assert!(
+            failed.starts_with("swift package dump-package failed: "),
+            "{failed}"
+        );
+        let manifest = "// swift-tools-version:5.9\nimport PackageDescription\n\
+                        let package = Package(name: \"P\", targets: [.target(name: \"A\")])\n";
+        assert!(std::fs::write(held.path().join("Package.swift"), manifest).is_ok());
+        let of_a = read(held.path(), on_linux(&[])).unwrap_or_else(|e| panic!("{e}"));
+        assert!(of_a.contains_key("A"));
+        let build = held.path().join(".build");
+        assert!(std::fs::remove_dir_all(&build).is_ok());
+        assert!(std::fs::write(&build, "").is_ok());
+        assert!(said(read(held.path(), on_linux(&[]))).is_some());
     }
 }
