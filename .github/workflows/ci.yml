@@ -55,13 +55,13 @@ jobs:
           COUNT: ${{ github.event.pull_request.changed_files }}
           BASE: ${{ github.event.merge_group.base_sha || github.event.before }}
           HEAD_SHA: ${{ github.event.merge_group.head_sha || github.sha }}
-          # What the Linux job doesn't read: the changelog's entries and scripts, the corpus list, the
-          # plan
+          # What the Linux job doesn't read: the changelog's entries and scripts, the corpus and its
+          # scripts, the plan
           # (ARCHITECTURE.md is read, by the layers test, and the rest of docs/ by the docs
           # test), the top-level pages and the citation, which the Docs job checks, with its
           # script, the templates, verb list and release scripts under .github (Commits reads the
           # list), the other workflows, and the hooks.
-          UNREAD: '^(changes/.*|scripts/(changelog|test-changelog|docs-check)\.sh|corpus/.*|docs/plan\.md|(README|AGENTS|CONTRIBUTING|CHANGELOG|SECURITY|CODE_OF_CONDUCT|RELEASING)\.md|CITATION\.cff|\.github/(ISSUE_TEMPLATE/.*|PULL_REQUEST_TEMPLATE\.md|just-verbs\.txt|release-(summary|publish)\.sh|workflows/(audit|commits|nightly|release|release-verify)\.yml)|\.githooks/.*)$'
+          UNREAD: '^(changes/.*|scripts/(changelog|test-changelog|docs-check|corpus-run)\.sh|scripts/corpus\.py|corpus/.*|docs/plan\.md|(README|AGENTS|CONTRIBUTING|CHANGELOG|SECURITY|CODE_OF_CONDUCT|RELEASING)\.md|CITATION\.cff|\.github/(ISSUE_TEMPLATE/.*|PULL_REQUEST_TEMPLATE\.md|just-verbs\.txt|release-(summary|publish)\.sh|workflows/(audit|commits|corpus|nightly|release|release-verify)\.yml)|\.githooks/.*)$'
         run: |
           code=true
           listed=false

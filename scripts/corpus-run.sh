@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+# One project of the corpus (corpus/corpus.yaml) on one platform, run as the nightly runs it: cloned
+# at its pinned commit, its own tests first, then a share of its mutants as events, then the same
+# share for an agent. The samples hold the shapes we thought of; the corpus holds the ones people
+# write, where the bugs that matter turned up.
+#
+#   scripts/corpus-run.sh NAME PLATFORM                    run one project, print its result line
+#   scripts/corpus-run.sh --matrix [NAMES] [PLATFORMS]     check corpus.yaml, print its runs as JSON
+#   scripts/corpus-run.sh --summary DIR PREV KEY…          the results in DIR as a table, against PREV
+#
+# PLATFORM is linux-6.3.3, linux-6.4.4 or macos-6.4.4, the system and the Swift it runs on: it's
+# what the result is filed under, and which `expect:` it's held to. A run's KEY is NAME@PLATFORM.
+#
+# Corpus projects are other people's code, cloned, built and run: in GitHub Actions only. Outside
+# it, this runs only an entry whose git is a file:// URL, a fixture standing in for a project, from
+# a corpus file CORPUS_FILE names.
+#
+# A project passes when its expectation holds:
+# - score: the run ends with run-finished, a score, at least one mutant, the reports it names
+#   written and exit 0 (the threshold is 0: a project's own threshold isn't what's checked), with
+#   no internal error and no "tests fail without any mutant"; and the agent run's head has the
+#   agent format's shape.
+# - refused:<code>: the run ends with run-failed and that code.
+# - known:<card>: it fails, as the gap makes it today. Once it scores, it fails the night saying
+#   so, so its expect moves to score with the fix.
+# A project whose own tests fail is "project-red" and skipped, not failed, unless a refusal is
+# what's expected (a red test is often why). Anything else fails, and exits 1. scripts/corpus.py
+# judges.
+#
+# The result is one JSON line, printed and written to KEY.result.json beside the runs' events, logs
+# and mutation.json, in CORPUS_OUT ($RUNNER_TEMP/corpus/out, else $TMPDIR's). The clone is in
+# $RUNNER_TEMP/corpus/src/NAME.
+#
+# CORPUS_LIMIT (1800) is each mutastic run's time limit in seconds, CORPUS_TEST_LIMIT (900) the
+# project's own tests'. MUTASTIC_BIN is the mutastic-swift to run, with synsites beside it.
+# CORPUS_ENTRY is the project's entry as JSON, as --matrix printed it, for a machine with no yq.
+set -u
+
+cd "$(dirname "$0")/.." || exit 2
+corpus=${CORPUS_FILE:-corpus/corpus.yaml}
+limit=${CORPUS_LIMIT:-1800}
+test_limit=${CORPUS_TEST_LIMIT:-900}
+base="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/corpus"
+root=$PWD
+
+# The judgements, in Python: scripts/corpus.py.
+corpus_py() {
+  python3 -I "$root/scripts/corpus.py" "$@"
+}
+
+die() {
+  echo "corpus: $1" >&2
+  exit 2
+}
+
+need() {
+  local tool
+  for tool in "$@"; do
+    command -v "$tool" > /dev/null || die "needs $tool on the PATH"
+  done
+}
+
+# The corpus as JSON, one entry to a line.
+entries() {
+  need yq python3
+  [ -f "$corpus" ] || die "no corpus file $corpus"
+  yq -o=json -I=0 '.projects[]' "$corpus"
+}
+
+# Clones commit $2 of $1 into $3, the commit alone, not the history: GitHub serves any commit by its
+# hash. What git said is in $4.
+clone() {
+  { git -C "$3" init -q && git -C "$3" fetch -q --depth=1 "$1" "$2" &&
+    git -C "$3" -c advice.detachedHead=false checkout -q FETCH_HEAD; } > "$4" 2>&1 &&
+    [ "$(git -C "$3" rev-parse HEAD 2> /dev/null)" = "$2" ]
+}
+
+# The project's own tests, in $1, as its people run them; what they printed is in $2. The packages
+# it depends on are fetched first, again after a minute when that fails: a clone turned away isn't a
+# red project.
+own_tests() {
+  cd "$1" || return 1
+  corpus_py limit "$test_limit" swift package resolve > "$2" 2>&1 || {
+    sleep 60
+    corpus_py limit "$test_limit" swift package resolve >> "$2" 2>&1
+  }
+  corpus_py limit "$test_limit" swift test >> "$2" 2>&1
+}
+
+# The mutastic run of a share $2 of the project in $1, with its entry's args and any more options
+# after.
+run_share() {
+  local project=$1 share=$2
+  shift 2
+  (cd "$project" && corpus_py limit "$limit" "$mutastic" run . --shard=1/"$share" --threshold=0 "$@")
+}
+
+# What mutastic kept of its run in $1, beside the events, for a failure to be read from the
+# artifact: the tests' output and the share's report.
+keep_logs() {
+  local file
+  while IFS= read -r file; do
+    tail -c 20000000 "$file" > "$2.$(basename "$file")"
+  done < <(find "$1/.build/mutastic" -maxdepth 3 \( -name '*.log' -o -name mutation.json \) -type f 2> /dev/null)
+}
+
+run_one() {
+  local name=$1 platform=$2 entry=${CORPUS_ENTRY:-}
+  need jq python3 git swift
+  if [ -z "$entry" ]; then
+    entries | corpus_py matrix "$name" "$platform" > /dev/null || exit 2
+    entry=$(CORPUS_NAME=$name yq -o=json -I=0 '.projects[] | select(.name == strenv(CORPUS_NAME))' "$corpus")
+  fi
+  field() { jq -r ".$1 // \"\"" <<< "$entry"; }
+  # What the entry says for this system, linux or macos, else for both.
+  here() { jq -r --arg system "${platform%%-*}" "(.[\$system].$1 // .$1) // empty | if type == \"array\" then .[] else . end" <<< "$entry"; }
+  local git commit shard expect args=() arg
+  git=$(field git) commit=$(field commit) shard=$(field shard) expect=$(here expect)
+  while IFS= read -r arg; do args+=("$arg"); done < <(here args)
+  if [ "${GITHUB_ACTIONS:-}" != true ] && [[ "$git" != file://* ]]; then
+    die "$name is someone else's code: corpus projects run in GitHub Actions only. Here, only an entry whose git is a file:// URL runs."
+  fi
+
+  local mutastic=${MUTASTIC_BIN:-}
+  [ -x "$mutastic" ] || die "no mutastic-swift at '$mutastic': just install, then set MUTASTIC_BIN to the one it installed"
+  mutastic=$(cd "$(dirname "$mutastic")" && pwd)/$(basename "$mutastic")
+  local src=$base/src/$name out=${CORPUS_OUT:-$base/out} key=$name@$platform
+  rm -rf "$src" && mkdir -p "$src" "$out"
+  out=$(cd "$out" && pwd)
+  rm -f "$out/$key".*
+  out=$out/$key
+
+  echo "corpus: $key, $git at $commit" >&2
+  if ! clone "$git" "$commit" "$src" "$out.clone.log"; then
+    cat "$out.clone.log" >&2
+    die "couldn't fetch $commit from $git"
+  fi
+
+  # A project's misses aren't this repository's: no annotations or job summary from mutastic.
+  export MUTASTIC_GITHUB=off
+
+  swift --version > "$out.swift-version.log" 2>&1
+  echo "corpus: $name's own tests, swift test…" >&2
+  local status red=""
+  (own_tests "$src" "$out.own-tests.log")
+  status=$?
+  if [ "$status" -ne 0 ] && [[ "$expect" != refused:* ]]; then
+    red="its own \`swift test\` fails (exit $status), so mutastic didn't run"
+    [ "$status" -eq 124 ] && red="its own \`swift test\` took over ${test_limit}s, so mutastic didn't run"
+    tail -n 40 "$out.own-tests.log" >&2
+  fi
+
+  local seconds=0 began agent_status=0 all=""
+  : > "$out.events.jsonl"
+  : > "$out.run.log"
+  : > "$out.agent.txt"
+  if [ -z "$red" ]; then
+    # How many mutants the project has in all: a line of its own, after the mutants `mutants` lists
+    # and before the code it left out.
+    (cd "$src" && corpus_py limit "$limit" "$mutastic" mutants ${args[@]+"${args[@]}"}) > "$out.mutants.txt" 2> "$out.mutants.log"
+    all=$(sed -n 's/^\([0-9][0-9,]*\) mutants\{0,1\}$/\1/p' "$out.mutants.txt" | tail -n 1 | tr -d ,)
+    echo "corpus: $name, share 1/$shard of ${all:-?} mutants as events…" >&2
+    began=$SECONDS
+    run_share "$src" "$shard" ${args[@]+"${args[@]}"} --format=jsonl > "$out.events.jsonl" 2> "$out.run.log"
+    status=$?
+    seconds=$((SECONDS - began))
+    keep_logs "$src" "$out"
+    if grep -q '"reason":"run-finished"' "$out.events.jsonl"; then
+      echo "corpus: $name, the same share for an agent…" >&2
+      MUTASTIC_AGENT=1 run_share "$src" "$shard" ${args[@]+"${args[@]}"} > "$out.agent.txt" 2> "$out.agent.log"
+      agent_status=$?
+    fi
+  fi
+
+  local line verdict
+  line=$(corpus_py judge "$key" "$red" "$status" "$seconds" "$out.events.jsonl" "$out.run.log" \
+    "$out.agent.txt" "$agent_status" "$all" "$src" <<< "$entry")
+  verdict=$?
+  echo "$line" | tee "$out.result.json"
+  if [ "$verdict" -ne 0 ]; then
+    tail -n 60 "$out.run.log" | sed 's/^/    /' >&2
+  fi
+  return "$verdict"
+}
+
+case ${1:-} in
+  --matrix) entries | corpus_py matrix "${2:-}" "${3:-}" ;;
+  --summary) shift && entries | corpus_py summary "$@" ;;
+  "" | -*) die "scripts/corpus-run.sh NAME PLATFORM, --matrix [NAMES] [PLATFORMS] or --summary DIR PREV KEY…" ;;
+  *)
+    [ $# -eq 2 ] || die "scripts/corpus-run.sh NAME PLATFORM: linux-6.3.3, linux-6.4.4 or macos-6.4.4"
+    run_one "$1" "$2"
+    ;;
+esac
