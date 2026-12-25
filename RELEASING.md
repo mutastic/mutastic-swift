@@ -41,6 +41,8 @@ prepare the release commit. Approving the `release` environment, which publishes
 3. **Run every system on the merge commit,** as pull requests run on no Mac:
    `gh workflow run nightly.yml --ref main`. The release workflow stops at once unless it passed on
    the commit that was tagged (`scripts/full-run.sh`).
+   Run the corpus on it too, real packages each pinned to a commit, and read its table:
+   `gh workflow run corpus.yml --ref main` ([CONTRIBUTING.md](CONTRIBUTING.md#the-corpus)).
 4. **Tag the merge commit** `vX.Y.Z` and push the tag. The workflow's `version` job checks the tag
    is `Cargo.toml`'s version, that `CHANGELOG.md` has its section and that the release notes keep
    their rules (`scripts/changelog.sh notes X.Y.Z`), before anything is built.

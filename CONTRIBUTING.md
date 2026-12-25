@@ -117,19 +117,29 @@ in the Java repository says how it works.
 ## The corpus
 
 The samples hold the shapes we thought of; the bugs that matter turn up in the ones people write.
-[corpus/corpus.yaml](corpus/corpus.yaml) pins the public Swift projects mutastic is checked
-against, SwiftPM packages and Xcode projects, each at a commit, with what each covers that the
-others don't and what a run on it should end with: a score, or the refusal it names. Each was
-surveyed, building and running its own tests on macOS and Linux, before the engine existed, and
-the recorded runs of some are fixtures under `crates/mutastic-swift/tests/fixtures/`.
+So every night, and before every release, mutastic runs on a corpus of real Swift projects,
+[corpus/corpus.yaml](corpus/corpus.yaml), each pinned to a commit
+([.github/workflows/corpus.yml](.github/workflows/corpus.yml)):
 
-- **The run isn't built yet:** the nightly's corpus job (`.github/workflows/nightly.yml`) only
-  lists the projects it will take, each with its `expect`.
+- **Where:** each SwiftPM package on Linux, on Swift 6.3.3 and 6.4.4, and a few on a Mac with Xcode
+  27.3. The Xcode projects aren't run yet.
+- **What a job does:** it clones the project, runs its own `swift test`, then a share of its mutants
+  as events and again for an agent. It passes when what the corpus expects of it holds: a score,
+  the refusal it names, or the known gap it fails with today. A project whose own tests fail is
+  red itself, and isn't mutastic's failure.
+- **The table** on the run's page has every project against the last good night. The run is red
+  when a project that was good then fails now, or when a known gap's project scores.
 - **Adding a project:** pick one for a shape the others don't cover, and say which in `shapes`. Pin
-  a commit, the whole hash, a release's where there is one. The header of corpus.yaml says what
+  a commit, the whole hash, a release's where there is one. Set `shard` so a share is 30 to 60
+  mutants, and `expect`. Then run the workflow on your branch for it alone:
+  `gh workflow run corpus.yml --ref <branch> -f only=<name>`. The header of corpus.yaml says what
   each field means.
+- **Every corpus failure becomes a sample or a test.** The pull request that fixes one adds the
+  smallest package that shows it, so the tests catch it from then on, not only the night.
 - **Corpus projects are other people's code:** they're cloned, built and run in GitHub Actions
-  only. Never name a private project in the repository, a commit or a pull request.
+  only. `just corpus <name> <platform>` runs one as its job does, and on your machine it runs only
+  an entry whose `git` is a `file://` URL, a fixture standing in for a project, from a corpus file
+  `CORPUS_FILE` names. Never name a private project in the repository, a commit or a pull request.
 
 ## Pull requests
 

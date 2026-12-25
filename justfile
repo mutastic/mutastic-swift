@@ -129,6 +129,11 @@ changelog-check *args:
 merge N *body:
     sh .githooks/merge-pr "$@"
 
+# Runs a project of corpus/corpus.yaml as the nightly does, in CI; here, only a file:// fixture's
+[group('ci')]
+corpus *args:
+    bash scripts/corpus-run.sh "$@"
+
 # Checks the justfile's format, that its verbs are those .github/just-verbs.txt lists, and that
 # `just start-here` names only verbs and paths that are here
 [group('ci')]
