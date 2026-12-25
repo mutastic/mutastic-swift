@@ -1,8 +1,9 @@
-# The nightly: what pull requests leave out to keep macOS minutes down. The macOS job runs the
-# clippy and the tests whatever changed, the docs' captures among them, and later the Xcode
-# projects and iOS simulators; both it and the Linux job install the edition as it's released
-# (scripts/installed-check.sh). The corpus job is still a stub: it lists the pinned public
-# projects in corpus/corpus.yaml that the corpus run will take, each to the `expect:` it has there.
+# The nightly: what pull requests leave out to keep macOS minutes down. The macOS job runs, on each
+# Xcode it names, the clippy and the tests whatever changed, the docs' captures among them, and
+# later the Xcode projects and iOS simulators; both it and the Linux job install the edition as
+# it's released (scripts/installed-check.sh). The corpus job is still a stub: it lists the pinned
+# public projects in corpus/corpus.yaml that the corpus run will take, each to the `expect:` it has
+# there.
 #
 # Every night, at 03:37 UTC, away from the Java nightly and the Rust corpus at 03:17, and by hand
 # (before a release, on its merge commit):
@@ -33,11 +34,19 @@ concurrency:
 
 jobs:
   macos:
-    name: macOS
-    runs-on: macos-26
+    name: macOS, Xcode ${{ matrix.xcode }}
+    # Swift 6.4, Xcode 27's, builds packages with Swift Build, which lays its products out and
+    # prints its errors unlike the SwiftPM build system Swift 6.3 has: both are run.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26, xcode: "26.6" }
+          - { os: xcode-27, xcode: "27.3" }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
-      XCODE_VERSION: "26.6"
+      XCODE_VERSION: ${{ matrix.xcode }}
     steps:
       - run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -74,7 +83,7 @@ jobs:
       - if: always()
         run: |
           minutes=$((($(date +%s) - STARTED + 59) / 60))
-          echo "macOS job: $minutes min" >> "$GITHUB_STEP_SUMMARY"
+          echo "macOS job, Xcode $XCODE_VERSION: $minutes min" >> "$GITHUB_STEP_SUMMARY"
 
   # The edition as it's released, on Linux: built for release, installed, and run with nothing
   # but the install, in the official Swift image as CI's Linux job.

@@ -119,7 +119,7 @@ impl Reading {
                 self.see(test, Outcome::Skipped { reason });
             }
             Some("issueRecorded") if self.is_test(test) && !is_known(payload) => {
-                let said = first_message(payload).unwrap_or("an issue").to_owned();
+                let said = issue_message(payload).unwrap_or_else(|| "an issue".to_owned());
                 self.issues.entry(test.to_owned()).or_default().push(said);
             }
             Some("testEnded") if self.is_test(test) => {
@@ -216,6 +216,26 @@ fn first_message(payload: &Value) -> Option<&str> {
     payload["messages"].get(0)?["text"].as_str()
 }
 
+/// What an issue says: its first message, with each value a failed expectation compared in its
+/// place, `Expectation failed: (total(2, 3) → 5) == 6`. Swift 6.3 says it so; 6.4's first message
+/// has only the code, and each part's value is in a message of its own under it, indented once.
+fn issue_message(payload: &Value) -> Option<String> {
+    let mut said = first_message(payload)?.to_owned();
+    if said.contains(" → ") {
+        return Some(said);
+    }
+    let parts = payload["messages"].as_array().into_iter().flatten();
+    for part in parts.filter(|part| part["_indentation"].as_u64() == Some(1)) {
+        let valued = part["text"].as_str().unwrap_or_default();
+        if let Some((code, _)) = valued.rsplit_once(" → ")
+            && said.matches(code).count() == 1
+        {
+            said = said.replace(code, &format!("({valued})"));
+        }
+    }
+    Some(said)
+}
+
 /// `not yet`, from `Test skipped() skipped: "not yet"`; the whole message if it gives none.
 fn skip_reason(message: &str) -> String {
     message
@@ -228,6 +248,39 @@ fn skip_reason(message: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Swift 6.4's messages for `#expect(total(2, 3) == 6)`: the value is put where 6.3 has it. A
+    /// deeper part's isn't, nor one whose code is there twice.
+    #[test]
+    fn a_failed_expectation_says_the_values_it_compared() {
+        let issue = serde_json::json!({"messages": [
+            {"symbol": "fail", "text": "Expectation failed: total(2, 3) == 6"},
+            {"symbol": "details", "text": "total(2, 3) == 6 → false"},
+            {"symbol": "details", "_indentation": 1, "text": "total(2, 3) → 5"},
+            {"symbol": "details", "_indentation": 2, "text": "2, 3 → 2"}
+        ]});
+        assert_eq!(
+            issue_message(&issue).as_deref(),
+            Some("Expectation failed: (total(2, 3) → 5) == 6")
+        );
+        let twice = serde_json::json!({"messages": [
+            {"text": "Expectation failed: a == a"},
+            {"_indentation": 1, "text": "a → 5"}
+        ]});
+        assert_eq!(
+            issue_message(&twice).as_deref(),
+            Some("Expectation failed: a == a")
+        );
+        let before = serde_json::json!({"messages": [
+            {"text": "Expectation failed: (a → 5) == b"},
+            {"_indentation": 1, "text": "b → 6"}
+        ]});
+        assert_eq!(
+            issue_message(&before).as_deref(),
+            Some("Expectation failed: (a → 5) == b")
+        );
+        assert_eq!(issue_message(&serde_json::json!({"messages": []})), None);
+    }
 
     #[test]
     fn a_listing_names_each_test_function_by_its_whole_id() {

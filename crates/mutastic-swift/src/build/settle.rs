@@ -108,8 +108,62 @@ pub struct Settled {
 pub struct Build {
     /// Whether it built.
     pub passed: bool,
-    /// Its output, stdout and stderr.
+    /// Its output, stdout and stderr, with no colours in it.
     pub output: String,
+}
+
+impl Build {
+    /// What the build that ended with `output` did. Swift 6.4 colours the compiler's errors even
+    /// where it prints to a pipe, `Cart.swift:3:9: \u{1b}[1;31merror: `, so the colours go here,
+    /// before anything reads the output or shows it.
+    pub fn of(output: &std::process::Output) -> Self {
+        let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
+        text.push_str(&String::from_utf8_lossy(&output.stderr));
+        Self {
+            passed: output.status.success(),
+            output: without_colours(&text),
+        }
+    }
+}
+
+/// `text` without its terminal control sequences: a colour, which is an escape, `[`, and what
+/// follows to the letter that ends it; and a link, `\u{1b}]8;;https://…\u{1b}\\`, whose shown text
+/// is between two and stays. An escape that starts neither stays.
+fn without_colours(text: &str) -> String {
+    let mut plain = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find('\u{1b}') {
+        plain.push_str(&rest[..at]);
+        let after = &rest[at + 1..];
+        rest = if let Some(sequence) = after.strip_prefix('[') {
+            past_a_colour(sequence)
+        } else if let Some(sequence) = after.strip_prefix(']') {
+            past_a_link(sequence)
+        } else {
+            plain.push('\u{1b}');
+            after
+        };
+    }
+    plain.push_str(rest);
+    plain
+}
+
+/// What follows the colour that starts `sequence`; one cut short loses only what makes it one.
+fn past_a_colour(sequence: &str) -> &str {
+    let rest = sequence.trim_start_matches(|c| matches!(c, ' '..='?'));
+    rest.strip_prefix(|c| matches!(c, '@'..='~'))
+        .unwrap_or(rest)
+}
+
+/// What follows the link that starts `sequence`, ended by a bell or an escape and a backslash; one
+/// not ended on its line keeps its text.
+fn past_a_link(sequence: &str) -> &str {
+    let line = sequence.lines().next().unwrap_or_default();
+    ["\u{7}", "\u{1b}\\"]
+        .iter()
+        .filter_map(|end| line.find(end).map(|at| at + end.len()))
+        .min()
+        .map_or(sequence, |end| &sequence[end..])
 }
 
 /// Why a build didn't settle.
@@ -475,6 +529,68 @@ mod tests {
                 column: 5,
                 message: "'%' is unavailable: use truncatingRemainder".to_owned(),
             }]
+        );
+    }
+
+    /// What Swift 6.4 prints to a pipe, colours and all: the error is read with its place, and
+    /// neither its message nor what's shown of the output keeps a colour.
+    #[test]
+    fn a_coloured_error_is_read_with_its_place() {
+        use std::os::unix::process::ExitStatusExt as _;
+        let built = Build::of(&std::process::Output {
+            status: std::process::ExitStatus::from_raw(1 << 8),
+            stdout:
+                b"/p/Sources/Demo/Demo.swift:1:277: \x1b[1;31merror: \x1b[1;39mbinary operator \
+                      '-' cannot be applied\x1b[0;0m\n"
+                    .to_vec(),
+            stderr: b"error: Build failed.\n".to_vec(),
+        });
+        assert_eq!(
+            built,
+            Build {
+                passed: false,
+                output: "/p/Sources/Demo/Demo.swift:1:277: error: binary operator '-' cannot be \
+                         applied\nerror: Build failed.\n"
+                    .to_owned(),
+            }
+        );
+        assert_eq!(
+            diagnostics(&built.output),
+            [Diagnostic {
+                file: PathBuf::from("/p/Sources/Demo/Demo.swift"),
+                line: 1,
+                column: 277,
+                message: "binary operator '-' cannot be applied".to_owned(),
+            }]
+        );
+    }
+
+    /// Only whole sequences go: an escape that starts none stays, and one cut short loses only
+    /// what makes it one.
+    #[test]
+    fn only_control_sequences_are_taken_out() {
+        assert_eq!(without_colours("a[1] \u{1b}[0;36m|\u{1b}[m b"), "a[1] | b");
+        assert_eq!(without_colours("a\u{1b}b"), "a\u{1b}b");
+        assert_eq!(without_colours("a\u{1b}[1;\nb"), "a\nb");
+        assert_eq!(without_colours("a\u{1b}[1;3"), "a");
+        assert_eq!(without_colours("a\u{1b}]8;;b\nc\u{7}"), "a8;;b\nc\u{7}");
+    }
+
+    /// Swift 6.4 links a diagnostic's group to its page: the link goes and its text stays.
+    #[test]
+    fn a_link_leaves_its_text() {
+        assert_eq!(
+            without_colours(
+                "no unsafe operations [#\u{1b}]8;;https://docs.swift.org/a\u{1b}\\UnnecessaryUnsafe\
+                 \u{1b}]8;;\u{1b}\\]"
+            ),
+            "no unsafe operations [#UnnecessaryUnsafe]"
+        );
+        assert_eq!(without_colours("\u{1b}]8;;u\u{7}a\u{1b}]8;;\u{7}b"), "ab");
+        assert_eq!(
+            without_colours("\u{1b}]8;;u\u{7}a\u{1b}]8;;\u{1b}\\b"),
+            "ab",
+            "a link ends at the first end, of either kind"
         );
     }
 

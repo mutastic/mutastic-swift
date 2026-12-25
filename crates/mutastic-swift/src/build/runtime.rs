@@ -28,20 +28,32 @@ pub fn empty() -> String {
 /// Where Swift code mutastic writes marks an expression `unsafe`.
 const UNSAFE: &str = "{unsafe}";
 
+/// Where Swift code mutastic writes marks an expression `unsafe` that Swift 6.4 no longer takes for
+/// one, and warns of when it's marked.
+const UNSAFE_BEFORE_6_4: &str = "{unsafe<6.4}";
+
 /// Where Swift code mutastic writes marks a type that holds unsafe pointers, but uses them safely,
 /// `@safe`.
 const SAFE: &str = "{safe}";
 
-/// `marked` twice: for Swift 6.2 and later, each expression [`UNSAFE`] marks marked `unsafe`, and
-/// each type [`SAFE`] marks `@safe`, so a target with strict memory safety and warnings as errors
-/// builds it; and, for older Swift, which has neither and doesn't parse a branch for a later
-/// compiler, unmarked.
+/// `marked` three times: for Swift 6.4 and later, and for 6.2 and 6.3, each expression [`UNSAFE`]
+/// marks marked `unsafe`, one [`UNSAFE_BEFORE_6_4`] marks only for 6.2 and 6.3, and each type
+/// [`SAFE`] marks `@safe`, so a target with strict memory safety and warnings as errors builds it;
+/// and, for older Swift, which has neither and doesn't parse a branch for a later compiler,
+/// unmarked.
 pub fn gated(marked: &str) -> String {
+    let written = |before_6_4: &str, unsafe_: &str, safe: &str| {
+        marked
+            .replace(UNSAFE_BEFORE_6_4, before_6_4)
+            .replace(UNSAFE, unsafe_)
+            .replace(SAFE, safe)
+    };
     format!(
         "// Swift 6.2's strict memory safety asks for each unsafe expression to say so.\n\
-         #if compiler(>=6.2)\n{}#else\n{}#endif\n",
-        marked.replace(UNSAFE, "unsafe ").replace(SAFE, "@safe "),
-        marked.replace(UNSAFE, "").replace(SAFE, "")
+         #if compiler(>=6.4)\n{}#elseif compiler(>=6.2)\n{}#else\n{}#endif\n",
+        written("", "unsafe ", "@safe "),
+        written("unsafe ", "unsafe ", "@safe "),
+        written("", "", "")
     )
 }
 
@@ -170,7 +182,7 @@ internal enum __mutastic {
   /// Writes the line `fill` puts together to `file`, flushed at once, so a test that crashes has
   /// said what it reached.
   static func write(to file: UnsafeMutablePointer<FILE>, _ fill: (inout Line) -> Void) {
-    {unsafe}withUnsafeTemporaryAllocation(of: UInt8.self, capacity: 512) { bytes in
+    {unsafe<6.4}withUnsafeTemporaryAllocation(of: UInt8.self, capacity: 512) { bytes in
       var line = {unsafe}Line(file: file, bytes: bytes)
       fill(&line)
       line.byte(10)
@@ -326,15 +338,30 @@ mod tests {
         assert!(runtime.contains("pthread_mutex_lock(lock)"), "{runtime}");
     }
 
+    /// Swift 6.4 warns of `unsafe` before a call 6.2 asks for it on, so each has a branch.
     #[test]
-    fn swift_6_2_reads_each_unsafe_expression_marked_and_older_swift_unmarked() {
-        for runtime in [source(3), empty()] {
-            let (newer, older) = runtime
-                .split_once("#if compiler(>=6.2)\n")
-                .and_then(|(_, branches)| branches.split_once("#else\n"))
-                .unwrap_or_else(|| panic!("no branch for Swift 6.2: {runtime}"));
+    fn each_swift_reads_the_unsafe_expressions_it_asks_for() {
+        for (runtime, allocates) in [(source(3), true), (empty(), false)] {
+            let (newest, rest) = runtime
+                .split_once("#if compiler(>=6.4)\n")
+                .and_then(|(_, branches)| branches.split_once("#elseif compiler(>=6.2)\n"))
+                .unwrap_or_else(|| panic!("no branches for Swift 6.4 and 6.2: {runtime}"));
+            let (newer, older) = rest
+                .split_once("#else\n")
+                .unwrap_or_else(|| panic!("no branch for older Swift: {runtime}"));
+            for marked in [newest, newer] {
+                assert!(
+                    marked.contains("guard let raw = unsafe getenv(\"MUTASTIC_ACTIVE\")"),
+                    "{marked}"
+                );
+            }
             assert!(
-                newer.contains("guard let raw = unsafe getenv(\"MUTASTIC_ACTIVE\")"),
+                !newest.contains("unsafe withUnsafeTemporaryAllocation("),
+                "{newest}"
+            );
+            assert_eq!(
+                newer.contains("unsafe withUnsafeTemporaryAllocation("),
+                allocates,
                 "{newer}"
             );
             assert!(
@@ -343,7 +370,7 @@ mod tests {
             );
             assert!(!older.contains("unsafe "), "{older}");
             assert!(runtime.ends_with("#endif\n"), "{runtime}");
-            assert!(!runtime.contains(UNSAFE), "{runtime}");
+            assert!(!runtime.contains("{unsafe"), "{runtime}");
         }
     }
 }

@@ -1,0 +1,4 @@
+# GitHub's own runner with Xcode 27, which actionlint doesn't know of yet.
+self-hosted-runner:
+  labels:
+    - xcode-27

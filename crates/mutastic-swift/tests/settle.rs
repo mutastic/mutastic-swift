@@ -47,14 +47,7 @@ fn the_mutants_that_cant_compile_are_withdrawn_and_the_build_settles() {
             .args(["build", "--build-tests", "--package-path"])
             .arg(&copy)
             .output()?;
-        Ok(Build {
-            passed: output.status.success(),
-            output: format!(
-                "{}{}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            ),
-        })
+        Ok(Build::of(&output))
     })
     .unwrap_or_else(|stalled| panic!("{stalled}"));
     let withdrawn: Vec<u32> = settled.withdrawn.keys().copied().collect();
@@ -88,7 +81,15 @@ fn a_source_written_as_a_build_returns_is_built_by_the_next() {
         std::fs::write(&source, written).unwrap_or_else(|error| panic!("{error}"));
         let built = build_copy(&copy, &copy).unwrap_or_else(|error| panic!("{error}"));
         assert!(built.passed, "{}", built.output);
-        let object = copy.join(".build/debug/Shapes.build/Shapes.swift.o");
+        // Swift 6.3's build system keeps an object a source; 6.4's, one a module.
+        let debug = copy.join(".build/debug");
+        let object = [
+            debug.join("Shapes.build/Shapes.swift.o"),
+            debug.join("Shapes.o"),
+        ]
+        .into_iter()
+        .find(|object| object.exists())
+        .unwrap_or_else(|| panic!("no object of Shapes in {}", debug.display()));
         let bytes = std::fs::read(&object).unwrap_or_else(|error| panic!("{error}"));
         assert!(
             bytes

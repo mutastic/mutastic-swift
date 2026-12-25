@@ -109,6 +109,7 @@ fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
         name,
         targets,
         test_targets,
+        test_names,
         ..
     } = described;
     let roots = targets
@@ -125,6 +126,7 @@ fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
         ext: Package {
             targets,
             tests: test_targets,
+            test_names,
             xcode: None,
         },
     })
@@ -661,7 +663,7 @@ impl Parts {
             build_probing(&copy, &project.workspace, &probes)
         })
         .map_err(|stalled| stalled_build(project, &stalled))?;
-        let bundles = binary::bundles_in(&copy.join(".build/debug"))
+        let bundles = binary::bundles_in(&copy.join(".build/debug"), &project.ext.test_names)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         if bundles.is_empty() {
             return Err(no_bundle(project));
@@ -1032,14 +1034,7 @@ pub fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build>
             .args(crate::build::args::words())
             .output()
     })
-    .map(|output| settle::Build {
-        passed: output.status.success(),
-        output: format!(
-            "{}{}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        ),
-    })
+    .map(|output| settle::Build::of(&output))
 }
 
 /// Does `work`, then sleeps into the next whole second, and a little past it. swift-driver takes a
