@@ -11,8 +11,9 @@
 // --sdk, the SDK whose modules `#if canImport(…)` finds. A target's are --build-config, its
 // configuration as `swiftc -frontend -parse -print-static-build-config` prints it; or, for a
 // compiler that can't print one, --language-version (`5`), --simulator (`iOS`), --define and
-// --feature, one for each. --can-import names a module it finds besides the platform's own. Without any, it's the machine it runs on, built by the compiler
-// --compiler-version names (`6.2.4`, as `swift --version` says it).
+// --feature, one for each. --can-import names a module it finds besides the platform's own.
+// Without any, it's the machine it runs on, built by the compiler --compiler-version names
+// (`6.2.4`, as `swift --version` says it).
 //
 // With --declarations, it prints each file's function declarations instead, one line of JSON per
 // file: each function's name as a site's scope names it, and the line and column of its name.
@@ -29,7 +30,8 @@ func fail(_ message: String) -> Never {
 
 let usage =
   "usage: synsites [--compiler-version VERSION] [--sdk DIR] [--build-config FILE]"
-  + " [--language-version VERSION] [--simulator SYSTEM] [--define NAME]... [--feature NAME]... [--can-import MODULE]... FILE... [--target ...]...\n"
+  + " [--language-version VERSION] [--simulator SYSTEM] [--define NAME]... [--feature NAME]..."
+  + " [--can-import MODULE]... FILE... [--target ...]...\n"
   + "       synsites --declarations FILE..."
 /// What the files after the options so far are read as.
 var configuration = Configuration.host
