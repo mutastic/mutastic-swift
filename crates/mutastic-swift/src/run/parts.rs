@@ -1123,12 +1123,13 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
 pub fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
     let tmp = package::ToolsTmp::of(package)?;
     into_the_next_second(|| {
-        settle::Build::by(|| {
+        settle::Build::by(|saying| {
             Command::new("swift")
                 .env("TMPDIR", tmp.path())
                 .args(["build", "--build-tests", "--package-path"])
                 .arg(copy)
                 .args(crate::build::args::words())
+                .args(saying.option())
                 .output()
         })
     })
