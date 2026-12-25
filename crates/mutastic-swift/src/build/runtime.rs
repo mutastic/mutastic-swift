@@ -36,24 +36,30 @@ const UNSAFE_BEFORE_6_4: &str = "{unsafe<6.4}";
 /// `@safe`.
 const SAFE: &str = "{safe}";
 
+/// Where Swift code mutastic writes marks a type `nonisolated`: a target may put all it declares on
+/// the main actor by default, from Swift 6.2, and the code that asks which mutant is live runs
+/// anywhere.
+const NONISOLATED: &str = "{nonisolated}";
+
 /// `marked` three times: for Swift 6.4 and later, and for 6.2 and 6.3, each expression [`UNSAFE`]
 /// marks marked `unsafe`, one [`UNSAFE_BEFORE_6_4`] marks only for 6.2 and 6.3, and each type
-/// [`SAFE`] marks `@safe`, so a target with strict memory safety and warnings as errors builds it;
+/// [`SAFE`] marks `@safe` and one [`NONISOLATED`] marks `nonisolated`, so a target with strict memory safety and warnings as errors builds it;
 /// and, for older Swift, which has neither and doesn't parse a branch for a later compiler,
 /// unmarked.
 pub fn gated(marked: &str) -> String {
-    let written = |before_6_4: &str, unsafe_: &str, safe: &str| {
+    let written = |before_6_4: &str, unsafe_: &str, safe: &str, nonisolated: &str| {
         marked
             .replace(UNSAFE_BEFORE_6_4, before_6_4)
             .replace(UNSAFE, unsafe_)
             .replace(SAFE, safe)
+            .replace(NONISOLATED, nonisolated)
     };
     format!(
         "// Swift 6.2's strict memory safety asks for each unsafe expression to say so.\n\
          #if compiler(>=6.4)\n{}#elseif compiler(>=6.2)\n{}#else\n{}#endif\n",
-        written("", "unsafe ", "@safe "),
-        written("unsafe ", "unsafe ", "@safe "),
-        written("", "", "")
+        written("", "unsafe ", "@safe ", "nonisolated "),
+        written("unsafe ", "unsafe ", "@safe ", "nonisolated "),
+        written("", "", "", "")
     )
 }
 
@@ -71,7 +77,7 @@ const HEADER: &str = r#"// Written by mutastic into its own copy of this module:
 "#;
 
 const TEMPLATE_EMPTY: &str = r#"@usableFromInline
-internal enum __mutastic {
+{nonisolated}internal enum __mutastic {
   /// The live mutant's number, 0 for none, read once per process.
   static let active: Int = {
     guard let raw = {unsafe}getenv("MUTASTIC_ACTIVE") else { return 0 }
@@ -94,7 +100,7 @@ internal enum __mutastic {
 
   /// What a recorder writes its arguments to; here, nowhere.
   @usableFromInline
-  internal struct Line {
+  {nonisolated}internal struct Line {
     @usableFromInline
     internal mutating func put<T: BinaryInteger>(_ name: StaticString, _ value: T) {}
   }
@@ -106,7 +112,7 @@ internal enum __mutastic {
 "#;
 
 const TEMPLATE: &str = r#"@usableFromInline
-internal enum __mutastic {
+{nonisolated}internal enum __mutastic {
   /// The live mutant's number, 0 for none, read once per process.
   static let active: Int = {
     guard let raw = {unsafe}getenv("MUTASTIC_ACTIVE") else { return 0 }
@@ -132,7 +138,7 @@ internal enum __mutastic {
   /// A line put together in a buffer on the stack, and written to its file as the buffer fills and
   /// at its end, so writing it allocates nothing.
   @usableFromInline
-  {safe}internal struct Line {
+  {safe}{nonisolated}internal struct Line {
     let file: UnsafeMutablePointer<FILE>
     let bytes: UnsafeMutableBufferPointer<UInt8>
     var count = 0
@@ -369,8 +375,16 @@ mod tests {
                 "{older}"
             );
             assert!(!older.contains("unsafe "), "{older}");
+            for (branch, marked) in [(newest, true), (newer, true), (older, false)] {
+                assert_eq!(
+                    branch.contains("nonisolated internal enum __mutastic"),
+                    marked,
+                    "{branch}"
+                );
+            }
             assert!(runtime.ends_with("#endif\n"), "{runtime}");
             assert!(!runtime.contains("{unsafe"), "{runtime}");
+            assert!(!runtime.contains("{nonisolated"), "{runtime}");
         }
     }
 }

@@ -152,11 +152,12 @@ pub struct Signature {
 }
 
 impl Signature {
-    /// Its whole-number parameters, by name and type: the ones a recorder writes.
+    /// Its whole-number parameters, by name and type: the ones a recorder writes. Not one called
+    /// `_`, which the body has no name for.
     pub fn numbers(&self) -> Vec<(String, String)> {
         self.parameters
             .iter()
-            .filter(|parameter| is_whole_number(&parameter.type_name))
+            .filter(|parameter| parameter.name != "_" && is_whole_number(&parameter.type_name))
             .map(|parameter| (parameter.name.clone(), parameter.type_name.clone()))
             .collect()
     }
@@ -391,6 +392,39 @@ mod tests {
         assert_eq!(
             read_file(r#"{"schema": 2, "file": "a.swift", "sites": []}"#),
             Err(Unreadable::Schema(Some(2)))
+        );
+    }
+
+    /// `_: Int` has no name in the body, and `Int...` is an array there.
+    #[test]
+    fn a_recorder_writes_only_the_numbers_a_body_can_name() {
+        let parameter = |name: &str, type_name: &str| Parameter {
+            label: None,
+            name: name.to_owned(),
+            type_name: type_name.to_owned(),
+            has_default: false,
+        };
+        let signature = Signature {
+            name: "fee(_:_:_:)".to_owned(),
+            base: "fee".to_owned(),
+            parameters: vec![
+                parameter("_", "Int"),
+                parameter("all", "Int..."),
+                parameter("items", "Int"),
+            ],
+            returns: None,
+            is_static: false,
+            is_public: true,
+            is_hidden: false,
+            effects: Vec::new(),
+            owner: None,
+            body_open: 0,
+            returns_at: None,
+            inputs: Vec::new(),
+        };
+        assert_eq!(
+            signature.numbers(),
+            [("items".to_owned(), "Int".to_owned())]
         );
     }
 
