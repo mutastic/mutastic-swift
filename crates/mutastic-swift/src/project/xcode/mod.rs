@@ -2,6 +2,7 @@
 //! targets in each `project.pbxproj`, the shared schemes, a workspace's projects, and the test
 //! plans a scheme names. Running `xcodebuild` is `crate::xcode`'s, which needs a Mac.
 
+pub mod outside;
 pub mod pbxproj;
 pub mod plan;
 pub mod plist;

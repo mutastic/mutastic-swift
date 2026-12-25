@@ -207,3 +207,34 @@ fn an_xcode_targets_mutants_are_in_the_branches_its_platform_builds() {
         let _ = std::fs::remove_dir_all(&project);
     }
 }
+
+/// A project that uses a local package and a file from outside its own directory builds and scores
+/// from its copy, which is in another: what's outside is built from where it is, gets no mutants,
+/// and is named by the run.
+#[test]
+fn a_project_builds_with_what_it_uses_outside_its_directory() {
+    let held = Path::new(env!("CARGO_TARGET_TMPDIR")).join("outside");
+    let _ = std::fs::remove_dir_all(&held);
+    copy(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/xcode/outside"),
+        &held,
+    );
+    let loose = || std::fs::read(held.join("Loose/Loose.swift")).unwrap_or_default();
+    let before = loose();
+    let output = common::mutastic()
+        .args(["run", ".", "--format=concise", "--report=none"])
+        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .current_dir(held.join("App"))
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{errors}\n{said}");
+    assert!(said.contains("✓ 4 caught (4)"), "{said}");
+    assert!(
+        format!("{said}{errors}").contains("note: ../Loose/Loose.swift is outside this directory"),
+        "{said}{errors}"
+    );
+    assert_eq!(loose(), before);
+    let _ = std::fs::remove_dir_all(&held);
+}

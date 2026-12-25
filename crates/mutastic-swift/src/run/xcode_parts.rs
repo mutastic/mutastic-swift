@@ -45,6 +45,8 @@ pub fn build(
     let copy = project.copy_dir();
     copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE])
         .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
+    crate::project::xcode::outside::name_whole(&project.workspace, &copy)
+        .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
     let mut files = mutated(found, writes, &copy);
     with_runtime(project, found, &copy, &mut files)?;
     crate::run::parts::own_each(&copy, &files)?;

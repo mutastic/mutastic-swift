@@ -286,7 +286,7 @@ impl Project {
 }
 
 /// A project's objects, as its targets are read from them.
-struct Reading<'a> {
+pub(super) struct Reading<'a> {
     objects: &'a BTreeMap<String, Value>,
     root: &'a Value,
     /// Each file's or group's group, by id.
@@ -300,7 +300,7 @@ struct Reading<'a> {
 }
 
 impl<'a> Reading<'a> {
-    fn new(
+    pub(super) fn new(
         objects: &'a BTreeMap<String, Value>,
         root: &'a Value,
         read: &'a dyn Fn(&Path) -> Option<String>,
@@ -334,7 +334,7 @@ impl<'a> Reading<'a> {
     /// Where the file or group `id` is, from the project's directory: its path through each
     /// group it's in, up to the project's own, or from the project's directory itself. `None` for
     /// one in the SDK or the build's products.
-    fn path_of(&self, id: &str) -> Option<PathBuf> {
+    pub(super) fn path_of(&self, id: &str) -> Option<PathBuf> {
         let mut parts = Vec::new();
         let mut here = id;
         loop {

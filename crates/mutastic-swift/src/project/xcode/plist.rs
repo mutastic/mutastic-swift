@@ -84,6 +84,65 @@ pub fn parse(text: &str) -> Result<Value, Error> {
     Ok(value)
 }
 
+/// `value` as an XML property list, which Xcode reads as well as the one it writes.
+pub fn xml(value: &Value) -> String {
+    let mut out =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\">\n".to_owned();
+    write_xml(value, &mut out);
+    out.push_str("</plist>\n");
+    out
+}
+
+fn write_xml(value: &Value, out: &mut String) {
+    match value {
+        Value::String(text) => element("string", text, out),
+        Value::Array(items) => {
+            out.push_str("<array>\n");
+            for item in items {
+                write_xml(item, out);
+            }
+            out.push_str("</array>\n");
+        }
+        Value::Dictionary(entries) => {
+            out.push_str("<dict>\n");
+            for (key, value) in entries {
+                element("key", key, out);
+                write_xml(value, out);
+            }
+            out.push_str("</dict>\n");
+        }
+        Value::Data(bytes) => element("data", &base64(bytes), out),
+    }
+}
+
+fn element(name: &str, text: &str, out: &mut String) {
+    let text = text
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;");
+    out.push_str(&format!("<{name}>{text}</{name}>\n"));
+}
+
+/// `bytes` in base 64, as an XML list writes data.
+fn base64(bytes: &[u8]) -> String {
+    const DIGITS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for three in bytes.chunks(3) {
+        let bits = (0..3).fold(0_u32, |bits, at| {
+            bits << 8 | u32::from(three.get(at).copied().unwrap_or(0))
+        });
+        for digit in 0..4 {
+            let index = usize::try_from(bits >> (18 - 6 * digit) & 63).unwrap_or(0);
+            out.push(if digit > three.len() {
+                '='
+            } else {
+                char::from(DIGITS[index])
+            });
+        }
+    }
+    out
+}
+
 struct Reader<'a> {
     text: &'a [u8],
     at: usize,
@@ -320,6 +379,20 @@ mod tests {
         assert_eq!(
             value.get("classes"),
             Some(&Value::Dictionary(BTreeMap::new()))
+        );
+    }
+
+    #[test]
+    fn writes_a_list_as_xml() {
+        let value =
+            parse("{ a = (x, \"<y>\"); b = <0fa1ff00>; }").unwrap_or_else(|e| panic!("{e}"));
+        let written = xml(&value).replace('\n', "");
+        assert!(
+            written.ends_with(
+                "<plist version=\"1.0\"><dict><key>a</key><array><string>x</string>\
+                 <string>&lt;y&gt;</string></array><key>b</key><data>D6H/AA==</data></dict></plist>"
+            ),
+            "{written}"
         );
     }
 
