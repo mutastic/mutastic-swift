@@ -2,8 +2,9 @@
 //! start-up costs more than most tests do, and the one build already made the binary. On Linux it's
 //! `.build/debug/<Package>PackageTests.xctest`, or with Swift Build a `<Target>-test-runner` for
 //! each test target ([`bundles_in`]), an executable that runs XCTest's tests by default and Swift
-//! Testing's with `--testing-library swift-testing`; on macOS it's a bundle that
-//! `swiftpm-testing-helper` loads ([`crate::xcode::testing_helper`]).
+//! Testing's with `--testing-library swift-testing`; on macOS it's a bundle, with Swift Build a
+//! `<Target>.xctest` for each test target, that `swiftpm-testing-helper` loads
+//! ([`crate::xcode::testing_helper`]).
 //!
 //! Each library is run on its own and read from its own output: Swift Testing's event stream,
 //! XCTest's stdout. The two reports are one run's.
@@ -22,29 +23,38 @@ use super::{Library, Report, swift_testing, xctest};
 use crate::xcode::runtime_names::{self, RuntimeNames};
 use crate::xcode::testing_helper::{self, Xcode};
 
-/// The test binaries SwiftPM built for a package, in its build directory (`.build/debug`), none
-/// when it has no test target. SwiftPM's own build system, Swift 6.3's default, builds one for
-/// all its test targets, `<Package>PackageTests.xctest`; Swift Build, 6.4's, one for each,
-/// `<Target>-test-runner`, which takes the same arguments.
-pub fn bundles_in(build_directory: &Path) -> io::Result<Vec<PathBuf>> {
+/// The test binaries SwiftPM built for a package whose test targets are `targets`, in its build
+/// directory (`.build/debug`), none when it has no test target. SwiftPM's own build system, Swift
+/// 6.3's default, builds one for all its test targets, `<Package>PackageTests.xctest`; Swift
+/// Build, 6.4's, one for each: on Linux `<Target>-test-runner`, which takes the same arguments,
+/// and on macOS the bundle `<Target>.xctest`. Swift Build leaves a deleted or renamed target's
+/// where it was, so only those of `targets` are taken.
+pub fn bundles_in(build_directory: &Path, targets: &[String]) -> io::Result<Vec<PathBuf>> {
+    let is_target = |name: &str| targets.iter().any(|target| target == name);
     let mut package_tests = Vec::new();
-    let mut runners = Vec::new();
+    let mut each = Vec::new();
     for entry in fs::read_dir(build_directory)? {
         let path = entry?.path();
         let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
             continue;
         };
-        if name.ends_with("PackageTests.xctest") {
-            package_tests.push(path);
-        } else if name.ends_with("-test-runner") && path.is_file() {
-            runners.push(path);
+        if let Some(target) = name.strip_suffix("-test-runner") {
+            if is_target(target) && path.is_file() {
+                each.push(path);
+            }
+        } else if let Some(target) = name.strip_suffix(".xctest") {
+            if is_target(target) {
+                each.push(path);
+            } else if target.ends_with("PackageTests") {
+                package_tests.push(path);
+            }
         }
     }
-    runners.sort();
-    Ok(match package_tests.into_iter().max() {
-        Some(bundle) => vec![bundle],
-        None => runners,
-    })
+    if each.is_empty() {
+        each.extend(package_tests.into_iter().max());
+    }
+    each.sort();
+    Ok(each)
 }
 
 /// How the test binary is started: on Linux it's an executable, run directly; on macOS it's a
@@ -436,9 +446,10 @@ mod tests {
         scratch
     }
 
-    /// The names of the bundles found in `scratch`.
-    fn found(scratch: &crate::scratch::Scratch) -> Vec<String> {
-        bundles_in(scratch.path())
+    /// The names of the bundles found in `scratch` for a package with the test targets `targets`.
+    fn found(scratch: &crate::scratch::Scratch, targets: &[&str]) -> Vec<String> {
+        let targets: Vec<String> = targets.iter().map(|&target| target.to_owned()).collect();
+        bundles_in(scratch.path(), &targets)
             .unwrap_or_else(|error| panic!("{error}"))
             .iter()
             .map(|bundle| {
@@ -467,7 +478,10 @@ mod tests {
                 "pricingPackageTests.derived",
             ],
         );
-        assert_eq!(found(&scratch), ["pricingPackageTests.xctest"]);
+        assert_eq!(
+            found(&scratch, &["PricingTests"]),
+            ["pricingPackageTests.xctest"]
+        );
     }
 
     /// Swift 6.4's `.build/debug`, as Swift Build leaves it: a runner for each test target, beside
@@ -485,16 +499,59 @@ mod tests {
             &["pricing_PricingTests.bundle", "Stale-test-runner"],
         );
         assert_eq!(
-            found(&scratch),
+            found(&scratch, &["ShippingTests", "PricingTests", "Stale"]),
             ["PricingTests-test-runner", "ShippingTests-test-runner"]
         );
+    }
+
+    /// Swift 6.4's `.build/debug` on macOS, as Swift Build leaves it: a bundle for each test target
+    /// and no runner, a target named as SwiftPM names its one bundle among them.
+    #[test]
+    fn swift_build_leaves_a_bundle_for_each_test_target_on_macos() {
+        let scratch = build_directory(
+            "bundles-swift-build-macos",
+            &["Pricing.o", "PricingTests.swiftmodule"],
+            &[
+                "ShippingTests.xctest",
+                "PricingTests.xctest",
+                "PricingTests.xctest.dSYM",
+                "WholePackageTests.xctest",
+            ],
+        );
+        assert_eq!(
+            found(
+                &scratch,
+                &["PricingTests", "ShippingTests", "WholePackageTests"]
+            ),
+            [
+                "PricingTests.xctest",
+                "ShippingTests.xctest",
+                "WholePackageTests.xctest"
+            ]
+        );
+    }
+
+    /// Swift Build leaves a deleted target's bundle or runner where it was: neither is taken, though
+    /// one is named as SwiftPM names its one bundle.
+    #[test]
+    fn a_deleted_test_targets_bundle_is_not_taken() {
+        let scratch = build_directory(
+            "bundles-left",
+            &["OldTests-test-runner"],
+            &[
+                "PricingTests.xctest",
+                "GoneTests.xctest",
+                "OldPackageTests.xctest",
+            ],
+        );
+        assert_eq!(found(&scratch, &["PricingTests"]), ["PricingTests.xctest"]);
     }
 
     /// A package with no test target leaves neither, whichever builds it.
     #[test]
     fn a_package_without_tests_leaves_no_bundle() {
         let scratch = build_directory("bundles-none", &["Pricing.so"], &["Pricing.build"]);
-        assert!(found(&scratch).is_empty());
+        assert!(found(&scratch, &[]).is_empty());
     }
 
     /// A run past its limit is killed with what it started: here a script stands in for the test

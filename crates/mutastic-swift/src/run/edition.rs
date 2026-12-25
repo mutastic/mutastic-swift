@@ -181,6 +181,9 @@ pub struct Package {
     /// suggested tests go. An Xcode project's are its scheme's, each depending on the target it
     /// tests.
     pub tests: Vec<package::Target>,
+    /// Every test target's name, whatever its language, which its binary has. Empty for an Xcode
+    /// project.
+    pub test_names: Vec<String>,
     /// An Xcode project's or workspace's: what's opened, its scheme and platform. None for a
     /// SwiftPM package.
     pub xcode: Option<crate::run::xcode::XcodeRun>,

@@ -178,6 +178,7 @@ fn read_opened(dir: &str, workspace: &Path, opened: &Path) -> Result<Project<Swi
         package_dir: PathBuf::new(),
         roots,
         ext: Package {
+            test_names: Vec::new(),
             targets,
             tests,
             xcode: Some(XcodeRun {

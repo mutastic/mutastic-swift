@@ -56,14 +56,7 @@ pub fn build(build: &xcodebuild::Build, copy: &Path) -> io::Result<settle::Build
         .args(build.arguments())
         .current_dir(copy)
         .output()?;
-    Ok(settle::Build {
-        passed: output.status.success(),
-        output: format!(
-            "{}{}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        ),
-    })
+    Ok(settle::Build::of(&output))
 }
 
 /// The Mac's Xcode, as `xcodebuild -version` says it.

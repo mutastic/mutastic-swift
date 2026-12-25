@@ -108,8 +108,42 @@ pub struct Settled {
 pub struct Build {
     /// Whether it built.
     pub passed: bool,
-    /// Its output, stdout and stderr.
+    /// Its output, stdout and stderr, with no colours in it.
     pub output: String,
+}
+
+impl Build {
+    /// What the build that ended with `output` did. Swift 6.4 colours the compiler's errors even
+    /// where it prints to a pipe, `Cart.swift:3:9: \u{1b}[1;31merror: `, so the colours go here,
+    /// before anything reads the output or shows it.
+    pub fn of(output: &std::process::Output) -> Self {
+        let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
+        text.push_str(&String::from_utf8_lossy(&output.stderr));
+        Self {
+            passed: output.status.success(),
+            output: without_colours(&text),
+        }
+    }
+}
+
+/// `text` without its terminal control sequences: an escape, `[`, and what follows to the letter
+/// that ends it. An escape that starts none stays.
+fn without_colours(text: &str) -> String {
+    let mut plain = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find("\u{1b}[") {
+        plain.push_str(&rest[..at]);
+        let sequence = &rest[at + 2..];
+        let end = sequence.find(|c: char| !matches!(c, ' '..='?'));
+        rest = match end.map(|end| (end, sequence[end..].chars().next())) {
+            Some((end, Some('@'..='~'))) => &sequence[end + 1..],
+            // Not a sequence, or one cut short: only what makes it one goes.
+            Some((end, _)) => &sequence[end..],
+            None => "",
+        };
+    }
+    plain.push_str(rest);
+    plain
 }
 
 /// Why a build didn't settle.
@@ -476,6 +510,49 @@ mod tests {
                 message: "'%' is unavailable: use truncatingRemainder".to_owned(),
             }]
         );
+    }
+
+    /// What Swift 6.4 prints to a pipe, colours and all: the error is read with its place, and
+    /// neither its message nor what's shown of the output keeps a colour.
+    #[test]
+    fn a_coloured_error_is_read_with_its_place() {
+        use std::os::unix::process::ExitStatusExt as _;
+        let built = Build::of(&std::process::Output {
+            status: std::process::ExitStatus::from_raw(1 << 8),
+            stdout:
+                b"/p/Sources/Demo/Demo.swift:1:277: \x1b[1;31merror: \x1b[1;39mbinary operator \
+                      '-' cannot be applied\x1b[0;0m\n"
+                    .to_vec(),
+            stderr: b"error: Build failed.\n".to_vec(),
+        });
+        assert_eq!(
+            built,
+            Build {
+                passed: false,
+                output: "/p/Sources/Demo/Demo.swift:1:277: error: binary operator '-' cannot be \
+                         applied\nerror: Build failed.\n"
+                    .to_owned(),
+            }
+        );
+        assert_eq!(
+            diagnostics(&built.output),
+            [Diagnostic {
+                file: PathBuf::from("/p/Sources/Demo/Demo.swift"),
+                line: 1,
+                column: 277,
+                message: "binary operator '-' cannot be applied".to_owned(),
+            }]
+        );
+    }
+
+    /// Only whole sequences go: an escape that starts none stays, and one cut short loses only
+    /// what makes it one.
+    #[test]
+    fn only_control_sequences_are_taken_out() {
+        assert_eq!(without_colours("a[1] \u{1b}[0;36m|\u{1b}[m b"), "a[1] | b");
+        assert_eq!(without_colours("a\u{1b}b"), "a\u{1b}b");
+        assert_eq!(without_colours("a\u{1b}[1;\nb"), "a\nb");
+        assert_eq!(without_colours("a\u{1b}[1;3"), "a");
     }
 
     #[test]

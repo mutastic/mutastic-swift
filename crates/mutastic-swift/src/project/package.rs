@@ -52,6 +52,7 @@ pub fn read(package: &Path) -> io::Result<Described> {
         targets: mutated(&described),
         tests: test_targets(&described),
         test_targets: tested(&described),
+        test_names: test_names(&described),
         platforms: described["platforms"]
             .as_array()
             .map(|platforms| {
@@ -74,6 +75,8 @@ pub struct Described {
     pub tests: usize,
     /// Its Swift test targets, whose files the report finds each test in.
     pub test_targets: Vec<Target>,
+    /// Every test target's name, whatever its language: what SwiftPM names its tests' binary by.
+    pub test_names: Vec<String>,
     /// The platforms its manifest names, `ios`, `macos`; none for every platform.
     pub platforms: Vec<String>,
 }
@@ -88,12 +91,20 @@ impl Described {
 
 /// How many test targets a description holds.
 pub fn test_targets(described: &Value) -> usize {
-    described["targets"].as_array().map_or(0, |targets| {
-        targets
-            .iter()
-            .filter(|target| target["type"].as_str() == Some("test"))
-            .count()
-    })
+    test_names(described).len()
+}
+
+/// The names of the test targets a description holds, whatever their language.
+fn test_names(described: &Value) -> Vec<String> {
+    described["targets"]
+        .as_array()
+        .map_or_else(Vec::new, |targets| {
+            targets
+                .iter()
+                .filter(|target| target["type"].as_str() == Some("test"))
+                .map(|target| target["name"].as_str().unwrap_or_default().to_owned())
+                .collect()
+        })
 }
 
 /// The targets a description holds whose code is mutated.
@@ -175,6 +186,7 @@ mod tests {
     fn a_package_for_ios_and_not_macos_is_ios_only() {
         let described = |platforms: &[&str]| Described {
             test_targets: Vec::new(),
+            test_names: Vec::new(),
             name: String::new(),
             targets: Vec::new(),
             tests: 1,

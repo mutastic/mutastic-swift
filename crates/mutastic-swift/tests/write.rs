@@ -156,7 +156,7 @@ fn the_switch_picks_the_live_mutant_and_none_without_one() {
         .status()
         .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
     assert!(built.success(), "the copy with every mutant written builds");
-    let bundle = binary::bundles_in(&copy.join(".build/debug"))
+    let bundle = binary::bundles_in(&copy.join(".build/debug"), &["PricingTests".to_owned()])
         .unwrap_or_else(|error| panic!("{error}"))
         .pop()
         .unwrap_or_else(|| panic!("no test bundle in {}", copy.display()));
