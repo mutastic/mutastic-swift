@@ -4,18 +4,23 @@
 //! no mutant in a branch the build leaves out, so taking a target for what it isn't leaves out the
 //! code that's built, and makes mutants no test can reach in the code that isn't.
 //!
+//! An Xcode target's are in its Debug build settings, and it may be for the iOS Simulator, where
+//! `#if os(iOS)` holds and AppKit isn't.
+//!
 //! `swift package dump-package` gives the manifest as SwiftPM reads it. It has settings that
 //! `describe` leaves out, each with the platforms, configuration and traits it's for.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::project::package::ToolsTmp;
+use crate::project::xcode::pbxproj::{Platform, Target};
+use crate::project::xcode::xcconfig::inherited;
 
 /// What a target is built with that its `#if`s can ask for.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -73,6 +78,7 @@ impl Conditions {
         while let Some(argument) = after.next() {
             let (option, value) = match argument.as_str() {
                 "-swift-version" => ("--language-version", after.next().cloned()),
+                "-target" => ("--simulator", after.next().map(|_| "iOS".to_owned())),
                 "-enable-upcoming-feature" | "-enable-experimental-feature" => {
                     ("--feature", after.next().cloned())
                 }
@@ -120,6 +126,79 @@ pub fn read(package: &Path, build: Build<'_>) -> io::Result<BTreeMap<String, Con
     let manifest: Value = serde_json::from_slice(&output.stdout)
         .map_err(|error| io::Error::other(format!("swift package dump-package: {error}")))?;
     Ok(of(&manifest, build))
+}
+
+/// The conditions of an Xcode project's `target`, built for `platform` with `modules` beside it:
+/// what its Debug settings say, but for those the command line's `words` set instead,
+/// `SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI`.
+pub fn of_xcode(
+    target: &Target,
+    platform: Platform,
+    modules: &[String],
+    words: &[String],
+) -> Conditions {
+    let setting = |name: &str, own: &str| {
+        words
+            .iter()
+            .filter_map(|word| word.strip_prefix(name)?.strip_prefix('='))
+            .next_back()
+            .map_or_else(|| own.to_owned(), |set| inherited(set, Some(own)))
+    };
+    let mut arguments = Vec::new();
+    if platform == Platform::Ios {
+        arguments.extend(["-target".to_owned(), SIMULATOR.to_owned()]);
+    }
+    let version = target.swift_version.as_deref().unwrap_or_default();
+    let version = setting("SWIFT_VERSION", version);
+    if !version.is_empty() {
+        arguments.extend(["-swift-version".to_owned(), language_mode(&version)]);
+    }
+    let on = setting(
+        "SWIFT_ACTIVE_COMPILATION_CONDITIONS",
+        &target.compilation_conditions,
+    );
+    // A `$(…)` left is a setting of Xcode's own, which isn't read.
+    let on = on.split_whitespace().filter(|name| !name.contains('$'));
+    arguments.extend(on.map(|name| format!("-D{name}")));
+    let flags = setting("OTHER_SWIFT_FLAGS", &target.other_swift_flags);
+    let flags: Vec<String> = flags.split_whitespace().map(str::to_owned).collect();
+    arguments.extend(deciding(&flags));
+    Conditions {
+        arguments,
+        modules: modules.iter().chain(&target.products).cloned().collect(),
+        frameworks: Vec::new(),
+    }
+}
+
+/// The iOS Simulator as the compiler names it. No `#if` asks which iOS.
+const SIMULATOR: &str = if cfg!(target_arch = "aarch64") {
+    "arm64-apple-ios17.0-simulator"
+} else {
+    "x86_64-apple-ios17.0-simulator"
+};
+
+/// `SWIFT_VERSION` as the compiler takes it: `5` for `5.0`, and `4.2` as it is.
+fn language_mode(version: &str) -> String {
+    let major = version.split('.').next().unwrap_or(version);
+    if version == "4.2" { version } else { major }.to_owned()
+}
+
+/// Where the SDK `platform`'s targets are built against is, whose modules `canImport` finds; none
+/// off a Mac, or where Xcode has none.
+pub fn sdk(platform: Platform) -> Option<PathBuf> {
+    if !cfg!(target_os = "macos") {
+        return None;
+    }
+    let name = match platform {
+        Platform::Ios => "iphonesimulator",
+        _ => "macosx",
+    };
+    let output = Command::new("xcrun")
+        .args(["--sdk", name, "--show-sdk-path"])
+        .output()
+        .ok()?;
+    let path = PathBuf::from(String::from_utf8_lossy(&output.stdout).trim());
+    path.is_dir().then_some(path)
 }
 
 /// The conditions of each target `manifest` holds.
@@ -371,6 +450,7 @@ fn list(value: &Value) -> &[Value] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::project::xcode::pbxproj::{Kind, Sources};
 
     fn manifest(text: &str) -> Value {
         serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"))
@@ -529,6 +609,44 @@ mod tests {
         );
         let on_linux = of(&package, on_linux(&[]));
         assert_eq!(on_linux["A"].frameworks, ["Fetched"]);
+    }
+
+    #[test]
+    fn an_xcode_targets_conditions_are_its_debug_settings() {
+        let target = Target {
+            id: String::new(),
+            name: "Shop".to_owned(),
+            module: "Shop".to_owned(),
+            kind: Kind::App,
+            platforms: BTreeSet::new(),
+            deployment: BTreeMap::new(),
+            swift_version: Some("5.0".to_owned()),
+            compilation_conditions: "DEBUG BETA $(OTHERS)".to_owned(),
+            other_swift_flags: "-D EXTRA -Xfrontend -warn-long -DMORE".to_owned(),
+            tests: None,
+            products: vec!["Alamofire".to_owned()],
+            sources: Sources::default(),
+        };
+        let kit = ["Kit".to_owned()];
+        let on_a_mac = of_xcode(&target, Platform::MacOs, &kit, &[]);
+        assert_eq!(
+            on_a_mac.arguments,
+            words("-swift-version 5 -DDEBUG -DBETA -D EXTRA -DMORE")
+        );
+        assert_eq!(on_a_mac.modules, ["Kit", "Alamofire"]);
+        let given = [
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS=CI $(inherited)".to_owned(),
+            "SWIFT_VERSION=6.2".to_owned(),
+            "OTHER_SWIFT_FLAGS=".to_owned(),
+        ];
+        let in_a_simulator = of_xcode(&target, Platform::Ios, &kit, &given);
+        assert_eq!(in_a_simulator.arguments[..2], ["-target", SIMULATOR]);
+        assert_eq!(
+            in_a_simulator.arguments[2..],
+            words("-swift-version 6 -DCI -DDEBUG -DBETA")
+        );
+        assert_eq!(in_a_simulator.piece_by_piece()[..2], ["--simulator", "iOS"]);
+        assert_eq!(language_mode("4.2"), "4.2");
     }
 
     #[test]
