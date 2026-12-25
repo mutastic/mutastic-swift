@@ -72,9 +72,9 @@ projects:
     nightly-mac: true
     shard: 58
     shapes: [library, swift-testing-only, swift6-mode, command-plugin, executables]
-    expect: known:A1
+    expect: score
     linux: {expect: score, build: 13, tests: 1}
-    note: "on macOS the test bundle run directly traps without XCTestCore's PrivateFrameworks path (A1); Linux has no such launcher"
+    note: "on macOS the test bundle run directly used to trap without XCTestCore's PrivateFrameworks path (A1); it scores since 25 December 2026"
 
   - name: swift-markdown
     git: https://github.com/swiftlang/swift-markdown
