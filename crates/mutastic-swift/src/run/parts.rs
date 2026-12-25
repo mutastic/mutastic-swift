@@ -1123,14 +1123,15 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
 pub fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
     let tmp = package::ToolsTmp::of(package)?;
     into_the_next_second(|| {
-        Command::new("swift")
-            .env("TMPDIR", tmp.path())
-            .args(["build", "--build-tests", "--package-path"])
-            .arg(copy)
-            .args(crate::build::args::words())
-            .output()
+        settle::Build::by(|| {
+            Command::new("swift")
+                .env("TMPDIR", tmp.path())
+                .args(["build", "--build-tests", "--package-path"])
+                .arg(copy)
+                .args(crate::build::args::words())
+                .output()
+        })
     })
-    .map(|output| settle::Build::of(&output))
 }
 
 /// Does `work`, then sleeps into the next whole second, and a little past it. swift-driver takes a

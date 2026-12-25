@@ -124,6 +124,33 @@ impl Build {
             output: without_colours(&text),
         }
     }
+
+    /// What `run` built. One that fails and prints nothing says nothing of the code, so it's run
+    /// once more, and if that prints nothing either, what it "printed" is how it ended: a signal,
+    /// where the system stopped it for want of memory, or its exit status.
+    pub fn by<R>(mut run: R) -> io::Result<Self>
+    where
+        R: FnMut() -> io::Result<std::process::Output>,
+    {
+        let first = Self::of(&run()?);
+        if !first.silent() {
+            return Ok(first);
+        }
+        let output = run()?;
+        let mut again = Self::of(&output);
+        if again.silent() {
+            again.output = format!(
+                "it printed nothing, twice, and ended with {}",
+                output.status
+            );
+        }
+        Ok(again)
+    }
+
+    /// Whether it failed and printed nothing.
+    fn silent(&self) -> bool {
+        !self.passed && self.output.trim().is_empty()
+    }
 }
 
 /// `text` without its terminal control sequences: a colour, which is an escape, `[`, and what
@@ -563,6 +590,92 @@ mod tests {
                 message: "binary operator '-' cannot be applied".to_owned(),
             }]
         );
+    }
+
+    /// A build that ended with `raw`, as the system gives a status, and printed `printed`.
+    fn ended(raw: i32, printed: &str) -> io::Result<std::process::Output> {
+        use std::os::unix::process::ExitStatusExt as _;
+        Ok(std::process::Output {
+            status: std::process::ExitStatus::from_raw(raw),
+            stdout: printed.as_bytes().to_vec(),
+            stderr: Vec::new(),
+        })
+    }
+
+    #[test]
+    fn a_build_that_fails_and_prints_nothing_is_run_once_more() {
+        let mut runs = 0;
+        let built = Build::by(|| {
+            runs += 1;
+            if runs == 1 {
+                ended(9, "\n")
+            } else {
+                ended(0, "")
+            }
+        });
+        assert!(built.unwrap().passed);
+        assert_eq!(runs, 2);
+    }
+
+    #[test]
+    fn a_build_that_prints_nothing_twice_says_how_it_ended() {
+        let mut runs = 0;
+        let built = Build::by(|| {
+            runs += 1;
+            ended(9, "")
+        })
+        .unwrap();
+        assert!(!built.passed);
+        assert_eq!(runs, 2);
+        let said = "it printed nothing, twice, and ended with signal: 9";
+        assert!(built.output.starts_with(said), "{}", built.output);
+    }
+
+    #[test]
+    fn a_build_that_says_why_the_second_time_is_read_by_that() {
+        let mut runs = 0;
+        let built = Build::by(|| {
+            runs += 1;
+            if runs == 1 {
+                ended(9, "")
+            } else {
+                ended(1 << 8, "error: no such module\n")
+            }
+        });
+        assert_eq!(built.unwrap().output, "error: no such module\n");
+    }
+
+    #[test]
+    fn a_build_that_cannot_start_is_an_error_either_time() {
+        for silent in [0, 1] {
+            let mut builds = std::iter::repeat_with(|| ended(9, "")).take(silent);
+            let built = Build::by(|| {
+                let missing = || Err(io::ErrorKind::NotFound.into());
+                builds.next().unwrap_or_else(missing)
+            });
+            let error = built.unwrap_err();
+            assert_eq!(
+                error.kind(),
+                io::ErrorKind::NotFound,
+                "after {silent} silent"
+            );
+        }
+    }
+
+    #[test]
+    fn a_build_that_passes_or_says_why_it_failed_is_run_once() {
+        for (raw, printed) in [(0, ""), (1 << 8, "error: no such module\n")] {
+            let mut runs = 0;
+            let built = Build::by(|| {
+                runs += 1;
+                ended(raw, printed)
+            })
+            .unwrap();
+            assert_eq!(
+                (built.passed, built.output.as_str(), runs),
+                (raw == 0, printed, 1)
+            );
+        }
     }
 
     /// Only whole sequences go: an escape that starts none stays, and one cut short loses only

@@ -52,11 +52,12 @@ pub fn for_tests(environment: &[(OsString, OsString)]) -> Vec<(OsString, OsStrin
 /// `build-for-testing`, in the copy, as the settle builds it: whether it passed, and what it
 /// printed, where the compiler's errors are.
 pub fn build(build: &xcodebuild::Build, copy: &Path) -> io::Result<settle::Build> {
-    let output = Command::new("xcodebuild")
-        .args(build.arguments())
-        .current_dir(copy)
-        .output()?;
-    Ok(settle::Build::of(&output))
+    settle::Build::by(|| {
+        Command::new("xcodebuild")
+            .args(build.arguments())
+            .current_dir(copy)
+            .output()
+    })
 }
 
 /// The Mac's Xcode, as `xcodebuild -version` says it.
