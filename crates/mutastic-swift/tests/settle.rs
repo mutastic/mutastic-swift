@@ -9,6 +9,7 @@ use std::process::Command;
 use mutastic_swift::build::settle::{self, Blamed, Build, Mutated};
 use mutastic_swift::build::{runtime, sites};
 use mutastic_swift::project::copy::copy_package;
+use mutastic_swift::run::parts::build_copy;
 use mutastic_swift::scratch::Scratch;
 
 #[test]
@@ -46,14 +47,7 @@ fn the_mutants_that_cant_compile_are_withdrawn_and_the_build_settles() {
             .args(["build", "--build-tests", "--package-path"])
             .arg(&copy)
             .output()?;
-        Ok(Build {
-            passed: output.status.success(),
-            output: format!(
-                "{}{}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            ),
-        })
+        Ok(Build::of(&output))
     })
     .unwrap_or_else(|stalled| panic!("{stalled}"));
     let withdrawn: Vec<u32> = settled.withdrawn.keys().copied().collect();
@@ -67,4 +61,42 @@ fn the_mutants_that_cant_compile_are_withdrawn_and_the_build_settles() {
         settled.withdrawn[&1].error.message.contains('%'),
         "{settled:#?}"
     );
+}
+
+/// A source written straight after a build is built by the next (mutastic-swift#146). swift-driver
+/// takes a file written in the same second its last build ended in for one it has compiled, so a
+/// copy rewritten as a build returned kept its old object, and a run's tests reached none of its
+/// mutants. Each round writes a function of its own and builds at once: its object must have it.
+#[test]
+fn a_source_written_as_a_build_returns_is_built_by_the_next() {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/settle");
+    let scratch = Scratch::new("rebuilt").unwrap_or_else(|error| panic!("{error}"));
+    let copy = scratch.path().join("settle");
+    copy_package(&fixture, &copy).unwrap_or_else(|error| panic!("{error}"));
+    let source = copy.join("Sources/Shapes/Shapes.swift");
+    let original = std::fs::read_to_string(&source).unwrap_or_else(|error| panic!("{error}"));
+    for round in 1..=5 {
+        let function = format!("builtInRound{round}");
+        let written = format!("{original}\npublic func {function}() -> Int {{ {round} }}\n");
+        std::fs::write(&source, written).unwrap_or_else(|error| panic!("{error}"));
+        let built = build_copy(&copy, &copy).unwrap_or_else(|error| panic!("{error}"));
+        assert!(built.passed, "{}", built.output);
+        // Swift 6.3's build system keeps an object a source; 6.4's, one a module.
+        let debug = copy.join(".build/debug");
+        let object = [
+            debug.join("Shapes.build/Shapes.swift.o"),
+            debug.join("Shapes.o"),
+        ]
+        .into_iter()
+        .find(|object| object.exists())
+        .unwrap_or_else(|| panic!("no object of Shapes in {}", debug.display()));
+        let bytes = std::fs::read(&object).unwrap_or_else(|error| panic!("{error}"));
+        assert!(
+            bytes
+                .windows(function.len())
+                .any(|window| window == function.as_bytes()),
+            "round {round}: {} was built from an older Shapes.swift, without {function}",
+            object.display()
+        );
+    }
 }
