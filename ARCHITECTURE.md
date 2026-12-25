@@ -153,23 +153,28 @@ engine writes it in, and the declaration it's in, as JSON. This section is the c
 the two: the engine is built against it, and `helper/Fixtures/` holds an example of every field.
 
 ```sh
-synsites [--build-config FILE] [--compiler-version VERSION] [--can-import MODULE]... FILE...
+synsites [--compiler-version VERSION] [--target [TARGET OPTIONS] FILE...]...
 synsites --declarations FILE...
 ```
 
 It prints one line of JSON per file, in the order given (JSON Lines).
 
-- `--build-config` is the target's configuration, as `swiftc -frontend -parse
-  -print-static-build-config` prints it with the target's flags. It decides which `#if` branches
-  are built.
-- `--compiler-version` is the compiler's version as `swift --version` names it, `6.2.4`, and
-  decides `#if compiler(>=…)` when `--build-config` isn't given: Swift 6.2's swiftc can't print
-  its configuration, and the toolchain that builds the project needn't be the one that built
-  `synsites`. The engine gives it on every run. Without it, or with one that doesn't start with a
-  number, the compiler is taken for 6.3.
-- `--can-import` names a module `#if canImport(…)` finds; give one per module.
-- With either given, only the modules named are importable. With neither, the finder assumes the
-  machine it runs on and its toolchain's modules.
+- **`#if`s are decided target by target.** A branch the build leaves out gets no mutants, so what a
+  target is built with decides which code has them. The engine reads it from the manifest
+  (`project/conditions.rs`): what it defines, the traits that are on, its language version and
+  features, and a debug build's own `DEBUG`.
+- `--target` starts a target: the options after it hold for its files, up to the next.
+- `--build-config` is its configuration, as `swiftc -frontend -parse -print-static-build-config`
+  prints it with the target's flags.
+- `--language-version`, `--define` and `--feature` say the same piece by piece, for a compiler older
+  than Swift 6.3, which can't print one.
+- `--compiler-version` is every target's: the compiler's version as `swift --version` names it,
+  `6.2.4`, as the toolchain that builds the project needn't be the one that built `synsites`. It
+  decides `#if compiler(>=…)` when `--build-config` isn't given. Without it, or with one that
+  doesn't start with a number, the compiler is taken for 6.3.
+- `--can-import` names a module `#if canImport(…)` finds, besides the platform's own: a target or
+  product it depends on.
+- Without any, the finder assumes the machine it runs on.
 - A file that can't be read is a line that says so. Only a mistake in the arguments exits 2.
 
 ### A file

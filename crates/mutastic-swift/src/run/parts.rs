@@ -29,7 +29,7 @@ use crate::build::runtime;
 use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
 use crate::build::{probe, write};
-use crate::project::{copy, package};
+use crate::project::{conditions, copy, package};
 use crate::run::edition::{DEFAULTS, STRONGER};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
 use crate::run::squeeze::squeezed;
@@ -112,6 +112,15 @@ fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
         test_names,
         ..
     } = described;
+    let conditions = conditions::read(
+        &workspace,
+        conditions::Build {
+            platform: std::env::consts::OS,
+            compiler: Toolchain::here().major_and_minor().unwrap_or_default(),
+            words: args::words(),
+        },
+    )
+    .map_err(|error| Code::NoProject.with(format!("{error}.")))?;
     let roots = targets
         .iter()
         .flat_map(|target| target.sources.clone())
@@ -128,6 +137,7 @@ fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
             tests: test_targets,
             test_names,
             xcode: None,
+            conditions,
         },
     })
 }
@@ -140,11 +150,20 @@ impl parts::SiteFinder<Swift> for Parts {
         if let Some(version) = Toolchain::here().compiler_version() {
             command.args(["--compiler-version", version]);
         }
-        let Ok(output) = command
-            .args(&project.roots)
-            .current_dir(&project.workspace)
-            .output()
-        else {
+        let printed = crate::scratch::Scratch::new("conditions").ok();
+        let printed = printed.as_ref().map(|printed| printed.path());
+        for target in &project.ext.targets {
+            let conditions = project.ext.conditions.get(&target.name);
+            command
+                .arg("--target")
+                .args(
+                    conditions
+                        .map(|conditions| conditions.for_the_finder(printed))
+                        .unwrap_or_default(),
+                )
+                .args(&target.sources);
+        }
+        let Ok(output) = command.current_dir(&project.workspace).output() else {
             return Crate::default();
         };
         let Ok(files) = sites::read(&String::from_utf8_lossy(&output.stdout)) else {

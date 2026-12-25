@@ -1,0 +1,503 @@
+//! What decides a target's `#if`s in the build its mutants run in: a debug build's own conditions,
+//! what its manifest defines (`.define("FEATURE")`, a trait that's on), the language version its
+//! code is read as, the features turned on, and the packages it can import. The site finder makes
+//! no mutant in a branch the build leaves out, so taking a target for what it isn't leaves out the
+//! code that's built, and makes mutants no test can reach in the code that isn't.
+//!
+//! `swift package dump-package` gives the manifest as SwiftPM reads it. It has settings that
+//! `describe` leaves out, each with the platforms, configuration and traits it's for.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io;
+use std::path::Path;
+use std::process::Command;
+
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+
+use crate::project::package::tools_tmp;
+
+/// What a target is built with that its `#if`s can ask for.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Conditions {
+    /// The compiler's arguments that decide one: `-D`, `-swift-version`, `-enable-…-feature`.
+    pub arguments: Vec<String>,
+    /// The modules `canImport` finds besides the platform's: the targets and products it uses.
+    pub modules: Vec<String>,
+}
+
+impl Conditions {
+    /// The site finder's options for the target's files: the configuration the compiler prints for
+    /// its arguments, written into `printed`, else what each argument says, as Swift 6.2's compiler
+    /// prints none; and the modules it can import.
+    pub fn for_the_finder(&self, printed: Option<&Path>) -> Vec<String> {
+        let mut options = printed
+            .and_then(|printed| self.as_the_compiler_prints(printed))
+            .unwrap_or_else(|| self.piece_by_piece());
+        for module in &self.modules {
+            options.extend(["--can-import".to_owned(), module.clone()]);
+        }
+        options
+    }
+
+    /// `--build-config` and the file in `printed` that holds what the compiler printed. Targets
+    /// with the same arguments share one.
+    fn as_the_compiler_prints(&self, printed: &Path) -> Option<Vec<String>> {
+        let file = printed.join(format!(
+            "{:x}.json",
+            Sha256::digest(self.arguments.join("\0"))
+        ));
+        if !file.is_file() {
+            let output = Command::new("swiftc")
+                .env("TMPDIR", printed)
+                .args(["-frontend", "-parse", "-print-static-build-config"])
+                .args(&self.arguments)
+                .arg("/dev/null")
+                .output()
+                .ok()
+                .filter(|output| output.status.success() && output.stdout.starts_with(b"{"))?;
+            std::fs::write(&file, output.stdout).ok()?;
+        }
+        Some(vec![
+            "--build-config".to_owned(),
+            file.to_string_lossy().into_owned(),
+        ])
+    }
+
+    /// The options the arguments come to one by one: `-DCI` as `--define CI`.
+    fn piece_by_piece(&self) -> Vec<String> {
+        let mut options = Vec::new();
+        let mut after = self.arguments.iter();
+        while let Some(argument) = after.next() {
+            let (option, value) = match argument.as_str() {
+                "-swift-version" => ("--language-version", after.next().cloned()),
+                "-enable-upcoming-feature" | "-enable-experimental-feature" => {
+                    ("--feature", after.next().cloned())
+                }
+                "-strict-memory-safety" => ("--feature", Some("StrictMemorySafety".to_owned())),
+                "-D" => ("--define", after.next().cloned()),
+                other => ("--define", other.strip_prefix("-D").map(str::to_owned)),
+            };
+            options.extend(
+                value
+                    .map(|value| [option.to_owned(), value])
+                    .into_iter()
+                    .flatten(),
+            );
+        }
+        options
+    }
+}
+
+/// What a build is, beyond the manifest: the machine's, the compiler's and the command line's.
+#[derive(Debug, Clone, Copy)]
+pub struct Build<'a> {
+    /// `macos` or `linux`, as a manifest's condition names it.
+    pub platform: &'a str,
+    /// The compiler's version, `(6, 4)`.
+    pub compiler: (u32, u32),
+    /// The build's own arguments, those after `--`.
+    pub words: &'a [String],
+}
+
+/// The conditions of each target of the package at `package`, by the target's name.
+pub fn read(package: &Path, build: Build<'_>) -> io::Result<BTreeMap<String, Conditions>> {
+    let output = Command::new("swift")
+        .env("TMPDIR", tools_tmp(package)?)
+        .args(["package", "--package-path"])
+        .arg(package)
+        .arg("dump-package")
+        .output()?;
+    if !output.status.success() {
+        return Err(io::Error::other(format!(
+            "swift package dump-package failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        )));
+    }
+    let manifest: Value = serde_json::from_slice(&output.stdout)
+        .map_err(|error| io::Error::other(format!("swift package dump-package: {error}")))?;
+    Ok(of(&manifest, build))
+}
+
+/// The conditions of each target `manifest` holds.
+fn of(manifest: &Value, build: Build<'_>) -> BTreeMap<String, Conditions> {
+    let traits = traits_on(manifest, build.words);
+    let holds = |condition: &Value| holds(condition, build.platform, &traits);
+    list(&manifest["targets"])
+        .iter()
+        .map(|target| {
+            let mut arguments = everywhere(manifest, build);
+            arguments.extend(traits.iter().map(|name| format!("-D{name}")));
+            if list(&target["resources"]).is_empty() {
+                arguments.push("-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE".to_owned());
+            }
+            for setting in list(&target["settings"]) {
+                if setting["tool"].as_str() == Some("swift") && holds(&setting["condition"]) {
+                    arguments.extend(of_setting(&setting["kind"]));
+                }
+            }
+            // The command line's last, as the build puts them.
+            arguments.extend(passed(build.words));
+            let modules = list(&target["dependencies"])
+                .iter()
+                .filter_map(|dependency| imported(dependency, holds))
+                .collect();
+            let name = target["name"].as_str().unwrap_or_default().to_owned();
+            (name, Conditions { arguments, modules })
+        })
+        .collect()
+}
+
+/// What a debug build turns on in every target.
+fn everywhere(manifest: &Value, build: Build<'_>) -> Vec<String> {
+    let mut arguments = vec![
+        "-swift-version".to_owned(),
+        language(manifest, build.compiler.0),
+        "-DSWIFT_PACKAGE".to_owned(),
+        "-DDEBUG".to_owned(),
+    ];
+    if by_swift_build(build) {
+        arguments.push("-DXcode".to_owned());
+    }
+    arguments
+}
+
+/// Whether Swift Build builds the package, Swift 6.4's default, and not SwiftPM's own build
+/// system: it defines `Xcode`, as Xcode does.
+fn by_swift_build(build: Build<'_>) -> bool {
+    let named = build.words.iter().enumerate().find_map(|(at, word)| {
+        let rest = word.strip_prefix("--build-system")?;
+        rest.strip_prefix('=')
+            .or_else(|| build.words.get(at + 1).map(String::as_str))
+    });
+    match named {
+        Some(system) => system != "native",
+        None => build.compiler >= (6, 4),
+    }
+}
+
+/// The language version the package's targets are read as, unless one says its own: the newest the
+/// manifest names that this compiler has, else the one its tools version starts with.
+fn language(manifest: &Value, compiler: u32) -> String {
+    let major = |version: &str| {
+        version
+            .split('.')
+            .next()
+            .and_then(|n| n.parse::<u32>().ok())
+    };
+    let named = list(&manifest["swiftLanguageVersions"])
+        .iter()
+        .filter_map(Value::as_str)
+        .filter(|version| major(version).is_some_and(|major| major <= compiler))
+        .max_by_key(|version| major(version));
+    if let Some(named) = named {
+        return named.to_owned();
+    }
+    let tools = manifest["toolsVersion"]["_version"].as_str();
+    tools.and_then(major).unwrap_or(5).to_string()
+}
+
+/// The traits the build turns on, each with those it turns on in turn: the ones `--traits` names,
+/// all of them for `--enable-all-traits`, else the package's defaults.
+fn traits_on(manifest: &Value, words: &[String]) -> BTreeSet<String> {
+    let traits: BTreeMap<&str, Vec<&str>> = list(&manifest["traits"])
+        .iter()
+        .filter_map(|each| {
+            let on = list(&each["enabledTraits"]);
+            Some((
+                each["name"].as_str()?,
+                on.iter().filter_map(Value::as_str).collect(),
+            ))
+        })
+        .collect();
+    let mut next: Vec<&str> = vec!["default"];
+    for (at, word) in words.iter().enumerate() {
+        let named = match word.as_str() {
+            "--enable-all-traits" => {
+                next = traits.keys().copied().collect();
+                continue;
+            }
+            "--disable-default-traits" => {
+                next.clear();
+                continue;
+            }
+            "--traits" => words.get(at + 1).map(String::as_str),
+            _ => word.strip_prefix("--traits="),
+        };
+        if let Some(named) = named {
+            next = named
+                .split(',')
+                .map(str::trim)
+                .map(|name| if name == "defaults" { "default" } else { name })
+                .collect();
+        }
+    }
+    let mut on = BTreeSet::new();
+    while let Some(name) = next.pop() {
+        if let Some(turns_on) = traits.get(name)
+            && on.insert(name.to_owned())
+        {
+            next.extend(turns_on);
+        }
+    }
+    on.remove("default");
+    on
+}
+
+/// Whether a setting or dependency under `condition` is part of this build, a debug one: with no
+/// condition, it always is.
+fn holds(condition: &Value, platform: &str, traits: &BTreeSet<String>) -> bool {
+    let named = |key: &str| -> Vec<&str> {
+        list(&condition[key])
+            .iter()
+            .filter_map(Value::as_str)
+            .collect()
+    };
+    let platforms = named("platformNames");
+    let wanted = named("traits");
+    condition["config"]
+        .as_str()
+        .is_none_or(|config| config == "debug")
+        && (platforms.is_empty() || platforms.contains(&platform))
+        && (wanted.is_empty() || wanted.iter().any(|name| traits.contains(*name)))
+}
+
+/// The compiler's arguments for a Swift setting that an `#if` can ask for; none for another.
+fn of_setting(kind: &Value) -> Vec<String> {
+    let value = |name: &str| kind[name]["_0"].as_str().map(str::to_owned);
+    if let Some(name) = value("define") {
+        return vec![format!("-D{name}")];
+    }
+    if let Some(name) = value("enableUpcomingFeature") {
+        return vec!["-enable-upcoming-feature".to_owned(), name];
+    }
+    if let Some(name) = value("enableExperimentalFeature") {
+        return vec!["-enable-experimental-feature".to_owned(), name];
+    }
+    if let Some(version) = value("swiftLanguageMode") {
+        return vec!["-swift-version".to_owned(), version];
+    }
+    if kind.get("strictMemorySafety").is_some() {
+        return vec!["-strict-memory-safety".to_owned()];
+    }
+    let flags: Vec<String> = list(&kind["unsafeFlags"]["_0"])
+        .iter()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
+    deciding(&flags)
+}
+
+/// The arguments the command line hands the compiler, each after an `-Xswiftc`, that an `#if` can
+/// ask for.
+fn passed(words: &[String]) -> Vec<String> {
+    let given: Vec<String> = words
+        .windows(2)
+        .filter(|pair| pair[0] == "-Xswiftc")
+        .map(|pair| pair[1].clone())
+        .collect();
+    deciding(&given)
+}
+
+/// Those of the compiler's `flags` that decide an `#if`, as the compiler's frontend takes them too.
+/// Others are left out: the frontend doesn't take every one the driver does.
+fn deciding(flags: &[String]) -> Vec<String> {
+    const WITH_A_VALUE: [&str; 4] = [
+        "-D",
+        "-swift-version",
+        "-enable-upcoming-feature",
+        "-enable-experimental-feature",
+    ];
+    let mut kept = Vec::new();
+    // `-Xfrontend` only says the next is the frontend's.
+    let mut after = flags.iter().filter(|flag| *flag != "-Xfrontend");
+    while let Some(flag) = after.next() {
+        if WITH_A_VALUE.contains(&flag.as_str()) {
+            if let Some(value) = after.next() {
+                kept.extend([flag.clone(), value.clone()]);
+            }
+        } else if flag.starts_with("-D") || flag == "-strict-memory-safety" {
+            kept.push(flag.clone());
+        }
+    }
+    kept
+}
+
+/// The module a dependency lets its target import, when it's part of this build. A product's is
+/// taken to have its name, as nearly all do.
+fn imported(dependency: &Value, holds: impl Fn(&Value) -> bool) -> Option<String> {
+    // `{"byName": ["Core", condition]}`, `{"target": […]}`, or `{"product": ["NIO", "swift-nio",
+    // aliases, condition]}`.
+    let (_, parts) = dependency.as_object()?.iter().next()?;
+    let parts = parts.as_array()?;
+    let condition = parts.last().filter(|last| last.is_object());
+    condition
+        .is_none_or(holds)
+        .then(|| parts.first()?.as_str().map(str::to_owned))
+        .flatten()
+}
+
+fn list(value: &Value) -> &[Value] {
+    value.as_array().map_or(&[], Vec::as_slice)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn manifest(text: &str) -> Value {
+        serde_json::from_str(text).unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    fn words(line: &str) -> Vec<String> {
+        line.split_whitespace().map(str::to_owned).collect()
+    }
+
+    fn on_linux(words: &[String]) -> Build<'_> {
+        Build {
+            platform: "linux",
+            compiler: (6, 3),
+            words,
+        }
+    }
+
+    /// The conditions of the target `A` in a package with these settings and dependencies.
+    fn of_a(settings: &str, dependencies: &str, build: Build<'_>) -> Conditions {
+        let package = manifest(&format!(
+            r#"{{"toolsVersion": {{"_version": "6.1.0"}},
+                "traits": [{{"name": "default", "enabledTraits": ["One"]}},
+                           {{"name": "One", "enabledTraits": ["Two"]}},
+                           {{"name": "Two", "enabledTraits": []}},
+                           {{"name": "Three", "enabledTraits": []}}],
+                "targets": [{{"name": "A", "resources": [{{}}], "settings": [{settings}],
+                              "dependencies": [{dependencies}]}}]}}"#
+        ));
+        of(&package, build).remove("A").unwrap_or_default()
+    }
+
+    #[test]
+    fn a_debug_build_with_its_default_traits_is_what_conditions_are_asked_of() {
+        assert_eq!(
+            of_a("", "", on_linux(&[])).arguments,
+            words("-swift-version 6 -DSWIFT_PACKAGE -DDEBUG -DOne -DTwo")
+        );
+    }
+
+    #[test]
+    fn each_setting_an_if_can_ask_for_is_the_compilers_argument() {
+        let settings = r#"
+            {"tool": "swift", "kind": {"define": {"_0": "FEATURE"}}},
+            {"tool": "c", "kind": {"define": {"_0": "ONLY_C"}}},
+            {"tool": "swift", "kind": {"define": {"_0": "MAC"}},
+             "condition": {"platformNames": ["macos"]}},
+            {"tool": "swift", "kind": {"define": {"_0": "FAST"}},
+             "condition": {"platformNames": [], "config": "release"}},
+            {"tool": "swift", "kind": {"define": {"_0": "WITH_TWO"}},
+             "condition": {"platformNames": ["linux"], "config": "debug", "traits": ["Two"]}},
+            {"tool": "swift", "kind": {"define": {"_0": "WITH_THREE"}},
+             "condition": {"platformNames": [], "traits": ["Three"]}},
+            {"tool": "swift", "kind": {"enableUpcomingFeature": {"_0": "ExistentialAny"}}},
+            {"tool": "swift", "kind": {"enableExperimentalFeature": {"_0": "Lifetimes"}}},
+            {"tool": "swift", "kind": {"swiftLanguageMode": {"_0": "5"}}},
+            {"tool": "swift", "kind": {"strictMemorySafety": {}}},
+            {"tool": "swift", "kind": {"defaultIsolation": {"_0": "MainActor"}}},
+            {"tool": "swift", "kind": {"unsafeFlags": {"_0":
+              ["-Ounchecked", "-DUNSAFE", "-Xfrontend", "-enable-experimental-feature",
+               "-Xfrontend", "Extern", "-D"]}}}"#;
+        let arguments = of_a(settings, "", on_linux(&[])).arguments;
+        assert_eq!(
+            arguments[6..],
+            words(
+                "-DFEATURE -DWITH_TWO -enable-upcoming-feature ExistentialAny \
+                 -enable-experimental-feature Lifetimes -swift-version 5 -strict-memory-safety \
+                 -DUNSAFE -enable-experimental-feature Extern"
+            )
+        );
+    }
+
+    #[test]
+    fn the_command_lines_defines_and_traits_are_the_builds() {
+        for (line, defines) in [
+            ("--traits Three", "-DThree"),
+            ("--traits=defaults,Three", "-DOne -DThree -DTwo"),
+            ("--traits One", "-DOne -DTwo"),
+            ("--disable-default-traits", ""),
+            ("--enable-all-traits", "-DOne -DThree -DTwo"),
+            ("--traits Unknown -Xswiftc -DCI -Xswiftc -O", "-DCI"),
+            ("--disable-default-traits --build-system swiftbuild", ""),
+        ] {
+            let given = words(line);
+            let arguments = of_a("", "", on_linux(&given)).arguments;
+            let after = if line.contains("swiftbuild") {
+                assert_eq!(arguments[4], "-DXcode");
+                5
+            } else {
+                4
+            };
+            assert_eq!(arguments[after..], words(defines), "{line}");
+        }
+    }
+
+    #[test]
+    fn swift_build_defines_xcode_as_xcode_does() {
+        let by = |compiler, line: &str| {
+            let words = words(line);
+            by_swift_build(Build {
+                platform: "macos",
+                compiler,
+                words: &words,
+            })
+        };
+        assert!(by((6, 4), ""));
+        assert!(!by((6, 3), ""));
+        assert!(!by((6, 4), "--build-system=native"));
+        assert!(!by((6, 4), "--build-system native"));
+        assert!(by((6, 3), "--build-system=swiftbuild"));
+    }
+
+    #[test]
+    fn a_compiler_that_prints_no_configuration_has_each_argument_told() {
+        let conditions = Conditions {
+            arguments: words(
+                "-swift-version 5 -DDEBUG -D CI -enable-upcoming-feature ExistentialAny \
+                 -strict-memory-safety",
+            ),
+            modules: vec!["Core".to_owned()],
+        };
+        let told = words(
+            "--language-version 5 --define DEBUG --define CI --feature ExistentialAny \
+             --feature StrictMemorySafety --can-import Core",
+        );
+        assert_eq!(conditions.for_the_finder(None), told);
+    }
+
+    #[test]
+    fn the_language_version_is_the_newest_named_that_the_compiler_has() {
+        for (named, tools, version) in [
+            (r#"["5", "6"]"#, "6.2.0", "6"),
+            (r#"["5", "7"]"#, "6.2.0", "5"),
+            (r#"["4.2"]"#, "5.9.0", "4.2"),
+            ("null", "5.9.0", "5"),
+            ("null", "6.0.0", "6"),
+        ] {
+            let package = manifest(&format!(
+                r#"{{"swiftLanguageVersions": {named}, "toolsVersion": {{"_version": "{tools}"}}}}"#
+            ));
+            assert_eq!(language(&package, 6), version, "{named} {tools}");
+        }
+    }
+
+    #[test]
+    fn a_target_can_import_what_it_depends_on_in_this_build() {
+        let dependencies = r#"
+            {"byName": ["Core", null]},
+            {"target": ["Mac", {"platformNames": ["macos"]}]},
+            {"product": ["NIOCore", "swift-nio", null, null]},
+            {"product": ["Linux", "linux", null, {"platformNames": ["linux"]}]},
+            {"target": ["Extra", {"platformNames": [], "traits": ["Three"]}]}"#;
+        assert_eq!(
+            of_a("", dependencies, on_linux(&[])).modules,
+            ["Core", "NIOCore", "Linux"]
+        );
+    }
+}
