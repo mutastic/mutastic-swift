@@ -1002,10 +1002,9 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
     }
 }
 
-/// `swift build --build-tests` in the copy, with the build's arguments (`build::args`), its
-/// temporary files in the package's `.build/mutastic/tmp`.
-/// The copy built with its `probes`. A probe that doesn't compile, `@MainActor` code a test calls,
-/// costs only the suggestions: the probes go, and the copy is built again without them.
+/// The copy built with its `probes`, with the build's arguments (`build::args`), its temporary
+/// files in the package's `.build/mutastic/tmp`. A probe that doesn't compile, `@MainActor` code a
+/// test calls, costs only the suggestions: the probes go, and the copy is built again without them.
 fn build_probing(
     copy: &Path,
     package: &Path,
@@ -1021,13 +1020,16 @@ fn build_probing(
     build_copy(copy, package)
 }
 
-fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
+/// `swift build --build-tests` of `copy`, returned only once the second it ended in is over (see
+/// [`past_the_second`]), so whatever is written in the copy after it is built by the next.
+pub fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
     let output = Command::new("swift")
         .env("TMPDIR", package::tools_tmp(package)?)
         .args(["build", "--build-tests", "--package-path"])
         .arg(copy)
         .args(crate::build::args::words())
         .output()?;
+    past_the_second();
     Ok(settle::Build {
         passed: output.status.success(),
         output: format!(
@@ -1036,6 +1038,20 @@ fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
             String::from_utf8_lossy(&output.stderr)
         ),
     })
+}
+
+/// Sleeps into the next whole second, and a little past it. swift-driver takes a source written in
+/// the same second its last build ended in for one it has already compiled, and keeps the old
+/// object: a mutated file written straight after a build, as the next settle round or the next
+/// run writes it, was built without its arms, and its tests reached no mutant
+/// (mutastic-swift#146). The margin covers the coarse clock a file's time is taken from, which can
+/// lag the wall clock by a tick.
+fn past_the_second() {
+    const MARGIN: Duration = Duration::from_millis(20);
+    if let Ok(since) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+        let left = Duration::from_secs(1) - Duration::from_nanos(u64::from(since.subsec_nanos()));
+        std::thread::sleep(left + MARGIN);
+    }
 }
 
 impl parts::TestRunner for Parts {
