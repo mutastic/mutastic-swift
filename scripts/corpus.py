@@ -89,9 +89,15 @@ def problems_of(entry, where):
     parts = entry.get("parts", 1)
     if not isinstance(parts, int) or not 1 <= parts <= 64:
         problems.append(f"{where}: parts is how many jobs a whole run takes, 1 to 64")
-    for args in [entry.get("args", [])] + [(entry.get(system) or {}).get("args", []) for system in platforms]:
+    here = [entry] + [entry.get(system) or {} for system in platforms]
+    for args in [part.get(name, []) for part in here for name in ("args", "night-args")]:
         if not isinstance(args, list) or not all(isinstance(arg, str) and arg.startswith("--") for arg in args):
-            problems.append(f"{where}: args is a list of options")
+            problems.append(f"{where}: args and night-args are lists of options")
+    skips = [part["skip-tests"] for part in here if "skip-tests" in part]
+    if not all(isinstance(tests, list) and all(isinstance(test, str) for test in tests) for tests in skips):
+        problems.append(f"{where}: skip-tests is a list of tests")
+    elif skips and not entry.get("note"):
+        problems.append(f"{where}: skip-tests needs a note saying why")
     if entry.get("nightly-mac") and "macos" not in platforms:
         problems.append(f"{where}: nightly-mac is for a project that runs on macos")
     for system in platforms:

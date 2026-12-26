@@ -82,25 +82,27 @@ clone() {
     [ "$(git -C "$3" rev-parse HEAD 2> /dev/null)" = "$2" ]
 }
 
-# The project's own tests, in $1, as its people run them; what they printed is in $2. The packages
-# it depends on are fetched first, again after a minute when that fails: a clone turned away isn't a
-# red project. Tests that fail are run once more, as some fail by chance on a busy machine; tests that
-# ran out of time aren't.
+# The project's own tests, in $1, as its people run them, with any more options for `swift test`
+# after $2, where what they printed is. The packages it depends on are fetched first, again after a
+# minute when that fails: a clone turned away isn't a red project. Tests that fail are run once more,
+# as some fail by chance on a busy machine; tests that ran out of time aren't.
 own_tests() {
+  local printed=$2
   cd "$1" || return 1
-  corpus_py limit "$test_limit" swift package resolve > "$2" 2>&1 || {
+  shift 2
+  corpus_py limit "$test_limit" swift package resolve > "$printed" 2>&1 || {
     sleep 60
-    corpus_py limit "$test_limit" swift package resolve >> "$2" 2>&1
+    corpus_py limit "$test_limit" swift package resolve >> "$printed" 2>&1
   }
   local status=0
-  corpus_py limit "$test_limit" swift test >> "$2" 2>&1 || status=$?
+  corpus_py limit "$test_limit" swift test "$@" >> "$printed" 2>&1 || status=$?
   if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
     echo "corpus: they failed (exit $status), so once more. What failed:" >&2
-    failures "$2"
+    failures "$printed"
     status=0
-    corpus_py limit "$test_limit" swift test > "$2.again" 2>&1 || status=$?
-    cat "$2.again" >> "$2"
-    rm "$2.again"
+    corpus_py limit "$test_limit" swift test "$@" > "$printed.again" 2>&1 || status=$?
+    cat "$printed.again" >> "$printed"
+    rm "$printed.again"
   fi
   return "$status"
 }
@@ -141,6 +143,15 @@ run_one() {
   local git commit shard expect args=() arg
   git=$(field git) commit=$(field commit) shard=$(field shard) expect=$(here expect)
   while IFS= read -r arg; do args+=("$arg"); done < <(here args)
+  if [ -z "$part" ]; then
+    while IFS= read -r arg; do args+=("$arg"); done < <(here '"night-args"')
+  fi
+  # `swift test` takes a pattern, with no parentheses after the test's name.
+  local skips=()
+  while IFS= read -r arg; do
+    args+=("--exclude-tests=$arg")
+    skips+=(--skip "${arg%()}")
+  done < <(here '"skip-tests"')
   # The share it runs: the night's, or its part of the whole.
   local share=${part:-1/$shard}
   if [ "${GITHUB_ACTIONS:-}" != true ] && [[ "$git" != file://* ]]; then
@@ -169,7 +180,7 @@ run_one() {
   local status=0 red=""
   if [ -z "$part" ] || [ "${part%%/*}" -eq 1 ]; then
     echo "corpus: $name's own tests, swift test…" >&2
-    (own_tests "$src" "$out.own-tests.log")
+    (own_tests "$src" "$out.own-tests.log" ${skips[@]+"${skips[@]}"})
     status=$?
   fi
   if [ "$status" -ne 0 ] && [[ "$expect" != refused:* ]]; then
