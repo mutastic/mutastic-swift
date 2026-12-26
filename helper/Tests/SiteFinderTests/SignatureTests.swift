@@ -190,8 +190,8 @@ func aBodysResultIsReadFromTheBranchTheBuildCompiles(body: String, starts: Strin
     #expect(fee.returnsAt == nil)
     return
   }
-  let at = try #require(fee.returnsAt)
-  #expect(String(bytes: Array(text.utf8)[at...], encoding: .utf8)?.hasPrefix(starts) == true)
+  let offset = try #require(fee.returnsAt)
+  #expect(String(bytes: Array(text.utf8)[offset...], encoding: .utf8)?.hasPrefix(starts) == true)
 }
 
 @Test func aFunctionATestCantReachIsHidden() throws {
