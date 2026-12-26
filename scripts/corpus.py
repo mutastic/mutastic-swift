@@ -323,6 +323,9 @@ def what_it_did(status, last, text, project):
         return "internal", "an internal error after it finished"
     if status == 3 or "without any mutant" in text:
         return "tests-fail-without-any-mutant", "the tests fail without any mutant"
+    unnamed = [left["test"] for left in last.get("testsLeftOut") or [] if not left.get("matched")]
+    if unnamed:
+        return "skips-no-test", "skip-tests names no test of its: " + ", ".join(unnamed)
     if not last.get("mutants"):
         return "no-mutants", "finished with 0 mutants"
     if last.get("score") is None:
