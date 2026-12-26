@@ -3,6 +3,7 @@
 // numbers a test passes it, and writes a suggested test that calls it. ARCHITECTURE.md's "A
 // function" documents the JSON.
 
+import SwiftIfConfig
 import SwiftSyntax
 
 /// A parameter as a call writes it: its argument label (none for `_`), its name inside the body,
@@ -61,11 +62,14 @@ public struct Signature: Codable, Equatable, Sendable {
 enum Signatures {
   /// The signature of each function in `file` that starts at one of `starts`, in the order
   /// written. Overloads that differ only in a type have one name, so a name doesn't tell them apart.
-  static func of(_ file: SourceFileSyntax, starts: Set<Int>, source: Source) -> [Signature] {
+  static func of(
+    _ file: some SyntaxProtocol, starts: Set<Int>, source: Source, regions: ConfiguredRegions
+  ) -> [Signature] {
     guard !starts.isEmpty else { return [] }
     let closed = ClosedTypes(viewMode: .sourceAccurate)
     closed.walk(file)
-    let finder = FunctionFinder(starts: starts, source: source, closed: closed.names)
+    let finder = FunctionFinder(
+      starts: starts, source: source, closed: closed.names, regions: regions)
     finder.walk(file)
     return finder.found
   }
@@ -94,11 +98,14 @@ private final class FunctionFinder: SyntaxVisitor {
   var found: [Signature] = []
   /// The types the file declares `private` or `fileprivate`, whose extensions a test can't reach.
   let closed: Set<String>
+  /// Which `#if` branches the build compiles.
+  let regions: ConfiguredRegions
 
-  init(starts: Set<Int>, source: Source, closed: Set<String>) {
+  init(starts: Set<Int>, source: Source, closed: Set<String>, regions: ConfiguredRegions) {
     self.starts = starts
     self.source = source
     self.closed = closed
+    self.regions = regions
     super.init(viewMode: .sourceAccurate)
   }
 
@@ -173,12 +180,27 @@ private final class FunctionFinder: SyntaxVisitor {
 
   /// The one expression `body` holds and returns without a `return`, if it's that: an `if` or a
   /// `switch` that is the body's value counts, as Swift returns it too. One whose branches
-  /// `return` is statements, not a value: a `return` before it wouldn't build.
+  /// `return` is statements, not a value: a `return` before it wouldn't build. An `#if` is read as
+  /// the statements of the branch the build compiles, as Swift reads it.
   private func implicitlyReturned(_ body: CodeBlockSyntax) -> Syntax? {
-    guard body.statements.count == 1, let item = body.statements.first,
-      let expression = Self.expression(item), Self.yields(expression)
+    let built = built(body.statements)
+    guard built.count == 1, let item = built.first,
+      let expression = Self.expression(item), yields(expression)
     else { return nil }
     return Syntax(expression)
+  }
+
+  /// `statements` as the build compiles them: each `#if` gives those of its active branch.
+  private func built(_ statements: CodeBlockItemListSyntax) -> [CodeBlockItemSyntax] {
+    statements.flatMap { item -> [CodeBlockItemSyntax] in
+      guard case .decl(let declaration) = item.item,
+        let choice = declaration.as(IfConfigDeclSyntax.self)
+      else { return [item] }
+      guard case .statements(let active) = regions.activeClause(for: choice)?.elements else {
+        return []
+      }
+      return built(active)
+    }
   }
 
   /// The expression `item` is, written as a statement or not.
@@ -193,7 +215,7 @@ private final class FunctionFinder: SyntaxVisitor {
   /// Whether `expression` gives a value as Swift's `if` and `switch` expressions do: an `if` has
   /// an `else`, and each branch is one expression that gives a value too, or a `throw`. A
   /// `return`, `break` or `continue` in a branch makes it statements.
-  private static func yields(_ expression: ExprSyntax) -> Bool {
+  private func yields(_ expression: ExprSyntax) -> Bool {
     if let choice = expression.as(IfExprSyntax.self) {
       guard branch(choice.body.statements), let otherwise = choice.elseBody else { return false }
       switch otherwise {
@@ -211,10 +233,11 @@ private final class FunctionFinder: SyntaxVisitor {
   }
 
   /// Whether `statements`, a branch of an `if` or a `switch`, give it a value.
-  private static func branch(_ statements: CodeBlockItemListSyntax) -> Bool {
-    guard statements.count == 1, let item = statements.first else { return false }
+  private func branch(_ statements: CodeBlockItemListSyntax) -> Bool {
+    let built = built(statements)
+    guard built.count == 1, let item = built.first else { return false }
     if case .stmt(let statement) = item.item, statement.is(ThrowStmtSyntax.self) { return true }
-    guard let expression = expression(item) else { return false }
+    guard let expression = Self.expression(item) else { return false }
     return yields(expression)
   }
 

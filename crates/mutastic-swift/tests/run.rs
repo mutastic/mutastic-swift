@@ -500,7 +500,8 @@ fn a_run_leaves_nothing_in_the_temporary_directory() {
 /// expression, ending in `return`, so the expression stays the result: the build passes, the
 /// tests pass as they did, and each function's inputs are recorded. A `switch` or an `if` whose
 /// branches `return` is statements, and a `return` before it wouldn't build: its recorder goes
-/// first in the body. A `throw` in a branch keeps a `switch` an expression.
+/// first in the body. A `throw` in a branch keeps a `switch` an expression. An `#if` gives the
+/// expression of the branch the build compiles.
 const ONE_EXPRESSION: &str = r#"
   public func tier(total: Int) -> String { total >= 100 ? "gold" : "plain" }
 
@@ -535,6 +536,14 @@ const ONE_EXPRESSION: &str = r#"
     default: items > 5 ? 2 : 1
     }
   }
+
+  public func waited(seconds: Int) -> Int {
+    #if os(WASI)
+      fatalError("nothing waits here")
+    #else
+      seconds > 9 ? 2 : 1
+    #endif
+  }
 }
 
 public struct Refused: Error {}
@@ -565,6 +574,10 @@ const ONE_EXPRESSION_TESTS: &str = r#"
 
 @Test func checks() throws {
   #expect(try Pricing().checked(items: 3) > 0)
+}
+
+@Test func waits() {
+  #expect(Pricing().waited(seconds: 4) > 0)
 }
 "#;
 
@@ -613,6 +626,7 @@ fn a_one_expression_body_keeps_its_result_with_its_inputs_recorded() {
         ("reason", "status", 500),
         ("sign", "total", 3),
         ("checked", "items", 3),
+        ("waited", "seconds", 4),
     ] {
         let theirs: Vec<&&serde_json::Value> = mutants
             .iter()
