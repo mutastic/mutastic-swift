@@ -142,7 +142,11 @@ fn read_project(dir: &str) -> Result<Project<Swift>, Failure> {
 }
 
 impl parts::SiteFinder<Swift> for Parts {
-    fn find(&self, project: &Project<Swift>, operators: &[&str]) -> Crate<Swift> {
+    fn find(&self, project: &Project<Swift>, operators: &[&str]) -> Result<Crate<Swift>, Failure> {
+        // A package whose targets are all C's, or that has only tests, has no file to read.
+        if (project.ext.targets.iter()).all(|target| target.sources.is_empty()) {
+            return Ok(Crate::default());
+        }
         let xcode = project.ext.xcode.as_ref();
         let mut command = self.finder(xcode.map_or(Platform::MacOs, |xcode| xcode.platform));
         let printed = crate::scratch::Scratch::new("conditions").ok();
@@ -158,22 +162,45 @@ impl parts::SiteFinder<Swift> for Parts {
                 )
                 .args(&target.sources);
         }
-        let Ok(output) = command.current_dir(&project.workspace).output() else {
-            return Crate::default();
-        };
-        let Ok(files) = sites::read(&String::from_utf8_lossy(&output.stdout)) else {
-            return Crate::default();
-        };
+        let files = self.found(command.current_dir(&project.workspace))?;
         let mut found = Crate::default();
         for file in files {
             add_file(&mut found, project, &file, operators);
         }
         twins::mark(&mut found.mutants, DEFAULTS, STRONGER);
-        found
+        Ok(found)
     }
 }
 
 impl Parts {
+    /// What the site finder, run as `command`, found in each file. When it doesn't start, stops
+    /// with an error or prints what can't be read, that's a failure: no files would say the code
+    /// has nothing to test.
+    fn found(&self, command: &mut Command) -> Result<Vec<sites::FileSites>, Failure> {
+        let failed = |why: String| {
+            Code::Other.with(format!(
+                "mutastic couldn't look for mutants: {why}. Run it again. If it says this again, \
+                 report it: https://github.com/mutastic/mutastic-swift/issues"
+            ))
+        };
+        let output = command.output().map_err(|error| {
+            let finder = self.synsites.display();
+            failed(format!("its site finder, {finder}, didn't start ({error})"))
+        })?;
+        if !output.status.success() {
+            let said = String::from_utf8_lossy(&output.stderr);
+            let said = said.trim();
+            let said = if said.is_empty() {
+                output.status.to_string()
+            } else {
+                format!("{}: {said}", output.status)
+            };
+            return Err(failed(format!("its site finder stopped ({said})")));
+        }
+        sites::read(&String::from_utf8_lossy(&output.stdout))
+            .map_err(|error| failed(error.to_string()))
+    }
+
     /// The site finder, told what's the same for every target on `platform`: the compiler that
     /// builds the project, which decides `#if compiler(>=…)`, not the one that built the finder,
     /// and the SDK, if there's one.
@@ -1807,7 +1834,8 @@ mod tests {
             synsites: finder,
             ..Parts::default()
         };
-        let found = parts::SiteFinder::find(&parts, &project, OPERATORS);
+        let found = parts::SiteFinder::find(&parts, &project, OPERATORS)
+            .unwrap_or_else(|error| panic!("{}", error.message));
         assert!(!found.mutants.is_empty());
         let told = std::fs::read_to_string(held.path().join("told"))
             .unwrap_or_else(|error| panic!("{error}"));
@@ -1823,6 +1851,58 @@ mod tests {
             told[told.len() - 3..],
             ["--can-import", "Kit", "Sources/Pricing/Pricing.swift"]
         );
+    }
+
+    /// A site finder that doesn't start, stops or prints what can't be read is a failure that says
+    /// so, never a project with no mutants. One with no Swift file has none, and doesn't run it.
+    #[cfg(unix)]
+    #[test]
+    fn a_site_finder_that_fails_is_never_no_mutants() {
+        let (held, mut project, _) = sample::pricing();
+        let finder = held.path().join("finder");
+        let parts = Parts {
+            synsites: finder.clone(),
+            ..Parts::default()
+        };
+        let said = |project: &Project<Swift>| {
+            parts::SiteFinder::find(&parts, project, OPERATORS)
+                .map(|found| found.mutants.len())
+                .map_err(|error| error.message)
+        };
+        let why = said(&project).unwrap_err();
+        let start = format!(
+            "mutastic couldn't look for mutants: its site finder, {}, didn't start (",
+            finder.display()
+        );
+        assert!(why.starts_with(&start), "{why}");
+        for (script, expected) in [
+            (
+                "echo 'synsites: no room' >&2; exit 2",
+                "its site finder stopped (exit status: 2: synsites: no room). Run it again.",
+            ),
+            (
+                "exit 3",
+                "its site finder stopped (exit status: 3). Run it again.",
+            ),
+            (
+                "echo nonsense",
+                "the site finder printed a line that isn't JSON: ",
+            ),
+        ] {
+            std::fs::write(&finder, format!("#!/bin/sh\n{script}\n"))
+                .unwrap_or_else(|error| panic!("{error}"));
+            let executable = std::process::Command::new("chmod")
+                .arg("+x")
+                .arg(&finder)
+                .status();
+            assert!(executable.is_ok_and(|status| status.success()));
+            let why = said(&project).unwrap_err();
+            assert!(why.contains(expected), "{why}");
+        }
+        for target in &mut project.ext.targets {
+            target.sources.clear();
+        }
+        assert_eq!(said(&project), Ok(0));
     }
 
     /// A function that doesn't say its actor is on the main one when its target's are, but for an

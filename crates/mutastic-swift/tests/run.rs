@@ -13,25 +13,6 @@ fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-/// The site finder, built as the helper's tests build it.
-fn synsites() -> PathBuf {
-    let helper = repository().join("helper");
-    let built = Command::new("swift")
-        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
-        .args([
-            "build",
-            "--product",
-            "synsites",
-            "--force-resolved-versions",
-            "--package-path",
-        ])
-        .arg(&helper)
-        .status()
-        .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
-    assert!(built.success(), "the site finder builds");
-    helper.join(".build/debug/synsites")
-}
-
 #[test]
 fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     let sample_scratch = Scratch::new("run").unwrap_or_else(|error| panic!("{error}"));
@@ -42,7 +23,7 @@ fn a_run_of_the_pricing_sample_names_the_mutants_its_tests_miss() {
     let output = common::mutastic()
         .args(["run", "--format=concise"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -73,7 +54,7 @@ fn a_strict_package_builds_what_mutastic_writes_into_it() {
     let output = common::mutastic()
         .args(["run", "--format=agent"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -100,7 +81,7 @@ fn a_package_beside_the_packages_it_needs_builds_in_its_copy() {
     let output = common::mutastic()
         .args(["run", "--format=concise"])
         .arg(held.path().join("App"))
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -120,7 +101,7 @@ fn a_target_on_the_main_actor_builds_what_mutastic_writes_into_it() {
     let output = common::mutastic()
         .args(["run", "--format=concise"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -145,7 +126,7 @@ fn values_outside_a_body_are_mutated_and_caught() {
     let output = common::mutastic()
         .args(["run", "--operators=all", "--format=concise"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -207,7 +188,7 @@ fn recording_a_call_allocates_nothing() {
     let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -248,7 +229,7 @@ fn a_run_after_a_source_is_renamed_builds_the_package_as_it_is() {
         common::mutastic()
             .args(["run", "--format=concise", "--threshold=0"])
             .arg(&sample)
-            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
             .output()
             .unwrap_or_else(|error| panic!("{error}"))
     };
@@ -290,7 +271,7 @@ fn a_comparison_its_guard_proves_is_skipped_as_equivalent() {
     let output = common::mutastic()
         .args(["run", "--format=jsonl", "--threshold=0"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -325,7 +306,7 @@ fn a_threshold_above_the_score_fails_the_run() {
     let output = common::mutastic()
         .args(["run", "--threshold=95", "--format=agent"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -354,7 +335,7 @@ fn a_run_from_the_package_roots_its_sarif_at_the_whole_path() {
     let output = common::mutastic()
         .args(["run", "--threshold=0", "--format=concise", "--report=sarif"])
         .current_dir(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     assert!(
@@ -396,7 +377,7 @@ fn a_test_that_writes_a_file_writes_it_in_the_copy_and_runs_alone() {
     let output = common::mutastic()
         .args(["run", "--threshold=0", "--format=concise", "--workers=2"])
         .current_dir(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = format!(
@@ -434,7 +415,7 @@ fn the_next_hint_carries_the_runs_operators() {
             .args(args)
             .arg("pricing")
             .current_dir(sample_scratch.path())
-            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
             .output()
             .unwrap_or_else(|error| panic!("{error}"));
         let said = String::from_utf8_lossy(&output.stdout).into_owned();
@@ -473,7 +454,7 @@ fn verify_says_a_mutant_no_test_catches_is_still_missed() {
     let output = common::mutastic()
         .args(["verify", "m86f9a31d"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -499,7 +480,7 @@ fn a_run_leaves_nothing_in_the_temporary_directory() {
     let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .env("TMPDIR", &temporary)
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
@@ -607,7 +588,7 @@ fn a_one_expression_body_keeps_its_result_with_its_inputs_recorded() {
     let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -703,7 +684,7 @@ fn a_method_of_a_nested_type_is_suggested_on_its_full_name() {
     let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -749,7 +730,7 @@ fn a_private_function_leaves_the_others_their_suggested_tests() {
     let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -844,7 +825,7 @@ fn a_test_in_a_nested_xctest_class_catches_its_mutants() {
             "--no-suggestions",
         ])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -914,7 +895,7 @@ fn the_mutants_under_if_compiler_are_in_the_branch_that_is_built() {
             "--no-suggestions",
         ])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -970,7 +951,7 @@ fn the_mutants_under_an_if_are_in_the_branch_each_target_is_built_with() {
     let output = common::mutastic()
         .args(["run", "--format=concise"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -984,7 +965,7 @@ fn the_mutants_under_an_if_are_in_the_branch_each_target_is_built_with() {
 #[test]
 fn the_site_finder_takes_each_targets_conditions_one_by_one() {
     let fixture = repository().join("crates/mutastic-swift/tests/fixtures/conditions");
-    let output = Command::new(synsites())
+    let output = Command::new(common::synsites())
         .current_dir(&fixture)
         .args(["--compiler-version", "6.2.4", "--target"])
         .args(["--language-version", "5", "--define", "DEBUG"])
@@ -1040,7 +1021,7 @@ import Testing
     let output = common::mutastic()
         .args(["run", "--format=concise", "--threshold=0"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -1077,7 +1058,7 @@ fn a_test_in_a_private_xctest_class_catches_its_mutants() {
             "--no-suggestions",
         ])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -1132,7 +1113,7 @@ fn a_private_xctest_class_is_named_on_linux() {
             "--no-suggestions",
         ])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -1184,7 +1165,7 @@ fn a_failing_test_in_a_nested_xctest_class_is_given_a_command_that_runs_it() {
     let output = common::mutastic()
         .args(["run", "--format=concise"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = format!(
@@ -1238,7 +1219,7 @@ fn a_test_that_fails_only_for_left_files_doesnt_fail_the_run() {
             "--workers=1",
         ])
         .arg(&package)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);
@@ -1300,7 +1281,7 @@ fn a_linked_source_is_mutated_and_the_file_it_leads_to_isnt() {
     let output = common::mutastic()
         .args(["run", "--format=concise"])
         .arg(&sample)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
     let said = String::from_utf8_lossy(&output.stdout);

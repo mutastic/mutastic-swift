@@ -7,7 +7,6 @@ mod common;
 
 use mutastic_swift::scratch::Scratch;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 /// The pricing sample's one miss: `total >= 100` becomes `total > 100` in `discount`.
 const MISS: &str = "m86f9a31d";
@@ -16,30 +15,11 @@ fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-/// The site finder, built as the helper's tests build it.
-fn synsites() -> PathBuf {
-    let helper = repository().join("helper");
-    let built = Command::new("swift")
-        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
-        .args([
-            "build",
-            "--product",
-            "synsites",
-            "--force-resolved-versions",
-            "--package-path",
-        ])
-        .arg(&helper)
-        .status()
-        .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
-    assert!(built.success(), "the site finder builds");
-    helper.join(".build/debug/synsites")
-}
-
 /// Runs mutastic in `package`, giving its exit code and what it printed.
 fn mutastic(package: &Path, args: &[&str]) -> (Option<i32>, String) {
     let output = common::mutastic()
         .args(args)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .current_dir(package)
         .output()
         .unwrap_or_else(|error| panic!("{error}"));

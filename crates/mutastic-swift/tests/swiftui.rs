@@ -7,35 +7,16 @@
 
 mod common;
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use mutastic_swift::project::copy::copy_package;
 use mutastic_swift::scratch::Scratch;
 use serde_json::Value;
 
-/// The site finder, built for the tests: `swift build` in the helper package.
-fn synsites() -> PathBuf {
-    let helper = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../helper");
-    let built = Command::new("swift")
-        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
-        .args([
-            "build",
-            "--product",
-            "synsites",
-            "--force-resolved-versions",
-        ])
-        .current_dir(&helper)
-        .status()
-        .unwrap_or_else(|error| panic!("swift build: {error}"));
-    assert!(built.success(), "swift build failed for the site finder");
-    helper.join(".build/debug/synsites")
-}
-
 #[test]
 fn a_swiftui_bodys_mutants_build_in_seconds() {
-    let synsites = synsites();
+    let synsites = common::synsites();
     let scratch = Scratch::in_dir(Path::new(env!("CARGO_TARGET_TMPDIR")), "swiftui-body")
         .unwrap_or_else(|error| panic!("{error}"));
     let package = scratch.path().join("Panel");

@@ -7,28 +7,9 @@
 
 mod common;
 
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::Path;
 
 use serde_json::Value;
-
-/// The site finder, built for the tests: `swift build` in the helper package.
-fn synsites() -> PathBuf {
-    let helper = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../helper");
-    let built = Command::new("swift")
-        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
-        .args([
-            "build",
-            "--product",
-            "synsites",
-            "--force-resolved-versions",
-        ])
-        .current_dir(&helper)
-        .status()
-        .unwrap_or_else(|error| panic!("swift build: {error}"));
-    assert!(built.success(), "swift build failed for the site finder");
-    helper.join(".build/debug/synsites")
-}
 
 /// `from` copied to `to`, every file and folder.
 fn copy(from: &Path, to: &Path) {
@@ -63,7 +44,7 @@ fn run_hosted(name: &str, extra: &[&str]) -> (Vec<Value>, String) {
             "--report=none",
         ])
         .args(extra)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .current_dir(&project)
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
@@ -192,7 +173,7 @@ fn an_xcode_targets_mutants_are_in_the_branches_its_platform_builds() {
             .unwrap_or_else(|error| panic!("{error}"));
         let output = common::mutastic()
             .args(["mutants", "."])
-            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
             .current_dir(&project)
             .output()
             .unwrap_or_else(|error| panic!("{error}"));
@@ -223,7 +204,7 @@ fn a_project_builds_with_what_it_uses_outside_its_directory() {
     let before = loose();
     let output = common::mutastic()
         .args(["run", ".", "--format=concise", "--report=none"])
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .current_dir(held.join("App"))
         .output()
         .unwrap_or_else(|error| panic!("{error}"));

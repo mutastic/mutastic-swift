@@ -289,28 +289,6 @@ fn assert_kept(found: &[Found], surfaces: &[&str]) {
     );
 }
 
-/// The site finder, built as the helper's tests build it, once.
-fn synsites() -> &'static Path {
-    static BUILT: OnceLock<PathBuf> = OnceLock::new();
-    BUILT.get_or_init(|| {
-        let helper = repository().join("helper");
-        let built = Command::new("swift")
-            .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
-            .args([
-                "build",
-                "--product",
-                "synsites",
-                "--force-resolved-versions",
-                "--package-path",
-            ])
-            .arg(&helper)
-            .status()
-            .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
-        assert!(built.success(), "the site finder builds");
-        helper.join(".build/debug/synsites")
-    })
-}
-
 /// Where the checks run: a directory with no project in it, the fixture's copy, in git, and an
 /// empty directory, all under the target directory, made again by each test process.
 struct Place {
@@ -427,7 +405,7 @@ fn mutastic(args: &[String], env: &[(String, String)]) -> Run {
     command
         .env("NO_COLOR", "1")
         .env("MUTASTIC_PROGRESS", "none")
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites());
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites());
     for (name, value) in env {
         command.env(name, value);
     }

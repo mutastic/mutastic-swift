@@ -3,15 +3,13 @@
 
 mod common;
 
-use std::process::Command;
-
 /// mutastic run with `args` in the pricing sample, a SwiftPM package: its status, stdout and
 /// stderr.
 fn mutastic(args: &[&str]) -> (Option<i32>, String, String) {
     let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
     let output = common::mutastic()
         .args(args)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .current_dir(pricing)
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
@@ -31,24 +29,6 @@ fn pricing_runs() -> std::sync::MutexGuard<'static, ()> {
     PRICING
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
-}
-
-/// The site finder, built for the tests: `swift build` in the helper package.
-fn synsites() -> std::path::PathBuf {
-    let helper = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../helper");
-    let built = Command::new("swift")
-        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
-        .args([
-            "build",
-            "--product",
-            "synsites",
-            "--force-resolved-versions",
-        ])
-        .current_dir(&helper)
-        .status()
-        .unwrap_or_else(|error| panic!("swift build: {error}"));
-    assert!(built.success(), "swift build failed for the site finder");
-    helper.join(".build/debug/synsites")
 }
 
 /// Without the site finder, a command says where it looked and how to build it.
@@ -222,7 +202,7 @@ fn the_transfers_sample_keeps_its_ids() {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/transfers");
     let output = common::mutastic()
         .args(["mutants", "--operators=all"])
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .current_dir(transfers)
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
@@ -313,7 +293,7 @@ fn a_build_argument_that_fights_mutastic_is_refused() {
     let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
     let output = common::mutastic()
         .args(["mutants"])
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .env("MUTASTIC_BUILD_ARGS", "--triple x86_64-unknown-linux-musl")
         .current_dir(pricing)
         .output()
@@ -337,7 +317,7 @@ fn an_xcode_projects_build_arguments_are_xcodebuilds() {
         let output = common::mutastic()
             .arg("mutants")
             .args(args)
-            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
             .current_dir(&hosted)
             .output()
             .unwrap_or_else(|error| panic!("{error}"));
@@ -387,7 +367,7 @@ fn an_xcode_projects_mutants_are_listed_and_its_scheme_chosen() {
             .arg("mutants")
             .arg(dir)
             .args(extra)
-            .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+            .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
             .current_dir(&fixtures)
             .output()
             .unwrap_or_else(|error| panic!("{error}"));
@@ -434,7 +414,7 @@ fn configured(config: &str, args: &[&str]) -> (Option<i32>, String, String) {
         .unwrap_or_else(|error| panic!("{error}"));
     let output = common::mutastic()
         .args(args)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .current_dir(copy.path())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
@@ -546,7 +526,7 @@ fn a_swift_older_than_6_is_refused() {
     let pricing = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/pricing");
     let output = common::mutastic()
         .args(["run", "--format=jsonl"])
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .env("PATH", path)
         .current_dir(pricing)
         .output()
