@@ -43,25 +43,6 @@ fn write(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
 }
 
-/// The site finder, built as the helper's tests build it.
-fn synsites() -> PathBuf {
-    let helper = root().join("helper");
-    let built = Command::new("swift")
-        .env("TMPDIR", env!("CARGO_TARGET_TMPDIR"))
-        .args([
-            "build",
-            "--product",
-            "synsites",
-            "--force-resolved-versions",
-        ])
-        .arg("--package-path")
-        .arg(&helper)
-        .status()
-        .unwrap_or_else(|error| panic!("swift build: {error}; is Swift on PATH?"));
-    assert!(built.success(), "the site finder builds");
-    helper.join(".build/debug/synsites")
-}
-
 /// A directory holding fresh copies of the samples named, at `samples/<name>`, so the commands run
 /// there print what a person types at the repository's root.
 fn work(section: &str, samples: &[&str]) -> Scratch {
@@ -91,7 +72,7 @@ fn mutastic_with(work: &Path, args: &[&str], env: &[(&str, &str)]) -> Ran {
     let output = common::mutastic()
         .args(args)
         .current_dir(work)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .env("MUTASTIC_FORMAT", "full")
         .env("FORCE_COLOR", "1")
         .env_remove("NO_COLOR")
@@ -989,7 +970,7 @@ fn courier_progress(work: &Path, progress: &str, heartbeat: Option<&str>) -> Str
         .args(["run", "samples/courier", "--workers=1"])
         .arg(format!("--progress={progress}"))
         .current_dir(work)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .env("MUTASTIC_FORMAT", "concise")
         .env("FORCE_COLOR", "1")
         .env_remove("NO_COLOR")
@@ -1619,7 +1600,7 @@ fn hooked(work: &Path, args: &[&str]) -> Ran {
     let mut child = common::mutastic()
         .args(args)
         .current_dir(work)
-        .env("MUTASTIC_SWIFT_SYNSITES", synsites())
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
         .env("NO_COLOR", "1")
         .env_remove("FORCE_COLOR")
         .env_remove("MUTASTIC_AGENT")

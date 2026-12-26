@@ -90,7 +90,12 @@ impl Running for Swift {
     const ONE_AT_A_TIME: &'static str = ONE_AT_A_TIME;
     const UNCAPTURED: &'static str = UNCAPTURED;
 
-    fn find(&self, project: &Project<Self>, operators: &[&str], (): &()) -> Crate<Self> {
+    fn find(
+        &self,
+        project: &Project<Self>,
+        operators: &[&str],
+        (): &(),
+    ) -> Result<Crate<Self>, Failure> {
         SiteFinder::find(self, project, operators)
     }
 
@@ -107,7 +112,7 @@ impl Running for Swift {
         }
     }
 
-    fn find_all(&self, project: &Project<Self>) -> Crate<Self> {
+    fn find_all(&self, project: &Project<Self>) -> Result<Crate<Self>, Failure> {
         SiteFinder::find(self, project, OPERATORS)
     }
 
