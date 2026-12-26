@@ -29,8 +29,8 @@
 #               night once it scores ("now passes, update expect"), so a fix moves it to score
 #   args        more for `mutastic run`, a list of options; none usually
 #   night-args  the same, for a night's share alone: a whole run is every mutant
-#   skip-tests  its own tests left out of both its run and mutastic's, each as mutastic names it: ones
-#               that can't pass where the corpus runs, whatever mutastic does; the note says why
+#   skip-tests  its own tests that may fail, and are left out of mutastic's run, each as mutastic
+#               names it: ones that can't pass where the corpus runs; the note says why
 #   linux       what differs on Linux: its own expect, args or skip-tests, and the survey's build
 #               and test seconds
 #   macos       what differs on macOS: its own args
