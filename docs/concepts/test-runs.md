@@ -105,6 +105,11 @@ The same first run checks your tests pass with no mutant in: a test that fails t
 you anything about a mutant, so the run stops and names it. See
 [Troubleshooting](../troubleshooting.md#the-tests-fail-without-any-mutant).
 
+That run gives a test 5 minutes at most. One stopped there runs again, and if it then passes it's
+left out and named for what it is: `! too slow: … was stopped after 5m00s, the most a test gets,
+then passed in 4m30s when run again`. It isn't flaky, so there's nothing random to look for: make it
+faster or split it in two, and it counts.
+
 ## Tests that depend on their order
 
 Swift Testing runs a target's tests side by side in one process, in an order that changes from
