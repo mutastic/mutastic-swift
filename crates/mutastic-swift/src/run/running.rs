@@ -225,6 +225,7 @@ impl Running for Swift {
         Flaky {
             test: test.display.clone(),
             fails_alone: false,
+            stopped: None,
             reaches: Vec::new(),
             reaches_in_test: Vec::new(),
         }
