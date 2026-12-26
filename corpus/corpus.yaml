@@ -222,7 +222,7 @@ projects:
       tests: 50
       skip-tests: ["NIOPosixTests.AsyncChannelBootstrapTests/testVSock()"]
     unmeasured: [macos]
-    note: "testVSock opens a VM socket, which the 6.3.3 image's container doesn't permit; built on macOS (63 s, 1.3 GB), its tests stopped there by the survey's disk floor. It has 15,000 mutants, too many even at 1/64: so a night runs one operator's"
+    note: "testVSock opens a VM socket, which the 6.3.3 image's container doesn't permit; on 6.4.4 its own EchoServerClientTest stops the whole run (\"leaking promise\"), so it's project-red there; built on macOS (63 s, 1.3 GB), its tests stopped there by the survey's disk floor. It has 15,000 mutants, too many even at 1/64: so a night runs one operator's"
 
   - name: hummingbird
     git: https://github.com/hummingbird-project/hummingbird
