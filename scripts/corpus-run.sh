@@ -25,8 +25,8 @@
 # A project passes when its expectation holds:
 # - score: the run ends with run-finished, a score, at least one mutant, the reports it names
 #   written and exit 0 (the threshold is 0: a project's own threshold isn't what's checked), with
-#   no internal error and no "tests fail without any mutant"; and the agent run's head has the
-#   agent format's shape.
+#   no internal error and no "tests fail without any mutant"; each of its skip-tests names a test;
+#   and the agent run's head has the agent format's shape.
 # - refused:<code>: the run ends with run-failed and that code.
 # - known:<card>: it fails, as the gap makes it today. Once it scores, it fails the night saying
 #   so, so its expect moves to score with the fix.
@@ -113,13 +113,14 @@ own_tests() {
 }
 
 # Whether the tests that failed in the log $1 are all among the rest, each as mutastic names it,
-# `Module.Class/test()`: XCTest says `Test Case 'Class.test' failed`. A crash or an issue of Swift
-# Testing's is none of them.
+# `Module.Class/test()`: XCTest says `Test Case 'Class.test' failed`. One that crashed started and
+# never ended, and the tests after it didn't run: mutastic's own first run, which leaves these out,
+# says how they went. An issue of Swift Testing's is none of them.
 only_failed() {
   local log=$1 test names=""
   shift
   [ $# -gt 0 ] || return 1
-  grep -qE "Fatal error|unexpected signal|recorded an issue|^✘" "$log" && return 1
+  grep -qE "recorded an issue|^✘" "$log" && return 1
   for test in "$@"; do
     test=${test#*.}
     test=${test%()}
@@ -127,6 +128,15 @@ only_failed() {
   done
   local failed
   failed=$(sed -n "s/^Test Case '\([^']*\)' failed.*/\1/p" "$log" | sort -u)
+  if grep -qE "Fatal error|unexpected signal" "$log"; then
+    local crashed
+    crashed=$(comm -23 \
+      <(sed -n "s/^Test Case '\([^']*\)' started.*/\1/p" "$log" | sort -u) \
+      <(sed -n "s/^Test Case '\([^']*\)' \(passed\|failed\|skipped\).*/\1/p" "$log" | sort -u))
+    [ -n "$crashed" ] || return 1
+    failed+=$'\n'$crashed
+  fi
+  failed=$(sed '/^$/d' <<< "$failed")
   [ -n "$failed" ] && ! grep -vxFf <(printf '%s' "$names") <<< "$failed" > /dev/null
 }
 
@@ -142,6 +152,17 @@ run_share() {
   local project=$1 share=$2
   shift 2
   (cd "$project" && corpus_py limit "$limit" "$mutastic" run . --shard="$share" --threshold=0 "$@")
+}
+
+# The project's files its tests left changed in mutastic's copy of the project in $1: a mutant can
+# empty one the tests read, and then a good test fails with no mutant in. The sources are changed
+# by mutastic itself.
+damaged() {
+  [ -d "$1/.build/mutastic/copy" ] || return 0
+  local found
+  found=$(diff -rq --exclude=.build --exclude=.git --exclude=.swiftpm --exclude='*.swift' \
+    "$1" "$1/.build/mutastic/copy" 2>&1 | head -n 20)
+  [ -z "$found" ] || printf 'corpus: files that differ from the project after the run:\n%s\n' "$found" >&2
 }
 
 # What mutastic kept of its run in $1, beside the events, for a failure to be read from the
@@ -243,6 +264,7 @@ run_one() {
   echo "$line" | tee "$out.result.json"
   if [ "$verdict" -ne 0 ]; then
     tail -n 60 "$out.run.log" | sed 's/^/    /' >&2
+    damaged "$src"
   fi
   return "$verdict"
 }
