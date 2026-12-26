@@ -1213,6 +1213,49 @@ fn a_failing_test_in_a_nested_xctest_class_is_given_a_command_that_runs_it() {
     );
 }
 
+/// A test that reads a data file beside it by its whole path, which a mutant emptied, fails in a
+/// clean copy too, as the path still leads to the emptied file. It passes once the file is put
+/// back in mutastic's copy, so it doesn't fail the run (decision 79, as swift-nio's README tests).
+#[test]
+fn a_test_of_a_data_file_a_mutant_emptied_doesnt_fail_the_run() {
+    let held = Scratch::new("left-data").unwrap_or_else(|error| panic!("{error}"));
+    let package = held.path().join("left-data");
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/left-data");
+    mutastic_swift::project::copy::copy_package(&fixture, &package)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = common::mutastic()
+        .args([
+            "run",
+            "--format=jsonl",
+            "--report=none",
+            "--threshold=0",
+            "--workers=1",
+        ])
+        .arg(&package)
+        .env("MUTASTIC_SWIFT_SYNSITES", common::synsites())
+        .output()
+        .unwrap_or_else(|error| panic!("{error}"));
+    let said = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{said}{errors}");
+    let last = said.lines().last().unwrap_or_default();
+    let last: serde_json::Value =
+        serde_json::from_str(last).unwrap_or_else(|error| panic!("{error}: {last}"));
+    assert_eq!(last["passed"], true, "{last}");
+    assert_eq!(last["flaky"], serde_json::json!([]), "{last}");
+    let left = &last["leftFiles"][0];
+    assert_eq!(left["test"], "NotesTests.theReadmeHasWords()", "{last}");
+    assert_eq!(
+        left["files"],
+        serde_json::json!(["Tests/NotesTests/Data/README.md"]),
+        "{last}"
+    );
+    // The package's own file was only ever read.
+    let readme = package.join("Tests/NotesTests/Data/README.md");
+    let text = std::fs::read_to_string(&readme).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(text, "read me\n");
+}
+
 /// A test that fails on its own after the mutants only for a file one of them left in the
 /// directory the tests run in passes in a clean copy of it, so it doesn't fail the run (decision
 /// 79, mutastic#437). Its catches still don't count.
