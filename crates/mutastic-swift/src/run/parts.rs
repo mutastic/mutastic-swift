@@ -179,13 +179,13 @@ impl Parts {
     fn found(&self, command: &mut Command) -> Result<Vec<sites::FileSites>, Failure> {
         let failed = |why: String| {
             Code::Other.with(format!(
-                "mutastic couldn't look for mutants: {why}. Run it again. If it says this again, \
+                "couldn't look for mutants: {why}. Run it again. If it says this again, \
                  report it: https://github.com/mutastic/mutastic-swift/issues"
             ))
         };
         let output = command.output().map_err(|error| {
             let finder = self.synsites.display();
-            failed(format!("its site finder, {finder}, didn't start ({error})"))
+            failed(format!("the site finder, {finder}, didn't start ({error})"))
         })?;
         if !output.status.success() {
             let said = String::from_utf8_lossy(&output.stderr);
@@ -195,7 +195,7 @@ impl Parts {
             } else {
                 format!("{}: {said}", output.status)
             };
-            return Err(failed(format!("its site finder stopped ({said})")));
+            return Err(failed(format!("the site finder stopped ({said})")));
         }
         sites::read(&String::from_utf8_lossy(&output.stdout))
             .map_err(|error| failed(error.to_string()))
@@ -1871,18 +1871,18 @@ mod tests {
         };
         let why = said(&project).unwrap_err();
         let start = format!(
-            "mutastic couldn't look for mutants: its site finder, {}, didn't start (",
+            "couldn't look for mutants: the site finder, {}, didn't start (",
             finder.display()
         );
         assert!(why.starts_with(&start), "{why}");
         for (script, expected) in [
             (
                 "echo 'synsites: no room' >&2; exit 2",
-                "its site finder stopped (exit status: 2: synsites: no room). Run it again.",
+                "the site finder stopped (exit status: 2: synsites: no room). Run it again.",
             ),
             (
                 "exit 3",
-                "its site finder stopped (exit status: 3). Run it again.",
+                "the site finder stopped (exit status: 3). Run it again.",
             ),
             (
                 "echo nonsense",
