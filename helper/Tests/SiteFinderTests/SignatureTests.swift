@@ -172,6 +172,28 @@ private func signatures(_ text: String) -> [String: Signature] {
   #expect(found["strict(total:)"]?.returnsAt != nil)
 }
 
+@Test(arguments: [
+  ("#if os(WASI)\nfatalError()\n#else\ntotal > 3 ? 5 : 0\n#endif", "total > 3"),
+  (
+    "#if os(WASI)\n0\n#else\n#if os(WASI)\n1\n#else\ntotal > 4 ? 5 : 0\n#endif\n#endif", "total > 4"
+  ),
+  ("#if os(WASI)\nprint(1)\n#endif\ntotal > 5 ? 5 : 0", "total > 5"),
+  ("if total > 6 {\n#if os(WASI)\n0\n#else\n2\n#endif\n} else { 3 }", "if total > 6"),
+  ("#if os(WASI)\n0\n#else\nreturn total > 7 ? 5 : 0\n#endif", nil),
+  ("#if os(WASI)\n0\n#else\nprint(total)\nreturn total > 8 ? 5 : 0\n#endif", nil),
+  ("#if os(WASI)\n0\n#endif\nprint(total)\nreturn total > 9 ? 5 : 0", nil),
+])
+func aBodysResultIsReadFromTheBranchTheBuildCompiles(body: String, starts: String?) throws {
+  let text = "func fee(total: Int) -> Int {\n\(body)\n}"
+  let fee = try #require(signatures(text)["fee(total:)"])
+  guard let starts else {
+    #expect(fee.returnsAt == nil)
+    return
+  }
+  let offset = try #require(fee.returnsAt)
+  #expect(String(bytes: Array(text.utf8)[offset...], encoding: .utf8)?.hasPrefix(starts) == true)
+}
+
 @Test func aFunctionATestCantReachIsHidden() throws {
   let text = """
     struct Open {

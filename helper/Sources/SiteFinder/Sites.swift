@@ -31,9 +31,10 @@ public func sites(
     if let place = place(of: error) { unfolded.append(place) }
   }
   let source = Source(bytes: bytes)
+  let regions = folded.configuredRegions(in: configuration)
   let collector = Collector(
     source: source,
-    regions: folded.configuredRegions(in: configuration),
+    regions: regions,
     unfolded: unfolded,
     output: output
   )
@@ -42,7 +43,7 @@ public func sites(
   return FileSites(
     file: file, sites: collector.ordered, inactive: collector.inactive,
     unparsed: collector.unparsed,
-    functions: Signatures.of(parsed, starts: starts, source: source))
+    functions: Signatures.of(folded, starts: starts, source: source, regions: regions))
 }
 
 /// The sites in `text`: for tests and fixtures.
