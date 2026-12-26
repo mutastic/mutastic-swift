@@ -85,24 +85,49 @@ clone() {
 # The project's own tests, in $1, as its people run them; what they printed is in $2. The packages
 # it depends on are fetched first, again after a minute when that fails: a clone turned away isn't a
 # red project. Tests that fail are run once more, as some fail by chance on a busy machine; tests that
-# ran out of time aren't.
+# ran out of time aren't. The rest are its entry's skip-tests, which may fail: `swift test --skip`
+# names every other test on one command line, which on Linux is too long for a large project.
 own_tests() {
+  local printed=$2
   cd "$1" || return 1
-  corpus_py limit "$test_limit" swift package resolve > "$2" 2>&1 || {
+  shift 2
+  corpus_py limit "$test_limit" swift package resolve > "$printed" 2>&1 || {
     sleep 60
-    corpus_py limit "$test_limit" swift package resolve >> "$2" 2>&1
+    corpus_py limit "$test_limit" swift package resolve >> "$printed" 2>&1
   }
   local status=0
-  corpus_py limit "$test_limit" swift test >> "$2" 2>&1 || status=$?
+  corpus_py limit "$test_limit" swift test >> "$printed" 2>&1 || status=$?
+  if [ "$status" -eq 1 ] && only_failed "$printed" "$@"; then
+    echo "corpus: only the entry's skip-tests failed" >&2
+    return 0
+  fi
   if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
     echo "corpus: they failed (exit $status), so once more. What failed:" >&2
-    failures "$2"
+    failures "$printed"
     status=0
-    corpus_py limit "$test_limit" swift test > "$2.again" 2>&1 || status=$?
-    cat "$2.again" >> "$2"
-    rm "$2.again"
+    corpus_py limit "$test_limit" swift test > "$printed.again" 2>&1 || status=$?
+    cat "$printed.again" >> "$printed"
+    rm "$printed.again"
   fi
   return "$status"
+}
+
+# Whether the tests that failed in the log $1 are all among the rest, each as mutastic names it,
+# `Module.Class/test()`: XCTest says `Test Case 'Class.test' failed`. A crash or an issue of Swift
+# Testing's is none of them.
+only_failed() {
+  local log=$1 test names=""
+  shift
+  [ $# -gt 0 ] || return 1
+  grep -qE "Fatal error|unexpected signal|recorded an issue|^✘" "$log" && return 1
+  for test in "$@"; do
+    test=${test#*.}
+    test=${test%()}
+    names+="${test/\//.}"$'\n'
+  done
+  local failed
+  failed=$(sed -n "s/^Test Case '\([^']*\)' failed.*/\1/p" "$log" | sort -u)
+  [ -n "$failed" ] && ! grep -vxFf <(printf '%s' "$names") <<< "$failed" > /dev/null
 }
 
 # The lines of the test log $1 that say what failed, which its last lines often don't: the tests that
@@ -141,6 +166,11 @@ run_one() {
   local git commit shard expect args=() arg
   git=$(field git) commit=$(field commit) shard=$(field shard) expect=$(here expect)
   while IFS= read -r arg; do args+=("$arg"); done < <(here args)
+  if [ -z "$part" ]; then
+    while IFS= read -r arg; do args+=("$arg"); done < <(here '"night-args"')
+  fi
+  local skips=()
+  while IFS= read -r arg; do args+=("--exclude-tests=$arg") skips+=("$arg"); done < <(here '"skip-tests"')
   # The share it runs: the night's, or its part of the whole.
   local share=${part:-1/$shard}
   if [ "${GITHUB_ACTIONS:-}" != true ] && [[ "$git" != file://* ]]; then
@@ -169,7 +199,7 @@ run_one() {
   local status=0 red=""
   if [ -z "$part" ] || [ "${part%%/*}" -eq 1 ]; then
     echo "corpus: $name's own tests, swift test…" >&2
-    (own_tests "$src" "$out.own-tests.log")
+    (own_tests "$src" "$out.own-tests.log" ${skips[@]+"${skips[@]}"})
     status=$?
   fi
   if [ "$status" -ne 0 ] && [[ "$expect" != refused:* ]]; then
