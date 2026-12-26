@@ -1899,6 +1899,11 @@ mod tests {
             let why = said(&project).unwrap_err();
             assert!(why.contains(expected), "{why}");
         }
+        // A target of C's beside one of Swift's: there are still files to read.
+        let mut of_c = project.ext.targets[0].clone();
+        of_c.sources.clear();
+        project.ext.targets.push(of_c);
+        assert!(said(&project).is_err());
         for target in &mut project.ext.targets {
             target.sources.clear();
         }
