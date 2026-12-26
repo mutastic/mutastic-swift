@@ -141,9 +141,14 @@ again without it. The run doesn't pass while such a test is there, whatever the 
 with status 3: see [Troubleshooting](../troubleshooting.md#the-tests-fail-without-any-mutant).
 
 A mutant can also leave a file behind that makes a good test fail: a message never taken out of a
-queue, say, in a file the tests keep in the directory they run in. So a test that fails on its own
-runs once more in a clean copy of that directory, without the files the run's tests made or
-changed. If it passes there:
+queue, say, in a file the tests keep in the directory they run in, or a data file emptied. So a test
+that fails on its own runs again without the files the run's tests made or changed:
+
+1. In a clean copy of that directory, which leaves those files out.
+2. If it fails there too, in mutastic's copy of your package, with those files put back as your
+   package has them. A test that reads a data file by its whole path, from `#filePath`, needs this.
+
+If it passes either time:
 
 - the run names it `! left files: … without outbox.txt …` instead of flaky, and doesn't fail for it;
 - `run-finished` and `mutation.json` list it in `leftFiles`, with the files, what it failed with and
