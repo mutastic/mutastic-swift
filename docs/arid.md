@@ -261,12 +261,12 @@ rules:
 ```
 
   SKIPPED  arid: only checks a C call's result
-    ┌─ Sources/Arid/Counter.swift:13
+    ┌─ Sources/Arid/Counter.swift:15
     │
- 12 │   public init() {
- 13 │     guard pthread_mutex_init(lock, nil) == 0 else { fatalError("lock failed") }
+ 14 │   public init() {
+ 15 │     guard pthread_mutex_init(lock, nil) == 0 else { fatalError("lock failed") }
     │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ now always false
- 14 │   }
+ 16 │   }
     │
     = mutant  - guard pthread_mutex_init(lock, nil) == 0 else { fatalError("lock failed") }
               + guard false else { fatalError("lock failed") }
@@ -292,7 +292,7 @@ rules:
     = id        m9019ac5e: `m` and the first 8 hex digits of its fingerprint, 9019ac5e5a340915, a
                 SHA-256 of the file, function, operator, site and change
                 no line number goes in, so the id stays the same when code above it moves
-    = site      `pthread_mutex_init(lock, nil) == 0` in Counter.init, line 13, column 11: the
+    = site      `pthread_mutex_init(lock, nil) == 0` in Counter.init, line 15, column 11: the
                 function's site 2, counting from 1 in source order
     = last run  none yet: `run` or `next` records one
 ```
