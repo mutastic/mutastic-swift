@@ -41,6 +41,7 @@ impl Scratch {
 /// Makes the directory `path`, readable and writable by this person alone, and fails when anything
 /// is there already: on a machine with other accounts the temporary directory is everyone's.
 fn create(path: &Path) -> std::io::Result<()> {
+    #[cfg_attr(not(unix), expect(unused_mut, reason = "only Unix has a mode to set"))]
     let mut builder = std::fs::DirBuilder::new();
     #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
