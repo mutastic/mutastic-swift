@@ -84,7 +84,12 @@ def problems_of(entry, where):
     if not platforms or not set(platforms) <= {"macos", "linux"}:
         problems.append(f"{where}: platforms is macos, linux or both")
     shard = entry.get("shard")
-    if entry.get("kind") == "spm" and (not isinstance(shard, int) or not 1 <= shard <= 64):
+    if entry.get("kind") == "xcode":
+        if platforms != ["macos"]:
+            problems.append(f"{where}: an Xcode project's platforms is macos alone")
+        if bool(entry.get("project")) == bool(entry.get("workspace")):
+            problems.append(f"{where}: an Xcode project has a project or a workspace")
+    if not isinstance(shard, int) or not 1 <= shard <= 64:
         problems.append(f"{where}: shard is N for --shard=1/N, 1 to 64")
     parts = entry.get("parts", 1)
     if not isinstance(parts, int) or not 1 <= parts <= 64:
@@ -115,7 +120,7 @@ def runs_on(entry, platform, named, asked):
     """Whether this entry runs on this platform: Macs are few, so a project runs on one when its
     entry says every night does, or when it and the platform are both asked for by name."""
     system = PLATFORMS[platform]
-    if entry["kind"] != "spm" or system not in entry["platforms"]:
+    if system not in entry["platforms"]:
         return False
     if asked and platform not in asked:
         return False
@@ -508,7 +513,7 @@ def summary(results_dir, previous, keys):
         )
     xcode = [entry["name"] for entry in corpus.values() if entry.get("kind") == "xcode"]
     print()
-    print(f"Not run yet, as Xcode projects: {', '.join(xcode)}.")
+    print(f"Xcode projects, run only when asked for by name: {', '.join(xcode)}.")
     return 1 if regressed or fixed else 0
 
 

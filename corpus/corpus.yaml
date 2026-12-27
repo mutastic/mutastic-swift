@@ -5,7 +5,8 @@
 # running its own tests, so a first run's failures became cards rather than first impressions.
 #
 # The SwiftPM packages run on Linux, on Swift 6.3.3 and 6.4.4, and those that say nightly-mac on
-# macOS too, on Xcode 27.3's 6.4.4. The Xcode projects aren't run yet: the night's table lists them.
+# macOS too, on Xcode 27.3's 6.4.4. An Xcode project runs only when it and macos-6.4.4 are both asked
+# for by name; the night's table lists them.
 #
 # One project an entry:
 #   name        what the results call it, unique
@@ -18,8 +19,8 @@
 #   platforms   where it can run: macos, linux, or both. Xcode projects are macOS only
 #   nightly-mac true for the few that run on a Mac every night, as Macs are scarce: a shape each.
 #               The others run there when they're asked for by name
-#   shard       N for --shard=1/N, a SwiftPM package's share: about 30 to 60 mutants (64 is the
-#               most N can be)
+#   shard       N for --shard=1/N, the night's share: about 30 to 60 mutants (64 is the most N
+#               can be)
 #   parts       how many jobs a whole run splits its mutants into (-f whole=true), each about an hour
 #               and at most two and a half; 1 when not said
 #   shapes      what it covers that the others don't
@@ -273,6 +274,8 @@ projects:
     commit: 4203444ccbf482c885e0b601fa50b9a609660ef4
     kind: xcode
     platforms: [macos]
+    shard: 64
+    parts: 10
     workspace: Kingfisher.xcworkspace
     scheme: Kingfisher
     destination: platform=macOS
@@ -284,68 +287,76 @@ projects:
     commit: 9eca97b8cfff96a14084b564b1fefd949c93d232
     kind: xcode
     platforms: [macos]
+    shard: 64
     project: CountriesSwiftUI.xcodeproj
     scheme: CountriesSwiftUI
     destination: platform=iOS Simulator,name=iPhone 17
     shapes: [ios-app, swift-testing-only, simulator, swiftdata, timing-tests]
     expect: known:A2
-    note: "-only-testing without () runs no Swift Testing test and reports success (A2); 1 to 3 timing tests fail under load (B9)"
+    note: "-only-testing without () runs no Swift Testing test and reports success (A2); 1 to 3 timing tests fail under load (B9); finding what each of its 80 tests covers takes about 50 seconds a test on a hosted Mac's simulator, so the limit comes first"
 
   - name: alamofire
     git: https://github.com/Alamofire/Alamofire
     commit: dea4bab91767a971d6e112bc955c6a82295589b7
     kind: xcode
     platforms: [macos]
+    shard: 64
     workspace: Alamofire.xcworkspace
     scheme: Alamofire macOS
     destination: platform=macOS
     shapes: [xcode-workspace, names-with-spaces, version-specific-manifests, mixed-tests, needs-local-server, five-platforms]
-    expect: refused:red-baseline
-    note: "its tests need the Firewalk server, and several hang without it (A4)"
+    expect: refused:tests-timed-out
+    note: "its tests need the Firewalk server, and several hang without it (A4), so the run of them all stops at mutastic's 30 minutes"
 
   - name: rectangle
     git: https://github.com/rxhanson/Rectangle
     commit: adbc8a0560367a6c0a56b2e8ae6f39a24740ab14
     kind: xcode
     platforms: [macos]
+    shard: 64
+    parts: 12
     project: Rectangle.xcodeproj
     scheme: Rectangle
     destination: platform=macOS
     shapes: [macos-app, xctest-only, needs-xcode-27, icon-composer]
-    expect: refused:xcode-too-old
-    note: "saved by Xcode 27 (LastUpgradeCheck 2700); today the build fails with a raw actool exception (A5)"
+    expect: score
+    note: "saved by Xcode 27 (LastUpgradeCheck 2700): on Xcode 26 the build fails with a raw actool exception (A5), and the corpus's Macs have 27.3"
 
   - name: netnewswire
     git: https://github.com/Ranchero-Software/NetNewsWire
     commit: 2c50ffcc3cd307c3be6dc63c429b48d88826941b
     kind: xcode
     platforms: [macos]
+    shard: 64
     project: NetNewsWire.xcodeproj
     scheme: NetNewsWire
     destination: platform=macOS
     shapes: [macos-app, ios-app, 27-schemes, test-plans, 17-local-packages, mixed-tests, objc, os-logger]
-    expect: refused:build-failed
-    note: "SecretKey isn't in git, so the app doesn't build; a local module (Modules/RSParser) is the scoreable target"
+    expect: refused:copy-build-failed
+    note: "SecretKey isn't in git, so the app doesn't build as it is, and an AppleScript among its tests doesn't compile; a local module (Modules/RSParser) is the scoreable target"
 
   - name: icecubes
     git: https://github.com/Dimillian/IceCubesApp
     commit: 98098b9c4b5928f89f338203193c2bf40ab7f38c
     kind: xcode
     platforms: [macos]
+    shard: 64
     project: IceCubesApp.xcodeproj
-    scheme: IceCubesApp
     destination: platform=iOS Simulator,name=iPhone 17
     shapes: [ios-app, 28-schemes, 13-local-ios-only-packages, mixed-tests, swiftdata]
-    expect: score
-    unmeasured: [macos]
+    expect: refused:scheme-ambiguous
+    note: "no shared scheme of the project tests macOS or iOS: its tests are its packages', each with a scheme of its own"
 
   - name: home-assistant
     git: https://github.com/home-assistant/iOS
     commit: 8f55bb0c6c3e7aa45f75cfb6a954d98c79809611
     kind: xcode
     platforms: [macos]
+    shard: 64
     project: HomeAssistant.xcodeproj
+    scheme: Tests-Unit
+    destination: platform=iOS Simulator,name=iPhone 17
     shapes: [ios-app, macos-catalyst, 91-remote-packages, firebase, binary-targets, mixed-tests, swiftgen, log-wrapper, very-large]
     expect: known:A9
     unmeasured: [macos]
-    note: "xcodebuild -list, resolving 91 packages, outlived SIGTERM (A9)"
+    note: "its own tests take over the 900 seconds the corpus allows on a hosted Mac, so mutastic doesn't run (27 Dec 2026); before that, xcodebuild -list, resolving 91 packages, outlived SIGTERM (A9)"
