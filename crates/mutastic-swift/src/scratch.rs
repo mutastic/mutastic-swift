@@ -26,14 +26,25 @@ impl Scratch {
             std::process::id(),
             MADE.fetch_add(1, Ordering::Relaxed)
         ));
+        // One a process of the same id left behind goes first; one that can't be removed is someone
+        // else's, and never used.
         let _ = std::fs::remove_dir_all(&path);
-        std::fs::create_dir_all(&path)?;
+        create(&path)?;
         Ok(Self { path })
     }
 
     pub fn path(&self) -> &Path {
         &self.path
     }
+}
+
+/// Makes the directory `path`, readable and writable by this person alone, and fails when anything
+/// is there already: on a machine with other accounts the temporary directory is everyone's.
+fn create(path: &Path) -> std::io::Result<()> {
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder.create(path)
 }
 
 impl Drop for Scratch {
@@ -45,6 +56,22 @@ impl Drop for Scratch {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn only_this_person_can_open_it_and_one_thats_taken_is_never_used() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let scratch = Scratch::new("private").unwrap_or_else(|error| panic!("{error}"));
+        let made = std::fs::metadata(scratch.path()).unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(made.permissions().mode() & 0o777, 0o700);
+        let taken = create(scratch.path()).map_err(|error| error.kind());
+        assert_eq!(taken, Err(std::io::ErrorKind::AlreadyExists));
+        let (theirs, link) = (scratch.path().join("theirs"), scratch.path().join("link"));
+        std::fs::create_dir(&theirs).unwrap_or_else(|error| panic!("{error}"));
+        std::os::unix::fs::symlink(&theirs, &link).unwrap_or_else(|error| panic!("{error}"));
+        let linked = create(&link).map_err(|error| error.kind());
+        assert_eq!(linked, Err(std::io::ErrorKind::AlreadyExists));
+    }
 
     #[test]
     fn its_directory_goes_with_it_and_with_a_panic() {
