@@ -34,17 +34,19 @@ impl TurnedOff {
 
     fn read(&mut self, source: &str) {
         for (at, _) in source.match_indices("func ") {
-            let name = name_at(&source[at + "func ".len()..]);
+            let (before, declared) = source.split_at(at);
+            let name = name_at(&declared["func ".len()..]);
             let skips = name.starts_with("test") && body(source, at).contains("XCTSkip");
-            if skips || disabled(&source[..at], "@Test", "func ") {
+            if skips || disabled(before, "@Test", "func ") {
                 self.tests.insert(name.to_owned());
             }
         }
         for kind in ["struct ", "class ", "actor ", "enum ", "extension "] {
             let named = source
                 .match_indices(kind)
-                .filter(|(at, _)| disabled(&source[..*at], "@Suite", kind))
-                .map(|(at, _)| name_at(&source[at + kind.len()..]).to_owned());
+                .map(|(at, _)| source.split_at(at))
+                .filter(|(before, _)| disabled(before, "@Suite", kind))
+                .map(|(_, declared)| name_at(&declared[kind.len()..]).to_owned());
             self.suites.extend(named);
         }
     }
@@ -136,6 +138,34 @@ mod tests {
         );
         assert!(off.has("ShopTests.PricesCase/testAdds"));
         assert!(!off.has("ShopTests.PricesCase/testTakesAway"));
+    }
+
+    #[test]
+    fn only_a_methods_own_skip_turns_it_off() {
+        let off = read(
+            "class PricesCase: XCTestCase {\n\
+             func testAdds() throws { if ready { add() } }\n\
+             func testSlow() throws { if ready { add() }; throw XCTSkip(\"slow\") }\n}\n",
+        );
+        assert!(!off.has("ShopTests.PricesCase/testAdds"));
+        assert!(off.has("ShopTests.PricesCase/testSlow"));
+    }
+
+    #[test]
+    fn a_name_runs_past_its_underscores() {
+        let off = read("@Test(.disabled()) func adds_twice() {}\n@Test func adds() {}\n");
+        assert!(off.has("ShopTests.adds_twice()"));
+        assert!(!off.has("ShopTests.adds()"));
+    }
+
+    #[test]
+    fn a_body_runs_to_the_bracket_that_closes_it() {
+        assert_eq!(
+            body("func a() { if b { c() } } func d() {}", 0),
+            "{ if b { c() } }"
+        );
+        assert_eq!(body("func a() { if b { c() }", 0), "{ if b { c() }");
+        assert_eq!(body("func a()", 0), "");
     }
 
     #[test]
