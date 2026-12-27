@@ -216,7 +216,7 @@ fn past_a_link(sequence: &str) -> &str {
 /// Why a build didn't settle.
 #[derive(Debug)]
 pub enum Stalled {
-    /// It failed with no error read: the output's last lines.
+    /// It failed with no error read: the commands that failed, or the output's last lines.
     NoError(String),
     /// An error no mutant is near.
     Unblamed(Diagnostic),
@@ -232,7 +232,7 @@ impl fmt::Display for Stalled {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Stalled::NoError(tail) => {
-                write!(f, "the build failed without an error to blame:\n{tail}")
+                write!(f, "the build failed without an error to blame{tail}")
             }
             Stalled::Unblamed(error) => write!(f, "an error no mutant is near: {error}"),
             Stalled::Rounds(rounds) => write!(f, "the build didn't settle in {rounds} rounds"),
@@ -551,15 +551,90 @@ fn diagnostic(line: &str) -> Option<Diagnostic> {
     })
 }
 
-/// The last lines of a build's output, for a failure with nothing else to say.
+/// What a build that failed without an error says for itself: the commands `xcodebuild` lists as
+/// failed, each with what it printed, or, where it lists none, the output's last lines.
 fn tail(output: &str) -> String {
-    let lines: Vec<&str> = output.lines().collect();
-    lines[lines.len().saturating_sub(20)..].join("\n")
+    let failed: Vec<&str> = output
+        .lines()
+        .skip_while(|line| !line.starts_with(FAILED_COMMANDS))
+        .skip(1)
+        .take_while(|line| line.starts_with('\t'))
+        .map(str::trim)
+        // the project the command is of, which fails as it does
+        .filter(|command| !command.starts_with("Building "))
+        .collect();
+    if failed.is_empty() {
+        let lines: Vec<&str> = output.lines().collect();
+        return format!(":\n{}", lines[lines.len().saturating_sub(20)..].join("\n"));
+    }
+    let said = failed.iter().flat_map(|command| {
+        std::iter::once(format!("  {command}")).chain(
+            printed(output, command)
+                .into_iter()
+                .map(|line| format!("    {line}")),
+        )
+    });
+    format!(". What failed:\n{}", said.collect::<Vec<_>>().join("\n"))
+}
+
+/// What `xcodebuild` heads its list of failed commands with.
+const FAILED_COMMANDS: &str = "The following build commands failed:";
+
+/// The last lines `command` printed, up to 10: those under its own line, up to an empty one, less
+/// its settings, which it lists as `cd` and `export`.
+fn printed<'a>(output: &'a str, command: &str) -> Vec<&'a str> {
+    let told: Vec<&str> = output
+        .lines()
+        .take_while(|line| !line.starts_with(FAILED_COMMANDS))
+        .skip_while(|line| line.trim_end() != command)
+        .skip(1)
+        .take_while(|line| !line.trim().is_empty())
+        .map(str::trim)
+        .filter(|line| !line.starts_with("cd ") && !line.starts_with("export "))
+        .collect();
+    told[told.len().saturating_sub(10)..].to_vec()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failure_with_no_error_says_which_commands_failed() {
+        let output = "PruneExplicitPrecompiledModules /p/DerivedData\n\n\
+             OSACompile /p/a.applescript (in target 'AppTests' from project 'App')\n    \
+             cd /p\n    export LANG=en\n    /usr/bin/osacompile -d /p/a.applescript\n\
+             /p/a.applescript:12: a \u{201c}\"\u{201d} can\u{2019}t go here. (-2740)\n\n\
+             note: Run script build phase 'Numbers' will be run during every build\n\
+             ** TEST BUILD FAILED **\n\n\n\
+             The following build commands failed:\n\
+             \tOSACompile /p/a.applescript (in target 'AppTests' from project 'App')\n\
+             \tBuilding project App for testing with scheme App\n(2 failures)\n";
+        assert_eq!(
+            Stalled::NoError(tail(output)).to_string(),
+            "the build failed without an error to blame. What failed:\n  \
+             OSACompile /p/a.applescript (in target 'AppTests' from project 'App')\n    \
+             /usr/bin/osacompile -d /p/a.applescript\n    \
+             /p/a.applescript:12: a \u{201c}\"\u{201d} can\u{2019}t go here. (-2740)"
+        );
+    }
+
+    #[test]
+    fn a_failure_that_names_no_command_shows_the_last_lines() {
+        let output: String = (1..=30).map(|n| format!("line {n}\n")).collect();
+        let said = Stalled::NoError(tail(&output)).to_string();
+        assert!(said.starts_with("the build failed without an error to blame:\nline 11\n"));
+        assert!(said.ends_with("\nline 30"));
+    }
+
+    #[test]
+    fn a_command_says_only_its_last_ten_lines() {
+        let command = "Ld /p/App normal";
+        let told: String = (1..=12).map(|n| format!("    line {n}\n")).collect();
+        let output = format!("{command}\n{told}\n{FAILED_COMMANDS}\n\t{command}\n");
+        let printed = printed(&output, command);
+        assert_eq!((printed.len(), printed[0]), (10, "line 3"));
+    }
 
     #[test]
     fn an_error_is_read_with_its_place() {
