@@ -185,7 +185,7 @@ const COMMANDS: &[Command] = &[
         page: "mutants",
         synopsis: "mutastic mutants [DIR]",
         summary: "List the mutants, without building or running anything",
-        detail: "One line each: its id, place, operator, the change, and the function it's in. A \
+        detail: "One line each: its id, place, operator, the change, and the function it's in. The \
                  last lines count what was left out. With --operators, it shows what those would \
                  add before a \
                  run. With --operators and a recorded run, the line before the count estimates \
@@ -722,8 +722,7 @@ const ENVIRONMENT: &[Entry] = &[
     Entry {
         name: "MUTASTIC_PROGRESS",
         meaning: "auto, bar, counter or none, when --progress isn't given",
-        detail: "For a Gradle or Maven build, or a CI job, that always wants the same. Any other \
-                 value is refused.",
+        detail: "For a script or a CI job that always wants the same. Any other value is refused.",
     },
     Entry {
         name: "MUTASTIC_TERM_PROGRESS",

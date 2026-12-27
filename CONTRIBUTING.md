@@ -122,7 +122,8 @@ So every night, and before every release, mutastic runs on a corpus of real Swif
 ([.github/workflows/corpus.yml](.github/workflows/corpus.yml)):
 
 - **Where:** each SwiftPM package on Linux, on Swift 6.3.3 and 6.4.4, and a few on a Mac with Xcode
-  27.3. The Xcode projects aren't run yet.
+  27.3. An Xcode project runs only when it's asked for by name, on `macos-6.4.4`:
+  `gh workflow run corpus.yml -f only=<name> -f platforms=macos-6.4.4`.
 - **What a job does:** it clones the project, runs its own `swift test`, then a share of its mutants
   as events and again for an agent. It passes when what the corpus expects of it holds: a score,
   the refusal it names, or the known gap it fails with today. A project whose own tests fail

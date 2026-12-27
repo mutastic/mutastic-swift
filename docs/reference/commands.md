@@ -164,7 +164,7 @@ mutastic gate close
 
 `mutastic mutants [DIR]`
 
-List the mutants, without building or running anything. One line each: its id, place, operator, the change, and the function it's in. A last lines count what was left out. With --operators, it shows what those would add before a run. With --operators and a recorded run, the line before the count estimates what the set adds to the tests' time; --estimate measures the tests first.
+List the mutants, without building or running anything. One line each: its id, place, operator, the change, and the function it's in. The last lines count what was left out. With --operators, it shows what those would add before a run. With --operators and a recorded run, the line before the count estimates what the set adds to the tests' time; --estimate measures the tests first.
 
 ```sh
 mutastic mutants
@@ -534,7 +534,7 @@ mutastic gate check --hook=claude --tries=5
 - `NO_COLOR`: No colour. Set to anything, it turns colour off, as it does for many tools.
 - `FORCE_COLOR`: Colour even off a terminal. Set to anything, it turns colour on where mutastic can't tell a person is reading, such as a CI log that shows colour. It wins over `NO_COLOR`.
 - `TERM=dumb`: No colour, unless `FORCE_COLOR` is set, and progress as lines.
-- `MUTASTIC_PROGRESS`: auto, bar, counter or none, when --progress isn't given. For a Gradle or Maven build, or a CI job, that always wants the same. Any other value is refused.
+- `MUTASTIC_PROGRESS`: auto, bar, counter or none, when --progress isn't given. For a script or a CI job that always wants the same. Any other value is refused.
 - `MUTASTIC_TERM_PROGRESS`: true or false: whether the terminal's tab shows the run's progress. Unset, it does in Windows Terminal, ConEmu, Ghostty and WezTerm, which say they draw it.
 - `MUTASTIC_HEARTBEAT`: Seconds a log may go without a progress line. 30 unless set. Off a terminal, a line with the phase, its counts and its clock is printed whenever this long has passed since the last. A value that isn't a number above 0 is refused.
 - `MUTASTIC_HINTS=0`: No hints of what to run next. After a run, the `hint:` lines of the summary and the agent format, and `run-finished`'s `hints`, say what to run next, with every value filled in, only where it applies: `explain` for one miss, `next` for several, and after a run of every mutant that took two minutes or more, the `--since` that checks only your branch's or your uncommitted changes, which a progress note names before a long run too. 0 leaves them all out.
