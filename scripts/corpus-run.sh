@@ -191,6 +191,9 @@ run_one() {
     while IFS= read -r arg; do args+=("$arg"); done < <(here '"night-args"')
   fi
   local skips=()
+  # What lists its mutants: which tests run doesn't change them, so `mutants` takes no
+  # --exclude-tests.
+  local listed=(${args[@]+"${args[@]}"})
   while IFS= read -r arg; do args+=("--exclude-tests=$arg") skips+=("$arg"); done < <(here '"skip-tests"')
   # The share it runs: the night's, or its part of the whole.
   local share=${part:-1/$shard}
@@ -237,8 +240,9 @@ run_one() {
   if [ -z "$red" ]; then
     # How many mutants the project has in all: a line of its own, after the mutants `mutants` lists
     # and before the code it left out.
-    (cd "$src" && corpus_py limit "$limit" "$mutastic" mutants ${args[@]+"${args[@]}"}) > "$out.mutants.txt" 2> "$out.mutants.log"
+    (cd "$src" && corpus_py limit "$limit" "$mutastic" mutants ${listed[@]+"${listed[@]}"}) > "$out.mutants.txt" 2> "$out.mutants.log"
     all=$(sed -n 's/^\([0-9][0-9,]*\) mutants\{0,1\}$/\1/p' "$out.mutants.txt" | tail -n 1 | tr -d ,)
+    [ -n "$all" ] || tail -n 5 "$out.mutants.log" | sed "s/^/corpus: $name's mutants weren't counted: /" >&2
     echo "corpus: $name, share $share of ${all:-?} mutants as events…" >&2
     began=$SECONDS
     run_share "$src" "$share" ${args[@]+"${args[@]}"} --format=jsonl > "$out.events.jsonl" 2> "$out.run.log"
