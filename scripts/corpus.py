@@ -557,7 +557,9 @@ def added_up(name, platform, parts):
             problems.setdefault(part["reason"], part["key"])
     row["problems"] = [f"{key}: {reason}" for reason, key in problems.items()]
     scored = any(part.get("got") == "score" for part in ended)
-    if not problems and scored and row["mutants"] != row["all"]:
+    if not problems and scored and not row["all"]:
+        row["problems"].append("none of its parts counted the project's mutants")
+    elif not problems and scored and row["mutants"] != row["all"]:
         row["problems"].append(f"its parts ran {row['mutants']} mutants, and it has {row['all']}")
     row["done"] = not row["problems"]
     # One refused, or stopped by a known gap, as expected is done, but ran no mutant.
