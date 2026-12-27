@@ -275,6 +275,7 @@ projects:
     kind: xcode
     platforms: [macos]
     shard: 64
+    parts: 10
     workspace: Kingfisher.xcworkspace
     scheme: Kingfisher
     destination: platform=macOS
@@ -292,7 +293,7 @@ projects:
     destination: platform=iOS Simulator,name=iPhone 17
     shapes: [ios-app, swift-testing-only, simulator, swiftdata, timing-tests]
     expect: known:A2
-    note: "-only-testing without () runs no Swift Testing test and reports success (A2); 1 to 3 timing tests fail under load (B9)"
+    note: "-only-testing without () runs no Swift Testing test and reports success (A2); 1 to 3 timing tests fail under load (B9); finding what each of its 80 tests covers takes about 50 seconds a test on a hosted Mac's simulator, so the limit comes first"
 
   - name: alamofire
     git: https://github.com/Alamofire/Alamofire
@@ -313,6 +314,7 @@ projects:
     kind: xcode
     platforms: [macos]
     shard: 64
+    parts: 12
     project: Rectangle.xcodeproj
     scheme: Rectangle
     destination: platform=macOS
@@ -330,8 +332,8 @@ projects:
     scheme: NetNewsWire
     destination: platform=macOS
     shapes: [macos-app, ios-app, 27-schemes, test-plans, 17-local-packages, mixed-tests, objc, os-logger]
-    expect: refused:build-failed
-    note: "SecretKey isn't in git, so the app doesn't build; a local module (Modules/RSParser) is the scoreable target"
+    expect: refused:copy-build-failed
+    note: "SecretKey isn't in git, so the app doesn't build as it is, and an AppleScript among its tests doesn't compile; a local module (Modules/RSParser) is the scoreable target"
 
   - name: icecubes
     git: https://github.com/Dimillian/IceCubesApp
@@ -342,8 +344,8 @@ projects:
     project: IceCubesApp.xcodeproj
     destination: platform=iOS Simulator,name=iPhone 17
     shapes: [ios-app, 28-schemes, 13-local-ios-only-packages, mixed-tests, swiftdata]
-    expect: score
-    unmeasured: [macos]
+    expect: refused:scheme-ambiguous
+    note: "no shared scheme of the project tests macOS or iOS: its tests are its packages', each with a scheme of its own"
 
   - name: home-assistant
     git: https://github.com/home-assistant/iOS
@@ -357,4 +359,4 @@ projects:
     shapes: [ios-app, macos-catalyst, 91-remote-packages, firebase, binary-targets, mixed-tests, swiftgen, log-wrapper, very-large]
     expect: known:A9
     unmeasured: [macos]
-    note: "xcodebuild -list, resolving 91 packages, outlived SIGTERM (A9)"
+    note: "its own tests take over the 900 seconds the corpus allows on a hosted Mac, so mutastic doesn't run (27 Dec 2026); before that, xcodebuild -list, resolving 91 packages, outlived SIGTERM (A9)"
