@@ -35,8 +35,7 @@ impl TurnedOff {
     fn read(&mut self, source: &str) {
         for (at, _) in source.match_indices("func ") {
             let name = name_at(&source[at + "func ".len()..]);
-            let skips =
-                name.starts_with("test") && crate::commanding::body(source, at).contains("XCTSkip");
+            let skips = name.starts_with("test") && body(source, at).contains("XCTSkip");
             if skips || disabled(&source[..at], "@Test", "func ") {
                 self.tests.insert(name.to_owned());
             }
@@ -66,6 +65,27 @@ fn disabled(before: &str, attribute: &str, kind: &str) -> bool {
         .rfind(attribute)
         .map(|at| &before[at..])
         .is_some_and(|between| !between.contains(kind) && between.contains(".disabled("))
+}
+
+/// The body of the function at `at`: from its first `{` to the bracket that closes it.
+pub(crate) fn body(source: &str, at: usize) -> &str {
+    let Some(open) = source[at..].find('{').map(|open| at + open) else {
+        return "";
+    };
+    let mut depth = 0usize;
+    for (index, character) in source[open..].char_indices() {
+        match character {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return &source[open..=open + index];
+                }
+            }
+            _ => {}
+        }
+    }
+    &source[open..]
 }
 
 fn name_at(text: &str) -> &str {
