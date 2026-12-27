@@ -87,16 +87,25 @@ clone() {
 # red project. Tests that fail are run once more, as some fail by chance on a busy machine; tests that
 # ran out of time aren't. The rest are its entry's skip-tests, which may fail: `swift test --skip`
 # names every other test on one command line, which on Linux is too long for a large project.
+#
+# An Xcode project's are its scheme's, unsigned, as mutastic builds them: `xcode`, which run_one sets,
+# has the options that name it, and is empty for a package.
 own_tests() {
   local printed=$2
   cd "$1" || return 1
   shift 2
-  corpus_py limit "$test_limit" swift package resolve > "$printed" 2>&1 || {
+  local resolve=(swift package resolve) tests=(swift test)
+  if [ "${#xcode[@]}" -gt 0 ]; then
+    resolve=(xcodebuild -resolvePackageDependencies "${xcode[@]}")
+    tests=(xcodebuild test "${xcode[@]}" -derivedDataPath "$base/derived"
+      CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=)
+  fi
+  corpus_py limit "$test_limit" "${resolve[@]}" > "$printed" 2>&1 || {
     sleep 60
-    corpus_py limit "$test_limit" swift package resolve >> "$printed" 2>&1
+    corpus_py limit "$test_limit" "${resolve[@]}" >> "$printed" 2>&1
   }
   local status=0
-  corpus_py limit "$test_limit" swift test >> "$printed" 2>&1 || status=$?
+  corpus_py limit "$test_limit" "${tests[@]}" >> "$printed" 2>&1 || status=$?
   if [ "$status" -eq 1 ] && only_failed "$printed" "$@"; then
     echo "corpus: only the entry's skip-tests failed" >&2
     return 0
@@ -105,7 +114,7 @@ own_tests() {
     echo "corpus: they failed (exit $status), so once more. What failed:" >&2
     failures "$printed"
     status=0
-    corpus_py limit "$test_limit" swift test > "$printed.again" 2>&1 || status=$?
+    corpus_py limit "$test_limit" "${tests[@]}" > "$printed.again" 2>&1 || status=$?
     cat "$printed.again" >> "$printed"
     rm "$printed.again"
   fi
@@ -190,6 +199,17 @@ run_one() {
   if [ -z "$part" ]; then
     while IFS= read -r arg; do args+=("$arg"); done < <(here '"night-args"')
   fi
+  # The Xcode project's container, scheme and destination, as xcodebuild takes them. mutastic is told
+  # the scheme, where the entry names one, and that the build is Xcode's.
+  local xcode=() container=project scheme destination
+  if [ "$(field kind)" = xcode ]; then
+    [ -n "$(field project)" ] || container=workspace
+    scheme=$(field scheme) destination=$(field destination)
+    xcode=("-$container" "$(field "$container")")
+    [ -z "$scheme" ] || { xcode+=(-scheme "$scheme") && args+=("--scheme=$scheme"); }
+    [ -z "$destination" ] || xcode+=(-destination "$destination")
+    args+=(--build-system=xcode)
+  fi
   local skips=()
   # What lists its mutants: which tests run doesn't change them, so `mutants` takes no
   # --exclude-tests.
@@ -221,14 +241,17 @@ run_one() {
 
   swift --version > "$out.swift-version.log" 2>&1
   local status=0 red=""
-  if [ -z "$part" ] || [ "${part%%/*}" -eq 1 ]; then
-    echo "corpus: $name's own tests, swift test…" >&2
+  # An Xcode project with no scheme named has no tests to run by themselves: mutastic picks a scheme.
+  if [ "$(field kind)" = xcode ] && [ -z "$scheme" ]; then
+    echo "corpus: $name names no scheme, so its own tests aren't run first" >&2
+  elif [ -z "$part" ] || [ "${part%%/*}" -eq 1 ]; then
+    echo "corpus: $name's own tests…" >&2
     (own_tests "$src" "$out.own-tests.log" ${skips[@]+"${skips[@]}"})
     status=$?
   fi
   if [ "$status" -ne 0 ] && [[ "$expect" != refused:* ]]; then
-    red="its own \`swift test\` fails (exit $status), so mutastic didn't run"
-    [ "$status" -eq 124 ] && red="its own \`swift test\` took over ${test_limit}s, so mutastic didn't run"
+    red="its own tests fail (exit $status), so mutastic didn't run"
+    [ "$status" -eq 124 ] && red="its own tests took over ${test_limit}s, so mutastic didn't run"
     failures "$out.own-tests.log"
     tail -n 40 "$out.own-tests.log" >&2
   fi
