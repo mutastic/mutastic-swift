@@ -21,6 +21,7 @@ use serde_json::{Map, Value};
 use super::edition::{OPERATORS, Swift, Toolchain};
 use super::parts::{Artifact, ONE_AT_A_TIME, UNCAPTURED};
 use super::red;
+use super::turned_off::TurnedOff;
 use crate::runner::Library;
 
 /// The terminal, as `tastic-terminal` reads it: the family's one crate with unsafe code, which
@@ -148,15 +149,13 @@ impl Running for Swift {
                 ignored: listed.skipped.into_iter().collect(),
             });
         }
-        let run = self
+        let off = TurnedOff::under(&cwd.join("Tests"));
+        let (ignored, run) = self
             .list(artifacts, cwd)?
             .into_iter()
             .map(|test| test.display)
-            .collect();
-        Ok(Names {
-            run,
-            ignored: BTreeSet::new(),
-        })
+            .partition(|test| off.has(test));
+        Ok(Names { run, ignored })
     }
 
     fn no_tests_ran(&self, project: &Project<Self>, ignored: usize) -> Failure {

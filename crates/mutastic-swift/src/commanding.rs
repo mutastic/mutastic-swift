@@ -21,6 +21,7 @@ use mutastic_core::sites::{Crate, Mutant};
 use sha2::{Digest, Sha256};
 
 use crate::run::edition::{Swift, Toolchain};
+use crate::run::turned_off::body;
 
 impl Commanding for Swift {
     fn run_own((): &()) {}
@@ -214,27 +215,6 @@ impl TestCode for Swift {
         let line = line.trim_start();
         line.starts_with("#expect") || line.starts_with("#require") || line.starts_with("XCTAssert")
     }
-}
-
-/// The body of the function at `at`: from its first `{` to the bracket that closes it.
-fn body(source: &str, at: usize) -> &str {
-    let Some(open) = source[at..].find('{').map(|open| at + open) else {
-        return "";
-    };
-    let mut depth = 0usize;
-    for (index, character) in source[open..].char_indices() {
-        match character {
-            '{' => depth += 1,
-            '}' => {
-                depth -= 1;
-                if depth == 0 {
-                    return &source[open..=open + index];
-                }
-            }
-            _ => {}
-        }
-    }
-    &source[open..]
 }
 
 impl Counting for Swift {
