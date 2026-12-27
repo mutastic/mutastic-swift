@@ -7,8 +7,10 @@
 /// C results: a check that a C call succeeded, which no test can make fail.
 public final class Counter: @unchecked Sendable {
   // Zeroed, so a mutant that skips the init runs the same every time.
-  private let lock = calloc(1, MemoryLayout<pthread_mutex_t>.size)!
-    .assumingMemoryBound(to: pthread_mutex_t.self)
+  private let lock =
+    UnsafeMutableRawPointer
+    .allocate(byteCount: MemoryLayout<pthread_mutex_t>.size, alignment: 16)
+    .initializeMemory(as: pthread_mutex_t.self, repeating: pthread_mutex_t(), count: 1)
   private var count = 0
 
   public init() {
