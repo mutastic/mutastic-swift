@@ -247,16 +247,42 @@ pub fn write(copy: &Path, path: &Path, text: &str) -> io::Result<()> {
     fs::write(path, text)
 }
 
+/// Copies the file at `from` to `to`, its bytes and whether it can be run: a build runs the
+/// project's own scripts from the copy.
 fn copy_file(from: &Path, to: &Path, copied: &mut Copied) -> io::Result<()> {
     let bytes = make_way(to, fs::Metadata::is_file).and_then(|()| fs::read(from))?;
-    match fs::read(to) {
-        Ok(existing) if existing == bytes => copied.unchanged += 1,
-        _ => {
-            fs::write(to, bytes)?;
-            copied.written += 1;
-        }
+    let same = fs::read(to).is_ok_and(|existing| existing == bytes);
+    if !same {
+        fs::write(to, bytes)?;
+    }
+    if run_as(from, to)? || !same {
+        copied.written += 1;
+    } else {
+        copied.unchanged += 1;
     }
     Ok(())
+}
+
+/// Lets `to` be run by those who can run `from`, and by no others; whether that changed it. The
+/// rest of its mode is the copy's own, so a file nobody can write in the project can be written
+/// here.
+#[cfg(unix)]
+fn run_as(from: &Path, to: &Path) -> io::Result<bool> {
+    use std::os::unix::fs::PermissionsExt as _;
+    const RUN: u32 = 0o111;
+    let mode = |path: &Path| fs::metadata(path).map(|there| there.permissions().mode());
+    let (theirs, own) = (mode(from)?, mode(to)?);
+    let wanted = own & !RUN | theirs & RUN;
+    if wanted == own {
+        return Ok(false);
+    }
+    fs::set_permissions(to, fs::Permissions::from_mode(wanted)).map(|()| true)
+}
+
+/// Windows runs a file by its name, not its mode.
+#[cfg(windows)]
+fn run_as(_from: &Path, _to: &Path) -> io::Result<bool> {
+    Ok(false)
 }
 
 #[cfg(unix)]
@@ -319,6 +345,41 @@ mod tests {
         ));
         assert_eq!(copy(&from, &to).written, 1);
         assert_eq!(text(&link), "a");
+    }
+
+    /// A build phase runs the project's scripts from the copy, so one that can be run there can be
+    /// here; and one copied before this, or whose mode alone changed, is put right.
+    #[test]
+    fn a_script_can_be_run_in_the_copy_as_in_the_package() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let (_held, from, to) = package();
+        let (script, copied) = (from.join("build.sh"), to.join("build.sh"));
+        let run_by =
+            |path: &Path| fs::metadata(path).map_or(0, |there| there.permissions().mode() & 0o111);
+        let mode = |mode| {
+            done(fs::set_permissions(
+                &script,
+                fs::Permissions::from_mode(mode),
+            ))
+        };
+        done(fs::write(&script, "#!/bin/sh\n"));
+        mode(0o755);
+        copy(&from, &to);
+        assert_eq!(run_by(&copied), 0o111);
+        assert_eq!(run_by(&to.join("Sources/A.swift")), 0);
+        assert_eq!(copy(&from, &to).written, 0);
+        mode(0o444);
+        assert_eq!(copy(&from, &to).written, 1);
+        assert_eq!(run_by(&copied), 0);
+        mode(0o744);
+        assert_eq!(copy(&from, &to).written, 1);
+        assert_eq!(run_by(&copied), 0o100);
+        // Read-only in the package, and still the copy's to write.
+        mode(0o555);
+        copy(&from, &to);
+        done(fs::write(&copied, "changed by a mutant"));
+        copy(&from, &to);
+        assert_eq!(text(&copied), "#!/bin/sh\n");
     }
 
     /// The copy follows the package when a file, a link or a directory in it becomes another.
