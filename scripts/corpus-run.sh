@@ -88,8 +88,8 @@ clone() {
 # ran out of time aren't. The rest are its entry's skip-tests, which may fail: `swift test --skip`
 # names every other test on one command line, which on Linux is too long for a large project.
 #
-# An Xcode project's are its scheme's, unsigned, as mutastic builds them: `xcode`, which run_one sets,
-# has the options that name it, and is empty for a package.
+# An Xcode project's are its scheme's, unsigned and in no cloned simulator, as mutastic runs them:
+# `xcode`, which run_one sets, has the options that name it, and is empty for a package.
 own_tests() {
   local printed=$2
   cd "$1" || return 1
@@ -98,7 +98,7 @@ own_tests() {
   if [ "${#xcode[@]}" -gt 0 ]; then
     resolve=(xcodebuild -resolvePackageDependencies "${xcode[@]}")
     tests=(xcodebuild test "${xcode[@]}" -derivedDataPath "$base/derived"
-      CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=)
+      -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=)
   fi
   corpus_py limit "$test_limit" "${resolve[@]}" > "$printed" 2>&1 || {
     sleep 60

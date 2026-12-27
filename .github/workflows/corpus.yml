@@ -219,7 +219,7 @@ jobs:
     name: ${{ matrix.run.key }}
     needs: [plan, build-macos]
     runs-on: xcode-27
-    timeout-minutes: ${{ inputs.whole && 200 || 100 }}
+    timeout-minutes: ${{ inputs.whole && 200 || 130 }}
     # As on Linux; and a Mac GitHub never had isn't the project's failure.
     continue-on-error: true
     strategy:
@@ -246,7 +246,8 @@ jobs:
           NAME: ${{ matrix.run.entry.name }}
           PLATFORM: ${{ matrix.run.platform }}
           PART: ${{ matrix.run.part }}
-          CORPUS_LIMIT: ${{ inputs.whole && 9000 || 1800 }}
+          # Longer than mutastic's own 30 minutes for a scheme's tests, so its refusal is seen.
+          CORPUS_LIMIT: ${{ inputs.whole && 9000 || 2400 }}
           CORPUS_ENTRY: ${{ toJSON(matrix.run.entry) }}
           CORPUS_OUT: corpus-out
           MUTASTIC_BIN: bin/mutastic-swift

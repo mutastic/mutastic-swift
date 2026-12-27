@@ -304,8 +304,8 @@ projects:
     scheme: Alamofire macOS
     destination: platform=macOS
     shapes: [xcode-workspace, names-with-spaces, version-specific-manifests, mixed-tests, needs-local-server, five-platforms]
-    expect: refused:red-baseline
-    note: "its tests need the Firewalk server, and several hang without it (A4)"
+    expect: refused:tests-timed-out
+    note: "its tests need the Firewalk server, and several hang without it (A4), so the run of them all stops at mutastic's 30 minutes"
 
   - name: rectangle
     git: https://github.com/rxhanson/Rectangle
@@ -317,8 +317,8 @@ projects:
     scheme: Rectangle
     destination: platform=macOS
     shapes: [macos-app, xctest-only, needs-xcode-27, icon-composer]
-    expect: refused:xcode-too-old
-    note: "saved by Xcode 27 (LastUpgradeCheck 2700); today the build fails with a raw actool exception (A5)"
+    expect: score
+    note: "saved by Xcode 27 (LastUpgradeCheck 2700): on Xcode 26 the build fails with a raw actool exception (A5), and the corpus's Macs have 27.3"
 
   - name: netnewswire
     git: https://github.com/Ranchero-Software/NetNewsWire
@@ -340,7 +340,6 @@ projects:
     platforms: [macos]
     shard: 64
     project: IceCubesApp.xcodeproj
-    scheme: IceCubesApp
     destination: platform=iOS Simulator,name=iPhone 17
     shapes: [ios-app, 28-schemes, 13-local-ios-only-packages, mixed-tests, swiftdata]
     expect: score
@@ -353,6 +352,8 @@ projects:
     platforms: [macos]
     shard: 64
     project: HomeAssistant.xcodeproj
+    scheme: Tests-Unit
+    destination: platform=iOS Simulator,name=iPhone 17
     shapes: [ios-app, macos-catalyst, 91-remote-packages, firebase, binary-targets, mixed-tests, swiftgen, log-wrapper, very-large]
     expect: known:A9
     unmeasured: [macos]
