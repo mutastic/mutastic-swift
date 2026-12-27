@@ -556,7 +556,7 @@ fn diagnostic(line: &str) -> Option<Diagnostic> {
 fn tail(output: &str) -> String {
     let failed: Vec<&str> = output
         .lines()
-        .skip_while(|line| !line.starts_with(FAILED_COMMANDS))
+        .skip_while(|line| *line != FAILED_COMMANDS)
         .skip(1)
         .take_while(|line| line.starts_with('\t'))
         .map(str::trim)
@@ -585,8 +585,7 @@ const FAILED_COMMANDS: &str = "The following build commands failed:";
 fn printed<'a>(output: &'a str, command: &str) -> Vec<&'a str> {
     let told: Vec<&str> = output
         .lines()
-        .take_while(|line| !line.starts_with(FAILED_COMMANDS))
-        .skip_while(|line| line.trim_end() != command)
+        .skip_while(|line| *line != command)
         .skip(1)
         .take_while(|line| !line.trim().is_empty())
         .map(str::trim)
