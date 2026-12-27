@@ -217,7 +217,7 @@ impl TestCode for Swift {
 }
 
 /// The body of the function at `at`: from its first `{` to the bracket that closes it.
-fn body(source: &str, at: usize) -> &str {
+pub(crate) fn body(source: &str, at: usize) -> &str {
     let Some(open) = source[at..].find('{').map(|open| at + open) else {
         return "";
     };

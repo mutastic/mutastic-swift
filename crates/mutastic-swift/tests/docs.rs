@@ -1689,11 +1689,25 @@ fn first_cycle(dir: &Path, shown: &mut BTreeMap<String, String>) {
         gate_state(&dir.join("samples/pricing"))
     );
     shown.insert("test-first-agent/check".to_owned(), said(&gated));
+    turning_a_test_off_is_sent_back(dir);
     let again = run(&["run", "samples/pricing", "--since=HEAD"]);
     assert_eq!(again.code, Some(0), "{}{}", again.stdout, again.stderr);
     shown.insert("test-first/again".to_owned(), again.stdout);
     let close = run(&["gate", "close", "samples/pricing"]);
     assert_eq!(close.code, Some(0), "{}{}", close.stdout, close.stderr);
+}
+
+/// The gate the agent passed doesn't pass once it turns a test off: SwiftPM still lists the test.
+fn turning_a_test_off_is_sent_back(dir: &Path) {
+    let tests = dir.join("samples/pricing/Tests/PricingTests/PricingTests.swift");
+    let before = std::fs::read_to_string(&tests).expect("the sample's tests");
+    assert!(before.contains("@Test func "), "{before}");
+    let off = before.replacen("@Test func ", "@Test(.disabled(\"later\")) func ", 1);
+    std::fs::write(&tests, off).expect("a sample to write to");
+    let check = mutastic(dir, &["gate", "check", "samples/pricing"]);
+    std::fs::write(&tests, before).expect("a sample to write to");
+    assert_ne!(check.code, Some(0), "{}{}", check.stdout, check.stderr);
+    assert!(said(&check).contains("fewer tests"), "{}", said(&check));
 }
 
 /// What a gate check that failed left in the package's work directory, for mutastic-swift#146: on
