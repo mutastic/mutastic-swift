@@ -8,6 +8,240 @@ newest come first.
 What's merged since the last release waits in [`changes/`](changes/), one file for each entry,
 until the next release gathers it here.
 
+## 1.6.0 (2026-12-28)
+
+Swift 6.4 and Xcode 27, real projects that stopped a run, and mutants in values outside a body.
+
+### Scoring changes
+
+- **A stored property's value, a global's and a default argument get mutants.** Only bodies were
+  mutated, so `var limit = 2 + 3`, `static let open = start >= 9` and
+  `func fee(extra: Int = 4 * 2)` had none, and a run didn't say so. Swift works each out when it's
+  read, not when the module compiles, so each is now mutated as a body is, with every operator
+  that applies there: a stored or global value as a local's is, a default argument in a ternary
+  its parameter's type types, and a `true` or `false` there turned over by
+  `mutastic/boolean-constant`. A project with such values gets more mutants, and its score may
+  move. An enum case's raw value, an attribute's arguments and a value marked `@const` stay as
+  they are, as the compiler works them out (mutastic decision 82).
+- **A boundary the test before it already decides is skipped as `equivalent:`.** In
+  `a > 0 || a > 2`, `a > 2` made `a >= 2` differs only when `a` is 2, where `a > 0` already holds,
+  so no test could catch it. The same goes for an `&&` whose earlier test fails at the edge, and
+  for an earlier condition of the same `if`, `guard` or `while`. Proved from the source, for a
+  whole number that can't change compared with integer literals; the Java and Rust editions have it
+  too. Scores can go up; no id changes.
+
+### Security
+
+- **What mutastic keeps in the temporary folder is yours alone.** It named each folder there after
+  its process, so on a machine with other accounts, one of them could make the folder first and
+  change what Swift's tools were given. Each is now made new, and only you can open it.
+
+### Additions
+
+- **Each operator's section in the docs says what test catches its mutants.** One sentence, on the
+  operators sample's own case, as the Rust and Java editions' sections have, so a SARIF rule's help
+  link leads to how to write that test.
+- **A catching test is named beside its `@Test("…")` name.** Where a Swift Testing test's code
+  gives it a name to be shown by, the formats name the test that caught a mutant as before, then
+  that name as a Swift string literal: `PricingTests/bigOrders() ("big orders pay less")`, in
+  `run --only`, `verify`, the agent format, the cards and `explain`'s `last run`. The events carry
+  it as `caughtByDisplayName`, after `caughtBy`, and `mutation.json` names the test beside it.
+  XCTest gives a test none.
+
+### Fixes
+
+- **A run no longer leaves a process behind for each test it runs.** Each test run's watcher,
+  which kills the run's processes if mutastic is killed, waited with `sleep 1`, and the `sleep`
+  running when the watcher was stopped outlived it. In a container whose first process reaps
+  nothing, as GitHub Actions starts one, every run left one: over 8,000 in half an hour of
+  mutants, until no process could start. The watcher now waits on a pipe from mutastic and starts
+  no process while it waits.
+- **A baseline keeps the mutants that timed out, and `--fail-on-new` doesn't call one new.** A
+  timeout counts as caught, so the baseline left it out, and on a faster machine the same mutant
+  could finish with no test failing: `run --fail-on-new` then failed on a miss that wasn't new.
+  `mutastic baseline` now writes them under `timeouts:`, after the misses, and a run that misses
+  one says so after its verdict (`; 1 timed out in the baseline and is missed now: m…`) and
+  passes. `gate`, `next` and `--prune` read the misses alone, and a baseline without the list
+  reads as before (mutastic decision 85).
+- **Inputs seen are recorded whole when tests run side by side.** Swift Testing runs a target's
+  tests at once in one process, and the recorder behind `inputs seen` counted and checked for
+  repeats without a lock, so two threads could lose a count, or a value a test passed. It now
+  keeps them under one, as the Rust edition does.
+- **A test whose coverage run wrote no event stream no longer makes its code look untested.** A
+  Swift Testing run that exited before it wrote its event stream read as passed, with no test
+  started and nothing recorded, so the coverage pass took the test to reach no code, and the gate
+  said no test reached code a test does run. Such a test now runs again, as a failing one does, up
+  to three times; one that never starts leaves the mutants no other test reaches skipped as `not
+  run: no test started`, not `not covered`. A disabled test, which Swift Testing says it skipped,
+  is taken as it was.
+- **A test that fails only for what earlier runs left behind no longer fails the run.** Where a
+  package's tests keep a file in the directory they run in, a mutant can leave it as no test run
+  would, and a test that caught mutants then failed on its own after them: the run exited 3. Such a
+  test now runs once more in a clean copy of that directory, without the files the run's tests made
+  or changed. Passing there, it's named `left files` instead of flaky, `run-finished` and
+  `mutation.json` list it in `leftFiles`, and the run doesn't fail for it, though its catches still
+  don't count (decision 79), as in the Java and Rust editions. An Xcode project's tests run in a
+  directory Xcode picks, so there it fails the run as before.
+- **A mutant reached only by a test that failed for left files says so.** Such a test's catches don't
+  count, so the mutant comes back not covered, and the run said no test reaches its line. It now
+  says `covered only by a test that fails without the mutant` and names the test, in the card and in
+  `coveredOnlyBy`, as for a test that fails on its own (decision 80), as in the Java edition.
+- **A file mutastic writes straight after a build is built again.** The Swift compiler takes a
+  source written in the same second its last build ended in for one it has already compiled, and
+  keeps the old object. A build written straight after another, as the next settle round or a
+  `gate check` after `verify` writes it, could leave out its mutants: no test reached any of them,
+  and the gate said code its tests reach had no test. mutastic now waits out the second a build
+  ends in before it writes the next.
+- **A deleted test target's tests no longer run.** Swift Build leaves a deleted or renamed test
+  target's binary in the build directory, and a run took it for one of the package's. Only the
+  targets the package has are now run.
+- **A mutant that doesn't compile is set aside under Swift 6.4 again.** The compiler now colours its
+  errors even where no terminal reads them, so a run couldn't tell where the error was and stopped
+  with `the build failed without an error to blame`. The colours are now taken out first.
+- **A failed `#expect` shows the value it got under Swift 6.4.** `(total(2, 3) → 5) == 6` had become
+  `total(2, 3) == 6`, as Swift Testing now gives the value apart.
+- **SwiftPM packages work on a Mac with Swift 6.4 (Xcode 27).** Swift 6.4 builds packages with Swift
+  Build, which on macOS makes a `<Target>.xctest` for each test target instead of one
+  `<Package>PackageTests.xctest`. A run didn't find them and said the package had no test target.
+  It now runs each target's bundle.
+- **A target with strict memory safety and warnings as errors builds under Swift 6.4.** Swift 6.4 no
+  longer asks for `unsafe` before one call in the code mutastic adds to its copy, and warns of it,
+  which stopped the run.
+- **A target on the main actor by default runs.** With `.defaultIsolation(MainActor.self)`, as Xcode
+  26 sets for new apps, the code mutastic adds to its copy didn't compile, and the run stopped.
+- **A function with an `Int...` parameter, or one called `_`, no longer stops the run.** mutastic
+  recorded both as if the body had a number by that name, and its copy didn't build.
+- **A project whose path has an accent runs.** SwiftPM can't work with a temporary directory whose
+  path isn't ASCII, and mutastic gave it one inside the project, so a project under `Café/` was
+  said not to be there.
+- **Code under `#if` has its mutants in the branch the build compiles.** mutastic took `DEBUG`, a
+  package's own `.define("FEATURE")` and its traits for off, and every target for Swift 6: code that
+  runs got no mutants, and the `#else` beside it got ones no test could reach. Each target is now
+  read as it's built, `-Xswiftc -D…` and `--traits` after `--` among it.
+- **A run after a file became a directory no longer stops.** mutastic keeps its copy of the project
+  between runs, and couldn't put a directory where the last run had copied a file, or a file where
+  it had a directory. The copy now follows the project when either changes.
+- **`#if canImport(…)` finds every framework the SDK has.** On a Mac mutastic went by a short list of
+  its own, without StoreKit or WebKit, say.
+- **Three things that went wrong on Linux only:**
+  - A package beside an Xcode project was refused, to say which to use. There's only the package to
+    use there.
+  - A Swift Testing test had `/dev/null` for its stdout, not the pipe `swift test` gives it, so one
+    that hands its stdout to `epoll` failed without any mutant.
+  - A package that uses an `.xcframework` stopped on a build error. It's refused as
+    `apple-only-on-linux` now, and named.
+- **A package that depends on one beside it runs.** `.package(path: "../Shared")` was looked for from
+  mutastic's copy of the package, where there's no such directory, and the build failed. Manifests
+  for Swift tools older than 5.6 still have the limit.
+- **mutastic no longer writes into your own files through a link.** A source file or directory that
+  was a symbolic link stayed one in mutastic's copy, so the mutants it wrote there went to the file
+  the link led to, and stayed there after the run. The same happened to an Xcode workspace that
+  holds a project from outside its own directory. Every path a run writes to is now the copy's own
+  first, and one outside the copy is refused. A file an Xcode target lists from outside the
+  project's directory gets no mutants, and a run says so.
+
+  If you ran an earlier version on such a project, look for `__mutastic` in the files your links
+  lead to, and restore those that have it.
+- **A function on the main actor gets a suggested test.** mutastic tries each function with a small
+  probe before it suggests a test, and one probe that didn't compile, as a call to a `@MainActor`
+  function didn't, left a whole target without suggestions. Such a function's suggested test is now
+  `@MainActor @Test`, also where the target puts everything on the main actor, and a probe that
+  doesn't compile costs only its own function's suggestions.
+- **An iOS app's `#if os(iOS)` code has mutants.** An Xcode project was read as one for the Mac with
+  nothing set, so code under `#if os(iOS)`, `#if canImport(UIKit)` or `#if DEBUG` got none, and
+  nothing said so. Each target is now read by its Debug settings, for the platform its tests run on.
+- **An Xcode project that uses a package or files outside its own directory builds.** One in `App`
+  with a local package at `../Shared` stopped with "the package at … cannot be accessed", as
+  mutastic's copy of `App` is in another directory. The copy's project now names what it uses
+  outside by where it is, files, packages, settings such as `INFOPLIST_FILE`, and a workspace's
+  other projects among them. That code is built as it is, with no mutants in it.
+- **A mutant that crashes the compiler on Linux is left out, not the end of the run.** Swift 6.4's
+  build there reports a crash in other words than on a Mac, which stopped the run with `the build
+  failed without an error to blame`.
+- **Overloads that differ only in a type are told apart.** With `share(of: Int)` beside
+  `share(of: [Int])`, the second was taken for the first. A run could stop on `an error no mutant is
+  near`, and a suggested test could call the wrong one.
+- **A build that fails and prints nothing no longer ends the run at once.** mutastic builds once more,
+  with `--verbose`, so SwiftPM says what stopped it. If that prints nothing either, it says how the
+  build ended, such as `signal: 9 (SIGKILL)` when the system stopped it. It used to say only "the build
+  failed without an error to blame:".
+- **A run that can't look for mutants stops and says why.** When the program that finds them didn't
+  start, stopped with an error or printed something unreadable, mutastic said `0 mutants` and passed,
+  as it would for code with nothing to test. It now exits 2 with the reason.
+- **A slow test is no longer called flaky.** The coverage pass stops a test at 5 minutes and runs it
+  again. One that takes nearly that long could be stopped, then pass, and was reported as `failed,
+  then passed`, so you'd look for something random in it. It's now named `too slow`, with the limit
+  and how long it took when it passed, and what brings it back: make it faster or split it. The
+  events say it too, as `stopped` in its `flakyEvidence`.
+- **A function whose result is inside an `#if` no longer stops the build.** Swift returns the one
+  expression in the branch it compiles, without a `return`:
+
+  ```swift
+  func wait(line: UInt = #line) -> Int {
+    #if os(WASI)
+      fatalError("nothing waits here")
+    #else
+      blockingWait(line: line)
+    #endif
+  }
+  ```
+
+  mutastic records a function's inputs before that expression, and didn't look for it inside an
+  `#if`, so the run stopped with `copy-build-failed` and `missing return`. It now does, also in a
+  branch of an `if` or a `switch`.
+- **A mutant that damages a test's data file no longer fails the run.** A test can read a file beside
+  it by its whole path, from `#filePath`. Once a mutant emptied or deleted that file, every test that
+  read it failed with or without a mutant, and a clean copy of the directory didn't help, so the run
+  exited 3 and called them flaky, as in swift-nio. Such files are now put back as the package has
+  them, in mutastic's copy, and each test runs once more. One that passes is named under
+  `left files`, and the run doesn't fail for it.
+- **A project whose build runs its own scripts builds.** mutastic's copy of the project left out
+  which files can be run, so an Xcode build phase or scheme action that ran a script stopped with
+  `Permission denied`, and the run said `the build failed without an error to blame`.
+- **A build that fails with no compiler error says which commands failed.** An Xcode build can fail
+  in a script, a resource or the linker, and mutastic then showed the last 20 lines, mostly notes.
+  It now names the commands `xcodebuild` lists as failed, each with the last of what it printed.
+- **A property test's saved failure no longer carries over from one mutant to the next.** proptastic
+  saves the input a test failed on and tries it first the next time, so what one mutant broke
+  could make a test fail with no mutant in, and its catches stopped counting. mutastic now gives
+  every test process proptastic's settings, as its Rust and Java editions do: nothing saved or
+  replayed, each test's own tries, and one seed for every run, `0x0` unless you set
+  `PROPTASTIC_SEED`. So a mutant only some inputs catch gets the same result each time.
+- **The gate notices a test turned off in a SwiftPM package.** `swift test list` names a disabled
+  test as any other, so a task that added `.disabled(…)` to a failing test passed `gate check`.
+  mutastic now reads which tests and suites the package's own code turns off, and XCTest methods
+  that throw `XCTSkip`, and sends the task back when there are more than when it started.
+
+### Internal
+
+- **The repository's docs, as every edition's.** SECURITY.md, CODE_OF_CONDUCT.md, RELEASING.md, a
+  citation and issue templates, as the other editions have; the README shows a card as mutastic
+  prints it, how far the edition is and how to contribute; and CONTRIBUTING says how to report a
+  bug, how the editions are kept level and what the corpus is. `just docs-check`, in CI, holds
+  them to the editions' contract.
+- **A release's GitHub notes are written for the reader.** They were its section of CHANGELOG.md,
+  every change in the words of someone working on mutastic. Each release now publishes
+  `release-notes/X.Y.Z.md` instead, a few highlights written for the release commit, benefit first
+  and with no pull request or decision numbers, then a link to the changelog's section.
+  `scripts/changelog.sh notes` fails without them, so the release workflow stops a tag before
+  anything is built; RELEASING.md's "Release notes" says how to write them.
+- **mutastic runs on every pull request's own lines.** A change to the engine fails when its tests
+  miss a mutant on the lines it changed that wasn't missed before, judged by mutastic-rs pinned
+  to one commit against the baseline in `crates/mutastic-swift/.mutastic/baseline.yaml`. Main's
+  protection is written down in `scripts/protect-main.sh`, with `--check` to say whether it
+  still holds.
+- **mutastic runs on the corpus's real packages every night.** The nightly only listed them. Each
+  SwiftPM package in `corpus/corpus.yaml` is now a job of its own on Linux, on Swift 6.3.3 and
+  6.4.4, and a few on a Mac with Xcode 27.3: cloned at its pin, its own tests, then a share of its
+  mutants as events and again for an agent, held to its `expect:`. The run's page has a table of
+  them all against the last good night. `gh workflow run corpus.yml -f only=<name>` runs one.
+- **The corpus can run every mutant of a project.** A night does a share of each, from a quarter to a
+  64th. `gh workflow run corpus.yml -f whole=true` splits each project into parts, a job each, and
+  its table says whether the parts came to all the project's mutants.
+- **A failure by chance no longer costs a night's result.** A corpus project whose own tests fail has
+  them run once more before it's called red, and the job's log says which test failed. Fetching the
+  contract is tried again when GitHub answers with an error.
+
 ## 1.5.5 (2026-12-17)
 
 A patch for Swift 6.2's `#if compiler(>=…)` branches, XCTest classes on macOS that mutastic
