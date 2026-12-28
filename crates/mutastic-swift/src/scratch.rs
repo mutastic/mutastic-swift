@@ -75,6 +75,14 @@ mod tests {
     }
 
     #[test]
+    fn one_that_cant_be_made_is_an_error() {
+        let parent = Scratch::new("no-parent").unwrap_or_else(|error| panic!("{error}"));
+        let made = Scratch::in_dir(&parent.path().join("missing"), "child");
+        let failed = made.map(|_| ()).map_err(|error| error.kind());
+        assert_eq!(failed, Err(std::io::ErrorKind::NotFound));
+    }
+
+    #[test]
     fn its_directory_goes_with_it_and_with_a_panic() {
         let parent = Scratch::new("parent").unwrap_or_else(|error| panic!("{error}"));
         let kept = {
