@@ -53,6 +53,7 @@ the work can still be done without it.
 | `start-here` | Says what this repository is, how to try it and where things are |
 | `build` | Compiles the engine and the helper |
 | `run` | Checks the Rust and Swift toolchains, builds the site finder and the engine, and runs mutastic: `just run`, `just run <dir>`, `just run --option` or `just run <command> [args]`, on `samples/pricing` unless an argument names a package. What follows `--` is `swift build`'s |
+| `bench` | How long mutastic takes, scenario by scenario: `just bench since` for one, `--slow` for a larger project too |
 | `lock` | Writes `Cargo.lock` and each package's `Package.resolved` again, after changing a version |
 | `fmt` | Formats the Rust and the Swift |
 | `lint` | The format and every lint as errors: rustfmt, Clippy, swift-format and SwiftLint |
