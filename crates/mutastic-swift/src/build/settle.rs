@@ -409,6 +409,7 @@ fn write_live(
         let written = write::write_recording(&file.source, &live, &file.recorders)
             .map_err(|why| Stalled::Unwritable(file.path.clone(), why))?;
         if std::fs::read_to_string(&file.path).ok().as_deref() != Some(written.text.as_str()) {
+            crate::project::second::wait();
             std::fs::write(&file.path, &written.text)?;
         }
         all.push(written);

@@ -349,7 +349,8 @@ fn xctest_run(
 fn finish(mut run: Group, limit: Option<Duration>) -> io::Result<Finished> {
     let stdout = run.stdout().map(read_all);
     let stderr = run.stderr().map(read_all);
-    let deadline = limit.map(|limit| Instant::now() + limit);
+    let started = Instant::now();
+    let deadline = limit.map(|limit| started + limit);
     let (timed_out, signal) = loop {
         if let Some(status) = run.try_wait()? {
             break (false, signal_of(status));
@@ -359,7 +360,7 @@ fn finish(mut run: Group, limit: Option<Duration>) -> io::Result<Finished> {
             run.kill();
             break (true, None);
         }
-        std::thread::sleep(POLL);
+        std::thread::sleep(pause(started.elapsed()));
     };
     let mut printed = Vec::new();
     for reader in [stdout, stderr].into_iter().flatten() {
@@ -410,7 +411,14 @@ fn drain(pipe: Option<impl Read + Send + 'static>) {
     });
 }
 
-/// How often a run is checked for having ended or run out of time.
+/// How long to wait before a run that has taken `so_far` is checked again for having ended or run
+/// out of time: a sixteenth of that, so the wait after it ends is little beside it. Most of a
+/// mutant's runs take under 100 ms, and there are as many as there are mutants.
+fn pause(so_far: Duration) -> Duration {
+    (so_far / 16).clamp(Duration::from_millis(1), POLL)
+}
+
+/// The longest wait between two checks.
 const POLL: Duration = Duration::from_millis(20);
 
 /// Each result under the name its test was selected by: XCTest on Linux prints `Class/testName`,
@@ -807,6 +815,14 @@ mod tests {
             .stderr(Stdio::null())
             .status()
             .is_ok_and(|status| status.success())
+    }
+
+    #[test]
+    fn a_run_is_checked_more_often_the_shorter_it_is() {
+        let millis = Duration::from_millis;
+        assert_eq!(pause(Duration::ZERO), millis(1));
+        assert_eq!(pause(millis(80)), millis(5));
+        assert_eq!(pause(millis(60_000)), millis(20));
     }
 
     #[test]

@@ -6,7 +6,10 @@
 //! Left out: what SwiftPM and Xcode write (`.build`, `.swiftpm`), the repository (`.git`), and the
 //! AppleDouble `._*` files a copy from a Mac leaves, which are no source and needn't be UTF-8. A
 //! file whose bytes haven't changed isn't written again, so the next build of the copy is
-//! incremental.
+//! incremental. That goes for what a run writes there too, its mutants most of all: the project's
+//! source written over a mutated one, and the same mutants then written again, would have a run of
+//! code that hasn't changed compile all of it. So a run says which files it mutates, and they're
+//! left to it ([`copy_package_to_mutate`]).
 //!
 //! A symbolic link is copied as one, as a package's headers are sometimes links, and one that leads
 //! out of the package leads to the same place. So a path in the copy may be the project's own file,
@@ -27,6 +30,7 @@ use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
+use crate::project::second;
 use crate::project::xcode::normal;
 
 /// What a copy did.
@@ -34,7 +38,7 @@ use crate::project::xcode::normal;
 pub struct Copied {
     /// Files written, new or changed.
     pub written: usize,
-    /// Files already in the copy with the same bytes, left alone.
+    /// Files already in the copy with the same bytes, or the run's to write, left alone.
     pub unchanged: usize,
     /// AppleDouble `._*` files left out.
     pub apple_double: usize,
@@ -50,9 +54,21 @@ pub fn copy_package(from: &Path, to: &Path) -> io::Result<Copied> {
 /// The same, keeping the files named `written` wherever they are in the copy: what the run writes
 /// there itself.
 pub fn copy_package_keeping(from: &Path, to: &Path, written: &[&str]) -> io::Result<Copied> {
+    copy_package_to_mutate(from, to, written, &[])
+}
+
+/// The same, leaving each file of `mutated`, in the copy, that's there already as the last run left
+/// it: this one writes it, mutants and all, when it isn't what it should be.
+pub fn copy_package_to_mutate(
+    from: &Path,
+    to: &Path,
+    written: &[&str],
+    mutated: &[&Path],
+) -> io::Result<Copied> {
     let mut copy = Copy {
         copied: Copied::default(),
         written,
+        mutated,
         package: fs::canonicalize(from)?,
     };
     copy.directory(from, to, true)?;
@@ -92,6 +108,8 @@ const WRITTEN_ANYWHERE: [&str; 1] = ["xcuserdata"];
 struct Copy<'a> {
     copied: Copied,
     written: &'a [&'a str],
+    /// The files in the copy the run writes its mutants in.
+    mutated: &'a [&'a Path],
     /// The package's own directory, whole, which a link may lead out of.
     package: PathBuf,
 }
@@ -122,6 +140,11 @@ impl Copy<'_> {
     /// Copies `entry`, whatever it is, to `to`.
     fn entry(&mut self, entry: &fs::DirEntry, to: &Path) -> io::Result<()> {
         let from = entry.path();
+        if self.mutated.contains(&to) && fs::symlink_metadata(to).is_ok_and(|there| there.is_file())
+        {
+            self.copied.unchanged += 1;
+            return Ok(());
+        }
         entry.file_type().and_then(|kind| {
             if kind.is_symlink() {
                 self.link(&from, to)
@@ -241,9 +264,15 @@ fn make_way(at: &Path, stays: impl Fn(&fs::Metadata) -> bool) -> io::Result<()> 
     }
 }
 
-/// Writes `text` to `path` in `copy`, which is the copy's alone from then on ([`own`]).
+/// Writes `text` to `path` in `copy`, which is the copy's alone from then on ([`own`]); one that
+/// holds it already isn't written again, and no other is in the second a build ended in
+/// ([`second`]).
 pub fn write(copy: &Path, path: &Path, text: &str) -> io::Result<()> {
     own(copy, path)?;
+    if fs::read(path).is_ok_and(|existing| existing == text.as_bytes()) {
+        return Ok(());
+    }
+    second::wait();
     fs::write(path, text)
 }
 
@@ -438,6 +467,7 @@ mod tests {
         let mut under_way = Copy {
             copied: Copied::default(),
             written: &[],
+            mutated: &[],
             package: from.clone(),
         };
         assert!(under_way.link(&file, &to.join("A.swift")).is_err());

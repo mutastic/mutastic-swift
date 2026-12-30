@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use mutastic_swift::project::copy::{
-    copy_package, copy_package_keeping, forget_a_moved_build, write,
+    copy_package, copy_package_keeping, copy_package_to_mutate, forget_a_moved_build, write,
 };
 use mutastic_swift::scratch::Scratch;
 
@@ -162,6 +162,39 @@ fn what_the_package_no_longer_has_is_removed_and_what_builds_wrote_stays() {
     ] {
         assert!(to.join(kept).exists(), "{kept} stays");
     }
+}
+
+/// The files a run mutates stay as the last run left them, for it to write only where they aren't
+/// what they should be: a file written again, even with the same bytes, is compiled again.
+#[test]
+fn what_a_run_mutates_is_left_to_it() {
+    let held = held();
+    let from = package_with_leftovers(&held, "mutated");
+    let to = scratch(&held, "mutated");
+    let source = to.join("Sources/Uses/Uses.swift");
+    let mutate =
+        || copy_package_to_mutate(&from, &to, &[], &[&source]).unwrap_or_else(|e| panic!("{e}"));
+    let first = mutate();
+    assert!(first.written > 0);
+    assert!(source.is_file(), "a file that isn't there yet is copied");
+
+    write(&to, &source, "mutants").unwrap_or_else(|e| panic!("{e}"));
+    let long_ago = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000);
+    std::fs::File::options()
+        .write(true)
+        .open(&source)
+        .and_then(|file| file.set_modified(long_ago))
+        .unwrap_or_else(|e| panic!("{e}"));
+    let again = mutate();
+    assert_eq!(again.written, 0);
+    assert_eq!(again.unchanged, first.written);
+    write(&to, &source, "mutants").unwrap_or_else(|e| panic!("{e}"));
+    let modified = std::fs::metadata(&source).and_then(|there| there.modified());
+    assert_eq!(modified.unwrap_or_else(|e| panic!("{e}")), long_ago);
+
+    // One the run no longer mutates is the project's again.
+    let restored = copy_package(&from, &to).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(restored.written, 1);
 }
 
 /// A link out of the package leads to the same place from the copy, and a run that writes there

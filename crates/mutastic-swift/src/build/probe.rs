@@ -113,10 +113,12 @@ pub fn build(probed: &[Probed], mut build: impl FnMut() -> io::Result<Build>) ->
         if built.passed || failed.is_empty() {
             return Ok(built);
         }
+        crate::project::second::wait();
         for (file, lines) in failed {
             file.drop_probes(&lines)?;
         }
     }
+    crate::project::second::wait();
     for file in probed {
         file.drop_all()?;
     }

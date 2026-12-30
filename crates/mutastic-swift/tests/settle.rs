@@ -8,7 +8,7 @@ use std::process::Command;
 
 use mutastic_swift::build::settle::{self, Blamed, Build, Mutated};
 use mutastic_swift::build::{runtime, sites};
-use mutastic_swift::project::copy::copy_package;
+use mutastic_swift::project::copy::{copy_package, write};
 use mutastic_swift::run::parts::build_copy;
 use mutastic_swift::scratch::Scratch;
 
@@ -66,7 +66,8 @@ fn the_mutants_that_cant_compile_are_withdrawn_and_the_build_settles() {
 /// A source written straight after a build is built by the next (mutastic-swift#146). swift-driver
 /// takes a file written in the same second its last build ended in for one it has compiled, so a
 /// copy rewritten as a build returned kept its old object, and a run's tests reached none of its
-/// mutants. Each round writes a function of its own and builds at once: its object must have it.
+/// mutants. Each round writes a function of its own, as a run writes, and builds at once: its
+/// object must have it.
 #[test]
 fn a_source_written_as_a_build_returns_is_built_by_the_next() {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/settle");
@@ -78,7 +79,7 @@ fn a_source_written_as_a_build_returns_is_built_by_the_next() {
     for round in 1..=5 {
         let function = format!("builtInRound{round}");
         let written = format!("{original}\npublic func {function}() -> Int {{ {round} }}\n");
-        std::fs::write(&source, written).unwrap_or_else(|error| panic!("{error}"));
+        write(&copy, &source, &written).unwrap_or_else(|error| panic!("{error}"));
         let built = build_copy(&copy, &copy).unwrap_or_else(|error| panic!("{error}"));
         assert!(built.passed, "{}", built.output);
         // Swift 6.3's build system keeps an object a source; 6.4's, one a module.

@@ -30,7 +30,7 @@ use crate::build::settle::{self, Mutated};
 use crate::build::sites::{self, Shape, Site, Span};
 use crate::build::{probe, write};
 use crate::project::xcode::pbxproj::Platform;
-use crate::project::{conditions, copy, manifest, package};
+use crate::project::{conditions, copy, manifest, package, second};
 use crate::run::edition::{DEFAULTS, STRONGER};
 pub use crate::run::edition::{Declaration, Package, Swift, Toolchain};
 use crate::run::squeeze::squeezed;
@@ -723,7 +723,11 @@ impl Parts {
         let copy = project.copy_dir();
         copy::forget_a_moved_build(&copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
-        copy::copy_package_keeping(&project.workspace, &copy, &[runtime::FILE, probe::FILE])
+        second::wait_for_the_last_run(&copy);
+        let files = mutated(found, writes, &copy);
+        let to_mutate: Vec<&Path> = files.iter().map(|file| file.path.as_path()).collect();
+        let own = [runtime::FILE, probe::FILE];
+        copy::copy_package_to_mutate(&project.workspace, &copy, &own, &to_mutate)
             .and_then(|_| manifest::keep_local_packages(&project.workspace, &copy))
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         for target in &project.ext.targets {
@@ -734,7 +738,6 @@ impl Parts {
             )
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
         }
-        let files = mutated(found, writes, &copy);
         let probes = own_each(&copy, &files)
             .and_then(|()| write_probes(project, found, &copy))
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
@@ -1145,41 +1148,21 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
     }
 }
 
-/// `swift build --build-tests` of `copy`, returned only once the second it ended in is over (see
-/// [`into_the_next_second`]), so whatever is written in the copy after it is built by the next.
+/// `swift build --build-tests` of `copy`, which notes when it ended ([`second`]), so whatever is
+/// written in the copy after it is built by the next.
 pub fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
     let tmp = package::ToolsTmp::of(package)?;
-    into_the_next_second(|| {
-        settle::Build::by(|saying| {
-            Command::new("swift")
-                .env("TMPDIR", tmp.path())
-                .args(["build", "--build-tests", "--package-path"])
-                .arg(copy)
-                .args(crate::build::args::words())
-                .args(saying.option())
-                .output()
-        })
-    })
-}
-
-/// Does `work`, then sleeps into the next whole second, and a little past it. swift-driver takes a
-/// source written in the same second its last build ended in for one it has already compiled, and
-/// keeps the old object: a mutated file written straight after a build, as the next settle round
-/// or the next run writes it, was built without its arms, and its tests reached no mutant
-/// (mutastic-swift#146). The margin covers the coarse clock a file's time is taken from, which can
-/// lag the wall clock by a tick.
-fn into_the_next_second<T>(work: impl FnOnce() -> T) -> T {
-    let done = work();
-    if let Ok(since) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
-        std::thread::sleep(until_past_the_second(since));
-    }
-    done
-}
-
-/// How long from `since`, a time since the epoch, until 20 ms into its next whole second.
-fn until_past_the_second(since: Duration) -> Duration {
-    const MARGIN: Duration = Duration::from_millis(20);
-    Duration::from_secs(1) - Duration::from_nanos(u64::from(since.subsec_nanos())) + MARGIN
+    let built = settle::Build::by(|saying| {
+        Command::new("swift")
+            .env("TMPDIR", tmp.path())
+            .args(["build", "--build-tests", "--package-path"])
+            .arg(copy)
+            .args(crate::build::args::words())
+            .args(saying.option())
+            .output()
+    })?;
+    second::built(copy)?;
+    Ok(built)
 }
 
 impl parts::TestRunner for Parts {
@@ -1427,31 +1410,6 @@ mod tests {
                 "{said}"
             );
         }
-    }
-
-    #[test]
-    fn the_wait_ends_20_ms_into_the_next_second() {
-        assert_eq!(
-            until_past_the_second(Duration::from_millis(5_250)),
-            Duration::from_millis(770)
-        );
-        assert_eq!(
-            until_past_the_second(Duration::from_secs(5)),
-            Duration::from_millis(1_020)
-        );
-    }
-
-    /// What's written after the work is over has a later second than the work's end.
-    #[test]
-    fn work_is_over_a_second_before_what_follows_it() {
-        let second = || {
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_else(|error| panic!("{error}"))
-                .as_secs()
-        };
-        let ended = into_the_next_second(second);
-        assert!(second() > ended);
     }
 
     /// The pricing sample's sites, as the site finder recorded them, and its source.
