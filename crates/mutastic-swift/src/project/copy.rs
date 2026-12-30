@@ -58,13 +58,15 @@ pub fn copy_package_keeping(from: &Path, to: &Path, written: &[&str]) -> io::Res
 }
 
 /// The same, leaving each file of `mutated`, in the copy, that's there already as the last run left
-/// it: this one writes it, mutants and all, when it isn't what it should be.
+/// it: this one writes it, mutants and all, when it isn't what it should be. Nothing is written in
+/// the second the copy's last build ended in ([`second`]).
 pub fn copy_package_to_mutate(
     from: &Path,
     to: &Path,
     written: &[&str],
     mutated: &[&Path],
 ) -> io::Result<Copied> {
+    second::wait_for_the_last_run(to);
     let mut copy = Copy {
         copied: Copied::default(),
         written,
@@ -269,11 +271,7 @@ fn make_way(at: &Path, stays: impl Fn(&fs::Metadata) -> bool) -> io::Result<()> 
 /// ([`second`]).
 pub fn write(copy: &Path, path: &Path, text: &str) -> io::Result<()> {
     own(copy, path)?;
-    if fs::read(path).is_ok_and(|existing| existing == text.as_bytes()) {
-        return Ok(());
-    }
-    second::wait();
-    fs::write(path, text)
+    second::write(path, text)
 }
 
 /// Copies the file at `from` to `to`, its bytes and whether it can be run: a build runs the

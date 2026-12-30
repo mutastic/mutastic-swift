@@ -284,3 +284,25 @@ fn a_directory_where_a_link_was_leaves_what_it_led_to() {
     assert!(at("beside/C.swift").is_file());
     assert!(at("copy/Deep").is_dir() && !at("copy/Deep/C.swift").exists());
 }
+
+/// The next run may start in the second the last one's build ended in, which the copy keeps.
+#[test]
+fn a_copy_waits_for_the_second_its_last_build_ended_in() {
+    let now = || {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |since| since.as_secs())
+    };
+    let held = held();
+    let (from, to) = (
+        package_with_leftovers(&held, "waits"),
+        held.path().join("to"),
+    );
+    copy_package(&from, &to).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::create_dir_all(to.join(".build")).unwrap_or_else(|error| panic!("{error}"));
+    let ended = now();
+    std::fs::write(to.join(".build/mutastic-built"), ended.to_string())
+        .unwrap_or_else(|error| panic!("{error}"));
+    copy_package(&from, &to).unwrap_or_else(|error| panic!("{error}"));
+    assert!(now() > ended);
+}

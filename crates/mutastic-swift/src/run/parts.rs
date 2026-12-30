@@ -723,7 +723,6 @@ impl Parts {
         let copy = project.copy_dir();
         copy::forget_a_moved_build(&copy)
             .map_err(|error| mutastic_core::failure::disk(error.to_string()))?;
-        second::wait_for_the_last_run(&copy);
         let files = mutated(found, writes, &copy);
         let to_mutate: Vec<&Path> = files.iter().map(|file| file.path.as_path()).collect();
         let own = [runtime::FILE, probe::FILE];
@@ -1152,17 +1151,17 @@ fn as_site(found: &Crate<Swift>, mutant: &Mutant) -> Site {
 /// written in the copy after it is built by the next.
 pub fn build_copy(copy: &Path, package: &Path) -> std::io::Result<settle::Build> {
     let tmp = package::ToolsTmp::of(package)?;
-    let built = settle::Build::by(|saying| {
-        Command::new("swift")
-            .env("TMPDIR", tmp.path())
-            .args(["build", "--build-tests", "--package-path"])
-            .arg(copy)
-            .args(crate::build::args::words())
-            .args(saying.option())
-            .output()
-    })?;
-    second::built(copy)?;
-    Ok(built)
+    second::noting(copy, || {
+        settle::Build::by(|saying| {
+            Command::new("swift")
+                .env("TMPDIR", tmp.path())
+                .args(["build", "--build-tests", "--package-path"])
+                .arg(copy)
+                .args(crate::build::args::words())
+                .args(saying.option())
+                .output()
+        })
+    })
 }
 
 impl parts::TestRunner for Parts {

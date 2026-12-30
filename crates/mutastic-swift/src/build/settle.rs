@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 use super::crash;
 use super::sites::{Site, Span};
 use super::write::{self, Numbered, Unwritable, Written};
+use crate::project::second;
 
 /// A file to mutate: where it goes in the copy, its source, and its numbered sites.
 #[derive(Debug, Clone)]
@@ -408,10 +409,7 @@ fn write_live(
             .collect();
         let written = write::write_recording(&file.source, &live, &file.recorders)
             .map_err(|why| Stalled::Unwritable(file.path.clone(), why))?;
-        if std::fs::read_to_string(&file.path).ok().as_deref() != Some(written.text.as_str()) {
-            crate::project::second::wait();
-            std::fs::write(&file.path, &written.text)?;
-        }
+        second::write(&file.path, &written.text)?;
         all.push(written);
     }
     Ok(all)
@@ -598,6 +596,21 @@ fn printed<'a>(output: &'a str, command: &str) -> Vec<&'a str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_that_cant_be_written_stops_it_before_a_build() {
+        let file = Mutated {
+            path: PathBuf::from("/nowhere/at/all/A.swift"),
+            source: "let a = 1\n".to_owned(),
+            sites: Vec::new(),
+            recorders: Vec::new(),
+        };
+        let stalled = settle(&[file], || Err(io::Error::other("built")));
+        assert!(
+            matches!(&stalled, Err(Stalled::Io(error)) if error.kind() == io::ErrorKind::NotFound),
+            "{stalled:?}"
+        );
+    }
 
     #[test]
     fn a_failure_with_no_error_says_which_commands_failed() {

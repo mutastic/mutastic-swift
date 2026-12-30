@@ -15,6 +15,7 @@ use std::{fs, io};
 use crate::build::call::Call;
 use crate::build::runtime;
 use crate::build::settle::Build;
+use crate::project::second;
 
 /// The probes' file name, in a test target's source directory.
 pub const FILE: &str = "__mutasticProbes.swift";
@@ -68,7 +69,7 @@ impl Probed {
     fn drop_probes(&self, lines: &[usize]) -> io::Result<()> {
         let text = fs::read_to_string(&self.path)?;
         match without(&text, lines) {
-            Some(rest) => fs::write(&self.path, rest),
+            Some(rest) => second::write(&self.path, &rest),
             None => self.drop_all(),
         }
     }
@@ -76,7 +77,7 @@ impl Probed {
     /// Leaves the file as the project has it.
     fn drop_all(&self) -> io::Result<()> {
         match &self.original {
-            Some(original) => fs::write(&self.path, original),
+            Some(original) => second::write(&self.path, original),
             None if self.path.exists() => fs::remove_file(&self.path),
             None => Ok(()),
         }
@@ -113,12 +114,10 @@ pub fn build(probed: &[Probed], mut build: impl FnMut() -> io::Result<Build>) ->
         if built.passed || failed.is_empty() {
             return Ok(built);
         }
-        crate::project::second::wait();
         for (file, lines) in failed {
             file.drop_probes(&lines)?;
         }
     }
-    crate::project::second::wait();
     for file in probed {
         file.drop_all()?;
     }
