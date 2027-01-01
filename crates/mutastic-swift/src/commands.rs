@@ -219,6 +219,25 @@ const COMMANDS: &[Command] = &[
             "mutastic init --agents --write=CLAUDE.md",
         ],
     },
+    Command {
+        name: "doctor",
+        page: "doctor",
+        synopsis: "mutastic doctor [DIR]",
+        summary: "Say what's wrong with a project's setup and tests, and what fixes each",
+        detail: "Reads mutastic.yaml, what's in .mutastic, a coding agent's notes and the last \
+                 full run on record. It builds nothing, runs no test and changes nothing. What's \
+                 broken stops mutastic doing what the project asks; what's to improve works, and \
+                 could work better: tests that run code and don't check it, code no test reaches, \
+                 a baseline to prune. Each has a name, and doctor: in mutastic.yaml skips one by \
+                 it, with a reason.",
+        exits: "0 when nothing is broken, whatever there is to improve; 1 when something is.",
+        takes_id: false,
+        examples: &[
+            "mutastic doctor",
+            "mutastic doctor samples/pricing",
+            "mutastic doctor --format=agent",
+        ],
+    },
 ];
 
 const OPTIONS: &[CliOption] = &[
@@ -457,8 +476,8 @@ const OPTIONS: &[CliOption] = &[
         group: "Output",
         choices: &["full", "brief", "concise", "grouped", "agent", "jsonl"],
         help: "How the result is shown; full on a terminal, concise elsewhere, agent for coding \
-               agents; explain takes full and jsonl",
-        commands: &["run", "next", "explain"],
+               agents; explain takes full and jsonl, and doctor those and agent",
+        commands: &["run", "next", "explain", "doctor"],
         environment: "MUTASTIC_FORMAT, MUTASTIC_AGENT",
         example: "--format=jsonl",
     },
@@ -491,7 +510,7 @@ const OPTIONS: &[CliOption] = &[
         group: "Output",
         choices: &["auto", "always", "never"],
         help: "Colour: auto uses it on a terminal that wants it",
-        commands: &["run", "explain", "next"],
+        commands: &["run", "explain", "next", "doctor"],
         environment: "NO_COLOR, FORCE_COLOR",
         example: "--color=never",
     },
@@ -831,7 +850,7 @@ const EXIT_CODES: &[Entry] = &[
         meaning: "The score is below the threshold, or with --fail-on-new a miss is new; for verify, a mutant named is still missed or \
                   not covered; for gate check, the task isn't done; for ignore --accept or --remove, \
                   the mutant isn't proposed or ignored; for next, something is queued; for baseline, there's one \
-                  already, or none to prune",
+                  already, or none to prune; for doctor, something is broken",
         detail: "",
     },
     Entry {
@@ -867,7 +886,8 @@ impl Declaring for Swift {
     const EXIT_CODES: &'static [Entry] = EXIT_CODES;
     const RUNNERS: &'static [(&'static str, &'static str)] = &[];
     const WORDS: &'static [&'static str] = &[
-        "run", "verify", "explain", "ignore", "next", "mutants", "gate", "baseline", "init", "help",
+        "run", "verify", "explain", "ignore", "next", "mutants", "gate", "baseline", "init",
+        "doctor", "help",
     ];
     const EXAMPLES: &'static [&'static str] = &[
         "mutastic run",
@@ -900,6 +920,7 @@ mod tests {
         "next",
         "baseline",
         "init",
+        "doctor",
     ];
 
     #[test]

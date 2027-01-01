@@ -4,7 +4,7 @@
 //! reads ([`TestCode`]) and is counted for the gate ([`Counting`]).
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use mutastic_core::at::{At, Lines};
 use mutastic_core::command::{Commanding, Options};
@@ -31,6 +31,14 @@ impl Commanding for Swift {
     }
 
     fn run_started((): &()) {}
+
+    /// `.build/mutastic` in the directory, a package's or an Xcode project's, without asking Swift
+    /// to describe it, which compiles its manifest and can fetch what it depends on.
+    fn kept_runs(dir: &str) -> Result<(PathBuf, String), Failure> {
+        let whole = std::path::absolute(dir).unwrap_or_else(|_| PathBuf::from(dir));
+        let named = mutastic_core::record::project_in(&whole);
+        Ok((whole.join(".build").join("mutastic"), named))
+    }
 
     /// Every Swift file and manifest in the package, by its path and bytes.
     fn code(project: &Project<Self>) -> Result<String, Failure> {

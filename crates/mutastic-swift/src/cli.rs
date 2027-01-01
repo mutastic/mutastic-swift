@@ -356,6 +356,10 @@ fn dispatch(arguments: &[String]) -> Result<ExitCode, Said> {
     if arguments.first().map(String::as_str) == Some("init") {
         return command::init::<Swift>(&parsed).map_err(Said::from);
     }
+    // `doctor` reads files alone, so it says what's wrong where Swift or its tools are missing too.
+    if arguments.first().map(String::as_str) == Some("doctor") {
+        return command::doctor::<Swift>(&parsed).map_err(Said::from);
+    }
     if !RUNS_HERE {
         return Err(elsewhere(std::env::consts::OS).into());
     }
