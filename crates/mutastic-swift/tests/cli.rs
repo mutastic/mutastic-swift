@@ -116,6 +116,39 @@ fn init_prints_the_agents_notes_and_writes_them_when_asked() {
     assert!(written.contains(&stdout), "{written}");
 }
 
+/// `doctor` reads files alone (decision 87), so it needs neither Swift nor the site finder, and
+/// runs on any system: here there's neither. What's broken fails it; what's to improve doesn't.
+#[test]
+fn doctor_needs_none_of_swifts_tools() {
+    let dir = std::env::temp_dir().join(format!("mutastic-swift-doctor-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap_or_else(|error| panic!("{error}"));
+    std::fs::write(dir.join("Package.swift"), "").unwrap_or_else(|error| panic!("{error}"));
+    let doctor = || {
+        let output = common::mutastic()
+            .arg("doctor")
+            .current_dir(&dir)
+            .env("PATH", "")
+            .env("MUTASTIC_SWIFT_SYNSITES", dir.join("none"))
+            .output()
+            .unwrap_or_else(|error| panic!("{error}"));
+        let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+        (output.status.code(), stdout)
+    };
+    let well = doctor();
+    std::fs::write(dir.join("mutastic.yaml"), "threshold: 90\n")
+        .unwrap_or_else(|error| panic!("{error}"));
+    let broken = doctor();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(well.0, Some(0), "{}", well.1);
+    assert!(
+        well.1.ends_with("[PASS] 1 to improve · 5 fine\n"),
+        "{}",
+        well.1
+    );
+    assert_eq!(broken.0, Some(1), "{}", broken.1);
+    assert!(broken.1.contains("mutastic.yaml:1\n"), "{}", broken.1);
+}
+
 /// The version is the release train's, as the other editions', never the placeholder `0.0.0`
 /// that the banner, the reports and the shards once said.
 #[test]

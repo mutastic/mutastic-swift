@@ -139,8 +139,12 @@ fn despun(line: &str) -> String {
 
 const SPINNER: &str = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
 
-/// The date of the run an estimate is from, `from the run of 2 Dec 2026 … UTC`, as `…`.
+/// The date of the run an estimate is from, `from the run of 2 Dec 2026 … UTC`, and the day of the
+/// one doctor goes by, `the run on 2 December, today`, as `…`.
 fn undated(line: &str) -> String {
+    if let (Some(at), Some(end)) = (line.find("the run on "), line.find(", today")) {
+        return format!("{}the run on …{}", &line[..at], &line[end..]);
+    }
     let lead = "from the run of ";
     let Some(at) = line.find(lead) else {
         return line.to_owned();
@@ -910,11 +914,17 @@ fn at_home(text: &str, work: &Path) -> String {
 /// Where the docs show the reader's project.
 const HOME: &str = "/home/you/project";
 
-/// The troubleshooting page: no project, a mistyped command, and tests that fail with no mutant.
+/// The troubleshooting page: what doctor says, no project, a mistyped command, and tests that fail with no mutant.
 #[test]
 fn the_docs_show_what_troubleshooting_prints() {
     let work = work("troubleshooting", &["pricing"]);
     let mut shown = BTreeMap::new();
+    // Above pricing's score, so its one miss is why the run failed.
+    let held = mutastic(work.path(), &["run", "samples/pricing", "--threshold=95"]);
+    assert_eq!(held.code, Some(1), "{}{}", held.stdout, held.stderr);
+    let doctor = mutastic(work.path(), &["doctor", "samples/pricing"]);
+    assert_eq!(doctor.code, Some(0), "{}{}", doctor.stdout, doctor.stderr);
+    shown.insert("troubleshooting/doctor".into(), doctor.stdout);
     // A directory with no project in it; one that isn't there at all is no-directory.
     std::fs::create_dir_all(work.path().join("nowhere")).unwrap();
     let nowhere = mutastic(work.path(), &["run", "nowhere"]);
