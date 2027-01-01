@@ -55,6 +55,10 @@ fn work(section: &str, samples: &[&str]) -> Scratch {
     work
 }
 
+/// Seconds no run here goes without printing, so a slow machine's captures have no heartbeat line:
+/// how many a log gets is the machine's speed. [`courier_progress`] sets its own, to show one.
+const NO_HEARTBEAT: (&str, &str) = ("MUTASTIC_HEARTBEAT", "86400");
+
 struct Ran {
     code: Option<i32>,
     stdout: String,
@@ -81,6 +85,7 @@ fn mutastic_with(work: &Path, args: &[&str], env: &[(&str, &str)]) -> Ran {
         // As at a person's terminal: on GitHub Actions a run adds its annotations to stderr.
         .env_remove("GITHUB_ACTIONS")
         .env_remove("GITHUB_STEP_SUMMARY")
+        .env(NO_HEARTBEAT.0, NO_HEARTBEAT.1)
         .envs(env.iter().copied())
         .output()
         .unwrap_or_else(|error| panic!("{error}"));
@@ -1605,6 +1610,7 @@ fn hooked(work: &Path, args: &[&str]) -> Ran {
         .env_remove("FORCE_COLOR")
         .env_remove("MUTASTIC_AGENT")
         .env_remove("CLAUDECODE")
+        .env(NO_HEARTBEAT.0, NO_HEARTBEAT.1)
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
