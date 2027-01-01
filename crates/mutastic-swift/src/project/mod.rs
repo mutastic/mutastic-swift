@@ -4,4 +4,5 @@ pub mod conditions;
 pub mod copy;
 pub mod manifest;
 pub mod package;
+pub mod second;
 pub mod xcode;

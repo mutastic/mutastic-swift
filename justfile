@@ -33,6 +33,14 @@ start-here:
 run *args:
     sh scripts/run.sh "$@"
 
+# Times the mutastic command, scenario by scenario, or those the arguments pick: just bench since,
+# or just bench --slow 40
+[group('run')]
+bench *args:
+    cargo build --locked --release --bin mutastic-swift
+    swift build --package-path {{ helper }} --configuration release --product synsites --force-resolved-versions
+    MUTASTIC_BIN=target/release/mutastic-swift MUTASTIC_SWIFT_SYNSITES="$PWD/{{ helper }}/.build/release/synsites" python3 -I scripts/bench.py "$@"
+
 # Compiles the engine and the helper
 [group('build')]
 build:
