@@ -429,8 +429,8 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "mutastic-core"
-version = "1.5.4"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=da3a7efd0686507e0409d29168328459baade41a#da3a7efd0686507e0409d29168328459baade41a"
+version = "1.6.0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=ab8a2f8277c8f61a5c57573a928a30e4916c75c8#ab8a2f8277c8f61a5c57573a928a30e4916c75c8"
 dependencies = [
  "serde_json",
  "sha2",
@@ -802,8 +802,8 @@ dependencies = [
 
 [[package]]
 name = "tastic-cli"
-version = "1.5.4"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=da3a7efd0686507e0409d29168328459baade41a#da3a7efd0686507e0409d29168328459baade41a"
+version = "1.6.0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=ab8a2f8277c8f61a5c57573a928a30e4916c75c8#ab8a2f8277c8f61a5c57573a928a30e4916c75c8"
 dependencies = [
  "serde_json",
  "tastic-output",
@@ -811,16 +811,16 @@ dependencies = [
 
 [[package]]
 name = "tastic-output"
-version = "1.5.4"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=da3a7efd0686507e0409d29168328459baade41a#da3a7efd0686507e0409d29168328459baade41a"
+version = "1.6.0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=ab8a2f8277c8f61a5c57573a928a30e4916c75c8#ab8a2f8277c8f61a5c57573a928a30e4916c75c8"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "tastic-terminal"
-version = "1.5.4"
-source = "git+https://github.com/mutastic/mutastic-rs?rev=da3a7efd0686507e0409d29168328459baade41a#da3a7efd0686507e0409d29168328459baade41a"
+version = "1.6.0"
+source = "git+https://github.com/mutastic/mutastic-rs?rev=ab8a2f8277c8f61a5c57573a928a30e4916c75c8#ab8a2f8277c8f61a5c57573a928a30e4916c75c8"
 
 [[package]]
 name = "tinystr"
