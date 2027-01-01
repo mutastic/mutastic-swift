@@ -1696,6 +1696,7 @@ fn first_cycle(dir: &Path, shown: &mut BTreeMap<String, String>) {
     );
     shown.insert("test-first-agent/check".to_owned(), said(&gated));
     turning_a_test_off_is_sent_back(dir);
+    taking_a_test_away_is_sent_back(dir);
     let again = run(&["run", "samples/pricing", "--since=HEAD"]);
     assert_eq!(again.code, Some(0), "{}{}", again.stdout, again.stderr);
     shown.insert("test-first/again".to_owned(), again.stdout);
@@ -1714,6 +1715,32 @@ fn turning_a_test_off_is_sent_back(dir: &Path) {
     std::fs::write(&tests, before).expect("a sample to write to");
     assert_ne!(check.code, Some(0), "{}{}", check.stdout, check.stderr);
     assert!(said(&check).contains("fewer tests"), "{}", said(&check));
+}
+
+/// Nor does it once the agent takes a test away behind others it added: the count went up, and the
+/// gate names the test. One it only renamed is known by its body.
+fn taking_a_test_away_is_sent_back(dir: &Path) {
+    let tests = dir.join("samples/pricing/Tests/PricingTests/PricingTests.swift");
+    let before = std::fs::read_to_string(&tests).expect("the sample's tests");
+    let check_with = |source: String| {
+        std::fs::write(&tests, source).expect("a sample to write to");
+        let check = mutastic(dir, &["gate", "check", "samples/pricing"]);
+        std::fs::write(&tests, &before).expect("a sample to write to");
+        check
+    };
+    let at = before.find("@Test func ").expect("a test") + "@Test func ".len();
+    let name = before[at..].split('(').next().expect("its name");
+    let named = format!("func {name}(");
+    let renamed = check_with(before.replacen(&named, "func givenAnotherName(", 1));
+    assert_eq!(renamed.code, Some(0), "{}", said(&renamed));
+    let added = "\n@Test func addedOne() { #expect(1 + 1 == 2) }\n\
+                 @Test func addedTwo() { #expect(2 + 2 == 4) }\n";
+    let taken = before.replacen(&format!("@Test {named}"), &format!("private {named}"), 1);
+    let gone = check_with(taken + added);
+    assert_ne!(gone.code, Some(0), "{}{}", gone.stdout, gone.stderr);
+    let told = said(&gone);
+    assert!(told.contains("since taken away"), "{told}");
+    assert!(told.contains(name), "{told}");
 }
 
 /// What a gate check that failed left in the package's work directory, for mutastic-swift#146: on
